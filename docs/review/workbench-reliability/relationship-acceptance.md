@@ -35,3 +35,10 @@ R1 correction: leave the original incident source fact exactly unchanged. Append
 Related clarity lows corrected in the same candidate: missing-support details/409 no longer copy the author-model prompt; legacy accepted records with invalid current support no longer show the current-acceptance button label; pack structure/sample checks are distinguished from support; the warning has status semantics and the disabled control references its reason. Bulk non-rejected-fact acceptance remains existing UI behavior, recorded as a low rather than claiming individual fact-by-fact clicks.
 
 Corrected candidate:84 focused and632 full workbench/purity backend tests pass,19 frontend controls and TypeScript build pass, API mypy/Ruff/diff-check pass. Four fresh round2-browser copies include a legacy accepted unsupported record plus original unsupported and adopted incident/CRM positives. UI/API/refusal/acceptance/narrow cases pass with no page errors. Runtime/copy identities and source hashes are linked directly in round2-manifest.json. Final independent recheck is pending; only round2 remains authorized for this slice.
+
+
+## Final independent disposition
+
+Fable round2 independently accepted b064648c (fixture scope), closing R1 with seven API mutation controls,84 focused tests and headed Chrome on four reviewer-owned copies. All required findings are closed. The original report is preserved in relationship-acceptance-fable-round2.md. Final verified totals are632 backend and19 frontend tests. Source/runtime/copy identity is in round2-manifest.json. Cost$1.9883056 for round2; total$5.072969 across two calls. No third call.
+
+Remaining lows: existing bulk fact acceptance; raw error detail after direct store tampering; load-time status announcement not screen-reader tested; favicon404. Functionality, clarity and tested keyboard/narrow behavior PASS; AI wiring only, not live reasoning. No real backend/human/deployment proof. Draft PR151 is ready for the batch verification; nothing merged or deployed.
