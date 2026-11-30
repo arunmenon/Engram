@@ -494,9 +494,12 @@ def create_app(
             raise HTTPException(409, "A prepared journey and configured model are required")
         if not body.provider_allowed:
             raise HTTPException(409, "Explicit provider permission is required for these inputs")
-        record["journey_brief"] = body.model_dump(exclude={"revision"})
-        record.pop("journey_outline", None)
-        record.pop("journey_proposal", None)
+        # Attempt inputs are separate from the last successful candidate's origin.
+        # Failure/cancellation must not destroy that candidate or relabel its sources.
+        record["journey_request"] = {
+            "kind": "outline",
+            "brief": body.model_dump(exclude={"revision"}),
+        }
         return launch(owner, record, "journey-outline")
 
     @app.post("/admin/tenants/{draft_id}/journey-generate", status_code=202)
@@ -508,8 +511,7 @@ def create_app(
             raise HTTPException(409, "Review an outline and resolve its assumptions first")
         if not (record.get("journey_brief") or {}).get("provider_allowed"):
             raise HTTPException(409, "Provider permission is required")
-        record["journey_decisions"] = body.decisions
-        record.pop("journey_proposal", None)
+        record["journey_request"] = {"kind": "generate", "decisions": body.decisions}
         return launch(owner, record, "journey-generate")
 
     @app.post("/admin/tenants/{draft_id}/journey-accept", status_code=201)
@@ -737,21 +739,31 @@ def create_app(
                     )
                 elif kind in {"journey-outline", "journey-generate"}:
                     assert model is not None
+                    request = record.get("journey_request") or {}
+                    brief = request.get("brief", record.get("journey_brief")) or {}
+                    decisions = request.get("decisions", record.get("journey_decisions", ""))
                     journey_proposal = await propose_journey(
                         model,
                         Journey.model_validate(record["journey"]),
-                        record["journey_brief"],
+                        brief,
                         record.get("journey_outline") if kind == "journey-generate" else None,
-                        record.get("journey_decisions", ""),
+                        decisions,
                         **(
                             {"pack_snapshot": record["journey_pack_snapshot"]}
                             if record.get("journey_pack_snapshot")
                             else {}
                         ),
                     )
-                    record[
-                        "journey_proposal" if kind == "journey-generate" else "journey_outline"
-                    ] = journey_proposal.model_dump()
+                    # Publish candidate and its exact input basis together, after all awaits.
+                    if kind == "journey-outline":
+                        record["journey_brief"] = brief
+                        record["journey_outline"] = journey_proposal.model_dump()
+                        record.pop("journey_proposal", None)
+                        record.pop("journey_decisions", None)
+                    else:
+                        record["journey_decisions"] = decisions
+                        record["journey_proposal"] = journey_proposal.model_dump()
+                    record.pop("journey_request", None)
                 elif kind == "journey":
                     journey = Journey.model_validate(record["journey"])
                     record["journey_result"] = (

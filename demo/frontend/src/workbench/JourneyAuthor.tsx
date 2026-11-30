@@ -14,12 +14,15 @@ export function JourneyAuthor({
   model: string | null;
   act: (endpoint: string, body?: Record<string, unknown>) => void;
 }) {
-  const [goal, setGoal] = useState(draft.journey_brief?.goal || "");
+  const attemptedBrief = draft.journey_request?.kind === "outline" ? draft.journey_request.brief : undefined;
+  const [goal, setGoal] = useState(attemptedBrief?.goal || draft.journey_brief?.goal || "");
   const [specification, setSpecification] = useState(
-    draft.journey_brief?.specification || "",
+    attemptedBrief?.specification || draft.journey_brief?.specification || "",
   );
   const [permission, setPermission] = useState(false);
-  const [decisions, setDecisions] = useState(draft.journey_decisions || "");
+  const [decisions, setDecisions] = useState(
+    draft.journey_request?.decisions ?? draft.journey_decisions ?? "",
+  );
   const [outlineReviewed, setOutlineReviewed] = useState(false);
   const [answersReviewed, setAnswersReviewed] = useState(false);
   const outline = draft.journey_outline;
@@ -59,7 +62,23 @@ export function JourneyAuthor({
             The authoring agent is not configured. Prepared journeys can still run.
           </p>
         )}
+        {draft.journey_request && (outline || proposal) && (
+          <p role="status">
+            {busy ? "A replacement is being prepared." : "The last replacement did not finish."}
+            {" "}Your previous outline{proposal ? " and generated variant are" : " is"} kept below.
+            Changed inputs belong to the new attempt; they do not change the saved variant’s sources.
+          </p>
+        )}
         <fieldset disabled={busy || !model}>
+          {draft.journey_request && draft.journey_brief && (
+            <button type="button" onClick={() => {
+              setGoal(draft.journey_brief.goal);
+              setSpecification(draft.journey_brief.specification);
+              setDecisions(draft.journey_decisions || "");
+              setOutlineReviewed(false); setAnswersReviewed(false); setAcceptedChecks([]);
+              requestAnimationFrame(() => document.getElementById("story-goal")?.focus());
+            }}>Show previous story inputs</button>
+          )}
           <label>
             What situation should we test?
             <textarea
