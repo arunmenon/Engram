@@ -165,6 +165,8 @@ export default function Workbench() {
       latest.current = { draft: next, content: next.content };
       setContent(next.content);
     }
+    // An agreed newer revision supersedes an older conflict snapshot.
+    setConflict(current => current && current.revision <= next.revision ? null : current);
     setDraft(next);
     setExported(null);
   }
@@ -673,7 +675,13 @@ export default function Workbench() {
                 <pre>{pretty({myChanges: content, saved: conflict.content})}</pre>
               </details>
               <button onClick={() => {
-                const merged = preserveEdits(draft.content, content, conflict.content);
+                const current = latest.current;
+                if (!current.draft || !current.content || current.draft.id !== conflict.id) return;
+                if (conflict.revision < current.draft.revision) {
+                  setConflict(null);
+                  return;
+                }
+                const merged = preserveEdits(current.draft.content, current.content, conflict.content);
                 receive(conflict, undefined, true);
                 latest.current = { draft: conflict, content: merged };
                 setContent(merged); setConflict(null); setError("");
