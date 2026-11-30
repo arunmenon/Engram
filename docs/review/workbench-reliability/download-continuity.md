@@ -21,3 +21,10 @@ Both domains keep a focused Download control for11seconds across7 polls, then on
 ## Remaining gates and limits
 
 Independent Fable acceptance pending. Acceptance must use fresh reviewer-owned copies and normal-paced polling/download, relevant invalidation and keyboard/narrow checks. No fixture reasoning, human comprehension, screen-reader conformance, real backend, approved-runtime activation or live provider claim. #104 approved-artifact verification remains separate; this is draft-preview continuity. Existing low findings elsewhere are unchanged.
+
+
+## Independent acceptance
+
+Fable call1 accepted cfc25584 with no required findings. Functionality, bounded visual clarity and tested keyboard accessibility PASS; AI helpfulness not exercised. Its fresh service8182/operator/copies ran both domain tasks before reading the implementation,13seconds/8polls, real downloads, saved/unsaved invalidation, revision-delayed export, genuine conflict and connection interruption controls. Fresh copied snapshots and exact bundle/engine/source identities match. Its original unedited report is download-continuity-fable-round1.md. Cost$2.8706646; stop after one accepted review.
+
+Recorded non-blocking lows: explicit preview label/filename status is a follow-up for104; generic Compare pairing on late-export errors; defensive currently UI-unreachable selection/dirty fence branches lack direct unit tests; environment identities are in separate linked JSON; one transient unidentified404. No requirement is silently downgraded, and no extra paid recheck is requested. This publication changes documents only; accepted Workbench.tsx is unchanged. Draft150 remains unmerged, no deployment.
