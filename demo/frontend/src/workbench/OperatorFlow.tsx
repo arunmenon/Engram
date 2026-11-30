@@ -556,8 +556,8 @@ export function ModelReview({
               {!draft.validation
                 ? "No current pack check result — check again before accepting"
                 : draft.validation.passed
-                  ? "Engram’s pack checks passed"
-                  : "Engram’s pack checks need attention"}
+                  ? "Pack structure and sample checks passed"
+                  : "Pack structure or sample checks need attention"}
             </strong>
             {draft.validation?.problems?.length ? (
               <ul>
@@ -577,7 +577,7 @@ export function ModelReview({
         )}
         {pack && (
           <div className="wb-model-accept">
-            {!draft.proposal_evidence?.ready && <div className="wb-warning">
+            {!draft.proposal_evidence?.ready && <div id="workbench-proposal-evidence" className="wb-warning" role="status">
               <p>Resolve the supporting statements before accepting this pack. Request a revision that links each relationship to current source material or an explicit team decision.</p>
               {!!draft.proposal_evidence?.problems.length && <details>
                 <summary>Supporting statement details</summary>
@@ -590,6 +590,7 @@ export function ModelReview({
               deployment.
             </p>
             <button
+              aria-describedby={!draft.proposal_evidence?.ready ? "workbench-proposal-evidence" : undefined}
               disabled={
                 disabled ||
                 !policiesReady || !!pending.length || changes.some(change => !acceptedChanges.includes(change.id)) || removals.some(item => !acceptedRemovals.includes(item)) ||
@@ -600,7 +601,7 @@ export function ModelReview({
               }
               onClick={() => onAccept(acceptedRemovals, acceptedChanges, confirmedPolicies)}
             >
-              {draft.review?.pack_accepted
+              {draft.review?.pack_accepted && draft.proposal_evidence?.ready
                 ? "Pack accepted for testing"
                 : "I reviewed this pack — accept for testing"}
             </button>

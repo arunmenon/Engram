@@ -90,7 +90,15 @@ def proposal_evidence_status(
             )
         verify_relationship_grounding(proposal)
     except (ValueError, TypeError) as exc:
-        return {"ready": False, "problems": [str(exc)[:4000]]}
+        problem = str(exc)[:4000]
+        if problem.startswith("Relationship ") and " has no linked source" in problem:
+            relationship = problem.split(" has no linked source", 1)[0]
+            problem = (
+                relationship
+                + " needs a linked, current source statement or explicit team decision "
+                "before acceptance."
+            )
+        return {"ready": False, "problems": [problem]}
     return {"ready": True, "problems": []}
 
 

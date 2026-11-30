@@ -28,9 +28,17 @@ def reviewable_incident_fixture():
     fixture = json.loads(FIXTURE.read_text())
     statement = "For this controlled workflow, an Incident affects its referenced Service."
     fixture["content"]["instruction"] = statement
-    fact = fixture["proposal"]["facts"][0]
-    fact["pack_paths"] = ["/types/nodes/Incident", "/types/edges/AFFECTS"]
-    fact["instruction_quote"] = statement
+    fixture["proposal"]["facts"].append(
+        {
+            "id": "relationship-adoption",
+            "concept": "Explicit operator relationship adoption",
+            "explanation": "The operator adopts the existing Incident to Service relationship.",
+            "basis": "operator",
+            "instruction_quote": statement,
+            "pack_paths": ["/types/edges/AFFECTS"],
+            "citations": [],
+        }
+    )
     return fixture
 
 
@@ -170,7 +178,7 @@ async def test_pending_answers_and_removed_data_require_explicit_review(tmp_path
         ).json()
         assert draft["pending_decisions"] and not draft["proposal_stale"]
         assert not draft["readiness"]["run"]["ready"]
-        review = {"accepted_facts": ["incident"], "pack_accepted": True}
+        review = {"accepted_facts": ["incident", "relationship-adoption"], "pack_accepted": True}
         assert (
             await client.post(root + "/review", json={"revision": draft["revision"], **review})
         ).status_code == 409
@@ -285,7 +293,7 @@ async def test_intake_to_review_real_engine_and_invalidation(tmp_path):
                 root + "/review",
                 json={
                     "revision": draft["revision"],
-                    "accepted_facts": ["incident"],
+                    "accepted_facts": ["incident", "relationship-adoption"],
                     "pack_accepted": True,
                 },
             )
@@ -320,7 +328,7 @@ async def test_intake_to_review_real_engine_and_invalidation(tmp_path):
                 root + "/review",
                 json={
                     "revision": draft["revision"],
-                    "accepted_facts": ["incident"],
+                    "accepted_facts": ["incident", "relationship-adoption"],
                     "pack_accepted": True,
                 },
             )
@@ -518,7 +526,7 @@ async def test_engine_change_requires_revalidation_and_body_is_bounded(tmp_path,
                 root + "/review",
                 json={
                     "revision": draft["revision"],
-                    "accepted_facts": ["incident"],
+                    "accepted_facts": ["incident", "relationship-adoption"],
                     "pack_accepted": True,
                 },
             )
@@ -568,7 +576,7 @@ async def test_oracle_changes_retest_without_reauthoring_or_losing_model_review(
                 root + "/review",
                 json={
                     "revision": draft["revision"],
-                    "accepted_facts": ["incident"],
+                    "accepted_facts": ["incident", "relationship-adoption"],
                     "pack_accepted": True,
                 },
             )
@@ -646,7 +654,7 @@ async def test_failure_feedback_survives_saved_revision_request(tmp_path, monkey
                 root + "/review",
                 json={
                     "revision": draft["revision"],
-                    "accepted_facts": ["incident"],
+                    "accepted_facts": ["incident", "relationship-adoption"],
                     "pack_accepted": True,
                 },
             )
@@ -750,7 +758,7 @@ async def test_author_revision_preserves_prior_state_until_replacement(
                 root + "/review",
                 json={
                     "revision": draft["revision"],
-                    "accepted_facts": ["incident"],
+                    "accepted_facts": ["incident", "relationship-adoption"],
                     "pack_accepted": True,
                 },
             )
@@ -874,7 +882,7 @@ async def test_changed_pack_requires_acknowledgement_and_retry_cannot_hide_diff(
                 root + "/review",
                 json={
                     "revision": draft["revision"],
-                    "accepted_facts": ["incident"],
+                    "accepted_facts": ["incident", "relationship-adoption"],
                     "pack_accepted": True,
                 },
             )
@@ -890,7 +898,7 @@ async def test_changed_pack_requires_acknowledgement_and_retry_cannot_hide_diff(
             seen = changes
             body = {
                 "revision": draft["revision"],
-                "accepted_facts": ["incident"],
+                "accepted_facts": ["incident", "relationship-adoption"],
                 "pack_accepted": True,
             }
             assert (await client.post(root + "/review", json=body)).status_code == 409
@@ -967,7 +975,7 @@ async def test_policy_confirmation_accepts_unchanged_pack_without_second_author_
             root + "/review",
             json={
                 "revision": draft["revision"],
-                "accepted_facts": ["incident"],
+                "accepted_facts": ["incident", "relationship-adoption"],
                 "pack_accepted": True,
                 "confirmed_policies": ["identity", "lifecycle"],
             },
@@ -1223,7 +1231,7 @@ async def test_accepted_baseline_survives_review_reset(tmp_path, reset):
                     root + "/review",
                     json={
                         "revision": draft["revision"],
-                        "accepted_facts": ["incident"],
+                        "accepted_facts": ["incident", "relationship-adoption"],
                         "pack_accepted": True,
                         "accepted_changes": [c["id"] for c in draft["proposal_changes"]],
                     },
@@ -1245,7 +1253,7 @@ async def test_accepted_baseline_survives_review_reset(tmp_path, reset):
             root + "/review",
             json={
                 "revision": draft["revision"],
-                "accepted_facts": ["incident"],
+                "accepted_facts": ["incident", "relationship-adoption"],
                 "pack_accepted": True,
                 "accepted_removals": draft["proposal"]["repair_removals"],
             },
@@ -1289,7 +1297,7 @@ async def test_saved_provenance_change_invalidates_acceptance(tmp_path, evidence
                 root + "/review",
                 json={
                     "revision": draft["revision"],
-                    "accepted_facts": ["incident", "operator"],
+                    "accepted_facts": ["incident", "relationship-adoption", "operator"],
                     "pack_accepted": True,
                 },
             )

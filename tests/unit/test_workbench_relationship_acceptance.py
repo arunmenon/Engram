@@ -138,3 +138,28 @@ async def test_unresolved_draft_can_be_retained_but_legacy_acceptance_is_not_run
         result = await client.post(root + "/review", json=body)
         assert result.status_code == 200
         assert store.get("alice", record["id"])["proposal"] == record["proposal"]
+
+
+@pytest.mark.asyncio
+async def test_workflow_positive_control_requires_its_separate_operator_adoption(tmp_path):
+    from tests.unit.test_workbench import reviewable_incident_fixture
+
+    fixture = reviewable_incident_fixture()
+    original = json.loads(FIXTURE.read_text())["proposal"]["facts"][0]
+    assert fixture["proposal"]["facts"][0] == original
+    path = tmp_path / "positive-control.sqlite3"
+    store = Store(path)
+    record = store.create("alice", fixture["content"])
+    record.update(proposal=fixture["proposal"], validation={"passed": True})
+    record = store.put("alice", record, record["revision"], "explicit-operator-positive-control")
+    app = create_app(database=path, operators={"test": "alice"})
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app),
+        base_url="http://test",
+        headers={"Authorization": "Bearer test"},
+    ) as client:
+        root = "/admin/tenants/" + record["id"]
+        body = review(record)
+        body["accepted_facts"] = ["incident"]
+        assert (await client.post(root + "/review", json=body)).status_code == 409
+        assert (await client.post(root + "/review", json=review(record))).status_code == 200
