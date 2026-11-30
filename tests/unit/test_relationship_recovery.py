@@ -1252,17 +1252,17 @@ async def test_failure_after_capture_never_loses_the_tracked_patch_on_retry(back
     await apply_plan(graph, plans[0], 100, recovery=recovery)
     await graph.upsert_nodes([NodeWrite(NodeRef("Account", "Account:acme"))])
     assert (await recovery.finish()).complete
-    original = graph.upsert_edges
+    original = graph.settle_relationship_intent
     failures = 1
 
-    async def unavailable_once(edges):
+    async def unavailable_once(key, generation, status, edge=None):
         nonlocal failures
-        if failures:
+        if edge is not None and failures:
             failures -= 1
-            raise UnavailableError("injected old post-capture write failure")
-        return await original(edges)
+            raise UnavailableError("injected native settlement failure")
+        return await original(key, generation, status, edge)
 
-    graph.upsert_edges = unavailable_once
+    graph.settle_relationship_intent = unavailable_once
     if replay:
         data["pack"]["version"] = "1.1.0"
         data["projection"][1]["edges"][0]["set"] = {"note": "new effect"}
@@ -1354,3 +1354,44 @@ async def test_spanner_buffered_patch_failure_rolls_back_both_edge_and_terminal_
     await apply_plan(graph, plans[2], 100, recovery=recovery)
     assert (await recovery.finish()).complete
     assert (await graph.neighbors([ref], ["WORKS_AT"], "out", 10))[0]["properties"]["b"] == "three"
+
+
+@pytest.mark.parametrize("backend", ["memory", "spanner_fake"])
+@pytest.mark.parametrize("explicit_replay", [False, True])
+async def test_original_deferred_effect_preserves_reviewed_field_during_pending_later_patch(
+    backend, explicit_replay
+):
+    _data, planner, log, graph, plans = await recovery_patch_inputs(backend)
+    recovery = RelationshipRecovery(graph, log, planner)
+    await apply_plan(graph, plans[0], 100, recovery=recovery)
+    await graph.upsert_nodes([NodeWrite(NodeRef("Account", "Account:acme"))])
+    source = NodeRef("Contact", "Contact:ann@example.test")
+    target = NodeRef("Account", "Account:acme")
+    await graph.upsert_edges([EdgeWrite("WORKS_AT", source, target, {"a": "reviewed"})])
+    assert (await recovery.finish()).complete
+    original = graph.settle_relationship_intent
+    failed = False
+
+    async def fail_once(key, generation, status, edge=None):
+        nonlocal failed
+        if edge is not None and not failed:
+            failed = True
+            raise UnavailableError("later patch not committed")
+        return await original(key, generation, status, edge)
+
+    graph.settle_relationship_intent = fail_once
+    with pytest.raises(UnavailableError):
+        await apply_plan(graph, plans[2], 100, recovery=recovery)
+    assert any(
+        row["status"] not in {"recovered", "existing_relationship_kept"}
+        for row in await graph.relationship_intents(None, 100)
+    )
+    await apply_plan(
+        graph,
+        plans[0],
+        100,
+        recovery=RelationshipRecovery(graph, log, planner, reinterpreting=explicit_replay),
+    )
+    assert (await RelationshipRecovery(graph, log, planner).finish()).complete
+    properties = (await graph.neighbors([source], ["WORKS_AT"], "out", 10))[0]["properties"]
+    assert properties["a"] == "reviewed" and properties["b"] == "three"
