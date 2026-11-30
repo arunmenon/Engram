@@ -153,7 +153,8 @@ export default function Workbench() {
     if (prior.draft?.id === next.id && next.revision < prior.draft.revision) return;
     if (!force && prior.draft?.id === next.id && prior.content) {
       if (!submitted && changedFields(prior.draft.content, next.content).length &&
-          changedFields(prior.draft.content, prior.content).length) {
+          changedFields(prior.draft.content, prior.content).length &&
+          changedFields(prior.content, next.content).length) {
         setConflict(next);
         return;
       }
@@ -644,8 +645,18 @@ export default function Workbench() {
                 onClick={() =>
                   void perform(async () => {
                     if (draft) {
-                      const saved = await request(`/tenants/${draft.id}`);
-                      setConflict(saved);
+                      const serial = selection.current;
+                      const saved = await request(`/tenants/${draft.id}`) as Draft;
+                      const current = latest.current;
+                      if (serial !== selection.current || current.draft?.id !== saved.id ||
+                          saved.revision < current.draft.revision || !current.content) return;
+                      if (!changedFields(current.content, saved.content).length) {
+                        receive(saved, undefined, true);
+                        setConflict(null);
+                        setNotice(explainTarget.current.prompt.trim()
+                          ? "Your input matches the saved version. Your revision request is kept."
+                          : "Your input matches the saved version. No input conflict needs resolving.");
+                      } else setConflict(saved);
                     }
                   })
                 }
@@ -657,7 +668,7 @@ export default function Workbench() {
           {conflict && content && draft && (
             <section className="wb-warning" role="alert">
               <h2>A saved revision needs your review</h2>
-              <p>Your typed changes are still here. Saved revision {conflict.revision} differs in: {changedFields(content, conflict.content).join(", ") || "job or review status"}.</p>
+              <p>Your typed changes are still here. Saved revision {conflict.revision} differs in: {changedFields(content, conflict.content).join(", ")}.</p>
               <details><summary>Compare my changes and the saved version</summary>
                 <pre>{pretty({myChanges: content, saved: conflict.content})}</pre>
               </details>
@@ -684,9 +695,9 @@ export default function Workbench() {
                 setOperatorAnswers(recovery.operatorAnswers || {});
                 setReviewTicks(reviewTicksFor(draft!, recovery.reviewTicks || null));
                 setPreparedRequest(recovery.authorPrompt.trim() ? {...(recovery.preparedRequest || {itemKey:"recovered", subject:"Recovered request — original issue unavailable", answer:"", proposal:""}), reviewedRevision:null} : null);
-                setStep(recovery.authorPrompt.trim() ? 2 : recovery.step); setRecovery(null); focusRequest();
+                setStep(recovery.authorPrompt.trim() ? 2 : recovery.step); setRecovery(null); setError(""); focusRequest();
               }}>Restore my input</button>
-              <button className="wb-secondary" onClick={() => setRecovery(null)}>Keep the saved version</button>
+              <button className="wb-secondary" onClick={() => { setRecovery(null); setError(""); }}>Keep the saved version</button>
             </section>
           )}
           {connectionNotice && <p role="status" className="wb-warning">{connectionNotice}</p>}
