@@ -154,8 +154,9 @@ def merge_relationship_intent(
                 continue
             modes.pop(name, None)
             if incoming.get("apply_existing"):
-                replace_existing = incoming.get("normal_patch") or (
-                    name in old_winners and old_winners[name] < entry["order_key"]
+                replace_existing = old_winners.get(name) != entry["order_key"] and (
+                    incoming.get("normal_patch")
+                    or (name in old_winners and old_winners[name] < entry["order_key"])
                 )
                 modes[name] = {
                     "order_key": entry["order_key"],

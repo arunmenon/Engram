@@ -69,3 +69,12 @@ The user authorized one additional joint Fable call, capped at $5. It reviewed S
 The local correction routes every tracked relationship effect through the existing native settlement transaction, committing its property patch and terminal status together. Per-property winner metadata now distinguishes normal replacement from fill-missing recovery, including middle-order contributions. Re-delivering an original deferred effect does not acquire permission to overwrite a reviewed relationship. No queue, database table, migration, live repair, or automatic cutover is added.
 
 New tests cover memory and the actual Spanner adapter over a transaction fake, first-delivered middle-order fields, replay and normal-event failed-write retry, failure before commit, lost commit response, and rollback after a buffered Spanner edge mutation. All 75 focused tests pass locally. These corrections have not been independently rechecked; S2 remains changes_requested. Real backend and CI evidence remain separate outstanding gates.
+
+
+## Authorized call12 and narrow R3 correction — 2026-11-30
+
+The user authorized one further $5 joint check. Fable cost $3.4404386 and confirmed R1/R2 fixed. S2 at5017998 remained REVISE for R3: explicit same-mapping replay of an original deferred event could overwrite a reviewed field during a later pending patch. S3 at958182c passed its own integration, inheriting R3 on unordered links. Unchanged report: next-five-joint-fable-recheck-r2.md.
+
+The correction is exactly the reviewed predicate: never grant replace when that field's recorded winning order already equals the incoming contribution. Fable independently exercised this proposed predicate via an out-of-repo monkeypatch and observed its witness and157 focused tests pass; this is recorded proof of the proposed correction, not a new blanket PASS on final committed sources. A new public planner/writer/native-store regression fails before the correction on both memory and the Spanner fake and verifies ordinary versus explicit replay afterward. Existing failed-write tests now inject on actual native settlement instead of the retired outside upsert path.
+
+No further review is authorized. S2 final independent acceptance remains open; S3 cannot merge ahead of its dependency correction. No merge, deployment, live backend or migration is performed.
