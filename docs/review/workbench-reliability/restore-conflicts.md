@@ -23,3 +23,10 @@ Six stored-outcome/browser checks pass: failed send/reload/sign-in/navigation/re
 Fable reproduced a new concurrent-edit data-loss route on the first candidate: an existing revision4 conflict remained after a revision5 remote save converged to the operator's local text. Keep then used that superseded snapshot, replacing the operator's text with the old remote value. Original review is preserved in restore-conflicts-fable-round1.md; required R1 is not waived.
 
 Correction: receive clears any conflict superseded by an accepted incoming revision. Keep reads current refs and refuses an older snapshot rather than rolling the draft back. The added browser regression first creates a real conflict, then saves the local text remotely, waits for polls, and checks the panel disappears and both textarea/server retain the agreed text. Existing genuine Keep/Use saved, simple convergence, exact restore/re-attestation and cancel/late controls are retained in the same fresh run. No backend code, business fixture or oracle changed. Second review is the final allowed call.
+
+
+## Final independent acceptance
+
+Fable call2 PASS on56a6415b, R1 closed, no required findings. Fresh reviewer-owned CRM copy, headedChrome two-tab sequence reproduces original R1 safely: conflict disappears after newer convergence, textarea and saved server keep operator text. Nine directed checks also cover newer divergent saves, genuine Keep/save, Use saved, simple convergence and430px keyboard Enter. Original report preserved in restore-conflicts-fable-round2.md. Earlier restore/Compare/cancel passes retained from call1; implementer reran all seven controls on finalruntime.19frontend/build pass, backend unchanged71 controls retained.
+
+Costs: call1$3.2613776, call2$1.389484; total$4.6508616, two-call cap exhausted with acceptance. Remaining lows: broad generic-error clear, reload banner priority, alert focus; no full tab/screenreader/contrast/human/liveagent/realbackend proof. Draft PR152 ready for batchverification, not merged/deployed.
