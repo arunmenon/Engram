@@ -36,7 +36,7 @@ from context_graph.workbench.explain import (
     context_for,
     verify_answer,
 )
-from context_graph.workbench.job_errors import job_failure_reason
+from context_graph.workbench.job_errors import AuthoringValidationError, job_failure_reason
 from context_graph.workbench.journey_authoring import (
     JourneyBrief,
     JourneyGeneration,
@@ -715,6 +715,17 @@ def create_app(
                             checks = {"passed": False, "problems": [str(exc)[:4000]]}
                         checks["engine_revision"] = revision_identity
                         checks["input_digest"] = digest(record["content"])
+                    if prior_pack and checks is not None and not checks["passed"]:
+                        record["failed_author_candidate"] = {
+                            "proposal": proposal.model_dump(),
+                            "validation": checks,
+                            "revision": revision + 1,
+                            "input_digest": digest(record["content"]),
+                        }
+                        raise AuthoringValidationError(
+                            "The proposed replacement did not pass engine checks. "
+                            "Your previous pack is kept; inspect the rejected attempt."
+                        )
                     baseline = record.get("accepted_pack") or (
                         prior_pack
                         if (record.get("review") or {}).get("pack_accepted")
@@ -723,6 +734,7 @@ def create_app(
                     changes = pack_changes(baseline, proposal.pack)
                     # Publish the replacement only after all awaited work finishes.
                     # Failure/cancellation must leave the previous proposal intact.
+                    record.pop("failed_author_candidate", None)
                     record.update(
                         proposal=proposal.model_dump(),
                         proposal_change_base=baseline,
