@@ -17,6 +17,23 @@ from context_graph.workbench.models import Content, Proposal
 FIXTURE = Path(__file__).parents[1] / "fixtures/workbench/incident.json"
 
 
+def reviewable_incident_fixture():
+    """Positive controls explicitly adopt the already-modelled relationship.
+
+    The original fixture intentionally lacks AFFECTS support and is unchanged.
+    That unsupported import is exercised separately by the acceptance regressions.
+    These unrelated workflow tests need an honestly reviewable starting proposal;
+    this synthetic operator statement changes no pack or expected business outcome.
+    """
+    fixture = json.loads(FIXTURE.read_text())
+    statement = "For this controlled workflow, an Incident affects its referenced Service."
+    fixture["content"]["instruction"] = statement
+    fact = fixture["proposal"]["facts"][0]
+    fact["pack_paths"] = ["/types/nodes/Incident", "/types/edges/AFFECTS"]
+    fact["instruction_quote"] = statement
+    return fixture
+
+
 @pytest.mark.parametrize("malformed", [None, [], "invalid", 42])
 def test_removal_inventory_tolerates_invalid_model_sections(malformed):
     from context_graph.workbench.changes import pack_items
@@ -125,7 +142,7 @@ async def test_author_attempt_is_visible_to_other_pollers_and_cancel_stays_termi
 
 @pytest.mark.asyncio
 async def test_pending_answers_and_removed_data_require_explicit_review(tmp_path):
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
     calls = 0
 
     async def author(content):
@@ -218,7 +235,7 @@ async def wait_job(client, draft_id):
 
 @pytest.mark.asyncio
 async def test_intake_to_review_real_engine_and_invalidation(tmp_path):
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
     calls = []
 
     async def author(content):
@@ -479,7 +496,7 @@ async def test_rejected_proposals_are_carried_into_revision_and_removed_sources_
 
 @pytest.mark.asyncio
 async def test_engine_change_requires_revalidation_and_body_is_bounded(tmp_path, monkeypatch):
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
 
     async def author(content):
         return Proposal.model_validate(fixture["proposal"])
@@ -526,7 +543,7 @@ async def test_engine_change_requires_revalidation_and_body_is_bounded(tmp_path,
 
 @pytest.mark.asyncio
 async def test_oracle_changes_retest_without_reauthoring_or_losing_model_review(tmp_path):
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
     calls = []
 
     async def author(content):
@@ -602,7 +619,7 @@ async def test_oracle_changes_retest_without_reauthoring_or_losing_model_review(
 async def test_failure_feedback_survives_saved_revision_request(tmp_path, monkeypatch):
     from context_graph.workbench.authoring import ModelAuthor
 
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
     contexts = []
 
     async def authored(self, content, *, previous=None, on_attempt=None):
@@ -703,7 +720,7 @@ async def test_author_revision_preserves_prior_state_until_replacement(
 ):
     from context_graph.workbench.store import Store
 
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
     entered, release = asyncio.Event(), asyncio.Event()
     calls = 0
 
@@ -828,7 +845,7 @@ def test_pack_diff_reports_behavior_changes(section):
 
 @pytest.mark.asyncio
 async def test_changed_pack_requires_acknowledgement_and_retry_cannot_hide_diff(tmp_path):
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
     calls = 0
 
     async def author(_content):
@@ -923,7 +940,7 @@ def test_author_prompt_excludes_structured_oracle_without_mutating_inputs():
 
 @pytest.mark.asyncio
 async def test_policy_confirmation_accepts_unchanged_pack_without_second_author_call(tmp_path):
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
     content = copy.deepcopy(fixture["content"])
     content["decisions"] = {}
     calls = 0
@@ -1179,7 +1196,7 @@ def test_trust_settings_cannot_ground_a_domain_relationship():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("reset", ["decisions", "sources"])
 async def test_accepted_baseline_survives_review_reset(tmp_path, reset):
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
     calls = 0
 
     async def author(content):
@@ -1239,8 +1256,8 @@ async def test_accepted_baseline_survives_review_reset(tmp_path, reset):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("evidence_kind", ["trust", "instruction"])
 async def test_saved_provenance_change_invalidates_acceptance(tmp_path, evidence_kind):
-    fixture = json.loads(FIXTURE.read_text())
-    fixture["content"]["instruction"] = "Add Sourced to Incident."
+    fixture = reviewable_incident_fixture()
+    fixture["content"]["instruction"] += " Add Sourced to Incident."
     fact = {
         "id": "operator",
         "concept": "Trust",

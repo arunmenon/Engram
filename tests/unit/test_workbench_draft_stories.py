@@ -78,6 +78,13 @@ async def test_non_pdlc_story_runs_questions_and_checks_its_own_domain():
 @pytest.mark.asyncio
 async def test_draft_to_assistant_story_review_and_run_preserves_parent(tmp_path, monkeypatch):
     fixture = json.loads(FIXTURE.read_text())
+    # This positive story-control explicitly adopts the existing relationship;
+    # the original unsupported fixture remains a negative acceptance control.
+    statement = "For this controlled story, an Incident affects its referenced Service."
+    fixture["content"]["instruction"] = statement
+    fixture["proposal"]["facts"][0].update(
+        pack_paths=["/types/edges/AFFECTS"], instruction_quote=statement
+    )
     content = Content.model_validate(fixture["content"])
     calls = []
 
