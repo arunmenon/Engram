@@ -86,6 +86,12 @@ export interface Draft {
     id: string; path: string[]; category: string; kind: string; summary: string;
     before: unknown; after: unknown;
   }[];
+  failed_author_candidate?: {
+    proposal: NonNullable<Draft["proposal"]>;
+    validation: { passed: boolean; problems: string[]; engine_revision?: string };
+    revision: number;
+    input_digest: string;
+  };
   proposal_stale?: boolean;
   explain_stale_allowed?: boolean;
   pending_decisions?: boolean;

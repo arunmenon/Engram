@@ -349,6 +349,19 @@ export function ModelReview({
     busy || dirty || unapplied || draft.proposal_stale || draft.job?.status === "running";
   return (
     <>
+      {draft.failed_author_candidate && <section className="wb-warning" aria-label="Rejected replacement attempt">
+        <h2>A replacement did not pass checks</h2>
+        <p>Your previous pack is kept below. The rejected attempt has not been accepted or applied.</p>
+        {draft.proposal_stale && <p>Your inputs changed, so the retained pack still needs updating and review before testing.</p>}
+        <details>
+          <summary>Inspect the rejected attempt · saved at revision {draft.failed_author_candidate.revision}</summary>
+          <p>{draft.failed_author_candidate.proposal.summary}</p>
+          <ul>{draft.failed_author_candidate.validation.problems.map((problem, index) => <li key={index}>{problem}</li>)}</ul>
+          <details><summary>For engineers · rejected pack</summary>
+            <pre>{JSON.stringify(draft.failed_author_candidate.proposal.pack, null, 2)}</pre>
+          </details>
+        </details>
+      </section>}
       <section className="wb-card">
         <h2>
           {proposal ? "What the agent understood" : "The pack will appear here"}
