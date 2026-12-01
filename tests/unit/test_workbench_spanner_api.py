@@ -1,7 +1,6 @@
 """Control-plane behavior with a simulated durable runner, not live Spanner."""
 
 import asyncio
-import json
 from types import SimpleNamespace
 
 import httpx
@@ -9,7 +8,7 @@ import pytest
 
 from context_graph.workbench.api import create_app
 from context_graph.workbench.models import Proposal
-from tests.unit.test_workbench import FIXTURE, wait_job
+from tests.unit.test_workbench import reviewable_incident_fixture, wait_job
 
 
 @pytest.mark.asyncio
@@ -40,7 +39,7 @@ async def test_capacity_auth_and_cancel_remains_running_until_cleanup(
 
     monkeypatch.setattr("context_graph.workbench.api.run_journey", run)
     monkeypatch.setattr("context_graph.workbench.api.run_sandbox", run)
-    fixture = json.loads(FIXTURE.read_text())
+    fixture = reviewable_incident_fixture()
 
     async def author(_content):
         return Proposal.model_validate(fixture["proposal"])
@@ -65,16 +64,16 @@ async def test_capacity_auth_and_cancel_remains_running_until_cleanup(
                 await client.post(root + "/author", json={"revision": draft["revision"]})
             ).status_code == 202
             draft = await wait_job(client, draft["id"])
-            draft = (
-                await client.post(
-                    root + "/review",
-                    json={
-                        "revision": draft["revision"],
-                        "accepted_facts": ["incident"],
-                        "pack_accepted": True,
-                    },
-                )
-            ).json()
+            review_response = await client.post(
+                root + "/review",
+                json={
+                    "revision": draft["revision"],
+                    "accepted_facts": ["incident", "relationship-adoption"],
+                    "pack_accepted": True,
+                },
+            )
+            assert review_response.is_success, review_response.text
+            draft = review_response.json()
             draft = (
                 await client.post(root + "/validate", json={"revision": draft["revision"]})
             ).json()
