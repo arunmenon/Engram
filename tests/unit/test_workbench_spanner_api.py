@@ -45,12 +45,24 @@ async def test_capacity_auth_and_cancel_remains_running_until_cleanup(tmp_path, 
         root = f"/admin/tenants/{draft['id']}"
         response = await client.post(root + "/journey-run", json={"revision": draft["revision"]})
         assert response.status_code == 202
+        launch_revision = response.json()["revision"]
         await asyncio.wait_for(started.wait(), 2)
         draft = (await client.get(root)).json()
-        response = await client.post(root + "/cancel", json={"revision": draft["revision"]})
+        assert draft["revision"] > launch_revision
+        for unrelated_revision in (launch_revision - 1, draft["revision"] + 1):
+            assert (
+                await client.post(root + "/cancel", json={"revision": unrelated_revision})
+            ).status_code == 409
+        response = await client.post(root + "/cancel", json={"revision": launch_revision})
+        if response.status_code != 200:
+            release.set()
+            raise AssertionError(f"Same-run cancellation returned {response.status_code}")
         assert response.json()["job"]["status"] == "running"
         assert response.json()["job"]["cancelling"]
         await asyncio.wait_for(cleaning.wait(), 2)
+        assert (
+            await client.post(root + "/cancel", json={"revision": launch_revision})
+        ).status_code == 200
         draft = (await client.get(root)).json()
         assert draft["storage_run"]["phase"] == "cleaning"
         assert (
