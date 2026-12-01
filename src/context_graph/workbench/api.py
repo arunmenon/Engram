@@ -877,6 +877,8 @@ def create_app(
         if kind in {"sandbox", "journey"}:
             record.pop("storage_run", None)
         record["job"] = {"kind": kind, "status": "running"}
+        if execution is not None and kind in {"sandbox", "journey"}:
+            record["job"]["started_revision"] = record["revision"] + 1
         saved = store.put(owner, record, record["revision"], f"{kind}_started")
         active[record["id"]] = asyncio.create_task(finish_job(owner, saved, kind))
         return view(saved.copy())
@@ -899,16 +901,27 @@ def create_app(
     async def cancel(
         draft_id: str, body: Revision, owner: str = Depends(authenticate)
     ) -> dict[str, Any]:
-        record = get(owner, draft_id, body.revision, allow_running=True)
-        if draft_id in active:
-            active[draft_id].cancel()
-            if execution is not None and (record.get("job") or {}).get("kind") in {
-                "sandbox",
-                "journey",
-            }:
-                # Remain running until the actual task confirms cleanup. No new
-                # revision here: the worker owns progress and terminal evidence.
-                return view(record)
+        record = get(owner, draft_id)
+        task = active.get(draft_id)
+        job = record.get("job") or {}
+        if execution is not None and job.get("kind") in {"sandbox", "journey"}:
+            started = job.get("started_revision", record["revision"])
+            if (
+                task is None
+                or task.done()
+                or job.get("status") != "running"
+                or not started <= body.revision <= record["revision"]
+            ):
+                raise HTTPException(409, "Draft changed. Reload before continuing.")
+            # Progress advances the draft revision without replacing this run.
+            # A repeated request must not interrupt cleanup already in progress.
+            if not task.cancelling():
+                task.cancel()
+            return view(record)
+        if record["revision"] != body.revision:
+            raise HTTPException(409, "Draft changed. Reload before continuing.")
+        if task is not None:
+            task.cancel()
         record["job"] = {"status": "cancelled"}
         return put(owner, record, body.revision, "job_cancelled")
 
