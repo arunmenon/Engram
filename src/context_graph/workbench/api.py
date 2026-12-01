@@ -23,7 +23,12 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
-from context_graph.workbench.authoring import ModelAuthor, evidence, verify_proposal
+from context_graph.workbench.authoring import (
+    ModelAuthor,
+    evidence,
+    verify_proposal,
+    verify_relationship_grounding,
+)
 from context_graph.workbench.catalog import entries, has_lifecycle
 from context_graph.workbench.changes import pack_changes, pack_items, removed_items
 from context_graph.workbench.decision_preview import preview_options
@@ -66,7 +71,40 @@ if TYPE_CHECKING:
 Author = Callable[[Content], Awaitable[Proposal]]
 
 
-def readiness(record: dict[str, Any]) -> dict[str, Any]:
+def proposal_evidence_status(
+    record: dict[str, Any], accepted_facts: set[str] | None = None
+) -> dict[str, Any]:
+    """Reuse generation's traceability contract for saved/imported acceptance.
+
+    Literal source matching is not an entailment or domain-correctness judgment.
+    """
+    raw = record.get("proposal")
+    if not raw or not raw.get("pack"):
+        return {"ready": False, "problems": []}
+    try:
+        proposal = Proposal.model_validate(raw)
+        verify_proposal(proposal, Content.model_validate(record["content"]))
+        if accepted_facts is not None:
+            proposal = proposal.model_copy(
+                update={"facts": [fact for fact in proposal.facts if fact.id in accepted_facts]}
+            )
+        verify_relationship_grounding(proposal)
+    except (ValueError, TypeError) as exc:
+        problem = str(exc)[:4000]
+        if problem.startswith("Relationship ") and " has no linked source" in problem:
+            relationship = problem.split(" has no linked source", 1)[0]
+            problem = (
+                relationship
+                + " needs a linked, current source statement or explicit team decision "
+                "before acceptance."
+            )
+        return {"ready": False, "problems": [problem]}
+    return {"ready": True, "problems": []}
+
+
+def readiness(
+    record: dict[str, Any], *, evidence_status: dict[str, Any] | None = None
+) -> dict[str, Any]:
     if record.get("journey"):
         running = (record.get("job") or {}).get("status") == "running"
         reviewed = record["journey"].get("expectations_reviewed", False)
@@ -124,6 +162,15 @@ def readiness(record: dict[str, Any]) -> dict[str, Any]:
         change["id"] for change in record.get("proposal_changes", [])
     }:
         run.append("Acknowledge the changes from the previous pack")
+    if proposal and proposal.get("pack"):
+        support = (
+            evidence_status if evidence_status is not None else proposal_evidence_status(record)
+        )
+        if not support["ready"]:
+            run.append(
+                "Resolve relationship support and current source quotations "
+                "before accepting the pack"
+            )
     if not review.get("pack_accepted"):
         run.append("Accept the proposed pack")
     if not (record.get("validation") or {}).get("passed"):
@@ -255,7 +302,9 @@ def create_app(
         task = active.get(record["id"])
         if task and task.cancelling() and record.get("job"):
             record["job"]["cancelling"] = True
-        record["readiness"] = readiness(record)
+        support = proposal_evidence_status(record)
+        record["proposal_evidence"] = support
+        record["readiness"] = readiness(record, evidence_status=support)
         if record.get("journey"):
             record["journey_coverage"] = source_coverage(record["journey"])
         recorded = (record.get("validation") or {}).get("engine_revision")
@@ -276,6 +325,7 @@ def create_app(
 
     def put(owner: str, record: dict[str, Any], revision: int, action: str) -> dict[str, Any]:
         record.pop("readiness", None)
+        record.pop("proposal_evidence", None)
         record.pop("runtime", None)
         return view(store.put(owner, jsonable_encoder(record), revision, action))
 
@@ -950,6 +1000,13 @@ def create_app(
         if set(body.accepted_facts) & set(body.rejected_facts):
             raise HTTPException(422, "A proposal cannot be both accepted and rejected")
         if body.pack_accepted and record["proposal"].get("pack"):
+            support = proposal_evidence_status(record, set(body.accepted_facts))
+            if not support["ready"]:
+                raise HTTPException(
+                    409,
+                    "Resolve supporting statements before accepting the pack: "
+                    + "; ".join(support["problems"]),
+                )
             record["accepted_pack"] = copy.deepcopy(record["proposal"]["pack"])
         record.update(review=body.model_dump(exclude={"revision"}), sandbox=None, approval=None)
         return put(owner, record, body.revision, "proposal_reviewed")

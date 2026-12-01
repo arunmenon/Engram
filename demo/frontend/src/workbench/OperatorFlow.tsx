@@ -21,6 +21,14 @@ export function nextTask(
       reason:
         "The agent needs a clear purpose and permission before using tenant material.",
     };
+  if (d.proposal?.pack && !d.proposal_stale && d.proposal_evidence?.ready === false)
+    return {
+      step: 2,
+      title: "Resolve the supporting statements",
+      reason: c.data_policy === "local_only"
+        ? "Review the missing or outdated relationship support below. Revising the pack requires permission in Tenant setup."
+        : "Review the missing or outdated supporting statements below, then request a revision linked to current sources or an explicit team decision.",
+    };
   if (d.proposal && !d.proposal_stale && !d.review?.pack_accepted && d.proposal.limitations.length)
     return c.data_policy === "local_only"
       ? {step: 2, title: "Review the saved concerns", reason: "You can inspect the saved proposal locally. Asking the agent or sending a revision requires permission in Tenant setup."}
@@ -548,8 +556,8 @@ export function ModelReview({
               {!draft.validation
                 ? "No current pack check result — check again before accepting"
                 : draft.validation.passed
-                  ? "Engram’s pack checks passed"
-                  : "Engram’s pack checks need attention"}
+                  ? "Pack structure and sample checks passed"
+                  : "Pack structure or sample checks need attention"}
             </strong>
             {draft.validation?.problems?.length ? (
               <ul>
@@ -569,23 +577,31 @@ export function ModelReview({
         )}
         {pack && (
           <div className="wb-model-accept">
+            {!draft.proposal_evidence?.ready && <div id="workbench-proposal-evidence" className="wb-warning" role="status">
+              <p>Resolve the supporting statements before accepting this pack. Request a revision that links each relationship to current source material or an explicit team decision.</p>
+              {!!draft.proposal_evidence?.problems.length && <details>
+                <summary>Supporting statement details</summary>
+                {draft.proposal_evidence.problems.map((problem, index) => <p key={index}>{problem}</p>)}
+              </details>}
+            </div>}
             <p>
               Accepting confirms you reviewed the pack, recorded decisions,
               supporting evidence and limitations. It does not approve
               deployment.
             </p>
             <button
+              aria-describedby={!draft.proposal_evidence?.ready ? "workbench-proposal-evidence" : undefined}
               disabled={
                 disabled ||
                 !policiesReady || !!pending.length || changes.some(change => !acceptedChanges.includes(change.id)) || removals.some(item => !acceptedRemovals.includes(item)) ||
-                !draft.validation?.passed ||
+                !draft.validation?.passed || !draft.proposal_evidence?.ready ||
                 !!draft.review?.rejected_facts?.length ||
                 (!!draft.review?.pack_accepted &&
                   draft.review.accepted_facts.length === proposal?.facts.length)
               }
               onClick={() => onAccept(acceptedRemovals, acceptedChanges, confirmedPolicies)}
             >
-              {draft.review?.pack_accepted
+              {draft.review?.pack_accepted && draft.proposal_evidence?.ready
                 ? "Pack accepted for testing"
                 : "I reviewed this pack — accept for testing"}
             </button>

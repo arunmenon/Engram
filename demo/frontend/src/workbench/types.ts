@@ -47,6 +47,7 @@ export interface Fact {
   trusted_producers?: string[] | null;
 }
 export interface Draft {
+  proposal_evidence?: { ready: boolean; problems: string[] };
   storage_run?: { backend: string; phase: string; resource?: string; cleanup?: string };
   journey_pack_snapshot?: {primary_pack: string; packs: unknown[]};
   journey_pack_origin?: {draft_id: string; revision: number};
