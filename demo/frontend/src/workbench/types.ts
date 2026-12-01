@@ -51,6 +51,7 @@ export interface Draft {
   storage_run?: { backend: string; phase: string; resource?: string; cleanup?: string };
   journey_pack_snapshot?: {primary_pack: string; packs: unknown[]};
   journey_pack_origin?: {draft_id: string; revision: number};
+  journey_request?: { kind: "outline" | "generate"; brief?: { goal: string; specification: string; provider_allowed: boolean }; decisions?: string };
   journey_brief?: any;
   journey_outline?: any;
   journey_decisions?: string;
