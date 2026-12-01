@@ -165,8 +165,11 @@ export default function Workbench() {
       setContent(next.content);
     }
     setDraft(next);
-    setExported(null);
+    if (prior.draft?.id !== next.id || prior.draft.revision !== next.revision) setExported(null);
   }
+  useEffect(() => {
+    if (dirty) setExported(null);
+  }, [dirty]);
   async function open(id: string) {
     const serial = ++selection.current;
     setDraft(null);
@@ -2233,15 +2236,22 @@ export default function Workbench() {
                         disabled={!pack || dirty || busy}
                         onClick={() =>
                           void perform(async () => {
-                            setExported(
-                              await request(`/tenants/${draft.id}/export`),
-                            );
+                            const serial = selection.current;
+                            const result = await request(`/tenants/${draft.id}/export`);
+                            const current = latest.current;
+                            if (serial !== selection.current || current.draft?.id !== draft.id) return;
+                            if (result.record.id !== draft.id || result.record.revision !== draft.revision ||
+                                current.draft.revision !== draft.revision ||
+                                pretty(current.content) !== pretty(current.draft.content)) {
+                              throw new Error("The draft changed while the preview was loading. Review the saved draft and open the preview again.");
+                            }
+                            setExported(result);
                           })
                         }
                       >
                         For engineers · preview pack and question files
                       </button>
-                      {exported && (
+                      {exported && !dirty && exported.record.id === draft.id && exported.record.revision === draft.revision && (
                         <>
                           <h3>Pack YAML · generated, read-only</h3>
                           <pre>{exported.pack_yaml}</pre>
