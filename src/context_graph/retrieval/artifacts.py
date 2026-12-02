@@ -563,8 +563,6 @@ class ArtifactRetriever:
         if len(numbers) > self._max_terms:
             result.truncated = True
             numbers = numbers[: self._max_terms]
-        if key_terms:
-            await self._key_seeds(key_terms, found, given_refs, result)
         await self._pattern_seeds(text, found, given_refs, result)
         folded_terms = {term.casefold() for term in key_terms}
         for number in numbers:
@@ -589,6 +587,22 @@ class ArtifactRetriever:
                     )
                     if number_ref not in found or found[number_ref].score < score:
                         found[number_ref] = _Found(number_ref, props, score, 0, origin="number")
+        # Resolve business identifiers before repository/path terms. When the
+        # latter names an anchor's key scope, it qualifies that anchor and must
+        # not independently seed every record in the repository.
+        identifiers = [term for term in key_terms if "/" not in term]
+        paths = [term for term in key_terms if "/" in term]
+        if identifiers:
+            await self._key_seeds(identifiers, found, given_refs, result)
+        anchor_scopes = {
+            str(anchor.props[field]).casefold()
+            for anchor in [*given, *found.values()]
+            for field in self._registry.node_types[anchor.ref.label].key[:-1]
+            if anchor.props.get(field) is not None
+        }
+        remaining = [term for term in paths if term.casefold() not in anchor_scopes]
+        if remaining:
+            await self._key_seeds(remaining, found, given_refs, result)
         # A composite identity is scoped by its leading key fields. A supplied
         # scope must match a complete field value; substring overlap is insufficient.
         pattern_labels = {label for label, _ in self._key_patterns}
