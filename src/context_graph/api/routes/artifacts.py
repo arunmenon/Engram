@@ -17,7 +17,11 @@ from fastapi import APIRouter, Request
 from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from context_graph.retrieval.artifacts import ArtifactQuery, UnresolvedSeedsError
+from context_graph.retrieval.artifacts import (
+    AmbiguousSeedError,
+    ArtifactQuery,
+    UnresolvedSeedsError,
+)
 
 if TYPE_CHECKING:
     from context_graph.retrieval.artifacts import ArtifactRetriever
@@ -109,6 +113,17 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
                 )
             ),
             timeout=limits.default_timeout_ms / 1000.0,
+        )
+    except AmbiguousSeedError as exc:
+        return ORJSONResponse(
+            status_code=422,
+            content={
+                "detail": str(exc),
+                "reason": "ambiguous",
+                "unresolved_seed_ids": [],
+                "candidate_ids": exc.candidates,
+                "candidates_truncated": exc.candidates_truncated,
+            },
         )
     except UnresolvedSeedsError as exc:
         return ORJSONResponse(

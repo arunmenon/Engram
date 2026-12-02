@@ -106,3 +106,92 @@ async def test_prefix_and_unresolved_ids_keep_independent_discovery(seed, litera
         ArtifactQuery(query="trace " + literal, seed_node_ids=(seed,), intent="trace")
     )
     assert "Change:acme/payments|70" in response.nodes
+
+
+async def test_exact_identifier_survives_crowded_substrings():
+    service = await retriever()
+    service._seed_limit = 2
+    for suffix in range(4):
+        key = f"A-APP-42-{suffix}"
+        ident = f"WorkItem:jira|{key}"
+        await service._graph.upsert_nodes(
+            [
+                NodeWrite(
+                    NodeRef("WorkItem", ident),
+                    {"node_id": ident, "external_key": key, "tracker": "jira"},
+                )
+            ]
+        )
+    response = await service.retrieve(ArtifactQuery("APP-42"))
+    assert response.meta.seed_nodes == ["WorkItem:jira|APP-42"]
+
+
+async def test_repository_qualified_pr_number_excludes_other_scope():
+    service = await retriever()
+    ident = "Change:other/payments|7"
+    await service._graph.upsert_nodes(
+        [
+            NodeWrite(
+                NodeRef("Change", ident), {"node_id": ident, "repo": "other/payments", "number": 7}
+            )
+        ]
+    )
+    response = await service.retrieve(ArtifactQuery("PR 7 in acme/payments"))
+    assert ident not in response.meta.seed_nodes
+    assert "Change:acme/payments|7" in response.meta.seed_nodes
+
+
+async def test_purchase_request_scope_and_ambiguity():
+    from context_graph.domain.ontology import OntologyRegistry, Pack
+    from context_graph.retrieval.artifacts import AmbiguousSeedError
+
+    base = load_registry([], builtin_packs=[])
+    procurement = Pack.model_validate(
+        {
+            "pack": {"name": "procure", "version": "1.0.0", "requires": ["core>=1.1"]},
+            "types": {
+                "nodes": {
+                    "RequestRecord": {
+                        "key": ["unit", "id"],
+                        "properties": {"unit": "string", "id": "string"},
+                    }
+                }
+            },
+            "retrieval": {
+                "seed_types": ["RequestRecord"],
+                "key_patterns": {"RequestRecord": r"R-\d+"},
+            },
+        }
+    )
+    graph = MemoryGraphStore()
+    for unit in ("east", "north", "west"):
+        ident = f"RequestRecord:{unit}|R-42"
+        await graph.upsert_nodes(
+            [
+                NodeWrite(
+                    NodeRef("RequestRecord", ident), {"node_id": ident, "unit": unit, "id": "R-42"}
+                )
+            ]
+        )
+    engine = ArtifactRetriever(
+        graph,
+        OntologyRegistry([*base.packs, procurement]),
+        default_max_depth=2,
+        seed_limit=1,
+        neighbor_limit=10,
+        provenance_source="memory",
+    )
+    response = await engine.retrieve(ArtifactQuery("R-42 in west"))
+    assert response.meta.seed_nodes == ["RequestRecord:west|R-42"]
+    with pytest.raises(AmbiguousSeedError) as err:
+        await engine.retrieve(ArtifactQuery("R-42"))
+    assert err.value.candidates_truncated
+    assert len(err.value.candidates) == 2
+    resolved = await engine.retrieve(
+        ArtifactQuery("R-42", seed_node_ids=("RequestRecord:west|R-42",))
+    )
+    assert resolved.meta.seed_nodes == ["RequestRecord:west|R-42"]
+
+    engine._seed_limit = 10
+    two = await engine.retrieve(ArtifactQuery("R-42 in west and east"))
+    assert set(two.meta.seed_nodes) == {"RequestRecord:west|R-42", "RequestRecord:east|R-42"}
