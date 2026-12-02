@@ -137,6 +137,7 @@ async def test_repository_qualified_pr_number_excludes_other_scope():
         ]
     )
     response = await service.retrieve(ArtifactQuery("PR 7 in acme/payments"))
+    assert response.meta.seed_nodes == ["Change:acme/payments|7"]
     assert ident not in response.meta.seed_nodes
     assert "Change:acme/payments|7" in response.meta.seed_nodes
 
