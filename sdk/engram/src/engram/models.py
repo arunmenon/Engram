@@ -123,6 +123,7 @@ class QueryCapacity(BaseModel):
     max_nodes: int
     used_nodes: int
     max_depth: int
+    requested_max_depth: int | None = None
 
 
 class QueryMeta(BaseModel):
