@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from context_graph.domain.ontology import OntologyError
-from context_graph.ontology.evaluation import EvalSet, load_eval_set, run_eval_set
+from context_graph.ontology.evaluation import EvalSet, load_eval_set, run_eval_set, run_gate
 from context_graph.ports.pack_graph import NodeRef, NodeWrite
 from context_graph.retrieval.artifacts import ArtifactQuery, UnresolvedSeedsError, _Result
 from tests.unit.test_resolved_artifact_seeds import retriever
@@ -225,3 +225,58 @@ async def test_valid_explicit_empty_answer_is_not_an_execution_error():
     report = await run_eval_set(evaluation, engine, max_nodes=100)
     assert report.passed and report.mean_f1 == 1.0
     assert report.results[0].found == [] and report.results[0].error is None
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["unknown_type", "unknown_reason", "zero_threshold", "truncated", "has_more", "untrusted"],
+)
+async def test_gate_rejects_misleading_proof(case, monkeypatch):
+    engine = await retriever()
+    answer = (
+        {"node_type": "TypoNode"}
+        if case == "unknown_type"
+        else {"reasons": ["untrusted"]}
+        if case == "untrusted"
+        else {"reasons": ["unlniked"]}
+        if case == "unknown_reason"
+        else {}
+    )
+    q = dict(
+        id="proof",
+        query="trace",
+        seed_mode="explicit",
+        seed_node_ids=[B],
+        expected=[B] if case in {"truncated", "has_more"} else [],
+        answer=answer,
+    )
+    evaluation = EvalSet.model_validate(
+        dict(pack="pdlc", min_f1=0.0 if case == "zero_threshold" else 1.0, questions=[q])
+    )
+    if case in {"truncated", "has_more"}:
+        original = engine.retrieve
+
+        async def cutoff(query):
+            response = await original(query)
+            if case == "truncated":
+                response.meta.truncated = True
+            else:
+                response.pagination.has_more = True
+            return response
+
+        monkeypatch.setattr(engine, "retrieve", cutoff)
+    result = await run_eval_set(evaluation, engine, max_nodes=100)
+    assert not result.passed
+    assert result.problem or result.results[0].error
+
+
+async def test_gate_returns_failed_report_for_malformed_set(tmp_path, monkeypatch):
+    from context_graph.ontology import evaluation
+
+    engine = await retriever()
+    monkeypatch.setattr(evaluation, "packs_needing_eval", lambda registry: ["pdlc"])
+    path = tmp_path / "pdlc.eval.yaml"
+    path.write_text("pack: pdlc\nquestions: []\n")
+    reports = await run_gate(engine.registry, engine, [tmp_path], max_nodes=100)
+    assert len(reports) == 1 and not reports[0].passed
+    assert "questions" in reports[0].problem
