@@ -224,6 +224,44 @@ def _split_camel(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", " ", name).lower()
 
 
+def artifact_admission_rules(registry: OntologyRegistry) -> dict[str, dict[str, Any]]:
+    """The active packs' admission rules; a rule several packs declare is merged.
+
+    Intents that keep superseded items are the union of what the packs
+    list; for other settings the first pack (in load order) wins.
+    """
+    rules: dict[str, dict[str, Any]] = {}
+    for pack in registry.packs:
+        for name, rule in pack.retrieval.admission.items():
+            declared = rule.model_dump()
+            merged = rules.setdefault(name, declared)
+            if merged is not declared:
+                merged["include_for_intents"] = list(
+                    dict.fromkeys(
+                        [*merged["include_for_intents"], *declared["include_for_intents"]]
+                    )
+                )
+                for setting, value in declared.items():
+                    merged.setdefault(setting, value)
+    return rules
+
+
+def evaluation_reasons(registry: OntologyRegistry, intent_name: str | None) -> set[str]:
+    """Result labels obtainable by an artifact evaluation (trusted admission)."""
+    intents = (
+        [registry.intents[intent_name]]
+        if intent_name in registry.intents
+        else list(registry.intents.values())
+    )
+    reasons = {"direct", "proactive"}
+    if any(intent.definition.plugin == MISSING_LINKS_PLUGIN for intent in intents):
+        reasons.update({"no_link", "proposed_only"})
+    supersession = artifact_admission_rules(registry).get("superseded_or_reversed", {})
+    if set(supersession.get("include_for_intents", [])) & {intent.name for intent in intents}:
+        reasons.add(supersession.get("label_as") or "superseded")
+    return reasons
+
+
 class ArtifactRetriever:
     """Questions about pack artifacts, answered from the graph through ``PackGraph``."""
 
@@ -268,6 +306,11 @@ class ArtifactRetriever:
         ]
         self._type_words = self._type_vocabulary()
         self._artifact_edges = self._edges_between_pack_types()
+
+    @property
+    def registry(self) -> OntologyRegistry:
+        """The composition whose record types and admission labels this retriever uses."""
+        return self._registry
 
     @property
     def intents(self) -> list[str]:
@@ -835,27 +878,6 @@ class ArtifactRetriever:
 
     # -- admission ---------------------------------------------------------------------------
 
-    def _admission(self) -> dict[str, dict[str, Any]]:
-        """The active packs' admission rules; a rule several packs declare is merged.
-
-        Intents that keep superseded items are the union of what the packs
-        list; for other settings the first pack (in load order) wins.
-        """
-        rules: dict[str, dict[str, Any]] = {}
-        for pack in self._registry.packs:
-            for name, rule in pack.retrieval.admission.items():
-                declared = rule.model_dump()
-                merged = rules.setdefault(name, declared)
-                if merged is not declared:
-                    merged["include_for_intents"] = list(
-                        dict.fromkeys(
-                            [*merged["include_for_intents"], *declared["include_for_intents"]]
-                        )
-                    )
-                    for setting, value in declared.items():
-                        merged.setdefault(setting, value)
-        return rules
-
     def _superseded_state(self, found: _Found) -> bool:
         """Whether the node's status is one its type's lifecycle calls superseded."""
         node_type = self._registry.node_types.get(found.ref.label)
@@ -884,7 +906,7 @@ class ArtifactRetriever:
         )
 
     async def _admit(self, result: _Result, intent: str | None, include_untrusted: bool) -> None:
-        rules = self._admission()
+        rules = artifact_admission_rules(self._registry)
         superseded_rule = rules.get("superseded_or_reversed")
         if superseded_rule is not None:
             keep_for = set(superseded_rule.get("include_for_intents") or [])

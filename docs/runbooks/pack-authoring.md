@@ -206,3 +206,9 @@ engine interpretation and reviewed activation, not adoption of an old owner or
 reinterpretation of old receipts. Null/clear semantics, property-list alignment,
 ordering, competing writers and transactional application failures remain open
 under #36.
+
+### Interpreting the pack evaluation gate
+
+A reviewed evaluation uses mean set F1. A legitimate negative can expect an empty set when its selectors exist in the active ontology and retrieval completes. Unknown record types, unsupported result labels, unresolved explicit seeds and truncated or paginated results invalidate the check. A zero pass threshold provides no evidence and cannot clear the gate. Positive thresholds below the existing default of 0.8 remain supported and are flagged in the report for review.
+
+Reports identify the composed ontology revision, the normalized evaluation definition checksum, the retrieval node budget and source event IDs observed on returned nodes. An experiment ledger should also retain its fixture or input manifest, backend and graph version. Returned provenance can be empty and does not identify all data searched.
