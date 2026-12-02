@@ -145,11 +145,12 @@ class UnresolvedSeedsError(ValueError):
     def __init__(
         self,
         unresolved: list[str],
-        reason: Literal["empty", "unparseable", "missing", "budget", "over_capacity"],
+        reason: Literal["empty", "unparseable", "missing", "budget", "over_capacity", "ambiguous"],
     ) -> None:
         self.unresolved = unresolved
         self.reason = reason
         explanations = {
+            "ambiguous": "Several records have this identifier. Supply a scope or complete record ID.",
             "empty": "Choose at least one starting entity for this question.",
             "unparseable": "Some starting entities have invalid IDs or unknown types.",
             "missing": "Some starting entities do not exist with those IDs on this graph.",
@@ -158,6 +159,15 @@ class UnresolvedSeedsError(ValueError):
         }
         detail = explanations[reason]
         super().__init__(detail + (" Entities: " + ", ".join(unresolved) if unresolved else ""))
+
+
+class AmbiguousSeedError(UnresolvedSeedsError):
+    """A discovery reference matches several scoped records."""
+
+    def __init__(self, candidates: list[str], candidates_truncated: bool) -> None:
+        self.candidates = candidates
+        self.candidates_truncated = candidates_truncated
+        super().__init__([], "ambiguous")
 
 
 @dataclass(frozen=True)
@@ -555,7 +565,7 @@ class ArtifactRetriever:
                 " ",
                 text,
             )
-        key_terms = list(dict.fromkeys(t.lower() for t in _KEY_TOKEN.findall(text)))
+        key_terms = list(dict.fromkeys(_KEY_TOKEN.findall(text)))
         numbers = list(dict.fromkeys(int(n) for n in _NUMBER_REF.findall(text)))
         referenced = {str(n) for n in numbers}
         words = [w for w in _WORD.findall(text.lower()) if w not in _STOP and w not in referenced]
@@ -575,23 +585,89 @@ class ArtifactRetriever:
         if key_terms:
             await self._key_seeds(key_terms, found, given_refs, result)
         await self._pattern_seeds(text, found, given_refs, result)
+        folded_terms = {term.casefold() for term in key_terms}
         for number in numbers:
             for label in self._seed_types:
                 node_type = self._registry.node_types[label]
                 key_field = node_type.key[-1]
                 if node_type.properties.get(key_field) != "int" or not self._spend(result):
                     continue
-                for props in await self._graph.find_nodes(
-                    label, {key_field: number}, self._seed_limit
-                ):
+                rows = await self._graph.find_nodes(
+                    label, {key_field: number}, self._seed_limit + 1
+                )
+                if len(rows) > self._seed_limit:
+                    result.truncated = True
+                for props in rows:
                     number_ref = self._ref(label, props)
                     if number_ref is None or number_ref in given_refs:
                         continue
                     # Its own key; more so when the question also names its other key values
                     others = [str(props.get(k, "")).lower() for k in node_type.key[:-1]]
-                    score = 2.0 + (0.5 if others and all(o in key_terms for o in others) else 0.0)
+                    score = 2.0 + (
+                        0.5 if others and all(o in folded_terms for o in others) else 0.0
+                    )
                     if number_ref not in found or found[number_ref].score < score:
                         found[number_ref] = _Found(number_ref, props, score, 0, origin="number")
+        # A composite identity is scoped by its leading key fields. A supplied
+        # scope must match a complete field value; substring overlap is insufficient.
+        pattern_labels = {label for label, _ in self._key_patterns}
+        exact_groups: dict[tuple[str, str], list[NodeRef]] = {}
+        for ref, candidate in found.items():
+            keys = self._registry.node_types[ref.label].key
+            leaf = str(candidate.props.get(keys[-1], ""))
+            if len(keys) < 2 or candidate.origin not in {"key", "number"}:
+                continue
+            if ref.label not in pattern_labels and candidate.origin != "number":
+                continue
+            if leaf and re.search(r"(?<![\w])" + re.escape(leaf) + r"(?![\w])", text, re.I):
+                exact_groups.setdefault((ref.label, leaf), []).append(ref)
+        for (label, leaf), refs in exact_groups.items():
+            node = self._registry.node_types[label]
+            key = node.key[-1]
+            if any(f.ref.label == label and str(f.props.get(key)) == leaf for f in given):
+                for ref in refs:
+                    del found[ref]
+                continue
+            if len(refs) < 2:
+                continue
+            leading = node.key[:-1]
+            scoped = [
+                ref
+                for ref in refs
+                if all(
+                    (value := found[ref].props.get(field)) is not None
+                    and str(value)
+                    and re.search(
+                        r"(?<![\w/-])" + re.escape(str(value)) + r"(?![\w/-])", text, re.I
+                    )
+                    for field in leading
+                )
+            ]
+            if not scoped and len(leading) == 1 and len(refs) > self._seed_limit:
+                # Look up complete keys before deciding that a requested scope is
+                # absent. The unqualified sample can end before that scope.
+                tokens = list(dict.fromkeys(re.findall(r"[\w./-]+", text)))[: self._max_terms]
+                predicates = [
+                    {leading[0]: scope, key: found[refs[0]].props[key]}
+                    for token in tokens
+                    if token.casefold() != leaf.casefold()
+                    and (scope := coerce(token, node.properties.get(leading[0]))) is not None
+                ]
+                if predicates and self._spend(result):
+                    for rows in await self._graph.find_nodes_matching(label, predicates, 1):
+                        for props in rows:
+                            ref = self._ref(label, props)
+                            if ref and ref not in scoped:
+                                found[ref] = _Found(ref, props, 2.5, 0, origin="key")
+                                scoped.append(ref)
+            if len(scoped) == 1:
+                for ref in refs:
+                    if ref != scoped[0]:
+                        del found[ref]
+            elif not scoped or len(scoped) != len(refs):
+                raise AmbiguousSeedError(
+                    [self._node_key(ref) for ref in refs], len(refs) > self._seed_limit
+                )
         if words and not found:
             # Precise references found nothing: match words, the rarer the stronger
             await self._word_seeds(words, found, given_refs, result)
@@ -634,27 +710,58 @@ class ArtifactRetriever:
         prepare release v0.59.1") are not seeds for it.
         """
         # Per matched node: the terms its text holds, and whether one is its own key
+        folded = [term.lower() for term in terms]
         matched: dict[NodeRef, tuple[set[str], bool]] = {}
         named: set[str] = set()
         for label in self._seed_types:
             node_type = self._registry.node_types[label]
+            key = node_type.key[-1]
+            exact_queries = [
+                {key: value}
+                for term in terms
+                if (value := coerce(term, node_type.properties.get(key))) is not None
+            ]
+            if exact_queries and self._spend(result):
+                groups = await self._graph.find_nodes_matching(
+                    label, exact_queries, self._seed_limit + 1
+                )
+                for group in groups:
+                    if len(group) > self._seed_limit:
+                        result.truncated = True
+                    for props in group:
+                        ref = self._ref(label, props)
+                        if ref:
+                            named.add(str(props[key]).lower())
+                            if ref not in given_refs:
+                                found[ref] = _Found(ref, props, 2.0, 0, origin="key")
             if not self._spend(result):
                 break
             rows = await self._graph.search_nodes(
-                label, self._search_fields(node_type), terms, self._seed_limit
+                label, self._search_fields(node_type), folded, self._seed_limit + 1
             )
-            for props, hits in rows:
+            if len(rows) > self._seed_limit:
+                result.truncated = True
+            for props, _hits in rows[: self._seed_limit]:
                 match_ref = self._ref(label, props)
                 if match_ref is None or match_ref in found or match_ref in given_refs:
                     continue
-                score = hits / len(terms)
                 own_key = str(props.get(node_type.key[-1], "")).lower()
-                is_named = own_key in terms
+                is_named = own_key in folded
                 if is_named:
-                    score += 1.0  # the token is this node's own (most specific) key
                     named.add(own_key)
                 texts = self._texts(node_type, props)
-                matched[match_ref] = ({t for t in terms if any(t in x for x in texts)}, is_named)
+                term_hits = {
+                    term
+                    for term in folded
+                    if any(
+                        re.search(r"(?<![\w])" + re.escape(term) + r"(?![\w])", text)
+                        for text in texts
+                    )
+                }
+                if not term_hits:
+                    continue
+                score = len(term_hits) / len(terms) + float(is_named)
+                matched[match_ref] = (term_hits, is_named)
                 found[match_ref] = _Found(match_ref, props, score, 0, origin="key")
         for match_ref, (terms_hit, is_named) in matched.items():
             if not is_named and terms_hit and terms_hit <= named:
@@ -683,9 +790,10 @@ class ArtifactRetriever:
                 value = coerce(token, node_type.properties.get(key_field))
                 if value is None or not self._spend(result):
                     continue
-                for props in await self._graph.find_nodes(
-                    label, {key_field: value}, self._seed_limit
-                ):
+                rows = await self._graph.find_nodes(label, {key_field: value}, self._seed_limit + 1)
+                if len(rows) > self._seed_limit:
+                    result.truncated = True
+                for props in rows:
                     ref = self._ref(label, props)
                     if ref is not None and ref not in given_refs:
                         found[ref] = _Found(ref, props, 2.0, 0, origin="key")
