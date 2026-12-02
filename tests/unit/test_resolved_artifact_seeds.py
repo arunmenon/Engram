@@ -191,3 +191,7 @@ async def test_purchase_request_scope_and_ambiguity():
         ArtifactQuery("R-42", seed_node_ids=("RequestRecord:west|R-42",))
     )
     assert resolved.meta.seed_nodes == ["RequestRecord:west|R-42"]
+
+    engine._seed_limit = 10
+    two = await engine.retrieve(ArtifactQuery("R-42 in west and east"))
+    assert set(two.meta.seed_nodes) == {"RequestRecord:west|R-42", "RequestRecord:east|R-42"}

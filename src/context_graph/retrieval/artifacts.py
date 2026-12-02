@@ -150,7 +150,9 @@ class UnresolvedSeedsError(ValueError):
         self.unresolved = unresolved
         self.reason = reason
         explanations = {
-            "ambiguous": "Several records have this identifier. Supply a scope or complete record ID.",
+            "ambiguous": (
+                "Several records have this identifier. Supply a scope or complete record ID."
+            ),
             "empty": "Choose at least one starting entity for this question.",
             "unparseable": "Some starting entities have invalid IDs or unknown types.",
             "missing": "Some starting entities do not exist with those IDs on this graph.",
@@ -686,7 +688,7 @@ class ArtifactRetriever:
                     for field in leading
                 )
             ]
-            if not scoped and len(leading) == 1 and len(refs) > self._seed_limit:
+            if len(leading) == 1 and len(refs) > self._seed_limit:
                 # Look up complete keys before deciding that a requested scope is
                 # absent. The unqualified sample can end before that scope.
                 tokens = list(dict.fromkeys(re.findall(r"[\w./-]+", text)))[: self._max_terms]
@@ -703,11 +705,11 @@ class ArtifactRetriever:
                             if ref and ref not in scoped:
                                 found[ref] = _Found(ref, props, 2.5, 0, origin="key")
                                 scoped.append(ref)
-            if len(scoped) == 1:
+            if scoped:
                 for ref in refs:
-                    if ref != scoped[0]:
+                    if ref not in scoped:
                         del found[ref]
-            elif not scoped or len(scoped) != len(refs):
+            else:
                 raise AmbiguousSeedError(
                     [self._node_key(ref) for ref in refs], len(refs) > self._seed_limit
                 )
