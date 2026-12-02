@@ -80,6 +80,7 @@ from __future__ import annotations
 import math
 import re
 import time
+from copy import copy
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
@@ -132,6 +133,10 @@ _STOP = frozenset(
         "yet", "each", "other",
     }
 )  # fmt: skip
+
+
+class PendingIntentError(ValueError):
+    """The requested intent needs a contribution from an unevaluated pack."""
 
 
 class UnresolvedSeedsError(ValueError):
@@ -244,7 +249,6 @@ class ArtifactRetriever:
     ) -> None:
         self._graph = graph
         self._registry = registry
-        self._intents = RegistryIntents.for_artifacts(registry)
         self._default_depth = default_max_depth
         self._seed_limit = seed_limit
         self._neighbor_limit = neighbor_limit
@@ -254,20 +258,25 @@ class ArtifactRetriever:
         self._max_calls = max_graph_calls
         self._scan_limit = scan_limit
         self._word_scan_limit = word_scan_limit
+        self._artifact_edges = self._edges_between_pack_types()
+        self._configure_catalogue(frozenset())
+
+    def _configure_catalogue(self, excluded: frozenset[str]) -> None:
+        packs = [pack for pack in self._registry.packs if pack.name not in excluded]
+        self._intents = RegistryIntents.for_artifacts(self._registry, excluded)
         self._seed_types = [
             name
-            for pack in registry.packs
+            for pack in packs
             if pack.name not in OPEN_PACKS
             for name in pack.retrieval.seed_types
         ]
         # Pack-declared key patterns: (type, compiled pattern)
         self._key_patterns = [
             (type_name, regex.compile(pattern))
-            for pack in registry.packs
+            for pack in packs
             for type_name, pattern in pack.retrieval.key_patterns.items()
         ]
-        self._type_words = self._type_vocabulary()
-        self._artifact_edges = self._edges_between_pack_types()
+        self._type_words = self._type_vocabulary(excluded)
 
     @property
     def intents(self) -> list[str]:
@@ -276,6 +285,18 @@ class ArtifactRetriever:
     # -- public ------------------------------------------------------------------------
 
     async def retrieve(self, query: ArtifactQuery) -> AtlasResponse:
+        if query.exclude_packs:
+            # Request-local selection: simultaneous eligible queries share only read-only data.
+            scoped = copy(self)
+            scoped._configure_catalogue(query.exclude_packs)
+            if query.intent in self.intents and query.intent not in scoped.intents:
+                raise PendingIntentError(
+                    f"Artifact intent unavailable while evaluation is pending: {query.intent}"
+                )
+            return await scoped._retrieve(query)
+        return await self._retrieve(query)
+
+    async def _retrieve(self, query: ArtifactQuery) -> AtlasResponse:
         started = time.monotonic()
         excluded = query.exclude_packs
         if query.intent is not None:
@@ -284,12 +305,6 @@ class ArtifactRetriever:
             intents = {query.intent: 1.0}
         else:
             intents = self._intents.classify(query.query)
-        if excluded:
-            intents = {
-                name: confidence
-                for name, confidence in intents.items()
-                if self._registry.intents[name].pack not in excluded
-            }
         dominant = self._dominant(intents)
         intent = self._registry.intents[dominant] if dominant else None
         if intents:
@@ -323,7 +338,11 @@ class ArtifactRetriever:
         if completeness:
             # The completeness edge comes from that intent's own weights, not a tie's
             assert intent is not None
-            own = {e: w for e, w in intent.weights.items() if w > 0 and e in self._artifact_edges}
+            own = {
+                e: w
+                for e, w in self._intents.edge_weights({intent.name: 1.0}).items()
+                if w > 0 and e in weights
+            }
             reports = await self._missing_links(query, own, result, depth)
         else:
             await self._traverse(result, weights, direction, depth, query.max_nodes)
@@ -416,15 +435,17 @@ class ArtifactRetriever:
 
     # -- seeds ----------------------------------------------------------------------------
 
-    def _type_vocabulary(self) -> dict[str, list[str]]:
+    def _type_vocabulary(self, excluded: frozenset[str]) -> dict[str, list[str]]:
         """Words that name each pack type ("requirements", "tests", "pull request")."""
         synonyms: dict[str, list[str]] = {}
         for pack in self._registry.packs:
+            if pack.name in excluded:
+                continue
             for name, words in pack.mappings.get("synonyms", {}).items():
                 synonyms.setdefault(name, []).extend(str(w).lower() for w in words)
         vocabulary: dict[str, list[str]] = {}
         for name, node_type in self._registry.node_types.items():
-            if node_type.pack in OPEN_PACKS:
+            if node_type.pack in OPEN_PACKS or node_type.pack in excluded:
                 continue
             phrase = _split_camel(name)
             words = {phrase, phrase.split()[0], *synonyms.get(name, [])}

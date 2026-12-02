@@ -16,7 +16,7 @@ from context_graph.domain.models import (  # noqa: TCH001 — runtime: type anno
     AtlasResponse,
     SubgraphQuery,
 )
-from context_graph.domain.pack_intents import UnsupportedIntentError
+from context_graph.domain.pack_intents import EligibilityUnavailableError, UnsupportedIntentError
 from context_graph.ports.retrieval import Retrieval  # noqa: TCH001 — runtime: Depends()
 
 router = APIRouter(tags=["query"])
@@ -36,5 +36,7 @@ async def query_subgraph(
     """
     try:
         return await retrieval.get_subgraph(query)
+    except EligibilityUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     except UnsupportedIntentError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
