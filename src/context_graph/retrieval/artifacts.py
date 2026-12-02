@@ -702,26 +702,33 @@ class ArtifactRetriever:
                 for term in terms
                 if (value := coerce(term, node_type.properties.get(key))) is not None
             ]
-            if exact_queries and self._spend(result):
-                groups = await self._graph.find_nodes_matching(
-                    label, exact_queries, self._seed_limit + 1
-                )
-                for group in groups:
-                    if len(group) > self._seed_limit:
-                        result.truncated = True
-                    for props in group:
-                        ref = self._ref(label, props)
-                        if ref:
-                            named.add(str(props[key]).lower())
-                            if ref not in given_refs:
-                                found[ref] = _Found(ref, props, 2.0, 0, origin="key")
             if not self._spend(result):
                 break
             rows = await self._graph.search_nodes(
                 label, self._search_fields(node_type), folded, self._seed_limit + 1
             )
-            if len(rows) > self._seed_limit:
+            crowded = len(rows) > self._seed_limit
+            if crowded:
                 result.truncated = True
+            # A complete text search includes every exact string-key match. Read
+            # the label again only if loose hits hide rows or keys are non-text.
+            values = [condition[key] for condition in exact_queries]
+            if crowded or any(not isinstance(value, str) for value in values):
+                if values and self._spend(result):
+                    groups = await self._graph.find_nodes_matching(
+                        label, exact_queries, self._seed_limit + 1
+                    )
+                    exact_rows = [props for group in groups for props in group]
+                else:
+                    exact_rows = []
+            else:
+                exact_rows = [props for props, _ in rows if props.get(key) in values]
+            for props in exact_rows:
+                ref = self._ref(label, props)
+                if ref:
+                    named.add(str(props[key]).lower())
+                    if ref not in given_refs:
+                        found[ref] = _Found(ref, props, 2.0, 0, origin="key")
             for props, _hits in rows[: self._seed_limit]:
                 match_ref = self._ref(label, props)
                 if match_ref is None or match_ref in found or match_ref in given_refs:
