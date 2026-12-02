@@ -142,7 +142,8 @@ async def test_repository_qualified_pr_number_excludes_other_scope():
     assert "Change:acme/payments|7" in response.meta.seed_nodes
 
 
-async def test_purchase_request_scope_and_ambiguity():
+@pytest.mark.parametrize("leaf", ["R-42", "PO-905"])
+async def test_purchase_request_scope_and_ambiguity(leaf):
     from context_graph.domain.ontology import OntologyRegistry, Pack
     from context_graph.retrieval.artifacts import AmbiguousSeedError
 
@@ -160,17 +161,17 @@ async def test_purchase_request_scope_and_ambiguity():
             },
             "retrieval": {
                 "seed_types": ["RequestRecord"],
-                "key_patterns": {"RequestRecord": r"R-\d+"},
+                "key_patterns": {"RequestRecord": r"(?:PO|R)-\d+"},
             },
         }
     )
     graph = MemoryGraphStore()
     for unit in ("east", "north", "west"):
-        ident = f"RequestRecord:{unit}|R-42"
+        ident = f"RequestRecord:{unit}|{leaf}"
         await graph.upsert_nodes(
             [
                 NodeWrite(
-                    NodeRef("RequestRecord", ident), {"node_id": ident, "unit": unit, "id": "R-42"}
+                    NodeRef("RequestRecord", ident), {"node_id": ident, "unit": unit, "id": leaf}
                 )
             ]
         )
@@ -182,17 +183,21 @@ async def test_purchase_request_scope_and_ambiguity():
         neighbor_limit=10,
         provenance_source="memory",
     )
-    response = await engine.retrieve(ArtifactQuery("R-42 in west"))
-    assert response.meta.seed_nodes == ["RequestRecord:west|R-42"]
+    response = await engine.retrieve(ArtifactQuery(f"{leaf} in west"))
+    assert response.meta.seed_nodes == [f"RequestRecord:west|{leaf}"]
     with pytest.raises(AmbiguousSeedError) as err:
-        await engine.retrieve(ArtifactQuery("R-42"))
+        await engine.retrieve(ArtifactQuery(leaf))
     assert err.value.candidates_truncated
     assert len(err.value.candidates) == 2
     resolved = await engine.retrieve(
-        ArtifactQuery("R-42", seed_node_ids=("RequestRecord:west|R-42",))
+        ArtifactQuery(leaf, seed_node_ids=(f"RequestRecord:west|{leaf}",))
     )
-    assert resolved.meta.seed_nodes == ["RequestRecord:west|R-42"]
+    assert resolved.meta.seed_nodes == [f"RequestRecord:west|{leaf}"]
 
     engine._seed_limit = 10
-    two = await engine.retrieve(ArtifactQuery("R-42 in west and east"))
-    assert set(two.meta.seed_nodes) == {"RequestRecord:west|R-42", "RequestRecord:east|R-42"}
+    supplied = await engine.retrieve(
+        ArtifactQuery(leaf, seed_node_ids=(f"RequestRecord:west|{leaf}",))
+    )
+    assert supplied.meta.seed_nodes == [f"RequestRecord:west|{leaf}"]
+    two = await engine.retrieve(ArtifactQuery(f"{leaf} in west and east"))
+    assert set(two.meta.seed_nodes) == {f"RequestRecord:west|{leaf}", f"RequestRecord:east|{leaf}"}
