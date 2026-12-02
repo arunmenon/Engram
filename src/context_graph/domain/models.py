@@ -570,7 +570,8 @@ class QueryCapacity(BaseModel):
 
     max_nodes: int
     used_nodes: int
-    max_depth: int
+    max_depth: int  # Effective traversal bound; zero for session enumeration.
+    requested_max_depth: int | None = None
 
 
 class QueryMeta(BaseModel):

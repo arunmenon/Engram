@@ -141,10 +141,12 @@ class TestLineage:
         route = mock_api.get("/nodes/evt-1/lineage").mock(
             return_value=httpx.Response(200, json=make_atlas_response())
         )
-        await client.get_lineage("evt-1", max_depth=5, intent="when", cursor="abc")
+        with pytest.raises(ValueError, match="why intent"):
+            await client.get_lineage("evt-1", intent="when")
+        await client.get_lineage("evt-1", max_depth=5, intent="why", cursor="abc")
         request = route.calls[0].request
         assert "max_depth=5" in str(request.url)
-        assert "intent=when" in str(request.url)
+        assert "intent=why" in str(request.url)
         assert "cursor=abc" in str(request.url)
         await client.close()
 

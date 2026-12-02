@@ -234,3 +234,61 @@ class TestSearchAdapters:
         graph.search_similar_entities.assert_awaited_once_with([0.1], top_k=2, threshold=0.5)
         assert [(h.id, h.score) for h in hits] == [("e1", 1.0), ("e2", 0.6)]
         assert hits[0].fields == {"name": "n", "entity_type": "tool"}
+
+
+@pytest.mark.parametrize("depth", [1, 3, 10])
+async def test_effective_depth_on_event_chain(depth):
+    graph = FakeGraphReads(
+        [_event("a"), _event("b", session_id="other"), _event("c", session_id="other")]
+    )
+    graph.edges = [("a", "b", "CAUSED_BY"), ("b", "c", "CAUSED_BY")]
+    engine = RetrievalEngine(graph, decay=DecaySettings())
+    subgraph = await engine.get_subgraph(
+        SubgraphQuery(query="find", session_id="s1", agent_id="a", max_depth=depth)
+    )
+    assert set(subgraph.nodes) == {"a", "b"}
+    assert subgraph.meta.capacity.max_depth == 1
+    assert subgraph.meta.capacity.requested_max_depth == depth
+    context = await engine.get_context("s1", 10, None, depth)
+    assert set(context.nodes) == {"a"}
+    assert context.meta.capacity.max_depth == 0
+    assert context.meta.capacity.requested_max_depth == depth
+
+
+async def test_lineage_api_validates_intent_and_passes_depth_to_storage():
+    import httpx
+    from fastapi import FastAPI
+
+    from context_graph.api.routes.lineage import router
+
+    graph = FakeGraphReads([_event("a"), _event("b")])
+    graph.lineage_chains = AsyncMock(wraps=graph.lineage_chains)
+    app = FastAPI()
+    app.include_router(router, prefix="/v1")
+    app.state.retrieval = RetrievalEngine(graph, decay=DecaySettings())
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as api:
+        url = "/v1/nodes/a/lineage"
+        for depth in (1, 5, 10):
+            result = await api.get(url, params={"max_depth": depth, "intent": "why"})
+            assert result.status_code == 200
+            cap = result.json()["meta"]["capacity"]
+            assert cap["requested_max_depth"] == cap["max_depth"] == depth
+            assert graph.lineage_chains.call_args.args[1] == depth
+        for invalid in (
+            {"intent": "when"},
+            {"intent": "unknown"},
+            {"max_depth": 0},
+            {"max_depth": 11},
+        ):
+            assert (await api.get(url, params=invalid)).status_code == 422
+        assert graph.lineage_chains.call_count == 3
+
+
+async def test_lineage_service_refuses_other_intents_before_reading():
+    from context_graph.domain.pack_intents import UnsupportedIntentError
+
+    engine = RetrievalEngine(FakeGraphReads([]), decay=DecaySettings())
+    with pytest.raises(UnsupportedIntentError, match="why intent"):
+        await engine.get_lineage(LineageQuery(node_id="a", intent="when"))
