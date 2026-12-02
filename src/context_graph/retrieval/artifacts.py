@@ -680,10 +680,12 @@ class ArtifactRetriever:
                 continue
             if leaf and re.search(r"(?<![\w])" + re.escape(leaf) + r"(?![\w])", text, re.I):
                 exact_groups.setdefault((ref.label, leaf), []).append(ref)
+        resolved_given_group = False
         for (label, leaf), refs in exact_groups.items():
             node = self._registry.node_types[label]
             key = node.key[-1]
             if any(f.ref.label == label and str(f.props.get(key)) == leaf for f in given):
+                resolved_given_group = True
                 for ref in refs:
                     del found[ref]
                 continue
@@ -727,7 +729,7 @@ class ArtifactRetriever:
                 raise AmbiguousSeedError(
                     [self._node_key(ref) for ref in refs], len(refs) > self._seed_limit
                 )
-        if words and not found:
+        if words and not found and not resolved_given_group:
             # Precise references found nothing: match words, the rarer the stronger
             await self._word_seeds(words, found, given_refs, result)
         # Word matches far weaker than the best one are noise
