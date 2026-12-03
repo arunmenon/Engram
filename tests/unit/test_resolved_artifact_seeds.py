@@ -203,7 +203,14 @@ async def test_purchase_request_scope_and_ambiguity(leaf):
     assert set(two.meta.seed_nodes) == {f"RequestRecord:west|{leaf}", f"RequestRecord:east|{leaf}"}
 
 
-async def test_latest_run_and_review_follow_the_exact_change():
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What are the latest test run outcome and latest review verdict for PR 7 in acme/payments?",
+        "For PR 7 in acme/payments, after repeated failures, did the check pass and get approved?",
+    ],
+)
+async def test_latest_run_and_review_follow_the_exact_change(question):
     service = await retriever()
     change = NodeRef("Change", "Change:acme/payments|7")
     graph = service._graph
@@ -231,12 +238,7 @@ async def test_latest_run_and_review_follow_the_exact_change():
                 ]
             )
 
-    answer = await service.retrieve(
-        ArtifactQuery(
-            "What are the latest test run outcome and latest review verdict "
-            "for PR 7 in acme/payments?"
-        )
-    )
+    answer = await service.retrieve(ArtifactQuery(question))
     assert answer.meta.seed_nodes == [change.key]
     for label in ("Review", "TestRun"):
         records = [node for node in answer.nodes.values() if node.node_type == label]

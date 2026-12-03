@@ -389,7 +389,6 @@ class ArtifactRetriever:
         for seed in seeds[: query.max_nodes]:
             result.nodes[self._node_key(seed.ref)] = seed
 
-        latest_targets: set[str] = set()
         if (
             not completeness
             and query.intent is None
@@ -421,8 +420,6 @@ class ArtifactRetriever:
             }
             if links:
                 weights, depth, direction = links, 1, "both"
-            else:
-                latest_targets.clear()
 
         reports: dict[str, int] = {}
         if completeness:
@@ -446,22 +443,6 @@ class ArtifactRetriever:
             name = next(value for value in named.groups() if value is not None)
             self._retain_named_paths(result, seeds[0], name)
         await self._attach_provenance(result)
-        if latest_targets:
-            # Keep seeds first. Within each requested type, present newer evidence first.
-            for label in sorted(latest_targets):
-                keys = [key for key, node in result.nodes.items() if node.ref.label == label]
-
-                def evidence_time(key: str) -> float:
-                    event = result.nodes[key].props.get("_provenance")
-                    provenance = self._provenance(event) if isinstance(event, dict) else None
-                    return provenance.occurred_at.timestamp() if provenance else float("-inf")
-
-                ordered = sorted(keys, key=evidence_time, reverse=True)
-                scores = sorted((result.nodes[key].score for key in keys), reverse=True)
-                ranked = [(key, result.nodes.pop(key)) for key in ordered]
-                for (key, node), score in zip(ranked, scores, strict=True):
-                    node.score = score
-                    result.nodes[key] = node
         return self._atlas(result, intents, seeds, query, depth, reports, started)
 
     def _retain_named_paths(self, result: _Result, seed: _Found, name: str) -> None:
@@ -1454,7 +1435,21 @@ class ArtifactRetriever:
         started: float,
     ) -> AtlasResponse:
         nodes: dict[str, AtlasNode] = {}
-        for key, found in sorted(result.nodes.items(), key=lambda item: -item[1].score):
+        temporal = re.search(r"\b(?:latest|most recent|after)\b", query.query, re.I)
+
+        def output_order(item: tuple[str, _Found]) -> tuple[float, int, float]:
+            _, found = item
+            timestamp = float("-inf")
+            event = found.props.get("_provenance")
+            if temporal and found.depth and isinstance(event, dict):
+                provenance = self._provenance(event)
+                if provenance:
+                    timestamp = provenance.occurred_at.timestamp()
+            # Preserve graph relevance and direct anchors. Only tied evidence
+            # for a temporal question needs the source event time as a tiebreaker.
+            return -found.score, int(bool(temporal) and found.depth > 0), -timestamp
+
+        for key, found in sorted(result.nodes.items(), key=output_order):
             attributes = {
                 k: v for k, v in found.props.items() if k not in ("embedding", "_provenance")
             }
