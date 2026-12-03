@@ -104,7 +104,7 @@ from context_graph.domain.pack_projection import coerce
 from context_graph.ports.pack_graph import NodeRef
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import AsyncIterator, Iterable
 
     from context_graph.domain.ontology import NodeType, OntologyRegistry
     from context_graph.ports.pack_graph import Direction, PackGraph
@@ -437,6 +437,14 @@ class ArtifactRetriever:
         else:
             await self._traverse(result, weights, direction, depth, query.max_nodes)
             await self._admit(result, dominant, query.include_untrusted)
+        named = re.search(
+            r"""\bexact\s+[\w -]+?\s+named\s+(?:"([^"]+)"|'([^']+)'|([\w.-]+?))[?.!]?\s*$""",
+            query.query,
+            re.I,
+        )
+        if named and not completeness and len(seeds) == 1:
+            name = next(value for value in named.groups() if value is not None)
+            self._retain_named_paths(result, seeds[0], name)
         await self._attach_provenance(result)
         if latest_targets:
             # Keep seeds first. Within each requested type, present newer evidence first.
@@ -455,6 +463,37 @@ class ArtifactRetriever:
                     node.score = score
                     result.nodes[key] = node
         return self._atlas(result, intents, seeds, query, depth, reports, started)
+
+    def _retain_named_paths(self, result: _Result, seed: _Found, name: str) -> None:
+        """Keep the seed and paths leading to a record with the requested exact key or name."""
+        keep = {self._node_key(seed.ref)}
+        for key, node in result.nodes.items():
+            kind = self._registry.node_types.get(node.ref.label)
+            if kind and any(
+                str(node.props.get(field, "")).casefold() == name.casefold()
+                for field in (kind.key[-1], "name")
+            ):
+                keep.add(key)
+        # Walk toward the seed, preserving alternate paths of equal length.
+        parents: dict[str, set[str]] = {}
+        for src, dst, _ in result.edges:
+            a, b = result.nodes[src], result.nodes[dst]
+            if a.depth + 1 == b.depth:
+                parents.setdefault(dst, set()).add(src)
+            elif b.depth + 1 == a.depth:
+                parents.setdefault(src, set()).add(dst)
+        pending = list(keep)
+        while pending:
+            for parent in parents.get(pending.pop(), ()):
+                if parent not in keep:
+                    keep.add(parent)
+                    pending.append(parent)
+        result.nodes = {key: node for key, node in result.nodes.items() if key in keep}
+        result.edges = {
+            edge: value
+            for edge, value in result.edges.items()
+            if edge[0] in keep and edge[1] in keep
+        }
 
     def _dominant(self, intents: dict[str, float]) -> str | None:
         """The strongest intent; a tie prefers one with a plugin, then the first declared."""
@@ -808,6 +847,32 @@ class ArtifactRetriever:
                 texts.extend(item.lower() for item in value if isinstance(item, str))
         return texts
 
+    async def _label_searches(
+        self, terms: list[str], limit: int, result: _Result
+    ) -> AsyncIterator[tuple[str, list[tuple[dict[str, Any], int]]]]:
+        # Some stores can read several label ranges in one round trip. Count
+        # each label against the same logical budget as the sequential path.
+        bulk = getattr(self._graph, "search_node_labels", None)
+        labels = list(self._seed_types)
+        for start in range(0, len(labels), 4):
+            group = labels[start : start + 4]
+            fields = {
+                label: self._search_fields(self._registry.node_types[label]) for label in group
+            }
+            prefetched = {}
+            # Key matching may spend one additional read per label.
+            if bulk is not None and self._max_calls - result.calls >= 2 * len(group):
+                prefetched = await bulk(fields, terms, limit)
+            for label in group:
+                if not self._spend(result):
+                    return
+                rows = (
+                    prefetched[label]
+                    if label in prefetched
+                    else await self._graph.search_nodes(label, fields[label], terms, limit)
+                )
+                yield label, rows
+
     async def _key_seeds(
         self,
         terms: list[str],
@@ -825,7 +890,7 @@ class ArtifactRetriever:
         folded = [term.lower() for term in terms]
         matched: dict[NodeRef, tuple[set[str], bool]] = {}
         named: set[str] = set()
-        for label in self._seed_types:
+        async for label, rows in self._label_searches(folded, self._seed_limit + 1, result):
             node_type = self._registry.node_types[label]
             key = node_type.key[-1]
             exact_queries = [
@@ -833,11 +898,6 @@ class ArtifactRetriever:
                 for term in terms
                 if (value := coerce(term, node_type.properties.get(key))) is not None
             ]
-            if not self._spend(result):
-                break
-            rows = await self._graph.search_nodes(
-                label, self._search_fields(node_type), folded, self._seed_limit + 1
-            )
             crowded = len(rows) > self._seed_limit
             if crowded:
                 result.truncated = True
@@ -937,10 +997,8 @@ class ArtifactRetriever:
         """
         # Every candidate of every seed type, with how strongly it holds each word
         strengths: list[tuple[NodeRef, dict[str, Any], dict[str, float]]] = []
-        for label in self._seed_types:
+        async for label, rows in self._label_searches(words, self._word_scan_limit, result):
             node_type = self._registry.node_types[label]
-            if not self._spend(result):
-                break
             fields = self._search_fields(node_type)
             prose = [f for f in fields if node_type.properties.get(f) == "text"]
             named = [f for f in fields if f not in prose]
@@ -950,7 +1008,6 @@ class ArtifactRetriever:
                 node_type.properties.get(f) != "text" for f in node_type.definition.text_fields
             )
             prose_strength = _PROSE_STRENGTH if titled else 1.0
-            rows = await self._graph.search_nodes(label, fields, words, self._word_scan_limit)
             if len(rows) >= self._word_scan_limit:
                 result.truncated = True
             for props, _hits in rows:

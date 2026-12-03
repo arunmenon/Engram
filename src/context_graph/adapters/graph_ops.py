@@ -204,6 +204,25 @@ def cosine_score(query: list[float], vector: list[float]) -> float | None:
     return (1.0 + cosine) / 2.0
 
 
+def score_node_matches(
+    label: str, rows: list[dict[str, Any]], fields: list[str], terms: list[str], limit: int
+) -> list[tuple[dict[str, Any], int]]:
+    scored = []
+    for props in rows:
+        texts: list[str] = []
+        for field_name in fields:
+            value = props.get(field_name)
+            if isinstance(value, str):
+                texts.append(value.lower())
+            elif isinstance(value, list):
+                texts.extend(item.lower() for item in value if isinstance(item, str))
+        hits = sum(1 for term in terms if any(term in text for text in texts))
+        if hits:
+            scored.append((dict(props), hits))
+    scored.sort(key=lambda row: (-row[1], str(row[0].get(key_property(label)))))
+    return scored[:limit]
+
+
 class GraphOperations:
     """Every ``GraphBackend`` method, built on primitives a subclass supplies."""
 
@@ -775,20 +794,7 @@ class GraphOperations:
     ) -> list[tuple[dict[str, Any], int]]:
         if not terms or not fields:
             return []
-        scored = []
-        for props in await self._find_nodes(label, {}):
-            texts: list[str] = []
-            for field_name in fields:
-                value = props.get(field_name)
-                if isinstance(value, str):
-                    texts.append(value.lower())
-                elif isinstance(value, list):
-                    texts.extend(item.lower() for item in value if isinstance(item, str))
-            hits = sum(1 for term in terms if any(term in text for text in texts))
-            if hits:
-                scored.append((dict(props), hits))
-        scored.sort(key=lambda row: (-row[1], str(row[0].get(key_property(label)))))
-        return scored[:limit]
+        return score_node_matches(label, await self._find_nodes(label, {}), fields, terms, limit)
 
     async def neighbors(
         self,

@@ -242,3 +242,35 @@ async def test_latest_run_and_review_follow_the_exact_change():
         records = [node for node in answer.nodes.values() if node.node_type == label]
         assert records
         assert records[0].node_id == f"{label}:11"
+
+
+@pytest.mark.parametrize("name", ["unit-tests", "unit-tests-nightly", "unknown-check"])
+async def test_exact_named_check_retains_only_its_run_path(name):
+    service = await retriever()
+    graph = service._graph
+    change = NodeRef("Change", "Change:acme/payments|7")
+    run_ids = {"unit-tests": "900", "unit-tests-nightly": "901"}
+    for check, run_id in run_ids.items():
+        case = NodeRef("TestCase", f"TestCase:acme/payments|{check}")
+        run = NodeRef("TestRun", f"TestRun:{run_id}")
+        await graph.upsert_nodes(
+            [
+                NodeWrite(case, {"node_id": case.key, "test_id": check, "source_trust": "trusted"}),
+                NodeWrite(run, {"node_id": run.key, "run_id": run_id, "source_trust": "trusted"}),
+            ]
+        )
+        await graph.upsert_edges(
+            [
+                EdgeWrite("RAN_AGAINST", run, change, {"link_status": "confirmed"}),
+                EdgeWrite("EXECUTES", run, case, {"link_status": "confirmed"}),
+            ]
+        )
+    answer = await service.retrieve(
+        ArtifactQuery(
+            f"On PR 7 in acme/payments, what was the outcome of the exact check named {name}?"
+        )
+    )
+    expected = {change.key}
+    if name != "unknown-check":
+        expected.update((f"TestCase:acme/payments|{name}", f"TestRun:{run_ids[name]}"))
+    assert set(answer.nodes) == expected
