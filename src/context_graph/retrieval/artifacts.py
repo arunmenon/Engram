@@ -389,6 +389,41 @@ class ArtifactRetriever:
         for seed in seeds[: query.max_nodes]:
             result.nodes[self._node_key(seed.ref)] = seed
 
+        latest_targets: set[str] = set()
+        if (
+            not completeness
+            and query.intent is None
+            and len(seeds) == 1
+            and seeds[0].origin in {"given", "number", "key"}
+            and re.search(r"\b(?:latest|most recent)\b", query.query, re.I)
+        ):
+            # Resolve explicitly named record types using this bundle's declared
+            # retrieval edges. A shared word such as "test" is insufficient.
+            latest_targets = {
+                label
+                for label in self._type_words
+                if label != seeds[0].ref.label
+                and re.search(r"\b" + re.escape(_split_camel(label)) + r"s?\b", query.query, re.I)
+            }
+            declared = self._intents.edge_weights(dict.fromkeys(self._intents.names, 1.0))
+            anchor = seeds[0].ref.label
+            links = {
+                edge: weight
+                for edge, weight in declared.items()
+                if weight > 0
+                and edge in self._artifact_edges
+                and self._registry.edge_types[edge].pack not in excluded
+                and any(
+                    self._registry.allows(edge, anchor, target)
+                    or self._registry.allows(edge, target, anchor)
+                    for target in latest_targets
+                )
+            }
+            if links:
+                weights, depth, direction = links, 1, "both"
+            else:
+                latest_targets.clear()
+
         reports: dict[str, int] = {}
         if completeness:
             # The completeness edge comes from that intent's own weights, not a tie's
@@ -403,6 +438,22 @@ class ArtifactRetriever:
             await self._traverse(result, weights, direction, depth, query.max_nodes)
             await self._admit(result, dominant, query.include_untrusted)
         await self._attach_provenance(result)
+        if latest_targets:
+            # Keep seeds first. Within each requested type, present newer evidence first.
+            for label in sorted(latest_targets):
+                keys = [key for key, node in result.nodes.items() if node.ref.label == label]
+
+                def evidence_time(key: str) -> float:
+                    event = result.nodes[key].props.get("_provenance")
+                    provenance = self._provenance(event) if isinstance(event, dict) else None
+                    return provenance.occurred_at.timestamp() if provenance else float("-inf")
+
+                ordered = sorted(keys, key=evidence_time, reverse=True)
+                scores = sorted((result.nodes[key].score for key in keys), reverse=True)
+                ranked = [(key, result.nodes.pop(key)) for key in ordered]
+                for (key, node), score in zip(ranked, scores, strict=True):
+                    node.score = score
+                    result.nodes[key] = node
         return self._atlas(result, intents, seeds, query, depth, reports, started)
 
     def _dominant(self, intents: dict[str, float]) -> str | None:

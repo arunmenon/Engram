@@ -201,3 +201,44 @@ async def test_purchase_request_scope_and_ambiguity(leaf):
     assert supplied.meta.seed_nodes == [f"RequestRecord:west|{leaf}"]
     two = await engine.retrieve(ArtifactQuery(f"{leaf} in west and east"))
     assert set(two.meta.seed_nodes) == {f"RequestRecord:west|{leaf}", f"RequestRecord:east|{leaf}"}
+
+
+async def test_latest_run_and_review_follow_the_exact_change():
+    service = await retriever()
+    change = NodeRef("Change", "Change:acme/payments|7")
+    graph = service._graph
+    for label, relation, field, results in [
+        ("TestRun", "RAN_AGAINST", "outcome", ("failure", "success")),
+        ("Review", "REVIEWS", "verdict", ("changes_requested", "approved")),
+    ]:
+        for month, value in zip(("08", "11"), results, strict=True):
+            key = f"{label}:{month}"
+            ref = NodeRef(label, key)
+            event_id = f"event-{label}-{month}"
+            event = NodeRef("Event", event_id, "event_id")
+            await graph.upsert_nodes(
+                [
+                    NodeWrite(ref, {"node_id": key, field: value, "source_trust": "trusted"}),
+                    NodeWrite(
+                        event, {"event_id": event_id, "occurred_at": f"2026-{month}-01T00:00:00Z"}
+                    ),
+                ]
+            )
+            await graph.upsert_edges(
+                [
+                    EdgeWrite(relation, ref, change, {"link_status": "confirmed"}),
+                    EdgeWrite("DERIVED_FROM", ref, event, {}),
+                ]
+            )
+
+    answer = await service.retrieve(
+        ArtifactQuery(
+            "What are the latest test run outcome and latest review verdict "
+            "for PR 7 in acme/payments?"
+        )
+    )
+    assert answer.meta.seed_nodes == [change.key]
+    for label in ("Review", "TestRun"):
+        records = [node for node in answer.nodes.values() if node.node_type == label]
+        assert records
+        assert records[0].node_id == f"{label}:11"
