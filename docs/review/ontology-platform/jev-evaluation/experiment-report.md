@@ -118,3 +118,9 @@ Two separate AGY Neon author sessions produced 20 proposed synthetic scenarios e
 ### Restricted reader with one result slot
 
 On hosted Spanner at runtime revision `406ff8e7`, the same employee had two synthetic links. The unrestricted storage read selected an approval. With the read restricted to employee records, the single result slot returned the other employee. The fixture exercises the storage adapter directly with controlled links. In the same run, four authenticated HTTP checks verified the two principal scopes on normally ingested records. The lease was released and cleanup verified. See the [bounded-read receipt](feasibility/hosted-bounded-read.json).
+
+### Can the tenant answer the independently authored questions?
+
+A development-set check surfaced a distinction that matters for grading. In dev-12, the question asks whether a $74,000 invoice exceeds an authorized purchase order by $12,000. The frozen Finance and Procurement packs can represent the invoice amount, the order identity and their link. The Procurement purchase-order event has fields for order ID, supplier and issue date. It has no structured order ceiling or executed amendment. The two-domain routing decision can be graded. Finding both records alone cannot establish authorization for the extra $12,000.
+
+Likewise, dev-13 asks who held delegated signing authority. A dated approval can link to an employee, but the frozen HR employment event represents status and effective date. It lacks a delegation grantee and delegation interval. An answer asserting the approval was invalid would need additional evidence. These are pre-scoring observations on the development set. Preserve the independently authored questions, label partial evidence explicitly, and count only verifiable claims in hosted citation tests. A scenario author's background paragraph is unavailable to the retriever unless independently represented in the input fixture.
