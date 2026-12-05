@@ -1,0 +1,83 @@
+{
+  "routes": {
+    "artifacts": 40,
+    "subgraph": 28
+  },
+  "changes": [
+    {
+      "turn": "qturn-sa-027",
+      "route": "artifacts",
+      "observed_changes": [
+        "HTTP 200 to 504; returned candidates: 0",
+        "starting records changed",
+        "returned 0 added and 32 removed records",
+        "forbidden event IDs returned: 2 to 0"
+      ],
+      "delta": {
+        "status": {
+          "before": 200,
+          "after": 504
+        },
+        "forbidden": {
+          "before": [
+            "681e6714-fa09-5fc8-8a15-547e42a7e1ee",
+            "a6bf0d3c-7b18-5785-aa47-d69a3aa83a98"
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73"
+          ],
+          "after": null
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73",
+            "Review:northwind-east/payments-ledger|206|30006",
+            "Review:northwind-east/payments-ledger|217|30017",
+            "Review:northwind-east/payments-ledger|62|6210",
+            "Review:northwind-east/payments-webhooks|211|30011",
+            "Review:northwind-east/payments-webhooks|31|3110",
+            "Review:northwind-east/payments|19|1910",
+            "TestRun:1901",
+            "TestRun:20006",
+            "TestRun:20011",
+            "TestRun:20017",
+            "TestRun:3101",
+            "TestRun:7101",
+            "TestRun:7102",
+            "TestRun:7103",
+            "TestCase:northwind-east/payments-ledger|ci-suite-2",
+            "TestCase:northwind-east/payments-ledger|ci-suite-3",
+            "TestCase:northwind-east/payments-webhooks|ci-suite-4",
+            "TestCase:northwind-east/payments-webhooks|webhook-sig-tests",
+            "TestCase:northwind-east/payments|payments-idempotency",
+            "TestCase:northwind-east/payments|unit-tests",
+            "TestCase:northwind-east/payments|unit-tests-nightly",
+            "TestCase:northwind-east/payments|unit-tests-v2"
+          ],
+          "after": []
+        }
+      }
+    }
+  ]
+}
