@@ -1,0 +1,1240 @@
+[
+  {
+    "id": "qturn-sa-001",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "dealchange",
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [
+      "trace"
+    ],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "dealchange",
+      "justification"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-002",
+    "split": "holdout",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-003",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-004",
+    "split": "holdout",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": [
+      "status"
+    ]
+  },
+  {
+    "id": "qturn-sa-005",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-006",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "dealchange",
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [
+      "trace"
+    ],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "dealchange",
+      "justification"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-007",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "dealchange",
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "dealchange",
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-008",
+    "split": "holdout",
+    "domains": [
+      "sales",
+      "software_delivery"
+    ],
+    "intents": [
+      "dealchange",
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery",
+      "sales"
+    ],
+    "expected_intents": [
+      "dealchange",
+      "trace"
+    ],
+    "predicted_action": "flag_cross_domain",
+    "expected_action": "flag_cross_domain",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-009",
+    "split": "development",
+    "domains": [
+      "incident_operations"
+    ],
+    "intents": [
+      "justification",
+      "why"
+    ],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [
+      "why"
+    ],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-010",
+    "split": "holdout",
+    "domains": [
+      "incident_operations"
+    ],
+    "intents": [
+      "why"
+    ],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [
+      "why"
+    ],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-011",
+    "split": "development",
+    "domains": [
+      "incident_operations"
+    ],
+    "intents": [
+      "justification",
+      "why"
+    ],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [
+      "why"
+    ],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-012",
+    "split": "development",
+    "domains": [
+      "procurement"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "procurement"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-013",
+    "split": "holdout",
+    "domains": [
+      "procurement"
+    ],
+    "intents": [
+      "justification",
+      "status"
+    ],
+    "expected_domains": [
+      "procurement"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "justification",
+      "status"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": [
+      "status"
+    ]
+  },
+  {
+    "id": "qturn-sa-014",
+    "split": "development",
+    "domains": [
+      "procurement",
+      "sales"
+    ],
+    "intents": [
+      "justification",
+      "status"
+    ],
+    "expected_domains": [
+      "procurement"
+    ],
+    "expected_intents": [],
+    "predicted_action": "flag_cross_domain",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": false,
+    "action_correct": false,
+    "evidence_domains_correct": false,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "justification",
+      "status"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-015",
+    "split": "development",
+    "domains": [
+      "sales"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "sales"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-016",
+    "split": "holdout",
+    "domains": [
+      "sales"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "sales"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-017",
+    "split": "development",
+    "domains": [
+      "sales"
+    ],
+    "intents": [],
+    "expected_domains": [
+      "sales"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-018",
+    "split": "development",
+    "domains": [
+      "sales"
+    ],
+    "intents": [
+      "justification",
+      "who_is"
+    ],
+    "expected_domains": [
+      "sales"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "justification",
+      "who_is"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-019",
+    "split": "holdout",
+    "domains": [],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": null,
+    "expected_intents": [],
+    "predicted_action": "unsupported",
+    "expected_action": null,
+    "error": false,
+    "domain_correct": null,
+    "action_correct": null,
+    "evidence_domains_correct": false,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-020",
+    "split": "development",
+    "domains": [],
+    "intents": [],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [],
+    "predicted_action": "clarify",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": false,
+    "action_correct": false,
+    "evidence_domains_correct": false,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-021",
+    "split": "development",
+    "domains": [
+      "procurement"
+    ],
+    "intents": [
+      "justification",
+      "status"
+    ],
+    "expected_domains": [
+      "procurement"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "justification",
+      "status"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-022",
+    "split": "holdout",
+    "domains": [
+      "procurement",
+      "sales"
+    ],
+    "intents": [
+      "justification",
+      "who_is"
+    ],
+    "expected_domains": [
+      "sales",
+      "procurement"
+    ],
+    "expected_intents": [],
+    "predicted_action": "flag_cross_domain",
+    "expected_action": "flag_cross_domain",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "justification",
+      "who_is"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": [
+      "who_is"
+    ]
+  },
+  {
+    "id": "qturn-sa-023",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-024",
+    "split": "holdout",
+    "domains": [
+      "incident_operations"
+    ],
+    "intents": [],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-025",
+    "split": "development",
+    "domains": [
+      "procurement"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "procurement"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-026",
+    "split": "development",
+    "domains": [
+      "sales"
+    ],
+    "intents": [],
+    "expected_domains": [
+      "sales"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": [
+      "status"
+    ]
+  },
+  {
+    "id": "qturn-sa-027",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-028",
+    "split": "development",
+    "domains": [
+      "incident_operations"
+    ],
+    "intents": [
+      "justification",
+      "why"
+    ],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [
+      "why"
+    ],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-029",
+    "split": "holdout",
+    "domains": [
+      "procurement"
+    ],
+    "intents": [
+      "status"
+    ],
+    "expected_domains": [
+      "procurement"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "status"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-sa-030",
+    "split": "development",
+    "domains": [
+      "sales"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "sales"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-conv-01-t1",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "dealchange",
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "dealchange",
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-conv-01-t2",
+    "split": "development",
+    "domains": [
+      "incident_operations",
+      "software_delivery"
+    ],
+    "intents": [],
+    "expected_domains": [
+      "software_delivery",
+      "incident_operations"
+    ],
+    "expected_intents": [],
+    "predicted_action": "flag_cross_domain",
+    "expected_action": "flag_cross_domain",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-conv-02-t1",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "dealchange",
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [
+      "trace"
+    ],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "dealchange",
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-conv-02-t2",
+    "split": "development",
+    "domains": [
+      "software_delivery"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "software_delivery"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": [
+      "impact"
+    ]
+  },
+  {
+    "id": "qturn-conv-03-t1",
+    "split": "development",
+    "domains": [
+      "incident_operations"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-conv-03-t2",
+    "split": "development",
+    "domains": [
+      "incident_operations"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-conv-04-t1",
+    "split": "holdout",
+    "domains": [
+      "procurement"
+    ],
+    "intents": [
+      "justification",
+      "why"
+    ],
+    "expected_domains": [
+      "procurement"
+    ],
+    "expected_intents": [
+      "justification",
+      "why"
+    ],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": false,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-conv-04-t2",
+    "split": "holdout",
+    "domains": [
+      "incident_operations"
+    ],
+    "intents": [],
+    "expected_domains": [
+      "incident_operations"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": false,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "qturn-conv-05-t1",
+    "split": "development",
+    "domains": [
+      "sales"
+    ],
+    "intents": [],
+    "expected_domains": [
+      "sales"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": [
+      "status"
+    ]
+  },
+  {
+    "id": "qturn-conv-05-t2",
+    "split": "development",
+    "domains": [
+      "sales"
+    ],
+    "intents": [
+      "justification"
+    ],
+    "expected_domains": [
+      "sales"
+    ],
+    "expected_intents": [],
+    "predicted_action": "search",
+    "expected_action": "search",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": true,
+    "openai_extra": [
+      "justification"
+    ],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "jev-control-1",
+    "split": "development",
+    "domains": [],
+    "intents": [
+      "who_is"
+    ],
+    "expected_domains": [],
+    "expected_intents": [],
+    "predicted_action": "clarify",
+    "expected_action": "clarify",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": false,
+    "openai_seven": false,
+    "openai_extra": [
+      "who_is"
+    ],
+    "engram_all": false,
+    "engram_seven": false,
+    "engram_extra": [
+      "who_is"
+    ]
+  },
+  {
+    "id": "jev-control-2",
+    "split": "holdout",
+    "domains": [],
+    "intents": [],
+    "expected_domains": [],
+    "expected_intents": [],
+    "predicted_action": "unsupported",
+    "expected_action": "unsupported",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  },
+  {
+    "id": "jev-control-3",
+    "split": "holdout",
+    "domains": [
+      "sales"
+    ],
+    "intents": [
+      "dealchange",
+      "justification",
+      "why"
+    ],
+    "expected_domains": [
+      "sales",
+      "software_delivery"
+    ],
+    "expected_intents": [
+      "dealchange"
+    ],
+    "predicted_action": "search",
+    "expected_action": "flag_cross_domain",
+    "error": false,
+    "domain_correct": false,
+    "action_correct": false,
+    "evidence_domains_correct": false,
+    "openai_all": false,
+    "openai_seven": null,
+    "openai_extra": [
+      "justification",
+      "why"
+    ],
+    "engram_all": false,
+    "engram_seven": null,
+    "engram_extra": []
+  },
+  {
+    "id": "jev-control-4",
+    "split": "development",
+    "domains": [],
+    "intents": [],
+    "expected_domains": [],
+    "expected_intents": [],
+    "predicted_action": "clarify",
+    "expected_action": "clarify",
+    "error": false,
+    "domain_correct": true,
+    "action_correct": true,
+    "evidence_domains_correct": true,
+    "openai_all": true,
+    "openai_seven": true,
+    "openai_extra": [],
+    "engram_all": true,
+    "engram_seven": true,
+    "engram_extra": []
+  }
+]

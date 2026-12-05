@@ -1,0 +1,126 @@
+{
+  "development": {
+    "domain_correct": [
+      28,
+      30
+    ],
+    "action_correct": [
+      28,
+      30
+    ],
+    "evidence_domains_correct": [
+      28,
+      30
+    ],
+    "openai_all": [
+      7,
+      30
+    ],
+    "engram_all": [
+      23,
+      30
+    ],
+    "openai_seven": [
+      23,
+      30
+    ],
+    "engram_seven": [
+      23,
+      30
+    ],
+    "cross_domain": [
+      1,
+      1
+    ],
+    "domain_tp_fp_fn": {
+      "incident_operations": [
+        6,
+        0,
+        1
+      ],
+      "procurement": [
+        4,
+        0,
+        0
+      ],
+      "sales": [
+        7,
+        1,
+        0
+      ],
+      "software_delivery": [
+        11,
+        0,
+        0
+      ]
+    },
+    "weak_intent_firings": {
+      "dealchange": 5,
+      "justification": 22
+    }
+  },
+  "holdout": {
+    "domain_correct": [
+      12,
+      13
+    ],
+    "action_correct": [
+      12,
+      13
+    ],
+    "evidence_domains_correct": [
+      10,
+      14
+    ],
+    "openai_all": [
+      6,
+      14
+    ],
+    "engram_all": [
+      9,
+      14
+    ],
+    "openai_seven": [
+      9,
+      13
+    ],
+    "engram_seven": [
+      9,
+      13
+    ],
+    "cross_domain": [
+      2,
+      3
+    ],
+    "domain_tp_fp_fn": {
+      "incident_operations": [
+        3,
+        0,
+        0
+      ],
+      "procurement": [
+        4,
+        0,
+        0
+      ],
+      "sales": [
+        4,
+        0,
+        0
+      ],
+      "software_delivery": [
+        3,
+        0,
+        1
+      ]
+    },
+    "weak_intent_firings": {
+      "dealchange": 2,
+      "justification": 8
+    }
+  },
+  "input_tokens": 106406,
+  "errors": 0,
+  "median_ms": 341.725,
+  "usage_based_usd": 0.0106406
+}

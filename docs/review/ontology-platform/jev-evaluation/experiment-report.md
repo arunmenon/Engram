@@ -61,3 +61,13 @@ On integration revision 48a35307, the first attempt rejected four events because
 ## Hosted search after eligibility evaluation
 
 To isolate the two business packs we used core, Procurement and HR; the earlier projection-only run also loaded the default frozen PDLC dependency bundle. On the same engine revision a fresh leased sandbox accepted the four events, passed the Procurement evaluation (F1 1.0), and reported no pending packs. HR declares no retrieval intent and was outside the automatic pack evaluation set. With a synthetic API principal the ordinary artifact query “Who approved APR-42 and when did the employee leave?” returned exactly the approval dated November 2 and employee EMP-21 with departed status effective November 3. Both source event IDs matched the input; unrelated EMP-22 was absent. Cleanup was verified. This exercises an identified approval; enumeration across all purchases, restricted access and cross-tenant same-ID controls remain unverified. [Hosted search response and evaluations](feasibility/hosted-search.json)
+
+## Frozen 44-question OpenAI replication
+
+All 44 synthetic questions and the 14 original judgment instructions were sent unchanged through OpenAI Decisions as predicates. The model was gpt-6-luna. This run used the original wording-only labels and thresholds. OpenAI identified the complete domain set on 28/30 development and 12/13 scorable held-out questions. Jev scored 27/30 and 13/13. On cross-domain wording, OpenAI recognized 3/4 and Jev 4/4. OpenAI's primary seven-intent scores were 23/30 and 9/13, matching Engram’s aggregate results. No provider selection follows from the small, negative-heavy sample. OpenAI reported 106,406 uncached input tokens; calculated cost USD 0.01064 and median request latency 342 ms. The model made no graph reads.
+
+[Request runner](run_openai_baseline.py) · [Per-call observations](openai-baseline-observations.jsonl) · [Individual grades](openai-scored-cases.json) · [Score summary](openai-score-summary.json). Reproduce grades offline with `python3 score_evaluation.py --provider openai`.
+
+### Remaining tenant prerequisites
+
+The configured hosted sandbox pool has one registered database. The allocator derives its tenant ID from the pool ID, so two successive leases from this pool cannot prove isolation between simultaneously populated tenants. The artifact search route filters evaluation-pending packs; the principal type exposes API/admin roles and no per-principal HR grant. Identify an authorized second tenant binding and the deployed principal-level grant mechanism before treating the two controls as passed. Related ownership: issues #43 and #49. Eight-pack expansion remains gated.

@@ -1,4 +1,5 @@
 """Grade the pinned wording-only experiment with no provider access."""
+import argparse
 import json
 from pathlib import Path
 from statistics import median
@@ -7,8 +8,12 @@ root = Path(__file__).resolve().parent
 def load(name):
     return [json.loads(line) for line in (root / name).read_text().splitlines()]
 
+parser = argparse.ArgumentParser()
+parser.add_argument("--provider", choices=("jev", "openai"), default="jev")
+provider = parser.parse_args().provider
+prefix = "" if provider == "jev" else "openai-"
 gold = load('reviewed-routing-key.jsonl')
-observed = {r['id']: r for r in load('jev-observations.jsonl')}
+observed = {r['id']: r for r in load('jev-observations.jsonl' if provider == 'jev' else 'openai-baseline-observations.jsonl')}
 baseline = {r['id']: set(r['intent_scores']) for r in load('engram-baseline.jsonl')}
 assert len(gold) == len(observed) == 44
 weak = {'justification', 'dealchange'}
@@ -34,7 +39,7 @@ for case in gold:
                                    ('evidence_domains',case['expected_domains'],sorted(domains))]:
         if isinstance(target,list): target=sorted(target)
         row[name+'_correct'] = None if target is None else target==prediction and not error
-    for name,selection in [('jev',intents),('engram',baseline[ident])]:
+    for name,selection in [(provider,intents),('engram',baseline[ident])]:
         valid = not error or name=='engram'
         row[name+'_all']=valid and correct(accepted,selection)
         row[name+'_seven']=None if accepted and not accepted-weak else valid and correct(accepted-weak,selection-weak)
@@ -43,7 +48,7 @@ for case in gold:
 summary={}
 for split in ['development','holdout']:
     group=[r for r in rows if r['split']==split]
-    fields=['domain_correct','action_correct','evidence_domains_correct','jev_all','engram_all','jev_seven','engram_seven']
+    fields=['domain_correct','action_correct','evidence_domains_correct',provider+'_all','engram_all',provider+'_seven','engram_seven']
     part={k:[sum(r[k] is True for r in group),sum(r[k] is not None for r in group)] for k in fields}
     part['cross_domain']=[sum(r['domain_correct'] is True for r in group if len(r['expected_domains'] or [])>1),sum(len(r['expected_domains'] or [])>1 for r in group)]
     part['domain_tp_fp_fn']={}
@@ -53,7 +58,11 @@ for split in ['development','holdout']:
     part['weak_intent_firings']={n:sum(n in r['intents'] for r in group) for n in sorted(weak)}
     summary[split]=part
 tokens=sum(r.get('usage',{}).get('input_tokens',0) for r in observed.values())
-summary.update(input_tokens=tokens,usage_based_usd=tokens*.042/1e6,errors=sum('error' in r for r in observed.values()),median_ms=median(r['elapsed_ms'] for r in observed.values()))
-(root/'scored-cases.json').write_text(json.dumps(rows,indent=2)+'\n')
-(root/'score-summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+summary.update(input_tokens=tokens,errors=sum('error' in r for r in observed.values()),median_ms=median(r['elapsed_ms'] for r in observed.values()))
+if provider == 'jev':
+    summary['usage_based_usd'] = tokens*.042/1e6
+elif all(not any(r['usage']['input_tokens_details'].values()) for r in observed.values()):
+    summary['usage_based_usd'] = tokens*.10/1e6
+(root/(prefix+'scored-cases.json')).write_text(json.dumps(rows,indent=2)+'\n')
+(root/(prefix+'score-summary.json')).write_text(json.dumps(summary,indent=2)+'\n')
 print(json.dumps(summary))
