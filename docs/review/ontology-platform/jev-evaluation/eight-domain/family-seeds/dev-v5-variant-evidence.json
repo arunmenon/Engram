@@ -1,0 +1,252 @@
+{
+  "dev-01": {
+    "question": {
+      "required_local_ids": [
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "SUP-5201 \u2192 INC-8811; SUP-5214 \u2192 INC-8826. The Support escalation records list different incident IDs.",
+      "unsupported_answers": [],
+      "question_only_reference": "requires prior turns to identify the intended record(s)",
+      "with_history_reference": "resolved by the supplied prior turns"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "SUP-5201 \u2192 INC-8811; SUP-5214 \u2192 INC-8826. The Support escalation records list different incident IDs.",
+      "unsupported_answers": [],
+      "question_only_reference": "requires prior turns to identify the intended record(s)",
+      "with_history_reference": "resolved by the supplied prior turns"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "SUP-5201 opened November 6 and closed November 12. SUP-5214 opened November 8 and has no recorded closure.",
+      "unsupported_answers": [],
+      "question_only_reference": "requires prior turns to identify the intended record(s)",
+      "with_history_reference": "resolved by the supplied prior turns"
+    }
+  },
+  "dev-02": {
+    "question": {
+      "required_local_ids": [
+        "e2",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "Production deployment label-cache-r48 at 08:05Z on November 5. The new retry default exhausted cache client connection pools.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e2",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "Production deployment label-cache-r48 at 08:05Z on November 5. The new retry default exhausted cache client connection pools.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "sev2 in eu-west-1.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-04": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e2",
+        "e4"
+      ],
+      "expected_answer": "harbor/warehouse 3.8.1 delivered CMT-8201.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e2",
+        "e4"
+      ],
+      "expected_answer": "harbor/warehouse 3.8.1 delivered CMT-8201.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e5"
+      ],
+      "forbidden_local_ids": [
+        "e3",
+        "e4"
+      ],
+      "expected_answer": "Negotiation, USD 72,000.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-05": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e2",
+        "e4"
+      ],
+      "expected_answer": "INV-7341 bills PO-8921 and settled November 11.",
+      "unsupported_answers": [],
+      "question_only_reference": "requires prior turns to identify the intended record(s)",
+      "with_history_reference": "resolved by the supplied prior turns"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e2",
+        "e4"
+      ],
+      "expected_answer": "INV-7341 bills PO-8921 and settled November 11.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "Both invoices are USD 9,800.00.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-06": {
+    "question": {
+      "required_local_ids": [
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "EMP-7011 approved PO-6420 on November 2.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "EMP-7011 approved PO-6420 on November 2.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "November 1 for PO-6420 (Gannet Gateworks), November 4 for PO-6442 (Sable Installation). Different suppliers.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-18": {
+    "question": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e6",
+        "e7",
+        "e8"
+      ],
+      "expected_answer": "INV-8612 bills PO-9304. EMP-7802 approved it November 8. The first recorded active status is effective November 2, six calendar days before approval.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e6",
+        "e7",
+        "e8"
+      ],
+      "expected_answer": "INV-8612 bills PO-9304. EMP-7802 approved it November 8. The first recorded active status is effective November 2, six calendar days before approval.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1"
+      ],
+      "forbidden_local_ids": [
+        "e6",
+        "e7",
+        "e8"
+      ],
+      "expected_answer": "USD 6,350.00, settled November 15.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  }
+}

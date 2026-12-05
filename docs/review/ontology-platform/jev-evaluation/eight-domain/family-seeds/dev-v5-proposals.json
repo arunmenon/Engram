@@ -1,0 +1,1838 @@
+[
+  {
+    "family_id": "dev-01",
+    "evidence_scope": "full",
+    "limitation": "Closure refers to the recorded ticket state.",
+    "events": [
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-12T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5201",
+          "account": "Cedar Ferry",
+          "opened_on": "2026-11-06",
+          "summary": "Empty PDF for boarding passes",
+          "closed_on": "2026-11-12"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-08T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5214",
+          "account": "Cedar Ferry",
+          "opened_on": "2026-11-08",
+          "summary": "Empty PDF for customer receipts"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5201",
+          "incident_scope": "ferry",
+          "incident_key": "INC-8811"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5214",
+          "incident_scope": "ferry",
+          "incident_key": "INC-8826"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5299",
+          "incident_scope": "ferry",
+          "incident_key": "INC-8800"
+        },
+        "local_id": "e5"
+      }
+    ],
+    "required_local_ids": [
+      "e3",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e5"
+    ]
+  },
+  {
+    "family_id": "dev-02",
+    "evidence_scope": "full",
+    "limitation": "The deployment association and the confirmed cause come from independent incident records.",
+    "events": [
+      {
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "scope": "labels",
+          "incident_key": "INC-5326",
+          "severity": "sev2",
+          "region": "eu-west-1",
+          "service": "label-service",
+          "title": "Label requests timing out"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "incident_scope": "labels",
+          "incident_key": "INC-5326",
+          "environment": "prod",
+          "artifact_id": "label-cache-r48",
+          "started_at": "2026-11-05T08:05:00Z"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-11-06T12:00:00Z",
+        "payload": {
+          "scope": "labels",
+          "incident_key": "INC-5326",
+          "confirmed_root_cause": "Cache clients exhausted their connection pools after the new retry default took effect."
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "incident_scope": "labels",
+          "incident_key": "INC-5329",
+          "environment": "prod",
+          "artifact_id": "cert-renew-r12",
+          "started_at": "2026-11-05T08:05:00Z"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "dev-03",
+    "evidence_scope": "partial",
+    "limitation": "PDLC schemas capture PR reviews and published releases but do not include a typed migration-tracker status table or CODEOWNERS directory; live reader dependencies and owner mappings rely on operational notes.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "pdlc.change.reviewed",
+        "occurred_at": "2026-11-06T15:10:00Z",
+        "payload": {
+          "repo": "core/backend-migrations",
+          "number": 204,
+          "review_id": "REV-MIG-204-1",
+          "verdict": "approved",
+          "reviewer": "devon.patel"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "pdlc.change.reviewed",
+        "occurred_at": "2026-11-06T16:20:00Z",
+        "payload": {
+          "repo": "core/backend-migrations",
+          "number": 205,
+          "review_id": "REV-MIG-205-1",
+          "verdict": "approved",
+          "reviewer": "devon.patel"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "pdlc.change.reviewed",
+        "occurred_at": "2026-11-07T10:05:00Z",
+        "payload": {
+          "repo": "core/backend-migrations",
+          "number": 206,
+          "review_id": "REV-MIG-206-1",
+          "verdict": "changes_requested",
+          "reviewer": "lukas.lind"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-07T14:30:00Z",
+        "payload": {
+          "scope": "release-train-v2026.11.4",
+          "note_key": "REL-MIG-TRACKER-114",
+          "summary": "Release train v2026.11.4 migration tracker (train captain Devon Patel) lists MIG-204, MIG-205, and MIG-206 as ready-for-prod. MIG-206 drops a legacy invoice column still read by billing-pdf, which is not scheduled to migrate off that column until v2026.11.5.",
+          "author_role": "release-engineering",
+          "topic": "v2026.11.4 migration readiness"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-08T09:45:00Z",
+        "payload": {
+          "scope": "release-train-v2026.11.4",
+          "note_key": "OWNERS-MIG206-BILLING",
+          "summary": "Repository CODEOWNERS and PR metadata show Hana Sato owns MIG-206 and Lukas Lind owns billing-pdf; tracker still marks MIG-206 ready-for-prod despite an informal chat message claiming it was pushed back.",
+          "author_role": "engineering-ops",
+          "topic": "CODEOWNERS and migration ownership"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "pdlc.release.published",
+        "occurred_at": "2026-11-08T18:00:00Z",
+        "payload": {
+          "repo": "core/notifications-svc",
+          "version": "v2026.11.3",
+          "has_breaking": false,
+          "entries": [
+            {
+              "pr_number": 188,
+              "section": "bugfixes"
+            }
+          ]
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+    ],
+    "forbidden_local_ids": [
+      "e6"
+    ]
+  },
+  {
+    "family_id": "dev-04",
+    "evidence_scope": "full",
+    "limitation": "The release relationship is direct; a preview alone would not establish delivery.",
+    "events": [
+      {
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2026-11-02T12:00:00Z",
+        "payload": {
+          "commitment_id": "CMT-8201",
+          "account": "Harbor Glass",
+          "promise": "Separate packing slips for split shipments",
+          "signed_on": "2026-11-02"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2026-11-02T12:00:00Z",
+        "payload": {
+          "commitment_id": "CMT-8202",
+          "account": "Harbor Glass",
+          "promise": "Larger type on pallet labels",
+          "signed_on": "2026-11-02"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "sales.fulfilled_by_release.recorded",
+        "occurred_at": "2026-11-08T12:00:00Z",
+        "payload": {
+          "commitment_id": "CMT-8201",
+          "repo": "harbor/warehouse",
+          "version": "3.8.1"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "sales.fulfilled_by_release.recorded",
+        "occurred_at": "2026-11-08T12:00:00Z",
+        "payload": {
+          "commitment_id": "CMT-8202",
+          "repo": "harbor/warehouse",
+          "version": "3.7.9"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-11-01T12:00:00Z",
+        "payload": {
+          "scope": "wholesale",
+          "deal_key": "DEAL-6101",
+          "account": "Harbor Glass",
+          "stage": "negotiation",
+          "amount_usd": 72000,
+          "summary": "Harbor Glass renewal"
+        },
+        "local_id": "e5"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e2",
+      "e4"
+    ]
+  },
+  {
+    "family_id": "dev-05",
+    "evidence_scope": "full",
+    "limitation": "The register records settlements, not bank confirmations.",
+    "events": [
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-11T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-7341",
+          "supplier": "Claybank Labs",
+          "currency": "USD",
+          "amount_decimal": "9800.00",
+          "settled_on": "2026-11-11"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-12T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-7342",
+          "supplier": "Claybank Labs",
+          "currency": "USD",
+          "amount_decimal": "9800.00",
+          "settled_on": "2026-11-12"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-03T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-7341",
+          "po_id": "PO-8921"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-04T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-7342",
+          "po_id": "PO-8977"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e2",
+      "e4"
+    ]
+  },
+  {
+    "family_id": "dev-06",
+    "evidence_scope": "full",
+    "limitation": "Approval signers are identified by employee ID; no display names are supplied.",
+    "events": [
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-01T12:00:00Z",
+        "payload": {
+          "po_id": "PO-6420",
+          "supplier": "Gannet Gateworks",
+          "issued_on": "2026-11-01"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-04T12:00:00Z",
+        "payload": {
+          "po_id": "PO-6442",
+          "supplier": "Sable Installation",
+          "issued_on": "2026-11-04"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-02T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-2201",
+          "po_id": "PO-6420",
+          "employee_id": "EMP-7011",
+          "approved_on": "2026-11-02"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-2245",
+          "po_id": "PO-6442",
+          "employee_id": "EMP-7023",
+          "approved_on": "2026-11-05"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "dev-07",
+    "evidence_scope": "partial",
+    "limitation": "hr.employment.recorded contains only employee_id, employment_status, and effective_on without employee name, department, or payroll fields; name-to-ID disambiguation relies on HR directory notes and omits raw banking details.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2023-04-03T09:00:00Z",
+        "payload": {
+          "employee_id": "EMP-07419",
+          "employment_status": "active_full_time",
+          "effective_on": "2023-04-03"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2024-08-19T09:00:00Z",
+        "payload": {
+          "employee_id": "EMP-07491",
+          "employment_status": "active_full_time",
+          "effective_on": "2024-08-19"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2025-01-13T09:00:00Z",
+        "payload": {
+          "employee_id": "EMP-07914",
+          "employment_status": "active_full_time",
+          "effective_on": "2025-01-13"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-24T15:30:00Z",
+        "payload": {
+          "scope": "hr-directory",
+          "note_key": "HR-DIR-CASTELLANO",
+          "summary": "HR master directory surname lookup for Castellano returns two active employees: EMP-07419 (Marco Castellano, Chicago Finance) and EMP-07491 (Sofia Castellano, Austin Engineering). Direct-deposit form PAY-DD-4412 submitted for Sofia Castellano erroneously listed EMP-07419.",
+          "author_role": "hr-operations",
+          "topic": "employee ID disambiguation"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-24T16:10:00Z",
+        "payload": {
+          "scope": "hr-directory",
+          "note_key": "HR-DIR-CASTILLO",
+          "summary": "HR master directory entry EMP-07914 corresponds to Elena Castillo in Seattle Product.",
+          "author_role": "hr-operations",
+          "topic": "directory audit"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e3",
+      "e5"
+    ]
+  },
+  {
+    "family_id": "dev-08",
+    "evidence_scope": "full",
+    "limitation": "None; security.accessgrant.recorded and security.granted_to.recorded natively capture the exact grant identifiers, suffixes, and mapped cloud resources.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-06-10T10:00:00Z",
+        "payload": {
+          "grant_id": "GRT-KMS-409-PROD-SIGN",
+          "resource": "kms://prod-us-east-1/ledger-signing-key",
+          "granted_on": "2026-06-10"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-06-10T10:01:00Z",
+        "payload": {
+          "grant_id": "GRT-KMS-409-PROD-SIGN",
+          "employee_id": "EMP-3104"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-06-12T11:30:00Z",
+        "payload": {
+          "grant_id": "GRT-KMS-409-ARCH-WRAP",
+          "resource": "kms://prod-us-east-1/archive-envelope-key",
+          "granted_on": "2026-06-12"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-06-12T11:31:00Z",
+        "payload": {
+          "grant_id": "GRT-KMS-409-ARCH-WRAP",
+          "employee_id": "EMP-3118"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-06-15T09:00:00Z",
+        "payload": {
+          "grant_id": "GRT-KMS-490-DEV-SIGN",
+          "resource": "kms://dev-us-west-2/sandbox-signing-key",
+          "granted_on": "2026-06-15"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-06-15T09:01:00Z",
+        "payload": {
+          "grant_id": "GRT-KMS-490-DEV-SIGN",
+          "employee_id": "EMP-3209"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e5",
+      "e6"
+    ]
+  },
+  {
+    "family_id": "dev-09",
+    "evidence_scope": "full",
+    "limitation": "None; support.supportticket.recorded and support.escalated_to.recorded natively represent explicit ticket-to-incident linkage for INC-8824 and INC-8842.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-10T14:00:00Z",
+        "payload": {
+          "scope": "prod-api",
+          "incident_key": "INC-8824",
+          "severity": "sev2",
+          "title": "Webhook delivery latency spike on EU gateway",
+          "region": "eu-west-1",
+          "service": "webhook-gateway"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-10T14:22:00Z",
+        "payload": {
+          "ticket_id": "SUP-7401",
+          "account": "Vanguard Logistics Group",
+          "summary": "Order webhook callbacks delayed over 15 minutes on EU endpoint.",
+          "opened_on": "2026-11-10"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T14:25:00Z",
+        "payload": {
+          "ticket_id": "SUP-7401",
+          "incident_scope": "prod-api",
+          "incident_key": "INC-8824"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-10T14:35:00Z",
+        "payload": {
+          "ticket_id": "SUP-7409",
+          "account": "Meridian Freight Systems",
+          "summary": "Duplicate webhook retries observed during EU gateway lag.",
+          "opened_on": "2026-11-10"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T14:40:00Z",
+        "payload": {
+          "ticket_id": "SUP-7409",
+          "incident_scope": "prod-api",
+          "incident_key": "INC-8824"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-10T15:02:00Z",
+        "payload": {
+          "ticket_id": "SUP-7414",
+          "account": "Vanguard Logistics Group",
+          "summary": "Second EU warehouse tenant reporting stalled shipment status webhooks.",
+          "opened_on": "2026-11-10"
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T15:05:00Z",
+        "payload": {
+          "ticket_id": "SUP-7414",
+          "incident_scope": "prod-api",
+          "incident_key": "INC-8824"
+        }
+      },
+      {
+        "local_id": "e8",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-11T09:00:00Z",
+        "payload": {
+          "scope": "prod-api",
+          "incident_key": "INC-8842",
+          "severity": "sev2",
+          "title": "OAuth token refresh errors on US gateway",
+          "region": "us-east-1",
+          "service": "auth-gateway"
+        }
+      },
+      {
+        "local_id": "e9",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-11T09:18:00Z",
+        "payload": {
+          "ticket_id": "SUP-7452",
+          "account": "Crestline Retail Corp",
+          "summary": "Intermittent 401 errors during OAuth token refresh.",
+          "opened_on": "2026-11-11"
+        }
+      },
+      {
+        "local_id": "e10",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-11T09:20:00Z",
+        "payload": {
+          "ticket_id": "SUP-7452",
+          "incident_scope": "prod-api",
+          "incident_key": "INC-8842"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5",
+      "e6",
+      "e7"
+    ],
+    "forbidden_local_ids": [
+      "e8",
+      "e9",
+      "e10"
+    ]
+  },
+  {
+    "family_id": "dev-10",
+    "evidence_scope": "full",
+    "limitation": "Explicit deployment-to-incident links are natively represented in incops.associated_deployment.recorded; recorded association between alert tickets and DEP-5190 does not prove causation.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-12T17:00:00Z",
+        "payload": {
+          "service": "checkout-api",
+          "environment": "prod-us-east-1",
+          "artifact_id": "DEP-5109",
+          "repo": "core/checkout-api",
+          "change_numbers": [
+            4089
+          ]
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-12T17:19:00Z",
+        "payload": {
+          "scope": "prod-checkout",
+          "incident_key": "ALT-9214",
+          "severity": "sev3",
+          "title": "Tax estimator timeout warning on checkout-api",
+          "region": "us-east-1",
+          "service": "checkout-api"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-12T17:21:00Z",
+        "payload": {
+          "incident_scope": "prod-checkout",
+          "incident_key": "ALT-9214",
+          "environment": "prod-us-east-1",
+          "artifact_id": "DEP-5109",
+          "started_at": "2026-11-12T17:00:00Z"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-14T08:00:00Z",
+        "payload": {
+          "service": "checkout-api",
+          "environment": "prod-us-east-1",
+          "artifact_id": "DEP-5190",
+          "repo": "core/checkout-api",
+          "change_numbers": [
+            4102,
+            4108
+          ]
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-14T08:22:00Z",
+        "payload": {
+          "scope": "prod-checkout",
+          "incident_key": "ALT-9301",
+          "severity": "sev2",
+          "title": "Elevated 502 rate on checkout-api after rollout",
+          "region": "us-east-1",
+          "service": "checkout-api"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-14T08:25:00Z",
+        "payload": {
+          "incident_scope": "prod-checkout",
+          "incident_key": "ALT-9301",
+          "environment": "prod-us-east-1",
+          "artifact_id": "DEP-5190",
+          "started_at": "2026-11-14T08:00:00Z"
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-14T08:38:00Z",
+        "payload": {
+          "scope": "prod-checkout",
+          "incident_key": "ALT-9307",
+          "severity": "sev3",
+          "title": "Cart pricing cache miss spike on checkout-api",
+          "region": "us-east-1",
+          "service": "checkout-api"
+        }
+      },
+      {
+        "local_id": "e8",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-14T08:41:00Z",
+        "payload": {
+          "incident_scope": "prod-checkout",
+          "incident_key": "ALT-9307",
+          "environment": "prod-us-east-1",
+          "artifact_id": "DEP-5190",
+          "started_at": "2026-11-14T08:00:00Z"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e4",
+      "e5",
+      "e6",
+      "e7",
+      "e8"
+    ],
+    "forbidden_local_ids": [
+      "e1",
+      "e2",
+      "e3"
+    ]
+  },
+  {
+    "family_id": "dev-11",
+    "evidence_scope": "partial",
+    "limitation": "Spanner schemas do not include raw API telemetry tables or a tenant-slug directory; tenant-to-account mapping and live v1 traffic status are represented through sales commitments and an engineering telemetry note.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2025-02-10T10:00:00Z",
+        "payload": {
+          "commitment_id": "COM-VBIO-Q1",
+          "account": "Veridian BioLabs",
+          "promise": "Strategic Q1-renewing account provisioned on tenant slugs vbio-prod and vbio-sandbox.",
+          "signed_on": "2025-02-10"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2025-02-14T11:00:00Z",
+        "payload": {
+          "commitment_id": "COM-HELIOS-Q1",
+          "account": "Helios Rail",
+          "promise": "Strategic Q1-renewing account provisioned on production tenant slug helios-eu.",
+          "signed_on": "2025-02-14"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2025-02-20T09:30:00Z",
+        "payload": {
+          "commitment_id": "COM-TAMARACK-Q1",
+          "account": "Tamarack Insurance",
+          "promise": "Strategic Q1-renewing account provisioned on UAT tenant slug tamarack-uat.",
+          "signed_on": "2025-02-20"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2025-03-01T10:00:00Z",
+        "payload": {
+          "commitment_id": "COM-SOLARIS-Q2",
+          "account": "Solaris Maritime Ltd",
+          "promise": "Q2-renewing account provisioned on tenant slug solaris-eu using streaming export API v2.",
+          "signed_on": "2025-03-01"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "pdlc.release.published",
+        "occurred_at": "2026-11-20T16:00:00Z",
+        "payload": {
+          "repo": "core/bulk-export-api",
+          "version": "2026.12",
+          "has_breaking": true,
+          "entries": [
+            {
+              "pr_number": 912,
+              "section": "breaking-changes"
+            }
+          ]
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-12-03T13:00:00Z",
+        "payload": {
+          "scope": "api-deprecation-2026.12",
+          "note_key": "TELEM-V1-20261203",
+          "summary": "Live Bulk Export API v1 telemetry ahead of 2026-12-18 retirement: vbio-prod migrated to v2 last week with only idle test calls on vbio-sandbox; helios-eu continues high-volume production v1 traffic; tamarack-uat appears only in an outdated September snapshot with zero v1 calls over the past 45 days.",
+          "author_role": "platform-engineering",
+          "topic": "Bulk Export API v1 traffic summary"
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-12-03T14:15:00Z",
+        "payload": {
+          "scope": "api-deprecation-2026.12",
+          "note_key": "TELEM-SOLARIS-V2",
+          "summary": "Tenant solaris-eu exclusively uses Bulk Export API v2 with no v1 endpoints enabled.",
+          "author_role": "platform-engineering",
+          "topic": "API v2 telemetry"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e5",
+      "e6"
+    ],
+    "forbidden_local_ids": [
+      "e4",
+      "e7"
+    ]
+  },
+  {
+    "family_id": "dev-12",
+    "evidence_scope": "partial",
+    "limitation": "Spanner procurement and finance schemas lack typed goods-receipt (GRN) and PO line-quantity tables; Dallas receipt GRN-8841 (25 units) and Austin receipt GRN-8859 (15 units misbooked to PO-50128) are captured via receiving notes.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-07-15T10:00:00Z",
+        "payload": {
+          "po_id": "PO-50128",
+          "supplier": "Silverpine Hardware Supply",
+          "issued_on": "2026-07-15"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-10-18T11:30:00Z",
+        "payload": {
+          "po_id": "PO-50182",
+          "supplier": "Silverpine Hardware Supply",
+          "issued_on": "2026-10-18"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-10-22T09:00:00Z",
+        "payload": {
+          "po_id": "PO-50219",
+          "supplier": "Silvercrest Network Cables LLC",
+          "issued_on": "2026-10-22"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-01T09:15:00Z",
+        "payload": {
+          "invoice_id": "INV-77310",
+          "supplier": "Silverpine Hardware Supply",
+          "currency": "USD",
+          "amount_decimal": "32000.00"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-01T09:16:00Z",
+        "payload": {
+          "invoice_id": "INV-77310",
+          "po_id": "PO-50182"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-03T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-77405",
+          "supplier": "Silvercrest Network Cables LLC",
+          "currency": "USD",
+          "amount_decimal": "14500.00"
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-03T12:01:00Z",
+        "payload": {
+          "invoice_id": "INV-77405",
+          "po_id": "PO-50219"
+        }
+      },
+      {
+        "local_id": "e8",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-04T14:20:00Z",
+        "payload": {
+          "scope": "warehouse-receiving",
+          "note_key": "RCV-GRN-8841-8859",
+          "summary": "AP three-way match hold on INV-77310 ($32,000 for 40 rackmount switches at $800 each on PO-50182): Dallas warehouse logged 25 units under GRN-8841 against PO-50182, while Austin depot logged the remaining 15 switches under GRN-8859 but mistakenly booked them to closed cabling order PO-50128.",
+          "author_role": "warehouse-ops",
+          "topic": "PO-50182 receiving variance"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e4",
+      "e5",
+      "e8"
+    ],
+    "forbidden_local_ids": [
+      "e3",
+      "e6",
+      "e7"
+    ]
+  },
+  {
+    "family_id": "dev-13",
+    "evidence_scope": "partial",
+    "limitation": "Spanner schemas omit typed conflict-of-interest disclosure tables and employee/vendor directory attributes; address-overlap screening results are captured via tokenized compliance notes without raw residential address data.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2022-09-30T17:00:00Z",
+        "payload": {
+          "employee_id": "EMP-1840",
+          "employment_status": "terminated",
+          "effective_on": "2022-09-30"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2024-02-05T09:00:00Z",
+        "payload": {
+          "employee_id": "EMP-4215",
+          "employment_status": "active_full_time",
+          "effective_on": "2024-02-05"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-12T10:15:00Z",
+        "payload": {
+          "po_id": "REQ-8401",
+          "supplier": "VND-9102 (Bramble Ridge Advisory LLC)",
+          "issued_on": "2026-11-12"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-13T11:40:00Z",
+        "payload": {
+          "po_id": "REQ-8419",
+          "supplier": "VND-9115 (Cairn Analytics Partners)",
+          "issued_on": "2026-11-13"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-14T09:30:00Z",
+        "payload": {
+          "po_id": "REQ-8455",
+          "supplier": "VND-9140 (Redwood Media Studio LLC)",
+          "issued_on": "2026-11-14"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-16T15:00:00Z",
+        "payload": {
+          "scope": "compliance-coi",
+          "note_key": "COI-SCREEN-9102-9115",
+          "summary": "Address-overlap screen review: VND-9102 (Bramble Ridge Advisory LLC, REQ-8401) matches residential address token ADDR-TOKEN-RES-401 of active Marketing Ops specialist Gareth Boone (EMP-4215), who has no outside-business disclosure on file. VND-9115 (Cairn Analytics Partners, REQ-8419) matches Denver commercial coworking suite token ADDR-TOKEN-DENVER-COWORK-12 shared by three other employees, and founder Elena Vasquez (EMP-1840) departed four years ago with no active conflict flag.",
+          "author_role": "ethics-compliance",
+          "topic": "vendor address-overlap review"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e6"
+    ],
+    "forbidden_local_ids": [
+      "e5"
+    ]
+  },
+  {
+    "family_id": "dev-14",
+    "evidence_scope": "partial",
+    "limitation": "IAM role grants and revocations are natively represented in security.accessgrant.recorded and security.granted_to.recorded, while employee names, source/target departments, and transfer ticket IDs (TRF-331) rely on operational notes because hr.employment.recorded lacks those attributes.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2025-06-15T09:00:00Z",
+        "payload": {
+          "grant_id": "IAM-5011",
+          "resource": "ERP_PAYMENT_RELEASER",
+          "granted_on": "2025-06-15"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2025-06-15T09:01:00Z",
+        "payload": {
+          "grant_id": "IAM-5011",
+          "employee_id": "EMP-6201"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-08-10T08:00:00Z",
+        "payload": {
+          "employee_id": "EMP-6108",
+          "employment_status": "transferred_vendor_master_admin",
+          "effective_on": "2026-08-10"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-08-12T10:00:00Z",
+        "payload": {
+          "grant_id": "IAM-6102",
+          "resource": "ERP_PAYMENT_RELEASER",
+          "granted_on": "2025-05-01",
+          "revoked_on": "2026-08-12"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-08-12T10:01:00Z",
+        "payload": {
+          "grant_id": "IAM-6102",
+          "employee_id": "EMP-6108"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-08-15T10:00:00Z",
+        "payload": {
+          "grant_id": "IAM-6119",
+          "resource": "ERP_VENDOR_CREATOR",
+          "granted_on": "2026-08-15"
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-08-15T10:01:00Z",
+        "payload": {
+          "grant_id": "IAM-6119",
+          "employee_id": "EMP-6108"
+        }
+      },
+      {
+        "local_id": "e8",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-09-20T10:00:00Z",
+        "payload": {
+          "grant_id": "IAM-6601",
+          "resource": "ERP_PO_VIEWER",
+          "granted_on": "2026-09-20"
+        }
+      },
+      {
+        "local_id": "e9",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-09-20T10:01:00Z",
+        "payload": {
+          "grant_id": "IAM-6601",
+          "employee_id": "EMP-6344"
+        }
+      },
+      {
+        "local_id": "e10",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-10-01T08:00:00Z",
+        "payload": {
+          "employee_id": "EMP-6201",
+          "employment_status": "transferred_vendor_master_admin",
+          "effective_on": "2026-10-01"
+        }
+      },
+      {
+        "local_id": "e11",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-10-02T11:00:00Z",
+        "payload": {
+          "grant_id": "IAM-6704",
+          "resource": "ERP_VENDOR_CREATOR",
+          "granted_on": "2026-10-02"
+        }
+      },
+      {
+        "local_id": "e12",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-10-02T11:01:00Z",
+        "payload": {
+          "grant_id": "IAM-6704",
+          "employee_id": "EMP-6201"
+        }
+      },
+      {
+        "local_id": "e13",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-10-03T09:00:00Z",
+        "payload": {
+          "scope": "p2p-sod-audit",
+          "note_key": "TRF-331-AUDIT",
+          "summary": "HR transfer TRF-331 moved Keiko Watanabe (EMP-6201) from Treasury Operations to Vendor Master Administration on 2026-10-01; IAM-6704 granted ERP_VENDOR_CREATOR on 2026-10-02 without revoking legacy ERP_PAYMENT_RELEASER (IAM-5011). Daniel Okafor (EMP-6108) transferred in August 2026 and had ERP_PAYMENT_RELEASER revoked under IAM-6102 on 2026-08-12, three days before ERP_VENDOR_CREATOR (IAM-6119) was granted on 2026-08-15.",
+          "author_role": "iam-governance",
+          "topic": "P2P SoD comparison"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5",
+      "e6",
+      "e7",
+      "e10",
+      "e11",
+      "e12",
+      "e13"
+    ],
+    "forbidden_local_ids": [
+      "e8",
+      "e9"
+    ]
+  },
+  {
+    "family_id": "dev-15",
+    "evidence_scope": "partial",
+    "limitation": "Spanner schemas lack typed CRM provisioning-workflow execution and SKU-mapping tables; workflow WF-412's omission of SUP-PREM-LEGACY is captured via an operations note.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2026-08-14T15:00:00Z",
+        "payload": {
+          "commitment_id": "ORD-3902",
+          "account": "Alderbrook Diagnostics",
+          "promise": "Mid-term upgrade from Standard to 24/7 Premier support pod routing effective 2026-09-01 under legacy bundle SKU SUP-PREM-LEGACY.",
+          "signed_on": "2026-08-14"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-09-01T06:12:00Z",
+        "payload": {
+          "scope": "crm-provisioning",
+          "note_key": "WF-412-RUN-20260901",
+          "summary": "Automated CRM provisioning workflow WF-412 synced seat-count expansion from ORD-3902 for Alderbrook Diagnostics on 2026-09-01 but skipped the Support portal support-tier field because SKU SUP-PREM-LEGACY was omitted from its SKU mapping table; portal profile remained on Standard tier.",
+          "author_role": "bizapps-ops",
+          "topic": "ORD-3902 provisioning log"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-09-14T19:40:00Z",
+        "payload": {
+          "ticket_id": "SUP-9011",
+          "account": "Alderbrook Diagnostics",
+          "summary": "Analyzer sync failure routed to Standard business-hours queue rather than 24/7 Premier pod.",
+          "opened_on": "2026-09-14"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-10-02T21:15:00Z",
+        "payload": {
+          "ticket_id": "SUP-9048",
+          "account": "Alderbrook Diagnostics",
+          "summary": "HL7 result export timeout queued under Standard business-hours support tier.",
+          "opened_on": "2026-10-02"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-10-19T22:05:00Z",
+        "payload": {
+          "ticket_id": "SUP-9103",
+          "account": "Alderbrook Diagnostics",
+          "summary": "Lab portal authentication alert placed in Standard business-hours queue.",
+          "opened_on": "2026-10-19"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-10-20T10:30:00Z",
+        "payload": {
+          "ticket_id": "SUP-9120",
+          "account": "Aldercrest Genomics",
+          "summary": "Standard tier billing question regarding quarterly invoice PDF access.",
+          "opened_on": "2026-10-20"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+    ],
+    "forbidden_local_ids": [
+      "e6"
+    ]
+  },
+  {
+    "family_id": "dev-16",
+    "evidence_scope": "partial",
+    "limitation": "Evidence confirms EMP-2910 held temporary erp-pay-release rights (IAM-6589), modified vendor master VEND-304 on 2026-09-28, and released PAY-2026Q3-FINAL on 2026-09-30, but itemized invoice membership for PAY-2026Q3-FINAL is missing from available records, so an SoD violation on VEND-304 cannot be conclusively confirmed or ruled out.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2023-06-05T09:00:00Z",
+        "payload": {
+          "employee_id": "EMP-2910",
+          "employment_status": "active_full_time",
+          "effective_on": "2023-06-05"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-09-25T08:30:00Z",
+        "payload": {
+          "grant_id": "IAM-6589",
+          "resource": "erp-pay-release",
+          "granted_on": "2026-09-25"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-09-25T08:31:00Z",
+        "payload": {
+          "grant_id": "IAM-6589",
+          "employee_id": "EMP-2910"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-09-28T14:22:00Z",
+        "payload": {
+          "scope": "erp-audit",
+          "note_key": "ERP-VEND-EDIT-304",
+          "summary": "ERP audit log records that m.alvarez (EMP-2910) modified vendor master banking details for VEND-304 on 2026-09-28.",
+          "author_role": "erp-audit",
+          "topic": "vendor master modification"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-09-29T16:00:00Z",
+        "payload": {
+          "scope": "ap-payments",
+          "note_key": "BATCH-PAY-2026Q3-MID",
+          "summary": "Mid-month payment batch PAY-2026Q3-MID ($410k across 11 invoices) released by EMP-2955 under IAM-6594.",
+          "author_role": "treasury-ops",
+          "topic": "mid-month batch summary"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-09-29T18:00:00Z",
+        "payload": {
+          "grant_id": "IAM-6594",
+          "resource": "erp-pay-release",
+          "granted_on": "2026-09-26",
+          "revoked_on": "2026-09-29"
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-09-29T18:01:00Z",
+        "payload": {
+          "grant_id": "IAM-6594",
+          "employee_id": "EMP-2955"
+        }
+      },
+      {
+        "local_id": "e8",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-09-30T18:10:00Z",
+        "payload": {
+          "scope": "ap-payments",
+          "note_key": "BATCH-PAY-2026Q3-FINAL",
+          "summary": "Quarter-end vendor payment batch PAY-2026Q3-FINAL ($1.42M across 38 invoices) released at 2026-09-30T18:10:00Z by m.alvarez (EMP-2910) under temporary erp-pay-release access (IAM-6589). Summary report omits per-vendor invoice line items and does not confirm whether VEND-304 was included in the batch.",
+          "author_role": "treasury-ops",
+          "topic": "quarter-end batch summary"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e8"
+    ],
+    "forbidden_local_ids": [
+      "e5",
+      "e6",
+      "e7"
+    ]
+  },
+  {
+    "family_id": "dev-17",
+    "evidence_scope": "full",
+    "limitation": "All ticket-to-incident-to-deployment links are natively represented in Spanner; incops.associated_deployment.recorded records association with deployment environments and does not prove causation.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-10-12T10:00:00Z",
+        "payload": {
+          "service": "order-router",
+          "environment": "prod-us-west-2 (ENV-USW2)",
+          "artifact_id": "DEP-7011",
+          "repo": "core/order-router",
+          "change_numbers": [
+            510
+          ]
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-10-12T10:25:00Z",
+        "payload": {
+          "scope": "ops-usw2",
+          "incident_key": "INC-9104",
+          "severity": "sev2",
+          "title": "Order-router timeout elevation in prod-us-west-2",
+          "region": "us-west-2",
+          "service": "order-router"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-10-12T10:30:00Z",
+        "payload": {
+          "incident_scope": "ops-usw2",
+          "incident_key": "INC-9104",
+          "environment": "prod-us-west-2 (ENV-USW2)",
+          "artifact_id": "DEP-7011",
+          "started_at": "2026-10-12T10:00:00Z"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-10-12T10:45:00Z",
+        "payload": {
+          "ticket_id": "SUP-8101",
+          "account": "Apex BioHealth",
+          "summary": "Order dispatch timeouts on West region portal.",
+          "opened_on": "2026-10-12"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-10-12T10:50:00Z",
+        "payload": {
+          "ticket_id": "SUP-8101",
+          "incident_scope": "ops-usw2",
+          "incident_key": "INC-9104"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-10-12T11:05:00Z",
+        "payload": {
+          "ticket_id": "SUP-8104",
+          "account": "Apex BioHealth",
+          "summary": "Secondary order-routing retry failure on West endpoint.",
+          "opened_on": "2026-10-12"
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-10-12T11:10:00Z",
+        "payload": {
+          "ticket_id": "SUP-8104",
+          "incident_scope": "ops-usw2",
+          "incident_key": "INC-9104"
+        }
+      },
+      {
+        "local_id": "e8",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-10-18T14:00:00Z",
+        "payload": {
+          "service": "order-router",
+          "environment": "prod-us-east-2 (ENV-USE2)",
+          "artifact_id": "DEP-7044",
+          "repo": "core/order-router",
+          "change_numbers": [
+            519
+          ]
+        }
+      },
+      {
+        "local_id": "e9",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-10-18T14:20:00Z",
+        "payload": {
+          "scope": "ops-use2",
+          "incident_key": "INC-9122",
+          "severity": "sev2",
+          "title": "Order-router latency in prod-us-east-2",
+          "region": "us-east-2",
+          "service": "order-router"
+        }
+      },
+      {
+        "local_id": "e10",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-10-18T14:25:00Z",
+        "payload": {
+          "incident_scope": "ops-use2",
+          "incident_key": "INC-9122",
+          "environment": "prod-us-east-2 (ENV-USE2)",
+          "artifact_id": "DEP-7044",
+          "started_at": "2026-10-18T14:00:00Z"
+        }
+      },
+      {
+        "local_id": "e11",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-10-18T14:40:00Z",
+        "payload": {
+          "ticket_id": "SUP-8150",
+          "account": "Summit Retail",
+          "summary": "East region order dispatch delay.",
+          "opened_on": "2026-10-18"
+        }
+      },
+      {
+        "local_id": "e12",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-10-18T14:45:00Z",
+        "payload": {
+          "ticket_id": "SUP-8150",
+          "incident_scope": "ops-use2",
+          "incident_key": "INC-9122"
+        }
+      },
+      {
+        "local_id": "e13",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-09T09:00:00Z",
+        "payload": {
+          "service": "order-router",
+          "environment": "prod-us-west-2 (ENV-USW2)",
+          "artifact_id": "DEP-7088",
+          "repo": "core/order-router",
+          "change_numbers": [
+            534
+          ]
+        }
+      },
+      {
+        "local_id": "e14",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-09T09:18:00Z",
+        "payload": {
+          "scope": "ops-usw2",
+          "incident_key": "INC-9189",
+          "severity": "sev3",
+          "title": "Queue stall on order-router in prod-us-west-2",
+          "region": "us-west-2",
+          "service": "order-router"
+        }
+      },
+      {
+        "local_id": "e15",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-09T09:20:00Z",
+        "payload": {
+          "incident_scope": "ops-usw2",
+          "incident_key": "INC-9189",
+          "environment": "prod-us-west-2 (ENV-USW2)",
+          "artifact_id": "DEP-7088",
+          "started_at": "2026-11-09T09:00:00Z"
+        }
+      },
+      {
+        "local_id": "e16",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-09T09:42:00Z",
+        "payload": {
+          "ticket_id": "SUP-8212",
+          "account": "Beacon Logistics",
+          "summary": "Shipment queue paused on West cluster.",
+          "opened_on": "2026-11-09"
+        }
+      },
+      {
+        "local_id": "e17",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-09T09:45:00Z",
+        "payload": {
+          "ticket_id": "SUP-8212",
+          "incident_scope": "ops-usw2",
+          "incident_key": "INC-9189"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5",
+      "e6",
+      "e7",
+      "e13",
+      "e14",
+      "e15",
+      "e16",
+      "e17"
+    ],
+    "forbidden_local_ids": [
+      "e8",
+      "e9",
+      "e10",
+      "e11",
+      "e12"
+    ]
+  },
+  {
+    "family_id": "dev-18",
+    "evidence_scope": "full",
+    "limitation": "Elapsed calendar days use the first active observation in the supplied HR records. The fixture does not establish the employee\u2019s actual hire date.",
+    "events": [
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-15T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-8612",
+          "supplier": "Morrow Print",
+          "currency": "USD",
+          "amount_decimal": "6350.00",
+          "settled_on": "2026-11-15"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-8612",
+          "po_id": "PO-9304"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-08T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-3301",
+          "po_id": "PO-9304",
+          "employee_id": "EMP-7802",
+          "approved_on": "2026-11-08"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-02T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-7802",
+          "employment_status": "active",
+          "effective_on": "2026-11-02"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-04T12:00:00Z",
+        "payload": {
+          "po_id": "PO-9304",
+          "supplier": "Morrow Print",
+          "issued_on": "2026-11-04"
+        },
+        "local_id": "e5"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "po_id": "PO-9310",
+          "supplier": "Morrow Print",
+          "issued_on": "2026-11-05"
+        },
+        "local_id": "e6"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-06T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-3320",
+          "po_id": "PO-9310",
+          "employee_id": "EMP-7890",
+          "approved_on": "2026-11-06"
+        },
+        "local_id": "e7"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-03T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-7890",
+          "employment_status": "active",
+          "effective_on": "2026-11-03"
+        },
+        "local_id": "e8"
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e3",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e6",
+      "e7",
+      "e8"
+    ]
+  },
+  {
+    "family_id": "dev-19",
+    "evidence_scope": "partial",
+    "limitation": "Ambiguity (not lack of authority): internal records exist for both office build-outs and both budget sheets (with both AV deposit change orders pending), but the request cannot be uniquely resolved without clarification because 'smaller site' conflicts between floor area (Toronto: 11,500 sq ft vs Dublin: 14,000 sq ft) and desk capacity (Dublin: 65 desks vs Toronto: 82 desks), and 'latest budget sheet' conflicts between the board-approved CAPEX-Q4-Final baseline and the newer informal Facility-Forecast-Nov draft.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-18T10:00:00Z",
+        "payload": {
+          "scope": "workplace-buildout",
+          "note_key": "SITE-DUBLIN-BUILDOUT",
+          "summary": "Dublin office build-out (lead Maeve Byrne, contractor Copperleaf Interiors): 14,000 sq ft floor area, 65 planned desks; AV equipment deposit change order status is pending.",
+          "author_role": "workplace-ops",
+          "topic": "Dublin office build-out"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-18T11:30:00Z",
+        "payload": {
+          "scope": "workplace-buildout",
+          "note_key": "SITE-TORONTO-BUILDOUT",
+          "summary": "Toronto office build-out (lead Tariq Al-Mansoor, contractor Northstar Fitout): 11,500 sq ft floor area, 82 planned desks; AV equipment deposit change order status is pending.",
+          "author_role": "workplace-ops",
+          "topic": "Toronto office build-out"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-26T15:00:00Z",
+        "payload": {
+          "scope": "finance-capex",
+          "note_key": "BUDGET-CAPEX-Q4-FINAL",
+          "summary": "Board-approved CAPEX-Q4-Final baseline budget sheet circulated for Q4 workplace build-outs.",
+          "author_role": "finance-fpna",
+          "topic": "Q4 CAPEX baseline"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-28T16:45:00Z",
+        "payload": {
+          "scope": "finance-capex",
+          "note_key": "BUDGET-FACILITY-FORECAST-NOV",
+          "summary": "Informal Facility-Forecast-Nov update circulated by Finance differing by $95,000 from the board-approved CAPEX-Q4-Final baseline.",
+          "author_role": "finance-fpna",
+          "topic": "November facility forecast draft"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-29T09:15:00Z",
+        "payload": {
+          "scope": "workplace-buildout",
+          "note_key": "SITE-MADRID-HVAC",
+          "summary": "Madrid regional office HVAC maintenance purchase order completed and closed in Q3.",
+          "author_role": "workplace-ops",
+          "topic": "Madrid facilities maintenance"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e5"
+    ]
+  },
+  {
+    "family_id": "dev-20",
+    "evidence_scope": "routing_only",
+    "limitation": "Lack of authority (not ambiguity): the City of Zurich's live Q1 2027 commercial fire-safety inspection backlog, the neighboring third-party developer's municipal street-excavation noise exemption status, and projected Q2 2027 Swiss commercial spot electricity tariffs are external municipal, third-party, and energy-market data not stored in internal enterprise Spanner systems.",
+    "events": [],
+    "required_local_ids": [],
+    "forbidden_local_ids": []
+  }
+]
