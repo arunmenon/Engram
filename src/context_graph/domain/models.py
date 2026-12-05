@@ -665,7 +665,9 @@ class SubgraphQuery(BaseModel):
     intent: IntentType | None = None
     seed_nodes: list[str] | None = None
     cursor: str | None = None
-    use_hyde: bool = Field(default=False)
+    use_hyde: bool = Field(
+        default=False, description="Legacy flag. Engram processes searches locally."
+    )
 
 
 class LineageQuery(BaseModel):

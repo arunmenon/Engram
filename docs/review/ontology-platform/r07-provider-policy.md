@@ -1,7 +1,5 @@
-# Retrieval provider configuration
+# Search questions stay inside Engram
 
-For a bound tenant, set query.provider_policy.operations in its pinned settings to permit hyde, intent, or both. The default empty list keeps external classification and expansion disabled, including on installations that previously enabled LLM classification. The request flag use_hyde can request a permitted operation. Unbound deployments serve local retrieval only. Pin model weights in the configured local cache before starting the API. If the cache is unavailable, startup records the reason and the worker serves retrieval without query embeddings.
+Engram classifies search questions locally, uses its configured local embedding cache and queries the tenant’s storage. The search API never sends a question to an external AI provider. Older tenant policies and request flags such as `use_hyde` remain readable for compatibility. They cannot enable external classification or query expansion. A missing local embedding model leaves the other search channels available.
 
-Only the query string is eligible for external transmission, accompanied by fixed adapter instructions. No records, candidate text, session IDs, user history or graph data are eligible. Server configuration selects the model. max_query_chars, max_calls and timeout_ms bound each request; SDK retries are disabled for both operations. Query embeddings currently run locally. A future remote embedder or Jev adapter requires an explicit policy operation and matching content and budget checks. Simulation is separately tracked in #121.
-
-The bound API requires the api role for subgraph, context, lineage and artifact routes. Only generic subgraph retrieval can call the external classifier or HyDE client. Context and lineage may embed text locally. Artifact retrieval reads the graph. Provider decisions are available in generic subgraph response metadata.
+This rule applies to retrieval. Ingestion and pack authoring have separate configuration.
