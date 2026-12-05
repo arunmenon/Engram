@@ -1,0 +1,22 @@
+pack:
+  name: hr
+  version: 1.0.0
+  requires: ['core>=1.1']
+  owner: decision-evaluation
+types:
+  nodes:
+    Employee:
+      key: [employee_id]
+      properties: {employee_id: string, employment_status: string, effective_on: string}
+events:
+  hr.employment.recorded:
+    handling: processed
+projection:
+  - event: hr.employment.recorded
+    upsert:
+      - type: Employee
+        key: {employee_id: $.employee_id}
+        set: {employment_status: $.employment_status, effective_on: $.effective_on}
+retrieval:
+  seed_types: [Employee]
+  key_patterns: {Employee: 'EMP-[0-9]+'}
