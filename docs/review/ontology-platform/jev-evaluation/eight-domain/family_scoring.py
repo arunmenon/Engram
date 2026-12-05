@@ -31,3 +31,31 @@ def paired_effect(gold, baseline, candidate, *, seed=20261205, repetitions=10000
         "percentile_95_interval": [samples[int((repetitions - 1) * p)] for p in (.025, .975)],
         "bootstrap_repetitions": repetitions, "bootstrap_seed": seed,
     }
+
+
+def history_effect(gold, predictions):
+    """Compare matched views and separate cases where prior turns change the required intent."""
+    if gold.keys() != predictions.keys() or not gold:
+        raise ValueError("Every view needs a prediction or an explicit failed call")
+    pairs = {}
+    for (family, variant, repeat, mode), accepted in gold.items():
+        if mode not in {"question_only", "with_history"} or not accepted:
+            raise ValueError("Invalid history mode or missing accepted intent sets")
+        alternatives = {frozenset(labels) for labels in accepted}
+        key = (family, variant, repeat)
+        pairs.setdefault(key, {})[mode] = (
+            alternatives, exact_intents(predictions[(*key, mode)], accepted)
+        )
+    counts = {}
+    for views in pairs.values():
+        if len(views) != 2:
+            raise ValueError("Missing paired history view")
+        before, after = views["question_only"], views["with_history"]
+        group = "required_intents_changed" if before[0] != after[0] else "required_intents_same"
+        bucket = counts.setdefault(group, {"pairs": 0, "both_correct": 0, "both_incorrect": 0,
+                                           "history_correct_only": 0, "question_correct_only": 0})
+        bucket["pairs"] += 1
+        outcome = {(True, True): "both_correct", (False, False): "both_incorrect",
+                   (False, True): "history_correct_only", (True, False): "question_correct_only"}
+        bucket[outcome[before[1], after[1]]] += 1
+    return counts
