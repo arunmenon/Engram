@@ -214,3 +214,16 @@ def test_independent_duplicate_binding_id_and_cardinality_rejected():
         )
     with pytest.raises(TenantConfigurationError, match="bound"):
         TenantCatalog([first, second], [grant("a"), grant("b")], max_tenants=1)
+
+
+def test_readable_pack_grants_are_immutable_and_bound_to_tenant_bundle():
+    binding = bind()
+    credential = grant()
+    selected = {"core"}
+    principal = replace(credential.principal, readable_packs=selected)
+    selected.clear()
+    registered = replace(credential, principal=principal)
+    catalog = TenantCatalog((binding,), (registered,))
+    assert catalog.authenticate("a" * 32).readable_packs == frozenset({"core"})
+    with pytest.raises(TenantConfigurationError, match="unknown pack"):
+        TenantCatalog((binding,), (replace(credential, principal=replace(principal, readable_packs={"hr"})),))

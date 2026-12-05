@@ -165,6 +165,12 @@ class _TenantDispatcher:
                 scope, receive, send
             )
             return
+        if principal.readable_packs is not None:
+            # Restricted grants may reach only endpoints enforcing the pack boundary.
+            await JSONResponse({"detail": "Credential scope unavailable"}, status_code=403)(
+                scope, receive, send
+            )
+            return
         async with self._condition:
             child = self._children.get(principal.tenant_id)
             available = self._ready and child is not None
