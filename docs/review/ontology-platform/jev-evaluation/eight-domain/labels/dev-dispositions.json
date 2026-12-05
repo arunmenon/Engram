@@ -1,0 +1,637 @@
+{
+  "disagreements": [
+    {
+      "family_id": "dev-03",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "impact"
+          ]
+        ]
+      },
+      "reason": "A live downstream reader makes the migration unsafe; impact is requested even though the referenced migration set needs clarification."
+    },
+    {
+      "family_id": "dev-11",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "impact"
+          ]
+        ]
+      },
+      "reason": "The cutoff and active production traffic identify affected accounts. Tenant mapping supports that impact check."
+    },
+    {
+      "family_id": "dev-11",
+      "variant": "question",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "impact"
+          ]
+        ]
+      },
+      "reason": "The cutoff and active production traffic identify affected accounts. Tenant mapping supports that impact check."
+    },
+    {
+      "family_id": "dev-11",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "impact"
+          ],
+          []
+        ]
+      },
+      "reason": "The standalone wording asks to separate production and stale traffic ahead of a date. A cutoff impact assessment is plausible but the shutdown itself is not stated."
+    },
+    {
+      "family_id": "dev-11",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "impact"
+          ]
+        ]
+      },
+      "reason": "The cutoff and active production traffic identify affected accounts. Tenant mapping supports that impact check."
+    },
+    {
+      "family_id": "dev-12",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "Tracing the quantity mismatch asks for its cause. The PO that received the other units is not necessarily the PO billed by the invoice, so the invoice_order intent does not fit."
+    },
+    {
+      "family_id": "dev-12",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "Tracing the quantity mismatch asks for its cause. The PO that received the other units is not necessarily the PO billed by the invoice, so the invoice_order intent does not fit."
+    },
+    {
+      "family_id": "dev-14",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "access_holder"
+          ],
+          []
+        ]
+      },
+      "reason": "The explicit target is a segregation-of-duties conflict based on transfers and role changes. Looking up the holder is a defensible component, but the wording does not specify which grants to look up."
+    },
+    {
+      "family_id": "dev-14",
+      "variant": "question",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "access_holder"
+          ],
+          []
+        ]
+      },
+      "reason": "The explicit target is a segregation-of-duties conflict based on transfers and role changes. Looking up the holder is a defensible component, but the wording does not specify which grants to look up."
+    },
+    {
+      "family_id": "dev-14",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "access_holder"
+          ]
+        ]
+      },
+      "reason": "The paraphrase explicitly asks who holds both named roles."
+    },
+    {
+      "family_id": "dev-14",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "access_holder"
+          ]
+        ]
+      },
+      "reason": "The paraphrase explicitly asks who holds both named roles."
+    },
+    {
+      "family_id": "dev-19",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "evidence_domains"
+      ],
+      "decision": {
+        "evidence_domains": [
+          "finance"
+        ]
+      },
+      "reason": "Finance-capex is explicitly scoped in the family records. The other notes have workplace-buildout provenance. They mention contractors and change orders but are not Procurement-source records. The changed comparison can use both site notes without either budget note."
+    },
+    {
+      "family_id": "dev-19",
+      "variant": "question",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "evidence_domains"
+      ],
+      "decision": {
+        "evidence_domains": [
+          "finance"
+        ]
+      },
+      "reason": "Finance-capex is explicitly scoped in the family records. The other notes have workplace-buildout provenance. They mention contractors and change orders but are not Procurement-source records. The changed comparison can use both site notes without either budget note."
+    },
+    {
+      "family_id": "dev-19",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "evidence_domains"
+      ],
+      "decision": {
+        "evidence_domains": [
+          "finance"
+        ]
+      },
+      "reason": "Finance-capex is explicitly scoped in the family records. The other notes have workplace-buildout provenance. They mention contractors and change orders but are not Procurement-source records. The changed comparison can use both site notes without either budget note."
+    },
+    {
+      "family_id": "dev-19",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "evidence_domains"
+      ],
+      "decision": {
+        "evidence_domains": [
+          "finance"
+        ]
+      },
+      "reason": "Finance-capex is explicitly scoped in the family records. The other notes have workplace-buildout provenance. They mention contractors and change orders but are not Procurement-source records. The changed comparison can use both site notes without either budget note."
+    },
+    {
+      "family_id": "dev-19",
+      "variant": "changed_task_variant",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "evidence_domains"
+      ],
+      "decision": {
+        "evidence_domains": [
+          "finance"
+        ]
+      },
+      "reason": "Finance-capex is explicitly scoped in the family records. The other notes have workplace-buildout provenance. They mention contractors and change orders but are not Procurement-source records. The changed comparison can use both site notes without either budget note."
+    },
+    {
+      "family_id": "dev-19",
+      "variant": "changed_task_variant",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "evidence_domains"
+      ],
+      "decision": {
+        "evidence_domains": [
+          "finance"
+        ]
+      },
+      "reason": "Finance-capex is explicitly scoped in the family records. The other notes have workplace-buildout provenance. They mention contractors and change orders but are not Procurement-source records. The changed comparison can use both site notes without either budget note."
+    }
+  ],
+  "agreed_label_changes": [],
+  "history_audit": [
+    {
+      "family_id": "dev-01",
+      "variant": "question",
+      "changes": {
+        "action": [
+          "clarify",
+          "search"
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "We're cleaning up the Kestrel Freight queue after the Millbrook Cold Chain merger. Pull the open tickets mentioning manifests."
+        },
+        {
+          "role": "assistant",
+          "content": "I found four open tickets across @kestrelfreight.com and @millbrookcc.io: SUP-4108, SUP-4119, SUP-4142, and SUP-4155."
+        }
+      ]
+    },
+    {
+      "family_id": "dev-01",
+      "variant": "paraphrase",
+      "changes": {
+        "action": [
+          "clarify",
+          "search"
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "We're cleaning up the Kestrel Freight queue after the Millbrook Cold Chain merger. Pull the open tickets mentioning manifests."
+        },
+        {
+          "role": "assistant",
+          "content": "I found four open tickets across @kestrelfreight.com and @millbrookcc.io: SUP-4108, SUP-4119, SUP-4142, and SUP-4155."
+        }
+      ]
+    },
+    {
+      "family_id": "dev-03",
+      "variant": "question",
+      "changes": {
+        "action": [
+          "clarify",
+          "search"
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Check the schema migrations queued for v2026.11.4 before I cut the release branch."
+        },
+        {
+          "role": "assistant",
+          "content": "Three migrations are marked ready-for-prod in the release tracker: MIG-204, MIG-205, and MIG-206."
+        }
+      ]
+    },
+    {
+      "family_id": "dev-03",
+      "variant": "paraphrase",
+      "changes": {
+        "action": [
+          "clarify",
+          "search"
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Check the schema migrations queued for v2026.11.4 before I cut the release branch."
+        },
+        {
+          "role": "assistant",
+          "content": "Three migrations are marked ready-for-prod in the release tracker: MIG-204, MIG-205, and MIG-206."
+        }
+      ]
+    },
+    {
+      "family_id": "dev-05",
+      "variant": "question",
+      "changes": {
+        "action": [
+          "clarify",
+          "search"
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Harborline Drayage sent a past-due statement for our US-East ledger. What invoices are they claiming?"
+        },
+        {
+          "role": "assistant",
+          "content": "Their November statement lists six open invoices—HL-9012, HL-9013, HL-9014, HL-9015, HL-9016, and HL-9017—totaling $48,920."
+        }
+      ]
+    },
+    {
+      "family_id": "dev-11",
+      "variant": "question",
+      "changes": {
+        "action": [
+          "clarify",
+          "cross_domain"
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Bulk Export API v1 shuts off on December 18. We need to warn Q1 renewing accounts—Veridian BioLabs, Helios Rail, and Tamarack Insurance."
+        },
+        {
+          "role": "assistant",
+          "content": "I pulled the current v1 API telemetry along with the September deprecation roster."
+        }
+      ]
+    },
+    {
+      "family_id": "dev-11",
+      "variant": "paraphrase",
+      "changes": {
+        "accepted_intent_sets": [
+          [
+            [
+              "impact"
+            ],
+            []
+          ],
+          [
+            [
+              "impact"
+            ]
+          ]
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Bulk Export API v1 shuts off on December 18. We need to warn Q1 renewing accounts—Veridian BioLabs, Helios Rail, and Tamarack Insurance."
+        },
+        {
+          "role": "assistant",
+          "content": "I pulled the current v1 API telemetry along with the September deprecation roster."
+        }
+      ]
+    },
+    {
+      "family_id": "dev-13",
+      "variant": "question",
+      "changes": {
+        "domains": [
+          [
+            "hr"
+          ],
+          [
+            "hr",
+            "procure"
+          ]
+        ],
+        "action": [
+          "clarify",
+          "cross_domain"
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Our vendor-to-employee address screen flagged two new Marketing Ops suppliers: Bramble Ridge Advisory LLC and Cairn Analytics Partners."
+        },
+        {
+          "role": "assistant",
+          "content": "Those map to VND-9102 (REQ-8401) and VND-9115 (REQ-8419) in Procurement."
+        }
+      ]
+    },
+    {
+      "family_id": "dev-15",
+      "variant": "question",
+      "changes": {
+        "action": [
+          "clarify",
+          "cross_domain"
+        ]
+      },
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Alderbrook Diagnostics' CIO asked why their last three tickets sat overnight in the general queue. Pull their contract and recent cases."
+        },
+        {
+          "role": "assistant",
+          "content": "Expansion order ORD-3902 took effect September 1 with SKU SUP-PREM-LEGACY, and their recent tickets are SUP-9011, SUP-9048, and SUP-9103."
+        }
+      ]
+    }
+  ],
+  "history_families": 9,
+  "coverage": {
+    "required_named_intent_rows": 41,
+    "required_by_intent": {
+      "access_holder": 2,
+      "deployment_history": 12,
+      "escalation": 12,
+      "impact": 7,
+      "who_is": 4,
+      "why": 10
+    },
+    "accepted_by_intent": {
+      "access_holder": 4,
+      "deployment_history": 12,
+      "escalation": 12,
+      "impact": 8,
+      "who_is": 4,
+      "why": 12
+    },
+    "zero_positive_intents": [
+      "approval",
+      "commitment_delivery",
+      "completeness",
+      "dealchange",
+      "invoice_order",
+      "preflight",
+      "status",
+      "trace"
+    ],
+    "required_multi_intent_rows": [
+      {
+        "family_id": "dev-17",
+        "variant": "question",
+        "history_mode": "question_only"
+      },
+      {
+        "family_id": "dev-17",
+        "variant": "question",
+        "history_mode": "with_history"
+      },
+      {
+        "family_id": "dev-17",
+        "variant": "paraphrase",
+        "history_mode": "question_only"
+      },
+      {
+        "family_id": "dev-17",
+        "variant": "paraphrase",
+        "history_mode": "with_history"
+      },
+      {
+        "family_id": "dev-17",
+        "variant": "changed_task_variant",
+        "history_mode": "question_only"
+      },
+      {
+        "family_id": "dev-17",
+        "variant": "changed_task_variant",
+        "history_mode": "with_history"
+      }
+    ],
+    "interpretation": "dev-17 contributes all six required multi-intent rows, across two history modes and three variants. It represents one family and the same two-link traversal. Other compound tasks often request several outputs beyond the named catalogue, e.g. dev-02 timeline plus paged responders, dev-05 three reconciliation exceptions, dev-15 changed response times plus seat delta. These should not count as multiple named intents."
+  },
+  "unresolved_evidence": {
+    "dev-19": "Ambiguity (not lack of authority): internal records exist for both office build-outs and both budget sheets (with both AV deposit change orders pending), but the request cannot be uniquely resolved without clarification because 'smaller site' conflicts between floor area (Toronto: 11,500 sq ft vs Dublin: 14,000 sq ft) and desk capacity (Dublin: 65 desks vs Toronto: 82 desks), and 'latest budget sheet' conflicts between the board-approved CAPEX-Q4-Final baseline and the newer informal Facility-Forecast-Nov draft.",
+    "dev-20": "Only the invoice portion of the internal changed request maps cleanly to Finance. The family contains no records; neither that portion nor the facility binder items are evidenced."
+  },
+  "changed_variant_limitations": {
+    "dev-01": {
+      "question": "Order SUP-4108, SUP-4119, SUP-4142, and SUP-4155 by most recent customer reply and list the assigned support agent for each Kestrel Freight or Millbrook Cold Chain ticket.",
+      "family_scope": "full",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-02": {
+      "question": "Compare the affected services, severity ratings, and linked runbooks recorded on INC-7741 against INC-7714.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-03": {
+      "question": "List the execution sequence and rollback script links for MIG-204, MIG-205, and MIG-206 in the v2026.11.4 tracker, and confirm whether Devon Patel signed off on the branch cut.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-04": {
+      "question": "Compare the projected close dates, seat counts, and stage-progression history on OPP-88210 and OPP-88345 for Camille Laurent and Tomasz Zielinski.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-05": {
+      "question": "Order HL-9012 through HL-9017 by invoice due date and sum the total dollar amount scheduled for Friday's ACH batch for Harborline Drayage LLC.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-06": {
+      "question": "List the assigned category managers, payment terms, and active master service agreement numbers on file for VND-3048, VND-3408, and VND-0891.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-07": {
+      "question": "Compare the hire dates and current reporting managers for the two Castellano employees in the HR directory, covering both Sofia Castellano in Austin Engineering and the employee assigned master ID EMP-07419.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-08": {
+      "question": "Check the creation dates and approving policy owners for the grants under prefix GRT-KMS-409 alongside GRT-KMS-490 across those resources, noting which grant suffixes are scheduled for upcoming recertification.",
+      "family_scope": "full",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-09": {
+      "question": "Summarize the current ticket statuses and assigned support agents for customer support tickets linked to incident INC-8824 compared with INC-8842.",
+      "family_scope": "full",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-10": {
+      "question": "List the deployment timestamps and approving release engineers for DEP-5190 and DEP-5109, along with the severity levels recorded on any linked alert tickets for the release changelog audit.",
+      "family_scope": "full",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-11": {
+      "question": "List the account executives, Q1 renewal dates, and annual contract values for Veridian BioLabs, Helios Rail, and Tamarack Insurance alongside their active tenant slugs.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-12": {
+      "question": "Compare the unit prices, ship-to warehouses, and close dates recorded on PO-50182 and PO-50128 for Silverpine Hardware Supply.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-13": {
+      "question": "List the requisition amounts, contract start dates, and procurement buyers for REQ-8401 and REQ-8419 across Bramble Ridge Advisory LLC and Cairn Analytics Partners.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-14": {
+      "question": "List the approving managers on TRF-331, IAM-6704, and IAM-6102, and confirm the current HR department names for Keiko Watanabe and Daniel Okafor.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-15": {
+      "question": "Calculate the first-response times on SUP-9011, SUP-9048, and SUP-9103 for Alderbrook Diagnostics and report the seat-count delta recorded in ORD-3902.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-16": {
+      "question": "Verify whether temporary role IAM-6589 has been revoked post-close and list every vendor included in PAY-2026Q3-FINAL whose master banking details changed in the prior 14 days.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-17": {
+      "question": "Identify which customer support accounts had support tickets linked through incidents to both deployment environments ENV-USW2 and ENV-USE2 in the same month, and list the distinct incident IDs per account.",
+      "family_scope": "full",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-18": {
+      "question": "Prepare a line-by-line dispute memo for INV-90812 specifying what supporting records HR and Procurement must provide before AP authorizes a partial payment.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-19": {
+      "question": "Compare the leased square footage, planned desk capacity, and general contractors for the Dublin and Toronto office build-outs.",
+      "family_scope": "partial",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    },
+    "dev-20": {
+      "question": "Check our Zurich office facility binder for the date of our last internal fire drill, our building landlord's contact details, and last quarter's recorded electricity invoice totals.",
+      "family_scope": "routing_only",
+      "note": "Family-level required event IDs were authored for the original task. No changed-variant ID labels are supplied."
+    }
+  }
+}
