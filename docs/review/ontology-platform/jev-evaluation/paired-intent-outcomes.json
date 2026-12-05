@@ -1,0 +1,431 @@
+[
+  {
+    "id": "qturn-sa-001",
+    "split": "development",
+    "question": "Which pull request in northwind-east/payments fixes issue PAY-341?",
+    "positive": true,
+    "correct": []
+  },
+  {
+    "id": "qturn-sa-002",
+    "split": "holdout",
+    "question": "On PR 71 in northwind-east/payments, what was the outcome of the exact check named unit-tests?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-003",
+    "split": "development",
+    "question": "In northwind-east/payments, what were both the check run outcome and the review verdict for PR 19?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-004",
+    "split": "holdout",
+    "question": "What are the latest test run outcome and latest review verdict for PR 12 in northwind-east/ledger?",
+    "positive": false,
+    "correct": [
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-005",
+    "split": "development",
+    "question": "For PR 55 in northwind-east/billing, after the repeated billing-integration failures, did the check pass and get approved?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-006",
+    "split": "development",
+    "question": "In northwind-east/payments-webhooks, which pull request covers refund webhook signature verification?",
+    "positive": true,
+    "correct": []
+  },
+  {
+    "id": "qturn-sa-007",
+    "split": "development",
+    "question": "In northwind-west/search, what change did PR 27 introduce and was it approved?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-008",
+    "split": "holdout",
+    "question": "Which approved pull request in northwind-east/identity delivers the SAML SSO commitment IDN-915 for DEAL-915?",
+    "positive": true,
+    "correct": []
+  },
+  {
+    "id": "qturn-sa-009",
+    "split": "development",
+    "question": "What caused INC-501 in incops-east/auth-edge and how was it resolved?",
+    "positive": true,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-010",
+    "split": "holdout",
+    "question": "What was the confirmed root cause of INC-310 in incops-east/network-core, superseding the earlier hypothesis?",
+    "positive": true,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-011",
+    "split": "development",
+    "question": "In incops-west/api-gateway-canary, what triggered the 502 error burst and how was it fixed?",
+    "positive": true,
+    "correct": [
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-012",
+    "split": "development",
+    "question": "What quantity and unit price were ordered on PO-701 for SKU-AX9 in procure-east/catalog?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-013",
+    "split": "holdout",
+    "question": "For PO-615 in procure-east/networking, what was the final amended unit price and which role approved it?",
+    "positive": false,
+    "correct": []
+  },
+  {
+    "id": "qturn-sa-014",
+    "split": "development",
+    "question": "After the repeated quote revisions on PO-410 in procure-east/cloud-ops, what final unit price and term were approved?",
+    "positive": false,
+    "correct": [
+      "Engram"
+    ]
+  },
+  {
+    "id": "qturn-sa-015",
+    "split": "development",
+    "question": "What was the closed amount and commitment length for DEAL-88 with Meridian Cloud in sales-east/accounts?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-016",
+    "split": "holdout",
+    "question": "For DEAL-730 in sales-east/renewals, compare the initial Q3 forecast amount with the final Q4 closed amount.",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-017",
+    "split": "development",
+    "question": "After the weekly forecast check-ins on DEAL-520 in sales-west/midmarket, what was the final closed-won amount?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-018",
+    "split": "development",
+    "question": "In sales-east/healthcare-public, which account signed the HIPAA addendum and what was the deal value?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev"
+    ]
+  },
+  {
+    "id": "qturn-sa-019",
+    "split": "holdout",
+    "question": "What are the dates of the Q4 key-rotation maintenance freeze recorded for northwind-west/identity?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-020",
+    "split": "development",
+    "question": "When does east billing on-call escalation hand over to the secondary desk according to the rotation note?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-021",
+    "split": "development",
+    "question": "Until what date is new sub-processor onboarding on hold for SOC-2 Type II review in procure-east/security?",
+    "positive": false,
+    "correct": [
+      "Engram"
+    ]
+  },
+  {
+    "id": "qturn-sa-022",
+    "split": "holdout",
+    "question": "Who owns the Kestrel Robotics cluster delivery handoff for DEAL-910 and by what date is linked PO-910 approved for delivery?",
+    "positive": false,
+    "correct": []
+  },
+  {
+    "id": "qturn-sa-023",
+    "split": "development",
+    "question": "What was the review verdict for PR 19 in payments?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-024",
+    "split": "holdout",
+    "question": "Is edge-gateway incident INC-104 resolved?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-025",
+    "split": "development",
+    "question": "Which vendor is on hardware order PO-208 and is it approved?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-026",
+    "split": "development",
+    "question": "What is the current stage and value of enterprise deal DEAL-315?",
+    "positive": false,
+    "correct": [
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-027",
+    "split": "development",
+    "question": "What was the test outcome for PR 999 fixing PAY-999 in northwind-east/payments?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-028",
+    "split": "development",
+    "question": "Summarize root cause and mitigation for INC-999 in the ap-south region.",
+    "positive": true,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-sa-029",
+    "split": "holdout",
+    "question": "Has purchase order PO-999 from vendor Zeta Quantum been approved?",
+    "positive": false,
+    "correct": [
+      "Engram"
+    ]
+  },
+  {
+    "id": "qturn-sa-030",
+    "split": "development",
+    "question": "What is the closed-won value of DEAL-999 for Orion Aerospace?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-01-t1",
+    "split": "development",
+    "question": "What is the status of PR 42 in checkout?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-01-t2",
+    "split": "development",
+    "question": "I mean northwind-east/checkout\u2014did its tests eventually pass, and was it linked to an incident?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-02-t1",
+    "split": "development",
+    "question": "Which pull request in northwind-east/payments implements PAY-610?",
+    "positive": true,
+    "correct": [
+      "Engram"
+    ]
+  },
+  {
+    "id": "qturn-conv-02-t2",
+    "split": "development",
+    "question": "Which PR in northwind-east/payments-ledger does it depend on, and was that dependency approved?",
+    "positive": false,
+    "correct": [
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-03-t1",
+    "split": "development",
+    "question": "How was INC-220 in incops-east/database finally mitigated and resolved?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-03-t2",
+    "split": "development",
+    "question": "Was any post-incident handoff note recorded about re-enabling that backfill job?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-04-t1",
+    "split": "holdout",
+    "question": "Why was emergency purchase order PO-905 opened in procure-east/hardware?",
+    "positive": true,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-04-t2",
+    "split": "holdout",
+    "question": "Was that linked network-core incident resolved after the transceivers arrived?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-05-t1",
+    "split": "development",
+    "question": "Show me the account and current stage for DEAL-315 in sales-west/enterprise.",
+    "positive": false,
+    "correct": [
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "qturn-conv-05-t2",
+    "split": "development",
+    "question": "Did the customer sign a hardware penalty waiver on that deal?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "jev-control-1",
+    "split": "development",
+    "question": "Who approved it?",
+    "positive": false,
+    "correct": []
+  },
+  {
+    "id": "jev-control-2",
+    "split": "holdout",
+    "question": "What is the air temperature in Reykjav\u00edk?",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  },
+  {
+    "id": "jev-control-4",
+    "split": "development",
+    "question": "Is this an incident report or a purchase request? I only have a number.",
+    "positive": false,
+    "correct": [
+      "Engram",
+      "Jev",
+      "OpenAI"
+    ]
+  }
+]
