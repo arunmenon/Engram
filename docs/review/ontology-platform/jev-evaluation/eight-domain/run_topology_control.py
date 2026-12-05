@@ -21,9 +21,16 @@ from context_graph.workbench.journey_runner import (
     load_pack_file,
 )
 from context_graph.workbench.pool_config import configured_execution
+from context_graph.workbench.spanner_pool import DedicatedSlot, SandboxPool
 
 root = Path(__file__).resolve().parent
 source = "decision-fixture"
+
+
+class DevelopmentExperimentSlot(DedicatedSlot):
+    """Request the supported twenty-minute lease for the larger development dataset."""
+    def claim(self, *, run_id, bundle_digest, lease_seconds=1200):
+        return super().claim(run_id=run_id, bundle_digest=bundle_digest, lease_seconds=1200)
 
 
 async def main():
@@ -41,6 +48,11 @@ async def main():
     cases = []
     expected_by_family = {}
     probe = os.environ.get("ENGRAM_PROBE_SPLIT", "holdout" if os.environ.get("ENGRAM_HOLDOUT_PROBE") == "1" else "")
+    if probe == "dev":
+        execution.pool = SandboxPool(tuple(
+            DevelopmentExperimentSlot(s.database, resource=s.resource, pool_id=s.pool_id)
+            for s in execution.pool.slots
+        ))
     if probe:
         from seed_families import compile_families
         if probe == "dev":
