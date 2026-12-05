@@ -176,3 +176,9 @@ The same 15 events were submitted twice through the hosted ingestion API. Two st
 ### Replacement development proposals
 
 A separate author returned all 18 requested replacements without receiving the held-out question texts. Combined with the two retained development cases, the proposed split contains eight single-domain, eight two-domain, two three-domain and two control cases by author designation. All 40 primary texts are unique across splits. The [revised proposals](eight-domain/challenge-authoring/proposed-dev-v2.json) remain provisional pending semantic re-audit, schema-backed citation checks and independent labeling.
+
+### Candidate request and receipt rehearsal
+
+The experiment [question-view selector](eight-domain/question_views.py) produced three variants in two history modes for each proposed challenging family. With the revised development set, 120 scheduled inputs reduced to 84 distinct texts; the held-out set produced 96 distinct texts across its 120 inputs. Questions without supplied history have identical text in both modes. Report history gains on cases with actual prior turns as well as the full paired set.
+
+The [research transport](eight-domain/provider_observation.py) uses fixed provider endpoints and model IDs. Each serialized request must match a frozen request hash before the transport opens a connection. In controlled tests for each provider, a successful response returned the expected probability, a simulated 429 produced an explicit failure without logging the response body, and a modified question opened zero connections. These tests measured no live provider latency or cost.
