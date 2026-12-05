@@ -65,6 +65,9 @@ if TYPE_CHECKING:
 
 logger = structlog.get_logger(__name__)
 
+EVENT_NEIGHBOR_DEPTH = 1
+SESSION_ENUMERATION_DEPTH = 0
+
 # Similarity floor for the vector seed channel
 VECTOR_SEED_THRESHOLD = 0.5
 
@@ -339,7 +342,8 @@ class RetrievalEngine:
             capacity=QueryCapacity(
                 max_nodes=query.max_nodes,
                 used_nodes=len(nodes),
-                max_depth=query.max_depth,
+                max_depth=EVENT_NEIGHBOR_DEPTH,
+                requested_max_depth=query.max_depth,
             ),
         )
 
@@ -438,7 +442,8 @@ class RetrievalEngine:
             capacity=QueryCapacity(
                 max_nodes=max_nodes,
                 used_nodes=len(nodes),
-                max_depth=max_depth,
+                max_depth=SESSION_ENUMERATION_DEPTH,
+                requested_max_depth=max_depth,
             ),
         )
 
@@ -457,6 +462,8 @@ class RetrievalEngine:
         self, query: LineageQuery, query_text: str | None = None
     ) -> AtlasResponse:
         """Traverse lineage (CAUSED_BY chains) from a node."""
+        if query.intent is not None and query.intent != "why":
+            raise UnsupportedIntentError("Causal lineage supports only the why intent")
         start_ms = time.monotonic_ns()
 
         # Embed query text for relevance scoring
@@ -533,6 +540,7 @@ class RetrievalEngine:
                 max_nodes=clamped_nodes,
                 used_nodes=len(nodes),
                 max_depth=clamped_depth,
+                requested_max_depth=query.max_depth,
             ),
         )
 

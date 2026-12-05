@@ -178,7 +178,8 @@ TOOL_DEFINITIONS: list[Tool] = [
                 },
                 "intent": {
                     "type": "string",
-                    "description": "Intent for traversal weighting",
+                    "enum": ["why"],
+                    "description": "Causal lineage follows the why intent.",
                     "default": "why",
                 },
             },
@@ -400,6 +401,8 @@ async def _handle_trace(
     """Get lineage for a node."""
     node_id = arguments["node_id"]
     intent = arguments.get("intent", "why")
+    if intent != "why":
+        return [TextContent(type="text", text="Causal lineage supports only the why intent")]
 
     try:
         max_depth = _safe_int(arguments.get("max_depth"), "max_depth", 3, 1, MAX_DEPTH_LIMIT)

@@ -549,3 +549,9 @@ def maximal_marginal_relevance(
 - Mem0: https://docs.mem0.ai
 - Cognee: https://www.cognee.ai
 - LangMem: https://langchain-ai.github.io/long-term-memory/
+
+### Depth on the event retrieval APIs
+
+The session context endpoint returns a page of session events. Its effective traversal depth is zero. The generic subgraph endpoint expands neighbors one hop from its starting events. Both endpoints continue accepting the existing depth range of 1–10. Their responses expose the caller's limit in `meta.capacity.requested_max_depth` and the supported hop limit in `meta.capacity.max_depth`. A bound describes how far the operation can travel; a short or empty chain can end sooner.
+
+The lineage endpoint follows causal links up to the validated depth. Its supported intent is `why`, also the default. Other intent values receive HTTP 422. Pack artifact retrieval continues to use its pack-defined traversal rules.
