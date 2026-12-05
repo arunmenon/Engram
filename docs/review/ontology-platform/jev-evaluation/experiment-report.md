@@ -154,3 +154,7 @@ The [paired scoring function](eight-domain/family_scoring.py) compares complete 
 ### Choice lists by reader and evaluation state
 
 Using the eight-pack registry and Engram's installed artifact intent selector, the experiment generated 23 available predicates for the unrestricted fixture principal (8 domains, 14 intents, and clarification). The Procurement-only principal received three choices: Procurement, the approval intent and clarification. With Finance pending, the full profile had 21 choices and omitted both Finance and its invoice intent. An empty grant yielded only clarification. This local [profile preflight](eight-domain/profile-options-check.json) tests construction of outbound choices given an already authenticated principal, its bound registry and a known evaluation state. It made no remote decision calls.
+
+### Equal-bundle isolation, first eight-domain attempt
+
+Two concurrently bound databases ingested the same business IDs with different source events and employee status. Both completed their configured pack evaluations. The first tenant's authenticated artifact search for APR-42 returned HTTP 504 before any result comparison. This attempt supplies a timeout observation and no positive isolation verdict. Tenant B fixture cleanup and restoration of its prior bundle were verified. The follow-up preserves the discovery status and, only on timeout, separately records a request with an explicit approval ID and intent. A successful explicit lookup cannot erase a discovery timeout.
