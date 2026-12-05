@@ -207,3 +207,17 @@ async def test_native_late_disjoint_patch_is_atomic_and_keeps_existing_reviewed_
         await graph.settle_relationship_intent("a", pending["generation"], "missing_source")
         == "existing_relationship_kept"
     )
+
+
+async def test_reader_limit_counts_only_visible_neighbors():
+    _, graph = setup()
+    hidden = NodeRef("Account", "Account:private")
+    visible = NodeRef("Supplier", "Supplier:public")
+    await graph.upsert_nodes([NodeWrite(ref) for ref in (SOURCE, hidden, visible)])
+    await graph.upsert_edges([EdgeWrite("RELATED", SOURCE, ref, {}) for ref in (hidden, visible)])
+    unrestricted = await graph.neighbors([SOURCE], ["RELATED"], "out", 1)
+    assert [row["target_key"] for row in unrestricted] == [hidden.key]
+    scoped = await graph.neighbors(
+        [SOURCE], ["RELATED"], "out", 1, readable_labels=frozenset({"Contact", "Supplier"})
+    )
+    assert [row["target_key"] for row in scoped] == [visible.key]

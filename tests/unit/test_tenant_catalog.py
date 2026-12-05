@@ -229,3 +229,14 @@ def test_readable_pack_grants_are_immutable_and_bound_to_tenant_bundle():
         TenantCatalog(
             (binding,), (replace(credential, principal=replace(principal, readable_packs={"hr"})),)
         )
+
+
+@pytest.mark.parametrize("invalid", ["core", ["core"], {17}, {"invalid pack"}])
+def test_invalid_reader_grant_is_a_configuration_error(invalid):
+    with pytest.raises(TenantConfigurationError, match="Invalid readable pack grant"):
+        replace(grant().principal, readable_packs=invalid)
+
+
+def test_admin_role_cannot_be_combined_with_a_scoped_reader_grant():
+    with pytest.raises(TenantConfigurationError, match="cannot hold an admin role"):
+        replace(grant().principal, roles={"admin"}, readable_packs={"core"})

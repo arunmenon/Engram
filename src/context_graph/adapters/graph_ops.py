@@ -802,6 +802,9 @@ class GraphOperations:
         edge_types: list[str] | None,
         direction: Direction,
         limit: int,
+        *,
+        readable_labels: frozenset[str] | None = None,
+        readable_events: frozenset[str] = frozenset(),
     ) -> list[dict[str, Any]]:
         keys = [self._ref_key(r) for r in refs]
         if not keys:
@@ -820,8 +823,24 @@ class GraphOperations:
                 continue
             seen.add(edge_key)
             other = target if source in wanted and direction != "in" else source
+            if readable_labels is not None:
+                if source[0] not in readable_labels:
+                    continue
+                if target[0] not in readable_labels and not (
+                    edge_type == "DERIVED_FROM" and target[0] == "Event"
+                ):
+                    continue
             picked.append((edge_key, props, other))
         picked.sort(key=lambda item: (item[0][1], item[0][0], item[0][2]))
+        if readable_labels is not None:
+            event_keys = {edge[2] for edge, _, _ in picked if edge[2][0] == "Event"}
+            events = await self._get_nodes(list(event_keys)) if event_keys else {}
+            picked = [
+                item
+                for item in picked
+                if item[0][2][0] != "Event"
+                or events.get(item[0][2], {}).get("event_type") in readable_events
+            ]
         picked = picked[:limit]
         others = await self._get_nodes(list({other for _e, _p, other in picked}))
         return [

@@ -316,6 +316,12 @@ class ArtifactRetriever:
         """A request-local business-record catalogue for an authenticated reader."""
         scoped = copy(self)
         scoped._readable_packs = packs
+        scoped._reader_labels = frozenset(
+            name for name in self._registry.node_types if scoped._readable_type(name)
+        )
+        scoped._reader_events = frozenset(
+            name for name, event in self._registry.event_types.items() if event.pack in packs
+        )
         scoped._artifact_edges = {
             name
             for name in self._artifact_edges
@@ -658,7 +664,17 @@ class ArtifactRetriever:
             batch, edges = pending.pop(0)
             if not batch or not edges or not self._spend(result):
                 continue
-            found = await self._graph.neighbors(batch, edges, direction, self._neighbor_limit)
+            if self._readable_packs is None:
+                found = await self._graph.neighbors(batch, edges, direction, self._neighbor_limit)
+            else:
+                found = await self._graph.neighbors(
+                    batch,
+                    edges,
+                    direction,
+                    self._neighbor_limit,
+                    readable_labels=self._reader_labels,
+                    readable_events=self._reader_events,
+                )
             valid = [row for row in found if self._valid_neighbor(row, batch, edges, direction)]
             if len(found) < self._neighbor_limit:
                 rows.extend(valid)
