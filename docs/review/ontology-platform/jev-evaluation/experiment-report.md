@@ -1,0 +1,55 @@
+# Engram decision-model experiment report
+
+## Question and status
+
+When a user phrases a request in their own words, can a decision API identify the relevant domains and tasks, and does that lead Engram to better supporting records? The completed pilot measures understanding of wording. The proposed eight-domain experiment adds tenant controls, conversation context and citation checks on hosted Spanner.
+
+| Evidence | Completed | What it establishes |
+|---|---|---|
+| Historical R01 hosted retrieval | 500 accepted synthetic events across 60 sessions; 40 artifact turns and 28 session-backed generic turns | A starting dataset and observed retrieval behavior. Some pack evaluations remained pending. The sandbox was released. |
+| Local matcher and live Jev | 44 synthetic questions with frozen judgments | Classification behavior before any graph read |
+| OpenAI Decisions | One separate synthetic request, three predicates | Endpoint access and multi-domain output shape |
+| Eight-pack comparison | Plan reviewed; two-pack feasibility check pending | Provider selection, tenant isolation and citation improvements await execution |
+
+[Historical R01 setup and retrieval limitations](historical-r01.md) · [Full eight-pack design](../decision-question-design.md)
+
+## How the pilot was assembled
+
+Forty R01 turns span software delivery, incident operations, procurement and sales. Four controls add ambiguous, unsupported and cross-domain requests. Conversations stayed intact when splitting 30 development and 14 held-out questions. Authors had seen the questions; holdout means thresholds stayed frozen. The provider received only the current wording, including for follow-ups. Reviewers distinguished domains knowable from the wording from domains revealed only by stored evidence. One holdout question lacked a wording-level domain label.
+
+[Question-by-question text, split, expected domains and labels](reviewed-routing-key.jsonl) · [Label review](label-review.md) · [Pack intent catalogue](eligible-intents.json) · [Pre-run input hashes](reviewed-inputs.sha256)
+
+## Where each implementation was connected
+
+- **Engram baseline.** At revision 856b0a1c the experiment invoked RegistryIntents.for_artifacts on the frozen registry plus the three R01 fixture packs, then classify(question) with those packs eligible. Pack keywords produce relative weights; a nonzero intent counts as selected. The baseline returns no independent domain set. [Classifier](https://github.com/arunmenon/Engram/blob/856b0a1c/src/context_graph/domain/pack_intents.py) · [Recorded baseline](engram-baseline.jsonl)
+- **TypeSafe Jev.** A standalone Python runner made one authenticated POST to api.typesafe.ai/v1/systemone per question with model jev-1.14.0, the question as state, and 14 fixed judgments (four domains, nine intents, one clarification). It checked the model and answer keys, parsed each noul score, and recorded usage and elapsed time. Credentials came from TYPESAFE_API_KEY. Graph records, answer keys and prior turns stayed out of the payload. [Exact request instructions](decision-contract.json) · [Runner](run_evaluation.py) · [Per-call observations](jev-observations.jsonl)
+- **OpenAI Decisions.** A standalone POST to api.openai.com/v1/decisions used gpt-6-luna. Input was “Which purchase orders were approved by employees who have since left the company?” Three predicate questions asked whether answering required procurement records, HR employment records, and incident response records. Returned probabilities were 1.00, 1.00 and 0.09 respectively. This example used HR outside the pilot catalogue. Latency, cost and an independent raw receipt were not retained for this call. [Official endpoint](https://developers.openai.com/api/docs/guides/decisions)
+
+Neither live provider was installed in the production retrieval path. The proposed runtime integration gives a configured adapter the permitted question context and eligible pack choices. Engram validates the returned choices and owns authorization, traversal and evidence selection. A provider error, refusal or timeout needs its own outcome. Detection of multiple domains does not establish that cross-domain traversal succeeds.
+
+## How answers were graded and what happened
+
+The pilot chose domain and intent judgments at 0.70. Several domains flagged cross-domain; one selected search. With none selected, clarification could be triggered by a clarification judgment or domain uncertainty, otherwise the result was unsupported. A named-intent match accepted a nonempty subset of allowed alternatives with no extra selection, or an empty prediction for an empty label. That rule cannot establish that every distinct task was recognized. Two weakly described catalogue entries were excluded from the primary intent score; the full nine-intent result is retained.
+
+| Measure | Development | Held out |
+|---|---:|---:|
+| Jev exact wording-level domain set | 27/30 | 13/13 scorable |
+| Jev exact set on cross-domain wording | 1/1 | 3/3 |
+| Seven-intent score, Jev / Engram | 18/30 / 23/30 | 9/13 / 9/13 |
+| Full nine-intent score, Jev / Engram | 14/30 / 23/30 | 10/14 / 9/14 |
+
+Of 43 primary intent cases, 34 expected no named intent. Both systems got 5/9 positive cases correct. Engram got 27/34 empty-label cases correct and Jev 22/34. Always selecting nothing would score 34/43. Four cross-domain cases and this imbalanced intent mix are inadequate for choosing a provider. Jev completed all calls, median 289 ms, with 33,427 input tokens and calculated input cost USD 0.001404. The pilot plan review cost USD 2.10 separately.
+
+[Scoring rules](scoring-contract.md) · [Scorer](score_evaluation.py) · [Per-question dispositions](scored-cases.json) · [Machine-readable totals](score-summary.json)
+
+## Next experiment and publication gates
+
+First prove a Procurement approval linked to an HR employee on hosted Spanner, including dated status, restricted access and a same-ID record in another tenant. Then expand the primary tenant to eight domains, adding Customer Support, Finance, HR and Security to the original four. Compare an equal-bundle isolation tenant and a reduced-bundle availability tenant. Freeze pack hashes before independent authors write questions. Prepare synthetic records and expected citations, then freeze the reviewed labels. Run 40 everyday and 40 hard scenario families, 40 development and 40 held out. Keep variants together, use the same permitted inputs for each system and report question-only versus history-aware results. At least half of each group requires hosted evidence. The full plan specifies exact grading, repetitions, uncertainty, expansion gates and decision criteria.
+
+For each completed stage append the exact SHA, manifest and pack versions, tenant profiles and permissions, accepted seed counts and readiness, provider request contracts and versions, timeouts, costs, errors, per-family predictions, source/citation IDs, Spanner query receipts, negative controls and cleanup receipt. Publish sanitized synthetic evidence. Preserve earlier runs for comparison. Leave missing measurements explicit. The full provider comparison, runtime adapter implementation, and eight-pack Spanner outcomes remain pending.
+
+[General design review by Fable](../decision-question-reviews/fable.md) · [Neon review](../decision-question-reviews/neon.md) · [Eight-pack critique](../decision-question-reviews/fable-eight-pack.md) · [Fable feasibility sign-off](../decision-question-reviews/fable-eight-pack-round2.md)
+
+## Reproduce the completed scores
+
+From this directory run `shasum -a 256 -c reviewed-inputs.sha256` then `python3 score_evaluation.py`. Scoring uses the committed observations and requires no provider account. The live runner intentionally creates a new observations file exclusively; use a separate run directory for a new experiment and retain the original. Replaying historical hosted R01 also requires the retained fixture archive and a fresh sandbox.
