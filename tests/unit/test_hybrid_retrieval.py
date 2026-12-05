@@ -240,8 +240,10 @@ class TestVectorSeeds:
         assert seeds[0] == ("ent-1", 0.9)
 
     @pytest.mark.asyncio
-    async def test_handles_exception_gracefully(self, mock_decay_settings: MagicMock) -> None:
-        """Vector channel should return empty on error, not raise."""
+    async def test_channel_error_reaches_response_aggregation(
+        self, mock_decay_settings: MagicMock
+    ) -> None:
+        """Vector failure must remain distinguishable from a successful empty search."""
         deps = _make_deps(mock_decay_settings)
         deps = RetrievalDeps(
             driver=deps.driver,
@@ -257,8 +259,8 @@ class TestVectorSeeds:
             search_similar_entities=AsyncMock(side_effect=RuntimeError("boom")),
         )
         pipeline = RetrievalPipeline(deps)
-        seeds = await pipeline._get_vector_seeds([0.1, 0.2], limit=10)
-        assert seeds == []
+        with pytest.raises(RuntimeError, match="boom"):
+            await pipeline._get_vector_seeds([0.1, 0.2], limit=10)
 
 
 class TestBM25Seeds:
@@ -309,15 +311,17 @@ class TestBM25Seeds:
         assert seeds[0][1] == 1.0
 
     @pytest.mark.asyncio
-    async def test_handles_exception_gracefully(self, mock_decay_settings: MagicMock) -> None:
-        """BM25 channel should return empty on error, not raise."""
+    async def test_channel_error_reaches_response_aggregation(
+        self, mock_decay_settings: MagicMock
+    ) -> None:
+        """BM25 failure must remain distinguishable from a successful empty search."""
         mock_event_store = AsyncMock()
         mock_event_store.search_bm25.side_effect = RuntimeError("connection lost")
 
         deps = _make_deps(mock_decay_settings, event_store=mock_event_store)
         pipeline = RetrievalPipeline(deps)
-        seeds = await pipeline._get_bm25_seeds("test", "sess-1", 10)
-        assert seeds == []
+        with pytest.raises(RuntimeError, match="connection lost"):
+            await pipeline._get_bm25_seeds("test", "sess-1", 10)
 
 
 # ---------------------------------------------------------------------------

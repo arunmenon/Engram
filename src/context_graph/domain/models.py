@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import enum
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -574,6 +574,17 @@ class QueryCapacity(BaseModel):
     requested_max_depth: int | None = None
 
 
+class RetrievalChannelOutcome(BaseModel):
+    """Public status and bounded reason for one generic retrieval channel."""
+
+    status: Literal["success", "empty", "disabled", "failed"]
+    reason: Literal["not_configured", "embedding_unavailable", "timeout", "unavailable"] | None = (
+        None
+    )
+    count: int = Field(ge=0)
+    limit: int = Field(ge=0)
+
+
 class QueryMeta(BaseModel):
     """Response metadata with retrieval reasoning (ADR-0006 + ADR-0009 amendment)."""
 
@@ -588,6 +599,8 @@ class QueryMeta(BaseModel):
     scoring_weights: dict[str, float] = Field(
         default_factory=lambda: {"recency": 1.0, "importance": 1.0, "relevance": 1.0}
     )
+    channel_outcomes: dict[str, RetrievalChannelOutcome] = Field(default_factory=dict)
+    partial: bool = False
     provider_decisions: dict[str, str] = Field(default_factory=dict)
     retrieval_channels: dict[str, int] = Field(default_factory=dict)
     capacity: QueryCapacity | None = None

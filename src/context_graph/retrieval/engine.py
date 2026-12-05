@@ -37,6 +37,7 @@ from context_graph.domain.models import (
     Pagination,
     QueryCapacity,
     QueryMeta,
+    RetrievalChannelOutcome,
 )
 from context_graph.domain.pack_intents import EligibilityUnavailableError, UnsupportedIntentError
 from context_graph.domain.pagination import decode_cursor, encode_cursor
@@ -259,7 +260,7 @@ class RetrievalEngine:
         )
 
         for result in channel_results:
-            if isinstance(result, RuntimeFencedError):
+            if isinstance(result, (RuntimeFencedError, PermissionError, asyncio.CancelledError)):
                 raise result
 
         # Preserve the channel's declared identity; an unresolved caller ID is
@@ -274,18 +275,32 @@ class RetrievalEngine:
         # Collect valid channel results, filtering out exceptions
         ranked_lists: list[list[tuple[str, float]]] = []
         retrieval_channels: dict[str, int] = {}
-        channel_names = ["graph", "vector", "bm25"]
-        for idx, ch_result in enumerate(channel_results):
-            if isinstance(ch_result, BaseException):
-                logger.warning(
-                    "seed_channel_failed",
-                    channel=channel_names[idx],
-                    error=str(ch_result),
-                )
-                retrieval_channels[channel_names[idx]] = 0
+        outcomes = {}
+        for name, result in zip(("graph", "vector", "bm25"), channel_results, strict=True):
+            reason = None
+            if isinstance(result, BaseException):
+                status = "failed"
+                reason = "timeout" if isinstance(result, TimeoutError) else "unavailable"
+                logger.warning("seed_channel_failed", channel=name, reason=reason)
+                count = 0
             else:
-                ranked_lists.append(ch_result)
-                retrieval_channels[channel_names[idx]] = len(ch_result)
+                count = len(result)
+                ranked_lists.append(result)
+                if (
+                    name == "bm25"
+                    and self._keyword_index is None
+                    or name == "vector"
+                    and (self._vector_index is None or self._embedding_service is None)
+                ):
+                    status, reason = "disabled", "not_configured"
+                elif name == "vector" and query_embedding is None:
+                    status, reason = "failed", "embedding_unavailable"
+                else:
+                    status = "success" if count else "empty"
+            retrieval_channels[name] = count
+            outcomes[name] = RetrievalChannelOutcome(
+                status=status, reason=reason, count=count, limit=seed_limit
+            )
 
         # Fuse seed lists using Reciprocal Rank Fusion
         fused_seeds = reciprocal_rank_fusion(ranked_lists) if ranked_lists else []
@@ -376,6 +391,9 @@ class RetrievalEngine:
             seed_strategy=seed_strategy,
             proactive_nodes_count=proactive_count,
             retrieval_channels=retrieval_channels,
+            channel_outcomes=outcomes,
+            partial=bool(nodes)
+            and any(outcome.status == "failed" for outcome in outcomes.values()),
             provider_decisions=provider_status,
             capacity=QueryCapacity(
                 max_nodes=query.max_nodes,
@@ -632,52 +650,42 @@ class RetrievalEngine:
         """Channel 2: Vector similarity seed retrieval via entity embeddings."""
         if query_embedding is None or self._vector_index is None:
             return []
-        try:
-            hits = await self._vector_index.nearest(
-                query_embedding, top_k=limit, threshold=VECTOR_SEED_THRESHOLD
-            )
-            if self._pack_graph is not None:
-                # VectorIndex returns Entities. Resolve that typed identity,
-                # then seed its referencing Events; never fuse untyped Entity
-                # IDs with Event IDs or traverse an Entity as an Event.
-                from context_graph.ports.pack_graph import NodeRef
+        hits = await self._vector_index.nearest(
+            query_embedding, top_k=limit, threshold=VECTOR_SEED_THRESHOLD
+        )
+        if self._pack_graph is not None:
+            # VectorIndex returns Entities. Resolve that typed identity,
+            # then seed its referencing Events; never fuse untyped Entity
+            # IDs with Event IDs or traverse an Entity as an Event.
+            from context_graph.ports.pack_graph import NodeRef
 
-                refs = [NodeRef("Entity", hit.id, "entity_id") for hit in hits]
-                found = await self._pack_graph.get_nodes(refs)
-                scores = {hit.id: hit.score for hit in hits}
-                valid = [
-                    ref for ref in refs if ref in found and found[ref].get("entity_id") == ref.key
-                ]
-                if not valid:
-                    return []
-                rows = []
-                # Bound each Entity separately so a lower-scoring Entity's
-                # earlier storage key cannot crowd out a higher-scoring hit.
-                for ref in valid:
-                    rows.extend(
-                        await self._pack_graph.neighbors([ref], ["REFERENCES"], "in", limit)
-                    )
-                events: dict[str, float] = {}
-                for row in rows:
-                    target = NodeRef("Entity", str(row.get("target_key", "")), "entity_id")
-                    props = row.get("node", {})
-                    eid = str(row.get("source_key", ""))
-                    if (
-                        row.get("edge_type") == "REFERENCES"
-                        and row.get("source_label") == row.get("node_label") == "Event"
-                        and row.get("target_label") == "Entity"
-                        and target in valid
-                        and props.get("event_id") == eid
-                        and row.get("properties", {}).get("link_status", "confirmed") != "rejected"
-                    ):
-                        events[eid] = max(events.get(eid, 0.0), scores[target.key])
-                return sorted(events.items(), key=lambda item: (-item[1], item[0]))[:limit]
-            return [(hit.id, hit.score) for hit in hits]
-        except RuntimeFencedError:
-            raise
-        except Exception:
-            logger.warning("vector_seed_retrieval_failed")
-            return []
+            refs = [NodeRef("Entity", hit.id, "entity_id") for hit in hits]
+            found = await self._pack_graph.get_nodes(refs)
+            scores = {hit.id: hit.score for hit in hits}
+            valid = [ref for ref in refs if ref in found and found[ref].get("entity_id") == ref.key]
+            if not valid:
+                return []
+            rows = []
+            # Bound each Entity separately so a lower-scoring Entity's
+            # earlier storage key cannot crowd out a higher-scoring hit.
+            for ref in valid:
+                rows.extend(await self._pack_graph.neighbors([ref], ["REFERENCES"], "in", limit))
+            events: dict[str, float] = {}
+            for row in rows:
+                target = NodeRef("Entity", str(row.get("target_key", "")), "entity_id")
+                props = row.get("node", {})
+                eid = str(row.get("source_key", ""))
+                if (
+                    row.get("edge_type") == "REFERENCES"
+                    and row.get("source_label") == row.get("node_label") == "Event"
+                    and row.get("target_label") == "Entity"
+                    and target in valid
+                    and props.get("event_id") == eid
+                    and row.get("properties", {}).get("link_status", "confirmed") != "rejected"
+                ):
+                    events[eid] = max(events.get(eid, 0.0), scores[target.key])
+            return sorted(events.items(), key=lambda item: (-item[1], item[0]))[:limit]
+        return [(hit.id, hit.score) for hit in hits]
 
     async def _get_bm25_seeds(
         self,
@@ -688,14 +696,8 @@ class RetrievalEngine:
         """Channel 3: keyword (BM25) seed retrieval via the keyword index."""
         if self._keyword_index is None:
             return []
-        try:
-            hits = await self._keyword_index.search(query_text, session_id=session_id, limit=limit)
-            return [(hit.id, hit.score) for hit in hits]
-        except RuntimeFencedError:
-            raise
-        except Exception:
-            logger.warning("bm25_seed_retrieval_failed")
-            return []
+        hits = await self._keyword_index.search(query_text, session_id=session_id, limit=limit)
+        return [(hit.id, hit.score) for hit in hits]
 
     # ------------------------------------------------------------------
     # Helpers
