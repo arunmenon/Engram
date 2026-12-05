@@ -588,6 +588,7 @@ class QueryMeta(BaseModel):
     scoring_weights: dict[str, float] = Field(
         default_factory=lambda: {"recency": 1.0, "importance": 1.0, "relevance": 1.0}
     )
+    provider_decisions: dict[str, str] = Field(default_factory=dict)
     retrieval_channels: dict[str, int] = Field(default_factory=dict)
     capacity: QueryCapacity | None = None
     # Packs whose evaluation set has not passed: their intents and edge

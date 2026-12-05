@@ -34,9 +34,12 @@ class SentenceTransformerEmbedder:
         self,
         model_name: str = "all-MiniLM-L6-v2",
         device: str = "cpu",
+        *,
+        local_files_only: bool = False,
     ) -> None:
         self._model_name = model_name
         self._device = device
+        self._local_files_only = local_files_only
         self._model: Any = None
 
     def _ensure_model(self) -> Any:
@@ -49,7 +52,9 @@ class SentenceTransformerEmbedder:
                 model=self._model_name,
                 device=self._device,
             )
-            self._model = SentenceTransformer(self._model_name, device=self._device)
+            self._model = SentenceTransformer(
+                self._model_name, device=self._device, local_files_only=self._local_files_only
+            )
         return self._model
 
     async def embed_text(self, text: str) -> list[float]:

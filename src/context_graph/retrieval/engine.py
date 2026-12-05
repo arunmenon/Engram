@@ -47,7 +47,7 @@ from context_graph.domain.scoring import score_entity_node, score_node
 from context_graph.metrics import GRAPH_QUERY_DURATION
 from context_graph.ports.errors import RuntimeFencedError
 from context_graph.retrieval.atlas import build_adjacency, build_atlas_node
-from context_graph.settings import INTENT_WEIGHTS
+from context_graph.settings import INTENT_WEIGHTS, RetrievalProviderPolicy
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -103,6 +103,8 @@ class RetrievalEngine:
         query_timeout_s: float = 5.0,
         neighbor_limit: int = 50,
         hyde_hot_path_timeout: float = 2.0,
+        provider_policy: RetrievalProviderPolicy | None = None,
+        provider_tenant: str | None = None,
         provenance_source: str = "redis",
         intents: RegistryIntents | None = None,
         pending_packs: Callable[[], Awaitable[frozenset[str]]] | None = None,
@@ -120,6 +122,8 @@ class RetrievalEngine:
         self._query_timeout_s = query_timeout_s
         self._neighbor_limit = neighbor_limit
         self._hyde_hot_path_timeout = hyde_hot_path_timeout
+        self._provider_policy = provider_policy or RetrievalProviderPolicy()
+        self._provider_tenant = provider_tenant
         self._provenance_source = provenance_source
         # The active packs' intents (ADR-0018); without them, today's fixed tables
         self._pending_packs = pending_packs
@@ -156,33 +160,66 @@ class RetrievalEngine:
         start_ms = time.monotonic_ns()
 
         # HyDE query expansion (L6) — with configurable timeout
-        hot_path_timeout = self._hyde_hot_path_timeout
+        policy = self._provider_policy
+        deadline = time.monotonic() + policy.timeout_ms / 1000
+        attempts = 0
+        provider_status: dict[str, str] = {}
+
+        def authorize(operation: str) -> float:
+            nonlocal attempts
+            remaining = min(self._hyde_hot_path_timeout, deadline - time.monotonic())
+            if self._provider_tenant is None or operation not in policy.operations:
+                status = "disabled"
+            elif (
+                len(query.query) > policy.max_query_chars
+                or attempts >= policy.max_calls
+                or remaining <= 0
+            ):
+                status = "budget_exhausted"
+            else:
+                status = "allowed"
+                attempts += 1
+            provider_status[operation] = status
+            logger.info(
+                "retrieval_provider_decision",
+                tenant=self._provider_tenant,
+                operation=operation,
+                decision=status,
+            )
+            return remaining if status == "allowed" else 0.0
+
         query_text_for_embedding = query.query
-        if query.use_hyde and self._llm_client is not None:
+        if query.use_hyde and self._llm_client is not None and (timeout := authorize("hyde")):
             try:
                 hyde_prompt = build_hyde_prompt(query.query)
                 hyde_response = await asyncio.wait_for(
                     self._llm_client.generate_text(hyde_prompt),
-                    timeout=hot_path_timeout,
+                    timeout=timeout,
                 )
+                provider_status["hyde"] = "success" if hyde_response else "unavailable"
                 if hyde_response:
                     query_text_for_embedding = expand_query(query.query, hyde_response)
+            except (PermissionError, RuntimeFencedError):
+                raise
             except TimeoutError:
+                provider_status["hyde"] = "timeout"
                 logger.warning("hyde_timeout", query_length=len(query.query))
             except Exception:
+                provider_status["hyde"] = "unavailable"
                 logger.warning("hyde_expansion_failed", query_length=len(query.query))
 
         # Embed query text for relevance scoring
         query_embedding = await self._embed_query(query_text_for_embedding)
 
         # Classify intent from the query text — with configurable timeout
-        if self._intent_classifier is not None:
+        if self._intent_classifier is not None and (timeout := authorize("intent")):
             try:
                 inferred_intents = await asyncio.wait_for(
                     self._intent_classifier.classify(query.query),
-                    timeout=hot_path_timeout,
+                    timeout=timeout,
                 )
             except TimeoutError:
+                provider_status["intent"] = "timeout"
                 logger.warning("intent_classification_timeout", query_length=len(query.query))
                 inferred_intents = self._classify(query.query)
         else:
@@ -339,6 +376,7 @@ class RetrievalEngine:
             seed_strategy=seed_strategy,
             proactive_nodes_count=proactive_count,
             retrieval_channels=retrieval_channels,
+            provider_decisions=provider_status,
             capacity=QueryCapacity(
                 max_nodes=query.max_nodes,
                 used_nodes=len(nodes),
@@ -697,6 +735,8 @@ class RetrievalEngine:
             return None
         try:
             return await self._embedding_service.embed_text(query_text)
+        except (PermissionError, RuntimeFencedError):
+            raise
         except Exception:
             logger.warning("query_embedding_failed", query_length=len(query_text))
             return None

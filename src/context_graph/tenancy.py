@@ -103,6 +103,10 @@ class TenantBinding:
         policy = json.loads(self._settings_json)
         # Credential rotation has its own identity; it is not reinterpretation.
         policy.pop("auth", None)
+        # Preserve the historical binding fingerprint for local-only retrieval.
+        # Enabling a provider changes the binding just like other runtime policy.
+        if not settings.query.provider_policy.operations:
+            policy["query"].pop("provider_policy", None)
         for backend in ("redis", "neo4j"):
             for credential in ("username", "password"):
                 policy[backend].pop(credential, None)

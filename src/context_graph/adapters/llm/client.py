@@ -26,6 +26,7 @@ from context_graph.domain.extraction import (
     apply_confidence_prior,
     validate_source_quote,
 )
+from context_graph.ports.errors import RuntimeFencedError
 
 if TYPE_CHECKING:
     from context_graph.domain.models import Event
@@ -508,8 +509,10 @@ class LLMExtractionClient:
             )
             content = response.choices[0].message.content
             return str(content) if content else None
+        except (PermissionError, RuntimeFencedError):
+            raise
         except Exception:
-            log.exception("generate_text_failed")
+            log.warning("generate_text_failed")
             return None
 
     async def verify_entailment(self, claim: str, evidence: str) -> bool:

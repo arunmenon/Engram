@@ -72,6 +72,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         embedding_service = SentenceTransformerEmbedder(
             model_name=settings.embedding.model_name,
             device=settings.embedding.device,
+            local_files_only=True,
         )
         logger.info(
             "embedding_service_initialized",
@@ -101,6 +102,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             model_id=settings.llm.model_id,
             temperature=settings.hyde.temperature,
             max_tokens=settings.hyde.max_tokens,
+            max_retries=0,
         )
         logger.info("llm_client_initialized")
     except ImportError:
@@ -127,6 +129,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             embedding_service=embedding_service,
             intent_classifier=intent_classifier,
             llm_client=llm_client,
+            provider_policy=settings.query.provider_policy,
+            provider_tenant=tenant_binding.tenant_id if tenant_binding else None,
             ppr_settings=settings.ppr,
             query_timeout_s=settings.query.default_timeout_ms / 1000.0,
             neighbor_limit=settings.query.default_neighbor_limit,

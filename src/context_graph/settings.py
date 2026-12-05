@@ -14,9 +14,9 @@ Sources:
 from __future__ import annotations
 
 import re
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode
 
 from context_graph.domain.models import EdgeType, IntentType
@@ -137,10 +137,22 @@ class RetentionSettings(BaseSettings):
     log_session_index_max_age_hours: int = 168  # was CG_REDIS_SESSION_STREAM_RETENTION_HOURS
 
 
+class RetrievalProviderPolicy(BaseModel):
+    """Only query text may leave the tenant, for the operations listed here."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    operations: tuple[Literal["hyde", "intent"], ...] = ()
+    max_query_chars: int = Field(default=2048, ge=0)
+    max_calls: int = Field(default=2, ge=0, le=2)
+    timeout_ms: int = Field(default=2000, gt=0, le=30000)
+
+
 class QuerySettings(BaseSettings):
     """Bounded query limits (ADR-0001, ADR-0009)."""
 
     model_config = {"env_prefix": "CG_QUERY_"}
+
+    provider_policy: RetrievalProviderPolicy = Field(default_factory=RetrievalProviderPolicy)
 
     # Traversal bounds
     default_max_depth: int = 3

@@ -17,6 +17,7 @@ import structlog
 
 from context_graph.domain.intent import classify_intent
 from context_graph.domain.models import IntentType
+from context_graph.ports.errors import RuntimeFencedError
 
 logger = structlog.get_logger(__name__)
 
@@ -98,6 +99,8 @@ class LLMIntentClassifier:
                 self._classify_with_llm(query),
                 timeout=self._timeout_seconds,
             )
+        except (PermissionError, RuntimeFencedError):
+            raise
         except TimeoutError:
             logger.warning(
                 "llm_intent_timeout",
@@ -108,7 +111,7 @@ class LLMIntentClassifier:
                 return classify_intent(query)
             return {IntentType.GENERAL: 0.5}
         except Exception:
-            logger.warning("llm_intent_error", query_length=len(query), exc_info=True)
+            logger.warning("llm_intent_error", query_length=len(query))
             if self._fallback_on_error:
                 return classify_intent(query)
             return {IntentType.GENERAL: 0.5}
@@ -126,6 +129,7 @@ class LLMIntentClassifier:
             temperature=0.0,
             max_tokens=256,
             timeout=self._timeout_seconds,
+            num_retries=0,
         )
 
         raw_text = response.choices[0].message.content
@@ -138,7 +142,7 @@ class LLMIntentClassifier:
         """Parse and validate the LLM JSON response."""
         parsed: Any = orjson.loads(raw_text)
         if not isinstance(parsed, dict):
-            logger.warning("llm_intent_not_dict", raw=raw_text[:200])
+            logger.warning("llm_intent_not_dict", response_length=len(raw_text))
             if self._fallback_on_error:
                 return classify_intent(query)
             return {IntentType.GENERAL: 0.5}
