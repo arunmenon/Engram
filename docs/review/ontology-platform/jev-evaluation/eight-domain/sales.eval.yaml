@@ -1,0 +1,10 @@
+pack: sales
+min_f1: 1.0
+questions:
+- id: control-sales
+  query: Which release delivered commitment CMT-42?
+  expected:
+  - Release:example/payments|1.2.0
+  answer:
+    node_type: Release
+  intent: commitment_delivery

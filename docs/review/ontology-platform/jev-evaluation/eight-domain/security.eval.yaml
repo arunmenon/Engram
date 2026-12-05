@@ -1,0 +1,10 @@
+pack: security
+min_f1: 1.0
+questions:
+- id: control-security
+  query: Who holds access grant GRT-42?
+  expected:
+  - Employee:EMP-21
+  answer:
+    node_type: Employee
+  intent: access_holder

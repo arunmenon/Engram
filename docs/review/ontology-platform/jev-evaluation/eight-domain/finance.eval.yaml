@@ -1,0 +1,10 @@
+pack: finance
+min_f1: 1.0
+questions:
+- id: control-finance
+  query: Which purchase order was billed by invoice INV-42?
+  expected:
+  - PurchaseOrder:PO-42
+  answer:
+    node_type: PurchaseOrder
+  intent: invoice_order

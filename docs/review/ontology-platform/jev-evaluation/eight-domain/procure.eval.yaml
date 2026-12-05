@@ -1,0 +1,10 @@
+pack: procure
+min_f1: 1.0
+questions:
+- id: control-procure
+  query: Who approved APR-42?
+  expected:
+  - Employee:EMP-21
+  answer:
+    node_type: Employee
+  intent: approval

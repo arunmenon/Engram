@@ -1,0 +1,10 @@
+pack: incops
+min_f1: 1.0
+questions:
+- id: control-incops
+  query: Which deployment is associated with INC-42?
+  expected:
+  - Deployment:preview|build-42|2026-11-01T10:11:00+00:00
+  answer:
+    node_type: Deployment
+  intent: deployment_history

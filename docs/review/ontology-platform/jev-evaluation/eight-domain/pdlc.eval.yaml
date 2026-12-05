@@ -1,0 +1,11 @@
+pack: pdlc
+min_f1: 1.0
+questions:
+- id: control-pdlc
+  query: Find release 1.2.0.
+  expected:
+  - Release:example/payments|1.2.0
+  answer:
+    node_type: Release
+  seed_node_ids:
+  - Release:example/payments|1.2.0

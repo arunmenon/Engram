@@ -1,0 +1,62 @@
+[
+  {
+    "pack": "procure",
+    "query": "Who approved APR-42?",
+    "expected_node": "Employee:EMP-21",
+    "required_citations": [
+      "f6f74247-c71e-5d16-ade4-b811afd5aa21",
+      "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+    ],
+    "edge": "APPROVED_BY"
+  },
+  {
+    "pack": "finance",
+    "query": "Which purchase order was billed by invoice INV-42?",
+    "expected_node": "PurchaseOrder:PO-42",
+    "required_citations": [
+      "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db",
+      "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+    ],
+    "edge": "BILLED_AGAINST"
+  },
+  {
+    "pack": "security",
+    "query": "Who holds access grant GRT-42?",
+    "expected_node": "Employee:EMP-21",
+    "required_citations": [
+      "ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+      "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+    ],
+    "edge": "GRANTED_TO"
+  },
+  {
+    "pack": "sales",
+    "query": "Which release delivered commitment CMT-42?",
+    "expected_node": "Release:example/payments|1.2.0",
+    "required_citations": [
+      "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+      "e626d3da-166b-5378-92ff-421c55632479"
+    ],
+    "edge": "FULFILLED_BY_RELEASE"
+  },
+  {
+    "pack": "incops",
+    "query": "Which deployment is associated with INC-42?",
+    "expected_node": "Deployment:preview|build-42|2026-11-01T10:11:00+00:00",
+    "required_citations": [
+      "92768d66-a39d-57c5-be93-348bbf0c40aa",
+      "6263eac1-d694-597b-bc8c-dbcca471cdeb"
+    ],
+    "edge": "ASSOCIATED_DEPLOYMENT"
+  },
+  {
+    "pack": "support",
+    "query": "Which incident was TKT-42 escalated to?",
+    "expected_node": "R01Incident:example|INC-42",
+    "required_citations": [
+      "3f4d4e44-6535-5349-8463-dc348b08d629",
+      "92768d66-a39d-57c5-be93-348bbf0c40aa"
+    ],
+    "edge": "ESCALATED_TO"
+  }
+]

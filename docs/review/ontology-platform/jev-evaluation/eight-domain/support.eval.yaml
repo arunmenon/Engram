@@ -1,0 +1,10 @@
+pack: support
+min_f1: 1.0
+questions:
+- id: control-support
+  query: Which incident was TKT-42 escalated to?
+  expected:
+  - R01Incident:example|INC-42
+  answer:
+    node_type: R01Incident
+  intent: escalation

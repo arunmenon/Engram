@@ -93,6 +93,32 @@ async def main():
                     edges = list(snap.execute_sql("SELECT edge_type,src_id,dst_id FROM GraphEdges"))
                     result["links"] = sorted([list(row) for row in edges if row[0] in expected])
                 assert {row[0] for row in result["links"]} == expected, result["links"]
+                from context_graph.api.routes import artifacts
+                from context_graph.ontology.__main__ import _retriever, evaluate_graph
+                from context_graph.ontology.versioning import EvalPending, record_state
+
+                names = sorted(pack.name for pack in registry.packs if pack.name != "core")
+                await record_state(graph, registry, applied="topology-control", extra={"eval_pending": names})
+                reports = await evaluate_graph(rt.settings, graph, registry, [root], record=True)
+                result["evaluations"] = [report.as_dict() for report in reports]
+                app.include_router(artifacts.router, prefix="/v1")
+                app.state.artifacts = _retriever(rt.settings, graph, registry)
+                app.state.eval_pending = EvalPending(graph, registry, ttl_s=0)
+                result["pending"] = sorted(await app.state.eval_pending.packs())
+                result["queries"] = []
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://fixture") as client:
+                    for control in json.loads((root / "topology-search-controls.json").read_text()):
+                        response = await client.post("/v1/query/artifacts", json={"query": control["query"]})
+                        body = response.json()
+                        nodes = body.get("nodes", {})
+                        citations = sorted({n["provenance"]["event_id"] for n in nodes.values() if (n.get("provenance") or {}).get("event_id")})
+                        result["queries"].append({
+                            "pack": control["pack"], "status": response.status_code,
+                            "nodes": sorted(nodes), "citations": citations, "edges": body.get("edges", []),
+                            "truncated": body.get("meta", {}).get("truncated"),
+                            "found_target": control["expected_node"] in nodes,
+                            "missing_citations": sorted(set(control["required_citations"]) - set(citations)),
+                        })
             finally:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
