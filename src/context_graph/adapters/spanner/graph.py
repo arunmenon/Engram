@@ -41,6 +41,7 @@ from context_graph.adapters.graph_ops import (
     NodeKey,
     apply_set,
     key_property,
+    score_node_matches,
     state_change_applies,
 )
 from context_graph.adapters.spanner.commits import (
@@ -308,6 +309,22 @@ class SpannerGraphStore(GraphOperations):
             KeySet(keys=[list(key) for key in unique]),
         )
         return {(label, node_id): json_value(props) for label, node_id, props in rows}
+
+    async def search_node_labels(
+        self, fields: dict[str, list[str]], terms: list[str], limit: int
+    ) -> dict[str, list[tuple[dict[str, Any], int]]]:
+        """Read the requested label ranges together in one tenant-fenced snapshot."""
+        prefixes = [[label] for label, names in fields.items() if names]
+        if not terms or not prefixes or limit <= 0:
+            return {label: [] for label in fields}
+        rows = await self._read("GraphNodes", ["label", "props"], self._prefix_keyset(prefixes))
+        grouped: dict[str, list[dict[str, Any]]] = {label: [] for label in fields}
+        for label, props in rows:
+            grouped[label].append(json_value(props))
+        return {
+            label: score_node_matches(label, grouped[label], names, terms, limit)
+            for label, names in fields.items()
+        }
 
     async def _find_nodes(
         self, label: str, where: dict[str, Any] | None = None
