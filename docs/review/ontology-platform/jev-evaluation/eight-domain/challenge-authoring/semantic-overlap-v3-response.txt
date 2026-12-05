@@ -1,0 +1,29 @@
+```json
+[
+  {
+    "id": "dev-07",
+    "verdict": "pass",
+    "reason": "Clean single-domain HR scenario (payroll form and cost center fit the HR domain as in HO-07) with no missing domain or category mismatch. Distinct task and factual pattern (resolving a surname collision to find Sofia Castellano's true master ID instead of EMP-07419) from HO-07 (single-employee transfer date/cost-center reconciliation), HO-14 (two-domain IAM offboarding audit vs. a similarly named new contractor), HO-19 (unresolvable ambiguity), and all 15 unchanged dev families."
+  },
+  {
+    "id": "dev-08",
+    "verdict": "pass",
+    "reason": "Clean single-domain Security Access scenario with no category mismatch or missing domain. Its core task—cataloging two distinct cloud resources under shared grant prefix GRT-KMS-409 and distinguishing their exact suffixes while excluding GRT-KMS-490—does not overlap HO-08 (expired 24-hour break-glass grant still active 9 days later), HO-14/HO-16, or any unchanged dev family (while dev-02/dev-05/dev-06 also use transposed-digit IDs, their domains, tasks, and factual patterns are entirely different)."
+  },
+  {
+    "id": "dev-09",
+    "verdict": "pass",
+    "reason": "Valid two-domain Customer Support + Incident Operations scenario with no missing domain or holdout overlap—distinct from HO-09 (verifying whether a single escalation was falsely linked across regions and error bundles). Note a minor distractor-pattern similarity with dev-02 (a transposed incident ID mistakenly posted in an incident/bridge channel) and with sibling dev-10 (explicit-link lookup excluding a transposed ID), but dev-09's cross-domain task (building a deduplicated customer outreach list from tickets explicitly linked to INC-8824) is distinct from dev-02's single-domain UTC timeline/PagerDuty audit and dev-10's domain pair."
+  },
+  {
+    "id": "dev-10",
+    "verdict": "pass",
+    "reason": "Valid two-domain Incident Operations + Software Delivery scenario with no missing domain or category mismatch, and no overlap with HO-10 (causal attribution of 502s between a deployment rollback lag and an upstream TLS flap) or any of the 15 unchanged dev families. Although it uses the same explicit-link-plus-transposed-ID structure (DEP-5190 vs. DEP-5109) as sibling dev-09, it targets a distinct domain pair and operational task (reverse-lookup of alert tickets for release changelog annotation)."
+  },
+  {
+    "id": "dev-17",
+    "verdict": "pass",
+    "reason": "Valid three-domain Customer Support + Incident Operations + Software Delivery scenario (bridging support tickets, incidents, and deployment environment ENV-USW2) with no missing domain or category mismatch. Distinct task and factual pattern—monthly ticket counts grouped by customer support account excluding confusable environment ENV-USE2—with no overlap against HO-17 (root-cause timeline untangling across a hotfix and manual backfill script), dev-18, or any other dev or holdout family."
+  }
+]
+```
