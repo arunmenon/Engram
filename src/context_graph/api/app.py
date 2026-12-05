@@ -83,42 +83,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         embedding_service = None
         logger.warning("embedding_service_unavailable", error_type=type(exc).__name__)
 
-    operations = settings.query.provider_policy.operations
-    if operations and tenant_binding is None:
-        logger.warning("retrieval_provider_requires_tenant_binding")
-    if "hyde" not in operations:
-        logger.info("retrieval_hyde_disabled_by_policy")
-    if settings.intent.use_llm and "intent" not in operations:
-        logger.warning("retrieval_intent_provider_disabled_by_policy")
-
-    # Optional: LLM intent classifier
-    intent_classifier = None
-    if settings.intent.use_llm:
-        from context_graph.adapters.llm.intent_classifier import LLMIntentClassifier
-
-        intent_classifier = LLMIntentClassifier(
-            model_id=settings.llm.model_id,
-            timeout_seconds=settings.intent.timeout_seconds,
-            fallback_on_error=settings.intent.fallback_on_error,
-            report_failure=True,
-        )
-        logger.info("llm_intent_classifier_initialized")
-
-    # Optional: LLM client for HyDE and other expansions
-    llm_client = None
-    try:
-        from context_graph.adapters.llm.client import LLMExtractionClient
-
-        llm_client = LLMExtractionClient(
-            model_id=settings.llm.model_id,
-            temperature=settings.hyde.temperature,
-            max_tokens=settings.hyde.max_tokens,
-            max_retries=0,
-        )
-        logger.info("llm_client_initialized")
-    except ImportError:
-        logger.info("llm_client_unavailable")
-
     # -- Startup: open the configured stores (ADR-0019) -------------------
     store_options: dict[str, Any] = {"bundle": bundle}
     if tenant_binding is not None:
@@ -138,8 +102,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             keyword_index=stores.keyword_index,
             vector_index=stores.vector_index,
             embedding_service=embedding_service,
-            intent_classifier=intent_classifier,
-            llm_client=llm_client,
             provider_policy=settings.query.provider_policy,
             provider_tenant=tenant_binding.tenant_id if tenant_binding else None,
             ppr_settings=settings.ppr,

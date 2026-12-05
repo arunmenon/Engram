@@ -41,7 +41,6 @@ from context_graph.domain.models import (
 from context_graph.domain.pack_intents import EligibilityUnavailableError, UnsupportedIntentError
 from context_graph.domain.pagination import decode_cursor, encode_cursor
 from context_graph.domain.ppr import approximate_ppr
-from context_graph.domain.query_expansion import build_hyde_prompt, expand_query
 from context_graph.domain.reranking import reciprocal_rank_fusion
 from context_graph.domain.scoring import score_entity_node, score_node
 from context_graph.metrics import GRAPH_QUERY_DURATION
@@ -116,15 +115,14 @@ class RetrievalEngine:
         self._keyword_index = keyword_index
         self._vector_index = vector_index
         self._embedding_service = embedding_service
-        self._intent_classifier = intent_classifier
-        self._llm_client = llm_client
         self._decay = decay
         self._ppr_settings = ppr_settings
         self._query_timeout_s = query_timeout_s
         self._neighbor_limit = neighbor_limit
-        self._hyde_hot_path_timeout = hyde_hot_path_timeout
-        self._provider_policy = provider_policy or RetrievalProviderPolicy()
-        self._provider_tenant = provider_tenant
+        # Legacy options remain readable. They can only affect status reporting.
+        self._external_intent_requested = intent_classifier is not None or (
+            provider_policy is not None and "intent" in provider_policy.operations
+        )
         self._provenance_source = provenance_source
         # The active packs' intents (ADR-0018); without them, today's fixed tables
         self._pending_packs = pending_packs
@@ -160,83 +158,21 @@ class RetrievalEngine:
             raise EligibilityUnavailableError("Pack evaluation status is unavailable") from exc
         start_ms = time.monotonic_ns()
 
-        # HyDE query expansion (L6) — with configurable timeout
-        policy = self._provider_policy
-        deadline = time.monotonic() + policy.timeout_ms / 1000
-        attempts = 0
-        provider_status: dict[str, str] = {}
+        provider_status = {}
+        if query.use_hyde:
+            provider_status["hyde"] = "disabled"
+        if self._external_intent_requested:
+            provider_status["intent"] = "disabled"
 
-        def authorize(operation: str) -> float:
-            nonlocal attempts
-            remaining = min(self._hyde_hot_path_timeout, deadline - time.monotonic())
-            if self._provider_tenant is None or operation not in policy.operations:
-                status = "disabled"
-            elif len(query.query) > policy.max_query_chars:
-                status = "query_too_long"
-            elif attempts >= policy.max_calls or remaining <= 0:
-                status = "budget_exhausted"
-            else:
-                status = "allowed"
-                attempts += 1
-            provider_status[operation] = status
-            logger.info(
-                "retrieval_provider_decision",
-                tenant=self._provider_tenant,
-                operation=operation,
-                decision=status,
-            )
-            return remaining if status == "allowed" else 0.0
-
-        query_text_for_embedding = query.query
-        if query.use_hyde and self._llm_client is not None and (timeout := authorize("hyde")):
-            try:
-                hyde_prompt = build_hyde_prompt(query.query)
-                hyde_response = await asyncio.wait_for(
-                    self._llm_client.generate_text(hyde_prompt),
-                    timeout=timeout,
-                )
-                provider_status["hyde"] = "success" if hyde_response else "unavailable"
-                if hyde_response:
-                    query_text_for_embedding = expand_query(query.query, hyde_response)
-            except (TenantAuthorizationError, RuntimeFencedError):
-                raise
-            except TimeoutError:
-                provider_status["hyde"] = "timeout"
-                logger.warning("hyde_timeout", query_length=len(query.query))
-            except Exception:
-                provider_status["hyde"] = "unavailable"
-                logger.warning("hyde_expansion_failed", query_length=len(query.query))
-
-        # Classify intent from the query text — with configurable timeout
-        if self._intent_classifier is not None and (timeout := authorize("intent")):
-            try:
-                inferred_intents = await asyncio.wait_for(
-                    self._intent_classifier.classify(query.query),
-                    timeout=timeout,
-                )
-                provider_status["intent"] = "success"
-            except TimeoutError:
-                provider_status["intent"] = "timeout"
-                logger.warning("intent_classification_timeout", query_length=len(query.query))
-                inferred_intents = self._classify(query.query)
-            except (TenantAuthorizationError, RuntimeFencedError):
-                raise
-            except Exception as exc:
-                provider_status["intent"] = "unavailable"
-                logger.warning("intent_classification_failed", error_type=type(exc).__name__)
-                inferred_intents = self._classify(query.query)
-        else:
-            inferred_intents = self._classify(query.query)
-
-        # Local inference must not consume the outbound provider budget.
-        query_embedding = await self._embed_query(query_text_for_embedding)
+        inferred_intents = self._classify(query.query)
+        query_embedding = await self._embed_query(query.query)
 
         # If explicit intent override, use that
         if query.intent is not None:
             inferred_intents = {str(query.intent): 1.0}
 
         if self._intents is not None:
-            # An external classifier or explicit override cannot activate an
+            # An explicit override cannot activate an
             # intent absent from the selected packs.
             inferred_intents = {
                 name: confidence

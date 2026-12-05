@@ -138,7 +138,7 @@ class RetentionSettings(BaseSettings):
 
 
 class RetrievalProviderPolicy(BaseModel):
-    """Only query text may leave the tenant, for the operations listed here."""
+    """Legacy provider settings retained for tenant binding compatibility. Search is local-only."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
     operations: tuple[Literal["hyde", "intent"], ...] = ()
