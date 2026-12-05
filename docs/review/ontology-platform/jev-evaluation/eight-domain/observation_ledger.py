@@ -47,3 +47,27 @@ def finish(path, observation, receipt):
                             (json.dumps(receipt, allow_nan=False), key, receipt["request_sha256"]))
         if result.rowcount != 1:
             raise ValueError("Missing, mismatched or already finalized reservation")
+
+
+def scored_receipts(path, *, manifest_digest, eligible_choices):
+    """Read stored observations without issuing or retrying provider calls."""
+    from pathlib import Path
+    from route_decision import route_decision
+
+    uri = Path(path).resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as db:
+        db.execute("BEGIN")
+        if db.execute("SELECT manifest FROM run WHERE id=1").fetchone() != (manifest_digest,):
+            raise ValueError("Unexpected run manifest")
+        for key, request, body in db.execute("SELECT key, request, receipt FROM attempts ORDER BY key"):
+            slot = json.loads(key)
+            if body is None:
+                yield {"slot": slot, "state": "unresolved", "prediction": None}
+                continue
+            receipt = json.loads(body)
+            if receipt["request_sha256"] != request or receipt["provider"] != slot[-1]:
+                raise ValueError("Receipt identity mismatch")
+            ok = receipt.get("http_status") == 200 and "error" not in receipt
+            yield {"slot": slot, "state": "scored" if ok else "failed",
+                   "prediction": route_decision(receipt["scores"], eligible_choices) if ok else None,
+                   "receipt": receipt}
