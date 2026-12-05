@@ -1,0 +1,40 @@
+{
+  "engine_revision": "sha256:2a4e3c10bcc4a98dede5331fe6f575480164031f1650730c6f0c9cede7d5fbcd",
+  "packs": [
+    "core",
+    "hr",
+    "procure"
+  ],
+  "reads": [
+    {
+      "tenant": "wb-engram-workbench",
+      "approval": "APR-42",
+      "employee_status": "departed",
+      "cited": [
+        "093e7d90-6abd-596c-bf59-b82e47b507d7",
+        "5e091888-fe45-5ba4-91cf-22360726ac53"
+      ]
+    },
+    {
+      "tenant": "tenant-b-20261030",
+      "approval": "APR-42",
+      "employee_status": "active",
+      "cited": [
+        "14d83e1c-ab9a-587d-93b6-da671d800a7d",
+        "19404208-91bf-5076-96e7-c5cd912040d9"
+      ]
+    }
+  ],
+  "removed": {
+    "Events": 2,
+    "GraphNodes": 5,
+    "GraphEdges": 4,
+    "ConsumerGroups": 1,
+    "ConsumerDeliveries": 0,
+    "ConsumerCursors": 16,
+    "ConsumerDeadLetters": 0
+  },
+  "tenant_b_cleanup": "verified",
+  "tenant_a_cleanup": "verified",
+  "tenant_b_restored_epoch": 4
+}
