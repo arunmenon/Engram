@@ -336,7 +336,7 @@ async def test_spanner_grouped_search_preserves_tenant_results_and_order():
             await store.upsert_nodes(
                 [
                     NodeWrite(NodeRef(label, f"{label}:{n}"), {"title": "payment", "owner": tenant})
-                    for label in ("Change", "WorkItem")
+                    for label in ("Change", "ChangeComment", "WorkItem")
                     for n in (3, 2, 1)
                 ]
             )
@@ -351,6 +351,11 @@ async def test_spanner_grouped_search_preserves_tenant_results_and_order():
                     ]
             assert await store.search_node_labels(fields, [], 2) == dict.fromkeys(fields, [])
             assert await store.search_node_labels({}, ["payment"], 2) == {}
+            for limit in (0, -1):
+                assert await store.search_nodes("Change", ["title"], ["payment"], limit) == []
+                assert await store.search_node_labels(fields, ["payment"], limit) == dict.fromkeys(
+                    fields, []
+                )
             other = "west" if tenant == "east" else "east"
             wrong = SpannerGraphStore(database, tenant_fence=replace(fence, tenant_id=other))
             with pytest.raises(TenantFenceError):

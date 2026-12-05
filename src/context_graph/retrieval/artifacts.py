@@ -374,8 +374,9 @@ class ArtifactRetriever:
             and e in self._artifact_edges
             and self._registry.edge_types[e].pack not in excluded
         }
-        depth = query.max_depth or (intent.definition.max_depth if intent else None)
-        depth = depth or self._default_depth
+        depth = query.max_depth
+        if depth is None:
+            depth = (intent.definition.max_depth if intent else None) or self._default_depth
         direction = DIRECTIONS[intent.definition.direction] if intent else "both"
 
         result = _Result()
@@ -400,6 +401,7 @@ class ArtifactRetriever:
         second_hop = None
         if (
             not completeness
+            and depth > 0
             and query.intent is None
             and len(seeds) == 1
             and seeds[0].origin in {"given", "number", "key"}

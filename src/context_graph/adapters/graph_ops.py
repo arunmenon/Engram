@@ -792,7 +792,7 @@ class GraphOperations:
     async def search_nodes(
         self, label: str, fields: list[str], terms: list[str], limit: int
     ) -> list[tuple[dict[str, Any], int]]:
-        if not terms or not fields:
+        if not terms or not fields or limit <= 0:
             return []
         return score_node_matches(label, await self._find_nodes(label, {}), fields, terms, limit)
 

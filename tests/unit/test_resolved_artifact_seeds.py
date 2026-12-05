@@ -353,3 +353,15 @@ async def test_latest_request_reserves_space_for_each_requested_type():
         "TestRun:record-5",
         "Review:record-1",
     }
+
+
+async def test_latest_with_zero_depth_stays_at_the_seed():
+    service = await retriever()
+    response = await service.retrieve(
+        ArtifactQuery(
+            "latest test run for PR 7 in acme/payments",
+            max_depth=0,
+        )
+    )
+    assert response.meta.capacity.max_depth == 0
+    assert list(response.nodes) == ["Change:acme/payments|7"]
