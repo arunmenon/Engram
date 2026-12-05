@@ -71,3 +71,18 @@ All 44 synthetic questions and the 14 original judgment instructions were sent u
 ### Remaining tenant prerequisites
 
 The configured hosted sandbox pool has one registered database. The allocator derives its tenant ID from the pool ID, so two successive leases from this pool cannot prove isolation between simultaneously populated tenants. The artifact search route filters evaluation-pending packs; the principal type exposes API/admin roles and no per-principal HR grant. Identify an authorized second tenant binding and the deployed principal-level grant mechanism before treating the two controls as passed. Related ownership: issues #43 and #49. Eight-pack expansion remains gated.
+
+### Slice acceptance ledger after the frozen comparison
+
+| Slice | Evidence obtained | Still required for this experiment |
+|---|---|---|
+| R01 | Historical 40-turn Spanner baseline and 44 frozen routing controls | Preserve alongside new receipts |
+| R02 | Labelled 44-question comparison and a reviewed sampling plan | Independent authors, reviewed labels, frozen 80 families and adoption thresholds |
+| R03–R06 | Hosted dated approval query and positive procurement evaluation | Individual eligibility, scoped identity, truncation and invalid-evaluation controls on the final candidate |
+| R07–R08 | Bounded synthetic standalone provider requests | Policy enforcement, typed errors and partial/empty diagnostics through the candidate runtime |
+| R09 | Jev and OpenAI per-question observations on the same input contract | Configurable runtime adapter, permission-aware catalogue and fresh-set evaluation |
+| R10 | Positive cross-pack approval link with two source citations | Single-domain containment and forbidden traversal checks |
+| R11–R15 | Outside this routing experiment | Track reranking separately |
+| R16 | Pilot timings, cost and classifications | Paired comparison with history, evidence quality, failures, cleanup, and recommendation |
+
+[Issue 43](https://github.com/arunmenon/Engram/issues/43) documents an earlier authenticated two-database test with *different bundles*. Its retained records do not establish the equal-bundle HR control. [Issue 49](https://github.com/arunmenon/Engram/issues/49) explicitly lists within-tenant HR visibility as a design follow-up. The tested principal supports tenant-level API/admin roles. A second credential with the same API role would therefore provide no independent restricted-HR oracle. A pending-pack filter is tenant-wide and cannot stand in for a user-specific denial. An actual restricted-grant deployment or a separately scoped authorization implementation is a prerequisite for this acceptance claim.
