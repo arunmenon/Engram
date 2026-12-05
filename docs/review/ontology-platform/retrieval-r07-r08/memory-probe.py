@@ -22,7 +22,8 @@ async def main():
         await apply_plan(graph,projector.plan(event,row),1000)
     app=FastAPI();app.include_router(artifacts.router,prefix='/v1')
     app.state.settings=Settings();app.state.ontology=reg
-    from context_graph.ontology.versioning import EvalPending
+    from context_graph.ontology.versioning import EvalPending, record_state
+    await record_state(graph,reg,applied="r01-test",extra={"eval_pending":[]})
     app.state.eval_pending=EvalPending(graph,reg,ttl_s=0)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://fixture') as api:
         probe=await measure(root,graph,reg,app.state.settings,app,api)
