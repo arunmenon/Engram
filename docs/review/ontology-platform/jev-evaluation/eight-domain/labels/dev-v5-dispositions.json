@@ -1,0 +1,55 @@
+{
+  "observations": 36,
+  "fully_agreeing": 35,
+  "disagreements": [
+    {
+      "family_id": "dev-01",
+      "variant": "changed_task_variant",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "domains"
+      ],
+      "decision": {
+        "domains": []
+      },
+      "alternative_reading": "A colloquial reading treats cases as support tickets. This assumption is plausible; the singular domains key records only what the wording establishes.",
+      "reason": "“Which of the two cases was opened first, and is either already closed?” supplies neither identifiable cases nor a ticket, customer, or queue cue. “Case” is compatible with Support but does not establish it. The role and scenario are withheld. The synthetic prior turns explicitly identify two Support tickets in the other view."
+    }
+  ],
+  "agreed_label_changes": [],
+  "coverage": {
+    "question_only": {
+      "observations": 18,
+      "required_named_positive": 12,
+      "executable_named_positive": 9,
+      "required_by_intent": {
+        "escalation": 2,
+        "deployment_history": 2,
+        "why": 2,
+        "commitment_delivery": 2,
+        "invoice_order": 4,
+        "approval": 4
+      },
+      "required_multiple_named_intents": 4
+    },
+    "with_history": {
+      "observations": 18,
+      "required_named_positive": 12,
+      "executable_named_positive": 12,
+      "required_by_intent": {
+        "escalation": 2,
+        "deployment_history": 2,
+        "why": 2,
+        "commitment_delivery": 2,
+        "invoice_order": 4,
+        "approval": 4
+      },
+      "required_multiple_named_intents": 4
+    }
+  },
+  "real_multi_intent": {
+    "dev-02": "Two independent incident fields: linked deployment and confirmed cause.",
+    "dev-18": "Two requested named outputs: billed order and dated purchase approval; the HR interval is an additional uncatalogued calculation."
+  },
+  "alternative_intent_sets": "No primary wording presents two competing catalogue interpretations. Missing entity references affect the action even when the requested named task is explicit. Lack of a confirmed cause or settlement, if evidenced, is an answer outcome and does not change the requested intent."
+}
