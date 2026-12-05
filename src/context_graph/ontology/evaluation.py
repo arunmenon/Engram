@@ -32,6 +32,8 @@ switched to; a pack with intents and no set fails the gate.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal
@@ -39,8 +41,13 @@ from typing import TYPE_CHECKING, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from context_graph.domain.ontology import OPEN_PACKS, OntologyError
+from context_graph.domain.pack_intents import RegistryIntents
 from context_graph.ontology.loader import find_eval_set, load_yaml
-from context_graph.retrieval.artifacts import ArtifactQuery, UnresolvedSeedsError
+from context_graph.retrieval.artifacts import (
+    ArtifactQuery,
+    UnresolvedSeedsError,
+    evaluation_reasons,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -48,6 +55,9 @@ if TYPE_CHECKING:
     from context_graph.domain.models import AtlasResponse
     from context_graph.domain.ontology import OntologyRegistry
     from context_graph.retrieval.artifacts import ArtifactRetriever
+
+
+DEFAULT_MIN_F1 = 0.8
 
 
 class AnswerReading(BaseModel):
@@ -73,7 +83,7 @@ class EvalSet(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     pack: str
-    min_f1: float = Field(default=0.8, ge=0.0, le=1.0)
+    min_f1: float = Field(default=DEFAULT_MIN_F1, ge=0.0, le=1.0)
     questions: list[EvalQuestion] = Field(min_length=1)
 
 
@@ -84,6 +94,7 @@ class QuestionResult:
     found: list[str]
     expected: list[str]
     error: str | None = None
+    source_events: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -93,11 +104,15 @@ class EvalReport:
     mean_f1: float = 0.0
     results: list[QuestionResult] = field(default_factory=list)
     problem: str | None = None
+    ontology_version: str | None = None
+    definition_sha256: str | None = None
+    max_nodes: int | None = None
 
     @property
     def passed(self) -> bool:
         return (
-            self.problem is None
+            bool(self.results)
+            and self.problem is None
             and not any(result.error is not None for result in self.results)
             and self.mean_f1 >= self.min_f1
         )
@@ -109,6 +124,10 @@ class EvalReport:
             "mean_f1": round(self.mean_f1, 4),
             "min_f1": self.min_f1,
             "problem": self.problem,
+            "ontology_version": self.ontology_version,
+            "definition_sha256": self.definition_sha256,
+            "max_nodes": self.max_nodes,
+            "below_default_threshold": 0 < self.min_f1 < DEFAULT_MIN_F1,
             "questions": [
                 {
                     "id": r.id,
@@ -116,6 +135,7 @@ class EvalReport:
                     "found": r.found,
                     "expected": r.expected,
                     "error": r.error,
+                    "source_events": r.source_events,
                 }
                 for r in self.results
             ],
@@ -170,11 +190,36 @@ def _reading(response: AtlasResponse, reading: AnswerReading) -> set[str]:
     }
 
 
+def _selector_error(question: EvalQuestion, registry: OntologyRegistry) -> str | None:
+    if question.intent and question.intent not in RegistryIntents.for_artifacts(registry).names:
+        return f"Unsupported artifact intent: {question.intent}"
+    reading = question.answer
+    if reading.node_type is not None and reading.node_type not in registry.node_types:
+        return f"Unknown answer node type: {reading.node_type}"
+    reasons = evaluation_reasons(registry, question.intent)
+    unknown = sorted(set(reading.reasons) - reasons)
+    return f"Unknown answer reasons: {', '.join(unknown)}" if unknown else None
+
+
 async def run_eval_set(
     eval_set: EvalSet, retriever: ArtifactRetriever, *, max_nodes: int
 ) -> EvalReport:
     report = EvalReport(eval_set.pack, eval_set.min_f1)
+    definition = json.dumps(eval_set.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    report.definition_sha256 = hashlib.sha256(definition.encode()).hexdigest()
+    report.ontology_version = retriever.registry.version
+    report.max_nodes = max_nodes
+    if eval_set.pack not in {p.name for p in retriever.registry.packs}:
+        report.problem = f"Pack outside the evaluated composition: {eval_set.pack}"
+        return report
+    if eval_set.min_f1 == 0:
+        report.problem = "Weak evaluation threshold: zero accepts completely wrong answers"
     for question in eval_set.questions:
+        if problem := _selector_error(question, retriever.registry):
+            report.results.append(
+                QuestionResult(question.id, 0.0, [], sorted(question.expected), error=problem)
+            )
+            continue
         try:
             response = await retriever.retrieve(
                 ArtifactQuery(
@@ -191,12 +236,19 @@ async def run_eval_set(
             )
             continue
         found = _reading(response, question.answer)
+        source_events = sorted(
+            {node.provenance.event_id for node in response.nodes.values() if node.provenance}
+        )
         report.results.append(
             QuestionResult(
                 question.id,
                 f1_score(found, set(question.expected)),
                 sorted(found),
                 sorted(question.expected),
+                source_events=source_events,
+                error="Incomplete retrieval result"
+                if response.meta.truncated or response.pagination.has_more
+                else None,
             )
         )
     report.mean_f1 = sum(r.f1 for r in report.results) / len(report.results)
@@ -216,6 +268,11 @@ def check_eval_sets(registry: OntologyRegistry, search_dirs: list[Path]) -> None
         except OntologyError as exc:
             problems.extend(exc.problems)
             continue
+        if eval_set.min_f1 == 0:
+            problems.append(f"{path}: zero pass threshold provides no evidence")
+        for question in eval_set.questions:
+            if problem := _selector_error(question, registry):
+                problems.append(f"{path}: {question.id}: {problem}")
         if eval_set.pack != name:
             problems.append(f"{path} is for pack {eval_set.pack}")
     if problems:
@@ -236,7 +293,11 @@ async def run_gate(
         if path is None:
             reports.append(EvalReport(name, 1.0, problem=f"no evaluation set {name}.eval.yaml"))
             continue
-        eval_set = load_eval_set(path)
+        try:
+            eval_set = load_eval_set(path)
+        except OntologyError as exc:
+            reports.append(EvalReport(name, 1.0, problem="; ".join(exc.problems)))
+            continue
         if eval_set.pack != name:
             reports.append(EvalReport(name, 1.0, problem=f"{path} is for pack {eval_set.pack}"))
             continue
