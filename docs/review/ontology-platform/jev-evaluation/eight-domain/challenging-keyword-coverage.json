@@ -1,0 +1,1006 @@
+{
+  "eligible_intents": [
+    "access_holder",
+    "approval",
+    "commitment_delivery",
+    "completeness",
+    "dealchange",
+    "deployment_history",
+    "escalation",
+    "impact",
+    "invoice_order",
+    "preflight",
+    "status",
+    "trace",
+    "who_is",
+    "why"
+  ],
+  "distinct_keywords": [
+    "access",
+    "affected",
+    "amended",
+    "approval",
+    "approved",
+    "approved version",
+    "approver",
+    "author",
+    "because",
+    "before editing",
+    "before i",
+    "before i edit",
+    "billed",
+    "blast radius",
+    "break",
+    "breaks",
+    "caused",
+    "commitment",
+    "contradict",
+    "contradicts",
+    "current",
+    "deliver",
+    "delivered",
+    "depend",
+    "dependent",
+    "depends",
+    "deployed",
+    "deployment",
+    "due to",
+    "escalated",
+    "escalation",
+    "gotchas",
+    "granted",
+    "has no",
+    "have no",
+    "impact",
+    "implemented",
+    "implements",
+    "invoice",
+    "lack",
+    "lacking",
+    "lacks",
+    "latest",
+    "lessons",
+    "member",
+    "missing",
+    "no review",
+    "no reviews",
+    "no test",
+    "no tests",
+    "nobody",
+    "not linked",
+    "person",
+    "promised",
+    "reason",
+    "release",
+    "replaced",
+    "reversed",
+    "risks",
+    "rollout",
+    "root cause",
+    "ship",
+    "shipped",
+    "should know",
+    "software change",
+    "still",
+    "superseded",
+    "team",
+    "trace",
+    "uncovered",
+    "unlinked",
+    "unreviewed",
+    "untested",
+    "user",
+    "valid",
+    "warnings",
+    "who",
+    "why",
+    "without"
+  ],
+  "question_only_views": [
+    {
+      "split": "dev",
+      "id": "dev-01",
+      "variant": "question",
+      "matched_keywords": [
+        "escalation"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-01",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "before i"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-01",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-02",
+      "variant": "question",
+      "matched_keywords": [
+        "deployment",
+        "root cause"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-02",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "rollout"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-02",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "team"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-03",
+      "variant": "question",
+      "matched_keywords": [
+        "still",
+        "who"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-03",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "breaks",
+        "who"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-03",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-04",
+      "variant": "question",
+      "matched_keywords": [
+        "commitment",
+        "release"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-04",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "commitment",
+        "release"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-04",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-05",
+      "variant": "question",
+      "matched_keywords": [
+        "invoice"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-05",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-05",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-06",
+      "variant": "question",
+      "matched_keywords": [
+        "approved",
+        "who"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-06",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "approval",
+        "person"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-06",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-07",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-07",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-07",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "current"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-08",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-08",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-08",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-09",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-09",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-09",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "current"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-10",
+      "variant": "question",
+      "matched_keywords": [
+        "deployment",
+        "release"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-10",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "deployment",
+        "release",
+        "trace"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-10",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "deployment",
+        "release"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-11",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-11",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-11",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-12",
+      "variant": "question",
+      "matched_keywords": [
+        "invoice",
+        "why"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-12",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "trace"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-12",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "ship"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-13",
+      "variant": "question",
+      "matched_keywords": [
+        "why"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-13",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-13",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-14",
+      "variant": "question",
+      "matched_keywords": [
+        "who"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-14",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "access",
+        "who"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-14",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "current"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-15",
+      "variant": "question",
+      "matched_keywords": [
+        "why"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-15",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "why"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-15",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-16",
+      "variant": "question",
+      "matched_keywords": [
+        "release"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-16",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-16",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-17",
+      "variant": "question",
+      "matched_keywords": [
+        "deployment"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-17",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "deployment"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-17",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "deployment"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-18",
+      "variant": "question",
+      "matched_keywords": [
+        "approval",
+        "approved",
+        "billed",
+        "invoice",
+        "who"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-18",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "approval"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-18",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-19",
+      "variant": "question",
+      "matched_keywords": [
+        "latest"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-19",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "current"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-19",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "dev",
+      "id": "dev-20",
+      "variant": "question",
+      "matched_keywords": [
+        "current"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-20",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "current"
+      ]
+    },
+    {
+      "split": "dev",
+      "id": "dev-20",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "invoice"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-01",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-01",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "valid"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-01",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "lack",
+        "still"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-02",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-02",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "why"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-02",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "who"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-03",
+      "variant": "question",
+      "matched_keywords": [
+        "rollout"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-03",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "release"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-03",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "release",
+        "still"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-04",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-04",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-04",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "lack",
+        "still"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-05",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-05",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "before i",
+        "release"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-05",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-06",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-06",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "missing"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-06",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-07",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-07",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-07",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "still"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-08",
+      "variant": "question",
+      "matched_keywords": [
+        "still",
+        "why"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-08",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "why"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-08",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "approved",
+        "break",
+        "lack",
+        "still"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-09",
+      "variant": "question",
+      "matched_keywords": [
+        "because",
+        "escalation"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-09",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "caused"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-09",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "affected",
+        "escalated"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-10",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-10",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-10",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "who"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-11",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-11",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "commitment",
+        "current"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-11",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-12",
+      "variant": "question",
+      "matched_keywords": [
+        "missing",
+        "why"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-12",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "break",
+        "missing"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-12",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-13",
+      "variant": "question",
+      "matched_keywords": [
+        "approval",
+        "approved",
+        "still",
+        "valid"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-13",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "approval",
+        "valid"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-13",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "approved"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-14",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-14",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "valid"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-14",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "missing"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-15",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-15",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "before i"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-15",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-16",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-16",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-16",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "break",
+        "team",
+        "who"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-17",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-17",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "caused"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-17",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "still"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-18",
+      "variant": "question",
+      "matched_keywords": [
+        "who"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-18",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "why"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-18",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "approval"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-19",
+      "variant": "question",
+      "matched_keywords": [
+        "rollout",
+        "still"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-19",
+      "variant": "paraphrase",
+      "matched_keywords": [
+        "latest",
+        "rollout",
+        "still"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-19",
+      "variant": "changed_task_variant",
+      "matched_keywords": [
+        "rollout"
+      ]
+    },
+    {
+      "split": "holdout",
+      "id": "HO-20",
+      "variant": "question",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-20",
+      "variant": "paraphrase",
+      "matched_keywords": []
+    },
+    {
+      "split": "holdout",
+      "id": "HO-20",
+      "variant": "changed_task_variant",
+      "matched_keywords": []
+    }
+  ]
+}
