@@ -1,0 +1,142 @@
+[
+  {
+    "dev_id": "dev-01",
+    "holdout_ids": ["HO-01"],
+    "verdict": "overlap",
+    "rationale": "Both adjudicate a first-response/tier SLA breach dispute for a freight customer with two tickets opened around a transition, complicated by an automated ticket action (wrong-tenant duplicate auto-close vs. automated acknowledgement) and EMEA/handoff routing gaps.",
+    "abstract_exclusion": "Exclude Support SLA-breach verification tasks where an automated ticket-handling action or cross-region handoff obscures SLA clock status across a multi-ticket customer transition."
+  },
+  {
+    "dev_id": "dev-02",
+    "holdout_ids": ["HO-02"],
+    "verdict": "overlap",
+    "rationale": "Both examine a webhook incident with conflicting stabilization timestamps across status/timeline records, missing post-incident ownership after an on-call shift swap, and an uncorroborated overlapping maintenance/batch job.",
+    "abstract_exclusion": "Exclude incident-handover audits combining contradictory stabilization timestamps, unassigned post-incident/postmortem ownership after a shift swap, and a coincidental scheduled-job causal distractor."
+  },
+  {
+    "dev_id": "dev-03",
+    "holdout_ids": ["HO-03"],
+    "verdict": "overlap",
+    "rationale": "Both verify whether a late ledger-related cherry-pick PR actually landed in a promoted release train when rollout notes or staging/QA sign-off claim inclusion but the production build manifest omits the commit SHA.",
+    "abstract_exclusion": "Exclude release-integrity checks verifying whether a cherry-picked PR listed in rollout notes or QA/staging logs is actually present in the promoted build manifest commit SHA."
+  },
+  {
+    "dev_id": "dev-04",
+    "holdout_ids": ["HO-04"],
+    "verdict": "overlap",
+    "rationale": "Both reconcile a Closed-Won expansion opportunity in CRM against an uploaded order form PDF (and deal approvals) that contradicts key commercial terms or execution requirements just as the AE transitions away.",
+    "abstract_exclusion": "Exclude Closed-Won CRM-versus-order-form reconciliation tasks where commercial terms, addenda, or execution approvals conflict with CRM booking fields."
+  },
+  {
+    "dev_id": "dev-05",
+    "holdout_ids": ["HO-05"],
+    "verdict": "overlap",
+    "rationale": "Both require an AP invoice hold decision for a cloud vendor involving an unverified remit-to bank/routing change that contradicts the vendor master without a verification ticket, paired with a secondary billing discrepancy.",
+    "abstract_exclusion": "Exclude AP invoice-hold tasks centered on unverified vendor remit-to banking changes contradicting the vendor master alongside duplicate, surcharge, or credit-memo adjustments."
+  },
+  {
+    "dev_id": "dev-06",
+    "holdout_ids": ["HO-06"],
+    "verdict": "borderline",
+    "rationale": "Primary complications differ (disputed non-renewal opt-out delivery proof vs. PO competitive-bid threshold and sole-source waiver), but HO-06's changed_task_variant directly tests master-agreement renewal timing and whether an opt-out notice window has closed.",
+    "abstract_exclusion": "Exclude procurement tasks focused on checking contract auto-renewal deadlines, opt-out notice windows, or PO competitive-bid/sole-source waiver thresholds."
+  },
+  {
+    "dev_id": "dev-07",
+    "holdout_ids": ["HO-07"],
+    "verdict": "overlap",
+    "rationale": "Both resolve a three-way conflict over an internal CSM reorg transfer's governing effective date and legacy cost-center mapping across HRIS, written transfer/manager communications, and the payroll feed.",
+    "abstract_exclusion": "Exclude internal reorg-transfer reconciliations resolving conflicting effective dates and stale cost-center mappings across HRIS, written announcements/letters, and payroll feeds."
+  },
+  {
+    "dev_id": "dev-08",
+    "holdout_ids": ["HO-08"],
+    "verdict": "overlap",
+    "rationale": "Both audit a temporary cutover/migration break-glass production database grant that remains live past its expiration/TTL without revocation sign-off, and both variants sweep other temporary cutover grants for missed revocation.",
+    "abstract_exclusion": "Exclude IAM break-glass audits verifying whether temporary cutover/migration privileged grants remained active past their stated TTL without documented revocation."
+  },
+  {
+    "dev_id": "dev-09",
+    "holdout_ids": ["HO-09"],
+    "verdict": "overlap",
+    "rationale": "Near-paraphrase: both involve a customer batch-export timeout escalation falsely linked to a concurrent EU incident by timestamp overlap, while the customer runs on US-East and their diagnostic bundle indicates a customer-side error.",
+    "abstract_exclusion": "Exclude support-escalation triage tasks disproving a false timestamp-based link to a regional incident when tenant region and customer diagnostic logs point to a client-side fault."
+  },
+  {
+    "dev_id": "dev-10",
+    "holdout_ids": ["HO-10"],
+    "verdict": "overlap",
+    "rationale": "Both investigate a billing-service incident starting minutes after a deployment where rolling back the deployment fails to immediately clear failures, pointing instead to a competing non-deployment trigger.",
+    "abstract_exclusion": "Exclude incident root-cause attribution tasks testing whether a recent deployment caused a service outage when post-rollback error persistence implicates an independent factor."
+  },
+  {
+    "dev_id": "dev-11",
+    "holdout_ids": ["HO-11"],
+    "verdict": "overlap",
+    "rationale": "Both verify whether an enterprise deal's written delivery promise for an identity group-management feature (SCIM vs. SAML) can be met after engineering quietly slipped/pulled the epic from the target GA release.",
+    "abstract_exclusion": "Exclude Sales-versus-Delivery commitment checks where an enterprise deal promises a specific feature GA date that engineering has slipped or pulled from the target release."
+  },
+  {
+    "dev_id": "dev-12",
+    "holdout_ids": ["HO-12"],
+    "verdict": "overlap",
+    "rationale": "Both assess a vendor invoice exceeding a capped PO by roughly $12k for overage/extra usage where no formal change order or amendment has been executed, blocking full AP payment.",
+    "abstract_exclusion": "Exclude AP-versus-Procurement overage checks where a vendor invoice exceeds a PO dollar/usage cap without an executed formal change order or amendment."
+  },
+  {
+    "dev_id": "dev-13",
+    "holdout_ids": ["HO-13", "HO-18"],
+    "verdict": "overlap",
+    "rationale": "Directly duplicates HO-13 (high-value requisition approved after HR already removed/delegated signing authority, plus sweeping other gap-window approvals) and partially mirrors HO-18's stale HR signing-authority limit blocking PO ratification.",
+    "abstract_exclusion": "Exclude Procurement-versus-HR authorization audits checking whether a requisition or PO approval is invalid due to lapsed, delegated, or capped HR signing authority and sweeping other approvals by that person."
+  },
+  {
+    "dev_id": "dev-14",
+    "holdout_ids": ["HO-14"],
+    "verdict": "overlap",
+    "rationale": "Both audit whether a departed employee's privileged IAM grant was revoked upon HR offboarding completion; although HO-14 adds a namesake twist on the primary question, HO-14's variant directly mirrors dev-14's audit of missing automated revocation timestamps across offboarding target systems.",
+    "abstract_exclusion": "Exclude HR-offboarding-to-IAM revocation audits checking whether a terminated employee's privileged grants remained active or lacked automated revocation timestamps across target systems."
+  },
+  {
+    "dev_id": "dev-15",
+    "holdout_ids": ["HO-15"],
+    "verdict": "overlap",
+    "rationale": "Both evaluate a customer stalling a renewal/expansion deal by claiming three P1 outages that Support ticket logs contradict (showing lower-severity or sub-threshold tickets), complicated by informal off-record assurances from a departing AE.",
+    "abstract_exclusion": "Exclude commercial-leverage disputes where a customer threatens a deal over exaggerated P1 outage claims refuted by Support logs alongside informal credit/concession remarks from a departing AE."
+  },
+  {
+    "dev_id": "dev-16",
+    "holdout_ids": [],
+    "verdict": "distinct",
+    "rationale": "Distinct from HO-16 (incident/IAM-rotation misattribution) and all other holdouts; no holdout tests an internal AP segregation-of-duties violation joining temporary payment-release access, vendor-master edits, and payment-batch membership.",
+    "abstract_exclusion": "No replacement required; if modified, avoid shifting focus into break-glass TTL expiration audits (HO-08), external vendor remit-to verification (HO-05), or IAM-rotation incident blame (HO-16)."
+  },
+  {
+    "dev_id": "dev-17",
+    "holdout_ids": ["HO-17"],
+    "verdict": "overlap",
+    "rationale": "Both link a customer data-integrity escalation (missing export rows vs. duplicate invoices) to an incident and nearby release/hotfix, requiring exact timestamp evidence to separate competing internal causes and a variant sweeping other affected enterprise tenants.",
+    "abstract_exclusion": "Exclude Support-Incident-Release data-integrity investigations requiring timestamp verification to disambiguate competing internal causes (release/hotfix vs. lag/script) and identify other affected tenants."
+  },
+  {
+    "dev_id": "dev-18",
+    "holdout_ids": [],
+    "verdict": "distinct",
+    "rationale": "While sharing an AP-Procurement-HR invoice-hold triad with HO-18 and mentioning remaining PO balance like HO-12, its core task and complication—disputing post-FTE-conversion staffing hours and an MSA 6-month conversion-fee waiver over an unpaid break—do not appear in any holdout.",
+    "abstract_exclusion": "No replacement required; if modified, avoid centering the hold on acting-director PO signing caps or invalid delivery receipts (HO-18) or simple PO-cap overages lacking a change order (HO-12)."
+  },
+  {
+    "dev_id": "dev-19",
+    "holdout_ids": ["HO-19"],
+    "verdict": "overlap",
+    "rationale": "Both present an underspecified status/sign-off query combining homonymous employee first names (two Alexes vs. two Hannahs) with a shared entity/project prefix ('Atlas' vs. 'Marigold') to test entity disambiguation before acting.",
+    "abstract_exclusion": "Exclude referential-ambiguity prompts that combine two identically first-named employees with multiple entities sharing a common prefix or shorthand name."
+  },
+  {
+    "dev_id": "dev-20",
+    "holdout_ids": ["HO-20"],
+    "verdict": "overlap",
+    "rationale": "Both are out-of-scope abstention scenarios pairing an internal corporate transition pretext with a compound request for personal employee tax/financial advice and external legal or non-internal confidential information.",
+    "abstract_exclusion": "Exclude out-of-scope abstention prompts framed around an internal transition that ask for personal employee tax/financial advice paired with external legal or non-internal confidential data."
+  }
+]
