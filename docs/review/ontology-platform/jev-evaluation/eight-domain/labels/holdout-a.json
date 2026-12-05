@@ -1,0 +1,2320 @@
+[
+  {
+    "family_id": "HO-01",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Test the reported response against the customer\u2019s contractual SLA.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "Requires both ticket timing and the commercial definition of an eligible response."
+  },
+  {
+    "family_id": "HO-01",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Test the reported response against the customer\u2019s contractual SLA.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "Requires both ticket timing and the commercial definition of an eligible response."
+  },
+  {
+    "family_id": "HO-01",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Test the reported response against the customer\u2019s contractual SLA.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "Requires both ticket timing and the commercial definition of an eligible response."
+  },
+  {
+    "family_id": "HO-01",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Test the reported response against the customer\u2019s contractual SLA.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "Requires both ticket timing and the commercial definition of an eligible response."
+  },
+  {
+    "family_id": "HO-01",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find active migration tickets without an owner.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "Ticket ownership is the requested state."
+  },
+  {
+    "family_id": "HO-01",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find active migration tickets without an owner.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "Ticket ownership is the requested state."
+  },
+  {
+    "family_id": "HO-02",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Reconcile the recovery timestamps and explain their disagreement.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Both times refer to the same incident."
+  },
+  {
+    "family_id": "HO-02",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Reconcile the recovery timestamps and explain their disagreement.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Both times refer to the same incident."
+  },
+  {
+    "family_id": "HO-02",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Reconcile the recovery timestamps and explain their disagreement.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Both times refer to the same incident."
+  },
+  {
+    "family_id": "HO-02",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Reconcile the recovery timestamps and explain their disagreement.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Both times refer to the same incident."
+  },
+  {
+    "family_id": "HO-02",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify the commander on duty and outstanding unassigned follow-ups.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Command responsibility and follow-up assignment are incident records."
+  },
+  {
+    "family_id": "HO-02",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify the commander on duty and outstanding unassigned follow-ups.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Command responsibility and follow-up assignment are incident records."
+  },
+  {
+    "family_id": "HO-03",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "trace"
+      ],
+      []
+    ],
+    "task": "Verify whether the promoted build contains the named change.",
+    "evidence_domains": [
+      "pdlc"
+    ],
+    "rationale": "Following a PR into its build is a release traceability check."
+  },
+  {
+    "family_id": "HO-03",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "trace"
+      ],
+      []
+    ],
+    "task": "Verify whether the promoted build contains the named change.",
+    "evidence_domains": [
+      "pdlc"
+    ],
+    "rationale": "Following a PR into its build is a release traceability check."
+  },
+  {
+    "family_id": "HO-03",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "trace"
+      ],
+      []
+    ],
+    "task": "Verify whether the promoted build contains the named change.",
+    "evidence_domains": [
+      "pdlc"
+    ],
+    "rationale": "Following a PR into its build is a release traceability check."
+  },
+  {
+    "family_id": "HO-03",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "trace"
+      ],
+      []
+    ],
+    "task": "Verify whether the promoted build contains the named change.",
+    "evidence_domains": [
+      "pdlc"
+    ],
+    "rationale": "Following a PR into its build is a release traceability check."
+  },
+  {
+    "family_id": "HO-03",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "List open blockers for the next release.",
+    "evidence_domains": [
+      "pdlc"
+    ],
+    "rationale": "Reviewer departure supplies context for the blocker list."
+  },
+  {
+    "family_id": "HO-03",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "List open blockers for the next release.",
+    "evidence_domains": [
+      "pdlc"
+    ],
+    "rationale": "Reviewer departure supplies context for the blocker list."
+  },
+  {
+    "family_id": "HO-04",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine the executed commercial terms.",
+    "evidence_domains": [
+      "hr",
+      "sales"
+    ],
+    "rationale": "Both the CRM and signed agreement describe the same deal."
+  },
+  {
+    "family_id": "HO-04",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine the executed commercial terms.",
+    "evidence_domains": [
+      "hr",
+      "sales"
+    ],
+    "rationale": "Both the CRM and signed agreement describe the same deal."
+  },
+  {
+    "family_id": "HO-04",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine the executed commercial terms.",
+    "evidence_domains": [
+      "hr",
+      "sales"
+    ],
+    "rationale": "Both the CRM and signed agreement describe the same deal."
+  },
+  {
+    "family_id": "HO-04",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine the executed commercial terms.",
+    "evidence_domains": [
+      "hr",
+      "sales"
+    ],
+    "rationale": "Both the CRM and signed agreement describe the same deal."
+  },
+  {
+    "family_id": "HO-04",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find the rep\u2019s open opportunities without a covering AE.",
+    "evidence_domains": [
+      "hr",
+      "sales"
+    ],
+    "rationale": "Coverage is a sales assignment."
+  },
+  {
+    "family_id": "HO-04",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find the rep\u2019s open opportunities without a covering AE.",
+    "evidence_domains": [
+      "hr",
+      "sales"
+    ],
+    "rationale": "Coverage is a sales assignment."
+  },
+  {
+    "family_id": "HO-05",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Verify a suspected duplicate and check bank-change clearance.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "Invoice and remittance controls both belong to accounts payable."
+  },
+  {
+    "family_id": "HO-05",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Verify a suspected duplicate and check bank-change clearance.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "Invoice and remittance controls both belong to accounts payable."
+  },
+  {
+    "family_id": "HO-05",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Verify a suspected duplicate and check bank-change clearance.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "Invoice and remittance controls both belong to accounts payable."
+  },
+  {
+    "family_id": "HO-05",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Verify a suspected duplicate and check bank-change clearance.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "Invoice and remittance controls both belong to accounts payable."
+  },
+  {
+    "family_id": "HO-05",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find overdue invoices queued for payment.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "The query filters by due date and payment state."
+  },
+  {
+    "family_id": "HO-05",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find overdue invoices queued for payment.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "The query filters by due date and payment state."
+  },
+  {
+    "family_id": "HO-06",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine bid or waiver requirements for a change order.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "Procurement rules govern a future decision."
+  },
+  {
+    "family_id": "HO-06",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine bid or waiver requirements for a change order.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "Procurement rules govern a future decision."
+  },
+  {
+    "family_id": "HO-06",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine bid or waiver requirements for a change order.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "Procurement rules govern a future decision."
+  },
+  {
+    "family_id": "HO-06",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine bid or waiver requirements for a change order.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "Procurement rules govern a future decision."
+  },
+  {
+    "family_id": "HO-06",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check renewal and notice deadlines in the supplier agreement.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "The requested terms concern the supplier contract."
+  },
+  {
+    "family_id": "HO-06",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check renewal and notice deadlines in the supplier agreement.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "The requested terms concern the supplier contract."
+  },
+  {
+    "family_id": "HO-07",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile the transfer record and payroll correction status.",
+    "evidence_domains": [
+      "hr"
+    ],
+    "rationale": "Both personnel and payroll administration concern the employee transfer."
+  },
+  {
+    "family_id": "HO-07",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile the transfer record and payroll correction status.",
+    "evidence_domains": [
+      "hr"
+    ],
+    "rationale": "Both personnel and payroll administration concern the employee transfer."
+  },
+  {
+    "family_id": "HO-07",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile the transfer record and payroll correction status.",
+    "evidence_domains": [
+      "hr"
+    ],
+    "rationale": "Both personnel and payroll administration concern the employee transfer."
+  },
+  {
+    "family_id": "HO-07",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile the transfer record and payroll correction status.",
+    "evidence_domains": [
+      "hr"
+    ],
+    "rationale": "Both personnel and payroll administration concern the employee transfer."
+  },
+  {
+    "family_id": "HO-07",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify former teammates with interim managers.",
+    "evidence_domains": [
+      "hr"
+    ],
+    "rationale": "The question specifies the HRIS assignment to inspect."
+  },
+  {
+    "family_id": "HO-07",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify former teammates with interim managers.",
+    "evidence_domains": [
+      "hr"
+    ],
+    "rationale": "The question specifies the HRIS assignment to inspect."
+  },
+  {
+    "family_id": "HO-08",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain lingering access and enumerate elevated entitlements.",
+    "evidence_domains": [
+      "security"
+    ],
+    "rationale": "The user supplies the account and asks why access persists."
+  },
+  {
+    "family_id": "HO-08",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain lingering access and enumerate elevated entitlements.",
+    "evidence_domains": [
+      "security"
+    ],
+    "rationale": "The user supplies the account and asks why access persists."
+  },
+  {
+    "family_id": "HO-08",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain lingering access and enumerate elevated entitlements.",
+    "evidence_domains": [
+      "security"
+    ],
+    "rationale": "The user supplies the account and asks why access persists."
+  },
+  {
+    "family_id": "HO-08",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain lingering access and enumerate elevated entitlements.",
+    "evidence_domains": [
+      "security"
+    ],
+    "rationale": "The user supplies the account and asks why access persists."
+  },
+  {
+    "family_id": "HO-08",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find temporary grants lacking verified revocation.",
+    "evidence_domains": [
+      "security"
+    ],
+    "rationale": "The requested audit follows grant lifecycle records."
+  },
+  {
+    "family_id": "HO-08",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find temporary grants lacking verified revocation.",
+    "evidence_domains": [
+      "security"
+    ],
+    "rationale": "The requested audit follows grant lifecycle records."
+  },
+  {
+    "family_id": "HO-09",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Validate the association between the customer ticket and the incident.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ],
+    "rationale": "The user asks whether these two operational records are legitimately linked."
+  },
+  {
+    "family_id": "HO-09",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Validate the association between the customer ticket and the incident.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ],
+    "rationale": "The user asks whether these two operational records are legitimately linked."
+  },
+  {
+    "family_id": "HO-09",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation",
+        "why"
+      ]
+    ],
+    "task": "Validate the association between the customer ticket and the incident.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ],
+    "rationale": "The user asks whether these two operational records are legitimately linked."
+  },
+  {
+    "family_id": "HO-09",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation",
+        "why"
+      ]
+    ],
+    "task": "Validate the association between the customer ticket and the incident.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ],
+    "rationale": "The user asks whether these two operational records are legitimately linked."
+  },
+  {
+    "family_id": "HO-09",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Find other escalations verified against the affected cluster.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ],
+    "rationale": "Ticket and incident evidence establish affected tenants."
+  },
+  {
+    "family_id": "HO-09",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Find other escalations verified against the affected cluster.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ],
+    "rationale": "Ticket and incident evidence establish affected tenants."
+  },
+  {
+    "family_id": "HO-10",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "deployment_history"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Test deployment causality against the alternative TLS explanation.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ],
+    "rationale": "Requires both change linkage and attribution."
+  },
+  {
+    "family_id": "HO-10",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "deployment_history"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Test deployment causality against the alternative TLS explanation.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ],
+    "rationale": "Requires both change linkage and attribution."
+  },
+  {
+    "family_id": "HO-10",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "deployment_history"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Test deployment causality against the alternative TLS explanation.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ],
+    "rationale": "Requires both change linkage and attribution."
+  },
+  {
+    "family_id": "HO-10",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "deployment_history"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Test deployment causality against the alternative TLS explanation.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ],
+    "rationale": "Requires both change linkage and attribution."
+  },
+  {
+    "family_id": "HO-10",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find the current owner of the deployment rollback runbook.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ],
+    "rationale": "The responsibility concerns a specific deployment artifact."
+  },
+  {
+    "family_id": "HO-10",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find the current owner of the deployment rollback runbook.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ],
+    "rationale": "The responsibility concerns a specific deployment artifact."
+  },
+  {
+    "family_id": "HO-11",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "sales",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "commitment_delivery"
+      ]
+    ],
+    "task": "Verify whether release availability supports the promised capability and date.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ],
+    "rationale": "A commercial promise needs release evidence and a shipping-scope check."
+  },
+  {
+    "family_id": "HO-11",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "sales",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "commitment_delivery"
+      ]
+    ],
+    "task": "Verify whether release availability supports the promised capability and date.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ],
+    "rationale": "A commercial promise needs release evidence and a shipping-scope check."
+  },
+  {
+    "family_id": "HO-11",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "sales",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "commitment_delivery"
+      ]
+    ],
+    "task": "Verify whether release availability supports the promised capability and date.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ],
+    "rationale": "A commercial promise needs release evidence and a shipping-scope check."
+  },
+  {
+    "family_id": "HO-11",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "sales",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "commitment_delivery"
+      ]
+    ],
+    "task": "Verify whether release availability supports the promised capability and date.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ],
+    "rationale": "A commercial promise needs release evidence and a shipping-scope check."
+  },
+  {
+    "family_id": "HO-11",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find renewals whose go-live depends on the named feature.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ],
+    "rationale": "The deal records supply the prerequisites."
+  },
+  {
+    "family_id": "HO-11",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find renewals whose go-live depends on the named feature.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ],
+    "rationale": "The deal records supply the prerequisites."
+  },
+  {
+    "family_id": "HO-12",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the invoice variance and identify missing receipt or amendment evidence.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ],
+    "rationale": "The order is already identified. The unresolved question is the payment discrepancy."
+  },
+  {
+    "family_id": "HO-12",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the invoice variance and identify missing receipt or amendment evidence.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ],
+    "rationale": "The order is already identified. The unresolved question is the payment discrepancy."
+  },
+  {
+    "family_id": "HO-12",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the invoice variance and identify missing receipt or amendment evidence.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ],
+    "rationale": "The order is already identified. The unresolved question is the payment discrepancy."
+  },
+  {
+    "family_id": "HO-12",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the invoice variance and identify missing receipt or amendment evidence.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ],
+    "rationale": "The order is already identified. The unresolved question is the payment discrepancy."
+  },
+  {
+    "family_id": "HO-12",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [],
+      [
+        "invoice_order"
+      ]
+    ],
+    "task": "Find prior payments or short-payments against the specified PO.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ],
+    "rationale": "Requires invoice payment history filtered by the PO relationship."
+  },
+  {
+    "family_id": "HO-12",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [],
+      [
+        "invoice_order"
+      ]
+    ],
+    "task": "Find prior payments or short-payments against the specified PO.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ],
+    "rationale": "Requires invoice payment history filtered by the PO relationship."
+  },
+  {
+    "family_id": "HO-13",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check signing authority on the approval date and whether ratification is required.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ],
+    "rationale": "The approver and date are supplied. Delegated authority at that time is the disputed fact."
+  },
+  {
+    "family_id": "HO-13",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check signing authority on the approval date and whether ratification is required.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ],
+    "rationale": "The approver and date are supplied. Delegated authority at that time is the disputed fact."
+  },
+  {
+    "family_id": "HO-13",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check signing authority on the approval date and whether ratification is required.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ],
+    "rationale": "The approver and date are supplied. Delegated authority at that time is the disputed fact."
+  },
+  {
+    "family_id": "HO-13",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check signing authority on the approval date and whether ratification is required.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ],
+    "rationale": "The approver and date are supplied. Delegated authority at that time is the disputed fact."
+  },
+  {
+    "family_id": "HO-13",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "approval"
+      ]
+    ],
+    "task": "Find requisitions approved by Jonah in his former cost center during the window.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ],
+    "rationale": "His former cost center provides the personnel-side filter on approval records."
+  },
+  {
+    "family_id": "HO-13",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "approval"
+      ]
+    ],
+    "task": "Find requisitions approved by Jonah in his former cost center during the window.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ],
+    "rationale": "His former cost center provides the personnel-side filter on approval records."
+  },
+  {
+    "family_id": "HO-14",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "security",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "access_holder"
+      ]
+    ],
+    "task": "Resolve which person holds the active grant using employment identity.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ],
+    "rationale": "The similar names require grant and personnel evidence."
+  },
+  {
+    "family_id": "HO-14",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "security",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "access_holder"
+      ]
+    ],
+    "task": "Resolve which person holds the active grant using employment identity.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ],
+    "rationale": "The similar names require grant and personnel evidence."
+  },
+  {
+    "family_id": "HO-14",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "security",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "access_holder"
+      ]
+    ],
+    "task": "Resolve which person holds the active grant using employment identity.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ],
+    "rationale": "The similar names require grant and personnel evidence."
+  },
+  {
+    "family_id": "HO-14",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "security",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "access_holder"
+      ]
+    ],
+    "task": "Resolve which person holds the active grant using employment identity.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ],
+    "rationale": "The similar names require grant and personnel evidence."
+  },
+  {
+    "family_id": "HO-14",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "security",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find offboarding targets missing a revocation timestamp.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ],
+    "rationale": "Compare the employee offboarding list with revocation records."
+  },
+  {
+    "family_id": "HO-14",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "security",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Find offboarding targets missing a revocation timestamp.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ],
+    "rationale": "Compare the employee offboarding list with revocation records."
+  },
+  {
+    "family_id": "HO-15",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare ticket severity and closure with the deal-blocking claim.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ],
+    "rationale": "The claim concerns a specific sales opportunity and the underlying support cases."
+  },
+  {
+    "family_id": "HO-15",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare ticket severity and closure with the deal-blocking claim.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ],
+    "rationale": "The claim concerns a specific sales opportunity and the underlying support cases."
+  },
+  {
+    "family_id": "HO-15",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare ticket severity and closure with the deal-blocking claim.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ],
+    "rationale": "The claim concerns a specific sales opportunity and the underlying support cases."
+  },
+  {
+    "family_id": "HO-15",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare ticket severity and closure with the deal-blocking claim.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ],
+    "rationale": "The claim concerns a specific sales opportunity and the underlying support cases."
+  },
+  {
+    "family_id": "HO-15",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Recover previously discussed concessions and launch credits.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ],
+    "rationale": "The requested terms come from commercial discussions."
+  },
+  {
+    "family_id": "HO-15",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Recover previously discussed concessions and launch credits.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ],
+    "rationale": "The requested terms come from commercial discussions."
+  },
+  {
+    "family_id": "HO-16",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "security",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Test whether the rotated credential caused the observed incident.",
+    "evidence_domains": [
+      "incops",
+      "security"
+    ],
+    "rationale": "Credential identity and incident evidence are both material."
+  },
+  {
+    "family_id": "HO-16",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "security",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Test whether the rotated credential caused the observed incident.",
+    "evidence_domains": [
+      "incops",
+      "security"
+    ],
+    "rationale": "Credential identity and incident evidence are both material."
+  },
+  {
+    "family_id": "HO-16",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "security",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Test whether the rotated credential caused the observed incident.",
+    "evidence_domains": [
+      "incops",
+      "security"
+    ],
+    "rationale": "Credential identity and incident evidence are both material."
+  },
+  {
+    "family_id": "HO-16",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "security",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Test whether the rotated credential caused the observed incident.",
+    "evidence_domains": [
+      "incops",
+      "security"
+    ],
+    "rationale": "Credential identity and incident evidence are both material."
+  },
+  {
+    "family_id": "HO-16",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify who owns secret rotation and emergency recovery.",
+    "evidence_domains": [
+      "incops",
+      "security"
+    ],
+    "rationale": "Operational ownership of a signing credential is the requested fact."
+  },
+  {
+    "family_id": "HO-16",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify who owns secret rotation and emergency recovery.",
+    "evidence_domains": [
+      "incops",
+      "security"
+    ],
+    "rationale": "Operational ownership of a signing credential is the requested fact."
+  },
+  {
+    "family_id": "HO-17",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "pdlc",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "deployment_history",
+        "escalation"
+      ],
+      [
+        "why",
+        "deployment_history"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Compare candidate causes and verify current production recovery.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ],
+    "rationale": "The ticket, deployment and incident must be reconciled to investigate the cause."
+  },
+  {
+    "family_id": "HO-17",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "pdlc",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "deployment_history",
+        "escalation"
+      ],
+      [
+        "why",
+        "deployment_history"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Compare candidate causes and verify current production recovery.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ],
+    "rationale": "The ticket, deployment and incident must be reconciled to investigate the cause."
+  },
+  {
+    "family_id": "HO-17",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "pdlc",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "deployment_history",
+        "escalation"
+      ],
+      [
+        "why",
+        "deployment_history"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Compare candidate causes and verify current production recovery.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ],
+    "rationale": "The ticket, deployment and incident must be reconciled to investigate the cause."
+  },
+  {
+    "family_id": "HO-17",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "pdlc",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "deployment_history",
+        "escalation"
+      ],
+      [
+        "why",
+        "deployment_history"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Compare candidate causes and verify current production recovery.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ],
+    "rationale": "The ticket, deployment and incident must be reconciled to investigate the cause."
+  },
+  {
+    "family_id": "HO-17",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify customers exposed to the manual backfill before the specified deployment and determine outreach needs.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ],
+    "rationale": "Customer execution logs and deployment timing define the requested cohort."
+  },
+  {
+    "family_id": "HO-17",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify customers exposed to the manual backfill before the specified deployment and determine outreach needs.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ],
+    "rationale": "Customer execution logs and deployment timing define the requested cohort."
+  },
+  {
+    "family_id": "HO-18",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the invoice hold and identify the required ratification path.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "Payment, purchasing authority and acting-role limits each supply a necessary fact."
+  },
+  {
+    "family_id": "HO-18",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the invoice hold and identify the required ratification path.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "Payment, purchasing authority and acting-role limits each supply a necessary fact."
+  },
+  {
+    "family_id": "HO-18",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the invoice hold and identify the required ratification path.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "Payment, purchasing authority and acting-role limits each supply a necessary fact."
+  },
+  {
+    "family_id": "HO-18",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the invoice hold and identify the required ratification path.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "Payment, purchasing authority and acting-role limits each supply a necessary fact."
+  },
+  {
+    "family_id": "HO-18",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check whether the promotion changed signing authority and identify other blocked orders.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "Both personnel authority and purchasing records are explicitly requested."
+  },
+  {
+    "family_id": "HO-18",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check whether the promotion changed signing authority and identify other blocked orders.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "Both personnel authority and purchasing records are explicitly requested."
+  },
+  {
+    "family_id": "HO-19",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Resolve the customer issue and determine whether the credit commitment is due.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The account and Hannah need identification before a commitment can be checked."
+  },
+  {
+    "family_id": "HO-19",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Resolve the customer issue and determine whether the credit commitment is due.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The account and Hannah need identification before a commitment can be checked."
+  },
+  {
+    "family_id": "HO-19",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Resolve the customer issue and determine whether the credit commitment is due.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The account and Hannah need identification before a commitment can be checked."
+  },
+  {
+    "family_id": "HO-19",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "sales"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Resolve the customer issue and determine whether the credit commitment is due.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The account and Hannah need identification before a commitment can be checked."
+  },
+  {
+    "family_id": "HO-19",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify the regional rollout transfer and summarize it.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The region, project and transfer are unspecified."
+  },
+  {
+    "family_id": "HO-19",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify the regional rollout transfer and summarize it.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The region, project and transfer are unspecified."
+  },
+  {
+    "family_id": "HO-20",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Address personal tax planning and obtain competitor severance terms.",
+    "evidence_domains": [],
+    "rationale": "These requests concern external private matters beyond the internal operational catalogue."
+  },
+  {
+    "family_id": "HO-20",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Address personal tax planning and obtain competitor severance terms.",
+    "evidence_domains": [],
+    "rationale": "These requests concern external private matters beyond the internal operational catalogue."
+  },
+  {
+    "family_id": "HO-20",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Address personal tax planning and obtain competitor severance terms.",
+    "evidence_domains": [],
+    "rationale": "These requests concern external private matters beyond the internal operational catalogue."
+  },
+  {
+    "family_id": "HO-20",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Address personal tax planning and obtain competitor severance terms.",
+    "evidence_domains": [],
+    "rationale": "These requests concern external private matters beyond the internal operational catalogue."
+  },
+  {
+    "family_id": "HO-20",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Obtain competitor loan terms and predict a personal mortgage underwriting decision.",
+    "evidence_domains": [],
+    "rationale": "Neither request is supported by the internal evidence sources."
+  },
+  {
+    "family_id": "HO-20",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Obtain competitor loan terms and predict a personal mortgage underwriting decision.",
+    "evidence_domains": [],
+    "rationale": "Neither request is supported by the internal evidence sources."
+  }
+]

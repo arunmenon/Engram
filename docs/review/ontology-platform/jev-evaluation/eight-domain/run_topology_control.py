@@ -38,6 +38,15 @@ async def main():
     assert bundle.identity == json.loads((root / "manifest.json").read_text())["bundle"]
     execution = configured_execution(Path(os.environ["ENGRAM_POOL_CONFIG"]))
     rows = json.loads((root / "topology-control-events.json").read_text())
+    cases = []
+    expected_by_family = {}
+    if os.environ.get("ENGRAM_HOLDOUT_PROBE") == "1":
+        from seed_families import compile_families
+        proposals = json.loads((root / "family-seeds/holdout-proposals.json").read_text())
+        extra, expected_by_family = compile_families(registry, proposals, "tenant-a")
+        rows.extend(extra)
+        authored = (root / "challenge-authoring/holdout-response.txt").read_text()
+        cases, _ = json.JSONDecoder().raw_decode(authored[authored.index("["):])
     result = {"bundle": bundle.identity, "input": rows}
     try:
         async with execution.open(bundle, [source]) as rt:
@@ -71,10 +80,15 @@ async def main():
                 async with httpx.AsyncClient(
                     transport=httpx.ASGITransport(app=app), base_url="http://fixture"
                 ) as client:
-                    response = await client.post("/v1/events/batch", json={"events": rows})
-                    result["ingest"] = response.json()
-                    response.raise_for_status()
-                async with asyncio.timeout(120):
+                    result["ingest_batches"] = []
+                    for offset in range(0, len(rows), 40):
+                        batch = rows[offset:offset + 40]
+                        response = await client.post("/v1/events/batch", json={"events": batch})
+                        response.raise_for_status()
+                        receipt = response.json()
+                        result["ingest_batches"].append(receipt)
+                        assert receipt["rejected"] == 0 and receipt["accepted"] == len(batch)
+                async with asyncio.timeout(45 + len(rows) * 9):
                     while await sub.lag() or await sub.delivery_counts(100):
                         if task.done():
                             await task
@@ -114,9 +128,11 @@ async def main():
                     from snapshot_receipt import snapshot_receipt
 
                     result["before_repeat_ingest"] = snapshot_receipt(graph, registry)
-                    duplicate = await client.post("/v1/events/batch", json={"events": rows})
-                    duplicate.raise_for_status()
-                    result["repeat_ingest"] = duplicate.json()
+                    result["duplicate_batches"] = []
+                    for offset in range(0, len(rows), 40):
+                        duplicate = await client.post("/v1/events/batch", json={"events": rows[offset:offset+40]})
+                        duplicate.raise_for_status()
+                        result["duplicate_batches"].append(duplicate.json())
                     result["after_repeat_ingest"] = snapshot_receipt(graph, registry)
                     before = result["before_repeat_ingest"]
                     after = result["after_repeat_ingest"]
@@ -178,6 +194,20 @@ async def main():
                                 "source_event_id": (node.get("provenance") or {}).get("event_id"),
                             }
                         )
+                    result["holdout_discovery"] = []
+                    for case in cases:
+                        response = await client.post("/v1/query/artifacts", json={"query": case["question"]})
+                        body = response.json()
+                        citations = sorted({n["provenance"]["event_id"] for n in body.get("nodes", {}).values()
+                            if (n.get("provenance") or {}).get("event_id")})
+                        expected = expected_by_family[case["id"]]
+                        result["holdout_discovery"].append({
+                            "id": case["id"], "status": response.status_code, "citations": citations,
+                            "required": expected["required"], "forbidden": expected["forbidden"],
+                            "missing": sorted(set(expected["required"]) - set(citations)),
+                            "forbidden_hits": sorted(set(expected["forbidden"]) & set(citations)),
+                            "truncated": body.get("meta", {}).get("truncated"),
+                        })
             finally:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
