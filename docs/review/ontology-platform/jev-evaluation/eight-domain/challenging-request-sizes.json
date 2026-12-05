@@ -1,0 +1,23 @@
+{
+  "scope": "Full eligible profile, challenging questions only. Serialized request bytes exclude headers and are not billed token counts. No provider calls.",
+  "providers": {
+    "jev": {
+      "distinct_schedule_views_before_repetition": 240,
+      "calls_for_three_repetitions": 720,
+      "predicates_per_request": 23,
+      "min_request_bytes": 4109,
+      "median_request_bytes": 4195.0,
+      "max_request_bytes": 4503,
+      "three_repetitions_total_request_bytes": 3039387
+    },
+    "openai": {
+      "distinct_schedule_views_before_repetition": 240,
+      "calls_for_three_repetitions": 720,
+      "predicates_per_request": 23,
+      "min_request_bytes": 4385,
+      "median_request_bytes": 4471.0,
+      "max_request_bytes": 4779,
+      "three_repetitions_total_request_bytes": 3238107
+    }
+  }
+}
