@@ -1,0 +1,124 @@
+{
+  "sha": "acc3f7896b60a9bf9829eb5175678b1b641ff858",
+  "epoch": 102,
+  "cleanup": "verified",
+  "notes": "Real hosted graph and ingestion. Keyword failure and runtime fence are injected at the keyword adapter boundary. Absence of a configured keyword port exercises disabled.",
+  "cases": [
+    {
+      "state": "empty",
+      "status": 200,
+      "nodes": 0,
+      "outcomes": {
+        "graph": {
+          "status": "empty",
+          "reason": null,
+          "count": 0,
+          "limit": 10
+        },
+        "vector": {
+          "status": "disabled",
+          "reason": "not_configured",
+          "count": 0,
+          "limit": 10
+        },
+        "bm25": {
+          "status": "empty",
+          "reason": null,
+          "count": 0,
+          "limit": 10
+        }
+      },
+      "partial": false,
+      "typed_error": null
+    },
+    {
+      "state": "disabled",
+      "status": 200,
+      "nodes": 0,
+      "outcomes": {
+        "graph": {
+          "status": "empty",
+          "reason": null,
+          "count": 0,
+          "limit": 10
+        },
+        "vector": {
+          "status": "disabled",
+          "reason": "not_configured",
+          "count": 0,
+          "limit": 10
+        },
+        "bm25": {
+          "status": "disabled",
+          "reason": "not_configured",
+          "count": 0,
+          "limit": 10
+        }
+      },
+      "partial": false,
+      "typed_error": null
+    },
+    {
+      "state": "failed",
+      "status": 200,
+      "nodes": 0,
+      "outcomes": {
+        "graph": {
+          "status": "empty",
+          "reason": null,
+          "count": 0,
+          "limit": 10
+        },
+        "vector": {
+          "status": "disabled",
+          "reason": "not_configured",
+          "count": 0,
+          "limit": 10
+        },
+        "bm25": {
+          "status": "failed",
+          "reason": "timeout",
+          "count": 0,
+          "limit": 10
+        }
+      },
+      "partial": false,
+      "typed_error": null
+    },
+    {
+      "state": "partial",
+      "status": 200,
+      "nodes": 14,
+      "outcomes": {
+        "graph": {
+          "status": "success",
+          "reason": null,
+          "count": 10,
+          "limit": 10
+        },
+        "vector": {
+          "status": "disabled",
+          "reason": "not_configured",
+          "count": 0,
+          "limit": 10
+        },
+        "bm25": {
+          "status": "failed",
+          "reason": "timeout",
+          "count": 0,
+          "limit": 10
+        }
+      },
+      "partial": true,
+      "typed_error": null
+    },
+    {
+      "state": "fenced",
+      "status": null,
+      "nodes": 0,
+      "outcomes": null,
+      "partial": null,
+      "typed_error": "RuntimeFencedError"
+    }
+  ]
+}
