@@ -1,0 +1,43 @@
+{
+  "application_sha": "434d050137533cb5454ce88cb62775fceb681333",
+  "instance_configuration": "regional-asia-south1",
+  "edition": "ENTERPRISE",
+  "concurrent_API_requests": 1,
+  "configured_neighbor_limit": 3,
+  "questions_per_record": [
+    "latest",
+    "historical source",
+    "text description"
+  ],
+  "tries_per_question": 3,
+  "expected_event_counts_per_key": [
+    2,
+    3,
+    4,
+    8
+  ],
+  "profiles_requested_on_trial": 0,
+  "measurement_backend": "hosted Spanner, direct SDK reads",
+  "fixtures": {
+    "probe-a": {
+      "incops.pack.yaml": "bbbfdcfc4e55a00fbebe25b31032ad00f0b19a196a49e3141d2d99875a1624a6",
+      "input.jsonl": "a768770211b42d4e100176cce4551a4e574f8514b139355f9a8ed99a1471d0af",
+      "oracle.json": "0f319a4317be8167741b945e1fb6010a0c83024f7fa306e5603c8c3185e322d8",
+      "pdlc.eval.yaml": "91a3452784f056d4e0bea4f33dc3e2b2627b6ecb30a2baf51c9b0b92a8384ce2",
+      "procure.eval.yaml": "01a952edb9fc353db712538415ac1be5693417036e7dc34adcfb1b817da88371",
+      "procure.pack.yaml": "f42953d90a48324a2a5a0db2a2946cf8ee224c66e8e2cec7f8eb1aeab5e25c18",
+      "sales.eval.yaml": "99f52f81971aa0b47f8d6471595848f03e7f4f898445ceaa7f617b64ac0e116a",
+      "sales.pack.yaml": "9086f925f3ca949dfeef578250162a1804ed23033f583cc69a304b51d05ab959"
+    },
+    "probe-b": {
+      "incops.pack.yaml": "bbbfdcfc4e55a00fbebe25b31032ad00f0b19a196a49e3141d2d99875a1624a6",
+      "input.jsonl": "9915626227c103f98bcad37cdaa79c43efda66d0f2056570944abb783445efbc",
+      "oracle.json": "72f4284fe320be9986014b8509bfdfe98b0296563ea318fb69d1d4bede97ef27",
+      "pdlc.eval.yaml": "91a3452784f056d4e0bea4f33dc3e2b2627b6ecb30a2baf51c9b0b92a8384ce2",
+      "procure.eval.yaml": "01a952edb9fc353db712538415ac1be5693417036e7dc34adcfb1b817da88371",
+      "procure.pack.yaml": "f42953d90a48324a2a5a0db2a2946cf8ee224c66e8e2cec7f8eb1aeab5e25c18",
+      "sales.eval.yaml": "99f52f81971aa0b47f8d6471595848f03e7f4f898445ceaa7f617b64ac0e116a",
+      "sales.pack.yaml": "9086f925f3ca949dfeef578250162a1804ed23033f583cc69a304b51d05ab959"
+    }
+  }
+}
