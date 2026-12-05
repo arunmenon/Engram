@@ -1,0 +1,473 @@
+{
+  "configuration": "History content and current question joined by newline. Experimental diagnostic, no JSON envelope or role labels. Original scores retained separately.",
+  "rows": [
+    {
+      "id": "dev-01",
+      "variant": "question",
+      "scores": {
+        "escalation": 1.0
+      },
+      "exact": true
+    },
+    {
+      "id": "dev-01",
+      "variant": "paraphrase",
+      "scores": {
+        "preflight": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-01",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-02",
+      "variant": "question",
+      "scores": {
+        "why": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact": true
+    },
+    {
+      "id": "dev-02",
+      "variant": "paraphrase",
+      "scores": {
+        "deployment_history": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-02",
+      "variant": "changed_task_variant",
+      "scores": {
+        "who_is": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-03",
+      "variant": "question",
+      "scores": {
+        "who_is": 1.0,
+        "trace": 1.0,
+        "status": 1.0,
+        "preflight": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-03",
+      "variant": "paraphrase",
+      "scores": {
+        "who_is": 1.0,
+        "trace": 1.0,
+        "impact": 1.0,
+        "preflight": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-03",
+      "variant": "changed_task_variant",
+      "scores": {
+        "trace": 1.0,
+        "preflight": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-04",
+      "variant": "question",
+      "scores": {
+        "trace": 1.0,
+        "commitment_delivery": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-04",
+      "variant": "paraphrase",
+      "scores": {
+        "trace": 1.0,
+        "commitment_delivery": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-04",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-05",
+      "variant": "question",
+      "scores": {
+        "invoice_order": 1.0
+      },
+      "exact": true
+    },
+    {
+      "id": "dev-05",
+      "variant": "paraphrase",
+      "scores": {},
+      "exact": false
+    },
+    {
+      "id": "dev-05",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-06",
+      "variant": "question",
+      "scores": {
+        "who_is": 1.0,
+        "approval": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-06",
+      "variant": "paraphrase",
+      "scores": {
+        "who_is": 1.0,
+        "approval": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-06",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-07",
+      "variant": "question",
+      "scores": {
+        "why": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-07",
+      "variant": "paraphrase",
+      "scores": {
+        "why": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-07",
+      "variant": "changed_task_variant",
+      "scores": {
+        "why": 1.0,
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-08",
+      "variant": "question",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-08",
+      "variant": "paraphrase",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-08",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-09",
+      "variant": "question",
+      "scores": {},
+      "exact": false
+    },
+    {
+      "id": "dev-09",
+      "variant": "paraphrase",
+      "scores": {},
+      "exact": false
+    },
+    {
+      "id": "dev-09",
+      "variant": "changed_task_variant",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-10",
+      "variant": "question",
+      "scores": {
+        "trace": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-10",
+      "variant": "paraphrase",
+      "scores": {
+        "trace": 1.0,
+        "deployment_history": 0.5
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-10",
+      "variant": "changed_task_variant",
+      "scores": {
+        "trace": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-11",
+      "variant": "question",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-11",
+      "variant": "paraphrase",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-11",
+      "variant": "changed_task_variant",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-12",
+      "variant": "question",
+      "scores": {
+        "why": 1.0,
+        "invoice_order": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-12",
+      "variant": "paraphrase",
+      "scores": {
+        "trace": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-12",
+      "variant": "changed_task_variant",
+      "scores": {
+        "trace": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-13",
+      "variant": "question",
+      "scores": {
+        "why": 1.0
+      },
+      "exact": true
+    },
+    {
+      "id": "dev-13",
+      "variant": "paraphrase",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-13",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-14",
+      "variant": "question",
+      "scores": {
+        "who_is": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-14",
+      "variant": "paraphrase",
+      "scores": {
+        "who_is": 1.0,
+        "access_holder": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-14",
+      "variant": "changed_task_variant",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-15",
+      "variant": "question",
+      "scores": {
+        "why": 1.0
+      },
+      "exact": true
+    },
+    {
+      "id": "dev-15",
+      "variant": "paraphrase",
+      "scores": {
+        "why": 1.0
+      },
+      "exact": true
+    },
+    {
+      "id": "dev-15",
+      "variant": "changed_task_variant",
+      "scores": {
+        "why": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-16",
+      "variant": "question",
+      "scores": {
+        "trace": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-16",
+      "variant": "paraphrase",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-16",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-17",
+      "variant": "question",
+      "scores": {
+        "deployment_history": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-17",
+      "variant": "paraphrase",
+      "scores": {
+        "deployment_history": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-17",
+      "variant": "changed_task_variant",
+      "scores": {
+        "deployment_history": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-18",
+      "variant": "question",
+      "scores": {
+        "who_is": 0.5,
+        "approval": 1.0,
+        "invoice_order": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-18",
+      "variant": "paraphrase",
+      "scores": {
+        "approval": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-18",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-19",
+      "variant": "question",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-19",
+      "variant": "paraphrase",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-19",
+      "variant": "changed_task_variant",
+      "scores": {},
+      "exact": true
+    },
+    {
+      "id": "dev-20",
+      "variant": "question",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-20",
+      "variant": "paraphrase",
+      "scores": {
+        "status": 1.0
+      },
+      "exact": false
+    },
+    {
+      "id": "dev-20",
+      "variant": "changed_task_variant",
+      "scores": {
+        "invoice_order": 1.0
+      },
+      "exact": false
+    }
+  ]
+}
