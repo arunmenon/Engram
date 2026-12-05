@@ -42,3 +42,29 @@ def compile_families(registry, families, fixture_namespace):
             "required": required, "forbidden": forbidden, "evidence_scope": family["evidence_scope"]
         }
     return rows, expected
+
+
+def compile_variant_citations(families, variant_keys, fixture_namespace):
+    """Resolve independently specified variant citations against the same seeded events."""
+    result = {}
+    if {row["family_id"] for row in families} != set(variant_keys):
+        raise ValueError("Variant evidence must cover precisely the supplied families")
+    for row in families:
+        family = row["family_id"]
+        if family in result:
+            raise ValueError(f"Duplicate fixture family {family}")
+        refs = {e["local_id"]: str(uuid5(NAMESPACE_URL,
+                f"engram/decision-study/{fixture_namespace}/{family}/{e['local_id']}"))
+                for e in row["events"]}
+        if len(refs) != len(row["events"]):
+            raise ValueError(f"Duplicate event key in {family}")
+        result[family] = {}
+        if set(variant_keys[family]) != {"question", "paraphrase", "changed_task_variant"}:
+            raise ValueError(f"Missing or extra variant in {family}")
+        for variant, key in variant_keys[family].items():
+            required = [refs[k] for k in key["required_local_ids"]]
+            forbidden = [refs[k] for k in key["forbidden_local_ids"]]
+            if set(required) & set(forbidden):
+                raise ValueError(f"Conflicting citation expectations for {family}/{variant}")
+            result[family][variant] = {"required": required, "forbidden": forbidden}
+    return result
