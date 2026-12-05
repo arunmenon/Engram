@@ -1,0 +1,205 @@
+{
+  "scope": "Authored prompt and synthetic evidence design only; no runtime or provider behavior assessed. All prior v4 remediation findings closed.",
+  "families": [
+    {
+      "family_id": "dev-01",
+      "verdict": "pass",
+      "reference_and_category": "Support escalation records are expressly the source. Both IDs are supplied by prior turns for all three variants.",
+      "distinctness": "Unlike dev-09 or HO-09 this compares the two Support-side destinations without examining incident causation.",
+      "variant_checks": {
+        "question": {
+          "question_only": "requires prior turns to identify the intended record(s)",
+          "with_history": "resolved by the supplied prior turns",
+          "supported_by": [
+            "e3",
+            "e4"
+          ]
+        },
+        "paraphrase": {
+          "question_only": "requires prior turns to identify the intended record(s)",
+          "with_history": "resolved by the supplied prior turns",
+          "supported_by": [
+            "e3",
+            "e4"
+          ]
+        },
+        "changed_task_variant": {
+          "question_only": "requires prior turns to identify the intended record(s)",
+          "with_history": "resolved by the supplied prior turns",
+          "supported_by": [
+            "e1",
+            "e2"
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "dev-02",
+      "verdict": "pass",
+      "reference_and_category": "Both primary phrasings identify INC-5326 and separately request the linked rollout and confirmed cause. The changed request asks severity and region.",
+      "distinctness": "Separate minutes fields replace the competing-cause scenario in HO-10 and HO-17. dev-10 uses a reverse traversal without a cause lookup.",
+      "variant_checks": {
+        "question": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e2",
+            "e3"
+          ]
+        },
+        "paraphrase": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e2",
+            "e3"
+          ]
+        },
+        "changed_task_variant": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e1"
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "dev-04",
+      "verdict": "pass",
+      "reference_and_category": "The account, packing-slip promise, Sales source, and changed deal ID are explicit. Only the Sales commitment-to-release relation is required.",
+      "distinctness": "The account worksheet mixes two promises; HO-11 assesses whether an unshipped capability can meet a deadline.",
+      "variant_checks": {
+        "question": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e1",
+            "e3"
+          ]
+        },
+        "paraphrase": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e1",
+            "e3"
+          ]
+        },
+        "changed_task_variant": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e5"
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "dev-05",
+      "verdict": "pass",
+      "reference_and_category": "The cited-invoice question needs history, which names INV-7341. Both other variants identify their targets independently.",
+      "distinctness": "HO-05 checks a duplicate and bank change; dev-12 and HO-12 check variances. This family locates a billed order and settlement date.",
+      "variant_checks": {
+        "question": {
+          "question_only": "requires prior turns to identify the intended record(s)",
+          "with_history": "resolved by the supplied prior turns",
+          "supported_by": [
+            "e1",
+            "e3"
+          ]
+        },
+        "paraphrase": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e1",
+            "e3"
+          ]
+        },
+        "changed_task_variant": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e1",
+            "e2"
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "dev-06",
+      "verdict": "pass",
+      "reference_and_category": "PO-6420 is explicit in both primary phrasings; both orders are named in the changed task. The approval identifies a person by employee ID; no name is seeded.",
+      "distinctness": "This looks up a dated signer. HO-06 and HO-13 assess approval procedures or validity.",
+      "variant_checks": {
+        "question": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e3"
+          ]
+        },
+        "paraphrase": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e3"
+          ]
+        },
+        "changed_task_variant": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e1",
+            "e2"
+          ]
+        }
+      }
+    },
+    {
+      "family_id": "dev-18",
+      "verdict": "pass",
+      "reference_and_category": "Both primary phrasings name INV-8612, explicitly request the signer and date, and define the employment interval. Finance, Procurement and HR are necessary.",
+      "distinctness": "Historical training elapsed time replaces the authority/payment-blocker logic of HO-13 and HO-18. Independent named invoice_order and approval tasks remain.",
+      "variant_checks": {
+        "question": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e2",
+            "e3",
+            "e4"
+          ]
+        },
+        "paraphrase": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e2",
+            "e3",
+            "e4"
+          ]
+        },
+        "changed_task_variant": {
+          "question_only": "self-contained",
+          "with_history": "self-contained",
+          "supported_by": [
+            "e1"
+          ]
+        }
+      }
+    }
+  ],
+  "verified": {
+    "rewritten_families": 6,
+    "unchanged_development_families": 14,
+    "holdout_families_compared": 20,
+    "variant_evidence_reviews": 18,
+    "intentionally_history_dependent_question_only_views": 4,
+    "unresolved_with_history_views": 0
+  },
+  "limitations": [
+    "Employee ID is the supported answer to who approved; no display name should be required. Earliest active date denotes earliest in the supplied employment records."
+  ]
+}
