@@ -1,0 +1,251 @@
+[
+  {
+    "id": "dev-01",
+    "category": "single-domain",
+    "role": "Support Duty Manager",
+    "scenario": "Cedar Ferry filed SUP-5201 for missing boarding passes and SUP-5214 for receipts arriving blank. Both subjects say \u201cempty PDF\u201d. A forwarded outage bulletin names an incident but has neither ticket number. The customer wants separate updates.",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which requests are we answering on the Cedar Ferry call?"
+      },
+      {
+        "role": "assistant",
+        "content": "SUP-5201 concerns passes. SUP-5214 concerns receipts."
+      }
+    ],
+    "question": "For each request, which incident, if any, did Support escalate it to? I need to know whether one incident update will cover both.",
+    "paraphrase": "Can we give both callers the same incident reference? Check the escalation on each ticket before I quote one.",
+    "changed_task_variant": "Which of the two cases was opened first, and is either already closed?"
+  },
+  {
+    "id": "dev-02",
+    "category": "single-domain",
+    "role": "Incident Review Chair",
+    "scenario": "A failed cache rollout and a routine certificate renewal overlapped the label-service interruption INC-5326. A chat excerpt blames the renewal. The review chair needs to fill two separate fields in the minutes.",
+    "question": "Which deployment is actually linked to that incident, and what did the responders record as the confirmed root cause? Leave the cause open if they never confirmed one.",
+    "paraphrase": "For the minutes, give me the rollout reference from the incident record and, separately, the verified cause recorded there, if any.",
+    "changed_task_variant": "What severity and region did the incident team record for INC-5326?"
+  },
+  {
+    "id": "dev-03",
+    "category": "single-domain",
+    "role": "Release Manager",
+    "scenario": "For Tuesday's v2026.11.4 backend release train, the migration tracker lists MIG-204, MIG-205, and MIG-206 as ready-for-prod. MIG-206 drops a legacy invoice column still read by the billing-pdf service, which is not scheduled to migrate off that column until v2026.11.5. An informal Slack message claimed the billing column drop was pushed back, but the tracker status was never updated. Devon Patel is train captain, while repo CODEOWNERS and PR metadata show Hana Sato owns MIG-206 and Lukas Lind owns billing-pdf.",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Check the schema migrations queued for v2026.11.4 before I cut the release branch."
+      },
+      {
+        "role": "assistant",
+        "content": "Three migrations are marked ready-for-prod in the release tracker: MIG-204, MIG-205, and MIG-206."
+      }
+    ],
+    "question": "Which of those still has a live reader in billing-pdf until next train, and who are the two owners I need to pull in to hold it?",
+    "paraphrase": "Identify which queued migration in that set breaks billing-pdf prior to v2026.11.5 and tell me who owns both the migration and the reader service.",
+    "changed_task_variant": "List the execution sequence and rollback script links for MIG-204, MIG-205, and MIG-206 in the v2026.11.4 tracker, and confirm whether Devon Patel signed off on the branch cut."
+  },
+  {
+    "id": "dev-04",
+    "category": "single-domain",
+    "role": "Renewal Manager",
+    "scenario": "Harbor Glass bargained for two changes at renewal: separate packing slips for split shipments and a larger typeface on pallet labels. Both appeared in a release preview. The buyer now wants a delivery reference for the packing slips before signing an expansion.",
+    "question": "What release can I cite as delivering the split-shipment promise? If the commitment still has no delivery record, say so.",
+    "paraphrase": "Did any release fulfill Harbor\u2019s packing-slip commitment, and if so which one should go in the expansion letter?",
+    "changed_task_variant": "What stage and amount are recorded for Harbor\u2019s renewal deal?"
+  },
+  {
+    "id": "dev-05",
+    "category": "single-domain",
+    "role": "Accounts Payable Analyst",
+    "scenario": "Claybank Labs sent two bills for identical amounts on successive days. Its remittance email calls both \u201cannual service\u201d. INV-7341 is the reference on the notice threatening a service suspension. The controller needs the correct order file and evidence of any payment.",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which bill does the suspension notice actually cite?"
+      },
+      {
+        "role": "assistant",
+        "content": "INV-7341. The second bill from Claybank is INV-7342."
+      }
+    ],
+    "question": "Which purchase order did Claybank bill on the cited invoice, and what settlement date, if any, do we have for that invoice?",
+    "paraphrase": "To answer the notice, give me INV-7341\u2019s order reference and tell me whether our ledger shows it settled, with the date if it does.",
+    "changed_task_variant": "List the face amount and currency recorded on each of Claybank\u2019s two invoices."
+  },
+  {
+    "id": "dev-06",
+    "category": "single-domain",
+    "role": "Purchasing Audit Lead",
+    "scenario": "The dock team bought a replacement gate on PO-6420, then bought installation separately on PO-6442. A site supervisor signed the installation acceptance form and forwarded that signature when the auditor asked about the gate purchase.",
+    "question": "Who approved the gate purchase and on what date? I need the sign-off for the sampled order.",
+    "paraphrase": "Find the person and date on the purchase approval for PO-6420 so I can answer the auditor.",
+    "changed_task_variant": "When was each order issued, and did both go to the same supplier?"
+  },
+  {
+    "id": "dev-07",
+    "category": "single-domain",
+    "role": "HR Operations Specialist",
+    "scenario": "A payroll direct-deposit form submitted for Sofia Castellano in Austin Engineering references employee ID EMP-07419, which appears to collide with another employee sharing the surname Castellano in the HR master directory.",
+    "prior_turns": [
+      "Payroll flagged a mismatch on the form for S. Castellano because EMP-07419 did not match the Austin Engineering cost center."
+    ],
+    "question": "Which two employees share the surname Castellano in the HR directory, and what is the correct employee master ID for Sofia Castellano in Austin Engineering instead of EMP-07419?",
+    "paraphrase": "Please identify both Castellano records in the HR directory and confirm Sofia Castellano's actual employee master ID for Austin Engineering rather than EMP-07419.",
+    "changed_task_variant": "Compare the hire dates and current reporting managers for the two Castellano employees in the HR directory, covering both Sofia Castellano in Austin Engineering and the employee assigned master ID EMP-07419."
+  },
+  {
+    "id": "dev-08",
+    "category": "single-domain",
+    "role": "IAM Compliance Analyst",
+    "scenario": "During a quarterly entitlement inventory, security auditors need to catalog the two distinct cloud resources mapped under the shared grant identifier prefix GRT-KMS-409 and distinguish their exact suffixes without mixing them up with the similarly numbered grant GRT-KMS-490.",
+    "question": "Which two distinct resources are mapped to the grant prefix GRT-KMS-409\u2014not GRT-KMS-490\u2014and how do their exact grant suffixes differ?",
+    "paraphrase": "Inventory the two separate resources referenced by grant identifier prefix GRT-KMS-409 (excluding GRT-KMS-490) and compare the exact suffix of each grant.",
+    "changed_task_variant": "Check the creation dates and approving policy owners for the grants under prefix GRT-KMS-409 alongside GRT-KMS-490 across those resources, noting which grant suffixes are scheduled for upcoming recertification."
+  },
+  {
+    "id": "dev-09",
+    "category": "two-domain",
+    "role": "Customer Support Communications Lead",
+    "scenario": "Support needs to prepare an outreach list of affected customers for incident INC-8824 using only support tickets explicitly linked to that incident, while avoiding tickets attached to the similarly numbered incident INC-8842.",
+    "prior_turns": [
+      "Someone in the bridge channel pasted INC-8842 by mistake when we started drafting customer notifications for INC-8824."
+    ],
+    "question": "Which distinct customers should we notify based on support tickets explicitly linked to incident INC-8824 rather than INC-8842?",
+    "paraphrase": "Give me the deduplicated list of customers to contact from all support tickets directly linked to INC-8824, excluding any tied to INC-8842.",
+    "changed_task_variant": "Summarize the current ticket statuses and assigned support agents for customer support tickets linked to incident INC-8824 compared with INC-8842."
+  },
+  {
+    "id": "dev-10",
+    "category": "two-domain",
+    "role": "Release Coordinator",
+    "scenario": "Before publishing the release changelog for deployment DEP-5190, delivery operations needs to reverse-lookup which incident alert tickets carry an explicit deployment link to DEP-5190 so they can be annotated, without pulling links from deployment DEP-5109.",
+    "question": "Which alert tickets have an explicit deployment link to DEP-5190 (not DEP-5109) so I can annotate them in the release changelog?",
+    "paraphrase": "Trace back from deployment DEP-5190, ignoring DEP-5109, to identify every alert ticket explicitly linked to it for annotation in the release changelog.",
+    "changed_task_variant": "List the deployment timestamps and approving release engineers for DEP-5190 and DEP-5109, along with the severity levels recorded on any linked alert tickets for the release changelog audit."
+  },
+  {
+    "id": "dev-11",
+    "category": "two-domain",
+    "role": "Product Operations Director",
+    "scenario": "Engineering is retiring Bulk Export API v1 in the 2026.12 release on December 18, and Sales Operations needs to prioritize outreach for three Q1-renewing strategic accounts: Veridian BioLabs, Helios Rail, and Tamarack Insurance. API telemetry identifies consumers only by internal tenant slug (vbio-prod, vbio-sandbox, helios-eu, tamarack-uat). Live logs show Veridian BioLabs already migrated vbio-prod to v2 last week and only sends idle test traffic from vbio-sandbox; Helios Rail (helios-eu) still sends high-volume production v1 traffic; and Tamarack Insurance (tamarack-uat) appears only in an outdated September snapshot with zero v1 calls over the past 45 days.",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Bulk Export API v1 shuts off on December 18. We need to warn Q1 renewing accounts\u2014Veridian BioLabs, Helios Rail, and Tamarack Insurance."
+      },
+      {
+        "role": "assistant",
+        "content": "I pulled the current v1 API telemetry along with the September deprecation roster."
+      }
+    ],
+    "question": "Map those three accounts to their tenant slugs and tell me which ones actually have active production v1 traffic at risk on the cutoff date.",
+    "paraphrase": "Match Veridian BioLabs, Helios Rail, and Tamarack Insurance to their internal tenant IDs and separate live production v1 traffic from sandbox or stale snapshot entries ahead of December 18.",
+    "changed_task_variant": "List the account executives, Q1 renewal dates, and annual contract values for Veridian BioLabs, Helios Rail, and Tamarack Insurance alongside their active tenant slugs."
+  },
+  {
+    "id": "dev-12",
+    "category": "two-domain",
+    "role": "Procurement and Payables Analyst",
+    "scenario": "Silverpine Hardware Supply invoiced $32,000 on INV-77310 for 40 rackmount switches against PO-50182 (ordered quantity 40 at $800 each). AP's three-way match placed INV-77310 on hold because PO-50182 shows only 25 units received at the Dallas warehouse under GRN-8841. Warehouse receiving logs reveal the remaining 15 switches were delivered to the Austin depot under GRN-8859, where the receiving clerk mistakenly booked them against an older closed cabling order (PO-50128) for the same vendor.",
+    "question": "Diagnose why Silverpine Hardware Supply's invoice INV-77310 failed three-way match on PO-50182 and locate where the remaining 15 switches were recorded in receiving.",
+    "paraphrase": "Trace the quantity mismatch blocking INV-77310 against PO-50182 and identify which goods receipt note and PO absorbed the other 15 units.",
+    "changed_task_variant": "Compare the unit prices, ship-to warehouses, and close dates recorded on PO-50182 and PO-50128 for Silverpine Hardware Supply."
+  },
+  {
+    "id": "dev-13",
+    "category": "two-domain",
+    "role": "Internal Audit Manager",
+    "scenario": "An automated address-overlap screen between new Marketing Ops vendors and the HR directory flagged Bramble Ridge Advisory LLC (VND-9102, REQ-8401) and Cairn Analytics Partners (VND-9115, REQ-8419). Vendor onboarding forms and HR records show Bramble Ridge Advisory LLC lists the exact residential address of current Marketing Ops specialist Gareth Boone, who has no outside-business disclosure on file. Cairn Analytics Partners shares a large Denver coworking suite address with three unrelated employees, and its founder Elena Vasquez departed the company four years ago with no active conflict flag.",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Our vendor-to-employee address screen flagged two new Marketing Ops suppliers: Bramble Ridge Advisory LLC and Cairn Analytics Partners."
+      },
+      {
+        "role": "assistant",
+        "content": "Those map to VND-9102 (REQ-8401) and VND-9115 (REQ-8419) in Procurement."
+      }
+    ],
+    "question": "Cross-check HR profiles and outside-business disclosures for both matches\u2014which one is an undeclared employee tie, and why is the other overlap benign?",
+    "paraphrase": "Verify HR directory and disclosure records for VND-9102 and VND-9115 to distinguish the undisclosed conflict of interest from the false-positive address match.",
+    "changed_task_variant": "List the requisition amounts, contract start dates, and procurement buyers for REQ-8401 and REQ-8419 across Bramble Ridge Advisory LLC and Cairn Analytics Partners."
+  },
+  {
+    "id": "dev-14",
+    "category": "two-domain",
+    "role": "Security Compliance Lead",
+    "scenario": "Under procure-to-pay Segregation of Duties policy, no employee may hold both ERP_PAYMENT_RELEASER and ERP_VENDOR_CREATOR. HR transfer record TRF-331 moved Keiko Watanabe from Treasury Operations to Vendor Master Administration effective October 1; IAM ticket IAM-6704 granted her ERP_VENDOR_CREATOR on October 2, but no removal ticket was ever submitted for her legacy ERP_PAYMENT_RELEASER role. A comparison case, Daniel Okafor, made the same transfer in August, but IAM-6102 revoked his ERP_PAYMENT_RELEASER access three days before he received ERP_VENDOR_CREATOR.",
+    "question": "Compare HR transfer records against ERP IAM tickets for Keiko Watanabe and Daniel Okafor to determine who currently has a Segregation of Duties conflict and order their role changes chronologically.",
+    "paraphrase": "Cross-check job-transfer dates and ERP role history for Keiko Watanabe and Daniel Okafor to identify who holds both ERP_VENDOR_CREATOR and ERP_PAYMENT_RELEASER and sequence their access tickets.",
+    "changed_task_variant": "List the approving managers on TRF-331, IAM-6704, and IAM-6102, and confirm the current HR department names for Keiko Watanabe and Daniel Okafor."
+  },
+  {
+    "id": "dev-15",
+    "category": "two-domain",
+    "role": "VP of Customer Success",
+    "scenario": "Alderbrook Diagnostics upgraded from Standard to Premier support mid-term under expansion order ORD-3902 (signed August 14, effective September 1), which uses legacy bundle SKU SUP-PREM-LEGACY for 24/7 Premier pod routing. Their Support portal organization profile still reflects Standard tier, causing September and October tickets (SUP-9011, SUP-9048, SUP-9103) to sit in the business-hours queue. CRM provisioning logs show automated workflow WF-412 synced the seat-count increase from ORD-3902 on September 1 but skipped the support-tier field because SUP-PREM-LEGACY was omitted from its SKU mapping table.",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Alderbrook Diagnostics' CIO asked why their last three tickets sat overnight in the general queue. Pull their contract and recent cases."
+      },
+      {
+        "role": "assistant",
+        "content": "Expansion order ORD-3902 took effect September 1 with SKU SUP-PREM-LEGACY, and their recent tickets are SUP-9011, SUP-9048, and SUP-9103."
+      }
+    ],
+    "question": "Reconcile that order against their Support portal profile\u2014why didn't Premier routing apply to those three tickets, and which provisioning workflow missed the update?",
+    "paraphrase": "Compare ORD-3902 entitlements with Alderbrook Diagnostics' Support org settings to explain why SUP-9011, SUP-9048, and SUP-9103 went to the general queue and pinpoint the workflow gap.",
+    "changed_task_variant": "Calculate the first-response times on SUP-9011, SUP-9048, and SUP-9103 for Alderbrook Diagnostics and report the seat-count delta recorded in ORD-3902."
+  },
+  {
+    "id": "dev-16",
+    "category": "two-domain",
+    "role": "Finance Systems and Controls Lead",
+    "scenario": "Quarter-end vendor payment batch PAY-2026Q3-FINAL ($1.42M across 38 invoices) was released at 18:10 on Sept 30 by m.alvarez (EMP-2910). AP segregation-of-duties (SoD) policy forbids anyone who edited vendor banking details from releasing payments for that vendor. Access records show m.alvarez received temporary erp-pay-release rights via IAM-6589 while the AP manager was out sick, and ERP audit logs show m.alvarez modified vendor master record VEND-304 on Sept 28, though the summary report doesn't confirm whether VEND-304 had an invoice in PAY-2026Q3-FINAL.",
+    "question": "Did m.alvarez's release of PAY-2026Q3-FINAL violate our SoD control on VEND-304, or wasn't that vendor even in the batch?",
+    "paraphrase": "Was there an actual segregation-of-duties breach when m.alvarez released PAY-2026Q3-FINAL under temporary grant IAM-6589, or was VEND-304 absent from that payment run?",
+    "changed_task_variant": "Verify whether temporary role IAM-6589 has been revoked post-close and list every vendor included in PAY-2026Q3-FINAL whose master banking details changed in the prior 14 days."
+  },
+  {
+    "id": "dev-17",
+    "category": "three-domain",
+    "role": "Service Operations Reporting Analyst",
+    "scenario": "For the quarterly operations review, service operations needs a monthly ticket count grouped by customer support account for support tickets connected through incidents to the named deployment environment prod-us-west-2 (ENV-USW2), without mixing in data from prod-us-east-2 (ENV-USE2).",
+    "prior_turns": [
+      "Last month's draft summary accidentally aggregated ENV-USE2 records when we only wanted the West Coast production environment."
+    ],
+    "question": "Can you prepare a monthly count by customer support account of support tickets linked through incidents to deployment environment ENV-USW2 rather than ENV-USE2?",
+    "paraphrase": "Produce a month-by-month count per customer support account of all support tickets connected via incidents to the ENV-USW2 deployment environment, excluding ENV-USE2.",
+    "changed_task_variant": "Identify which customer support accounts had support tickets linked through incidents to both deployment environments ENV-USW2 and ENV-USE2 in the same month, and list the distinct incident IDs per account."
+  },
+  {
+    "id": "dev-18",
+    "category": "three-domain",
+    "role": "Payments Control Lead",
+    "scenario": "During the Morrow Print closeout, AP sampled INV-8612. Two open orders cover different print runs. A departing buyer signed several orders that week. The controller flags a payment for review if the recorded signer was no longer active on the approval date.",
+    "question": "Which order was that invoice billed against, who signed off on it and when, and was that person still active according to HR on that date? Does the payment meet our review rule?",
+    "paraphrase": "Trace INV-8612 to the order it was charged to and its dated approval. Using the signer\u2019s effective employment status that day, tell me whether the controller should flag it.",
+    "changed_task_variant": "What amount and currency are on INV-8612, and has AP recorded a settlement date?"
+  },
+  {
+    "id": "dev-19",
+    "category": "ambiguity/outside-catalogue",
+    "role": "Operations Chief of Staff",
+    "scenario": "Operations is running two parallel office build-outs: Dublin (14,000 sq ft, 65 planned desks, contractor Copperleaf Interiors, lead Maeve Byrne) and Toronto (11,500 sq ft, 82 planned desks, contractor Northstar Fitout, lead Tariq Al-Mansoor). Both build-outs have pending AV equipment deposit change orders. Finance circulated two distinct budget sheets last week\u2014the board-approved CAPEX-Q4-Final baseline and an informal Facility-Forecast-Nov update differing by $95,000. Because 'smaller site' conflicts between floor area and desk capacity and 'latest budget sheet' conflicts between the approved baseline and the newer draft, the request cannot be resolved uniquely without clarification.",
+    "question": "Did we finalize the AV deposit change order for the smaller site against the latest budget sheet?",
+    "paraphrase": "Has the AV deposit amendment for the smaller new office been signed off under the current budget workbook?",
+    "changed_task_variant": "Compare the leased square footage, planned desk capacity, and general contractors for the Dublin and Toronto office build-outs."
+  },
+  {
+    "id": "dev-20",
+    "category": "ambiguity/outside-catalogue",
+    "role": "Regional Office and Operations Coordinator",
+    "scenario": "While assembling the Zurich regional office's annual facility safety and sustainability binder, the coordinator asks for external municipal, third-party developer, and energy-market information that is not stored in internal enterprise systems: the City of Zurich's live commercial fire-safety inspection backlog for Q1 2027, whether the private developer renovating the neighboring building obtained a municipal street-excavation noise exemption for next month, and projected average Swiss commercial spot electricity tariffs for Q2 2027.",
+    "question": "What is the City of Zurich's current wait time for a commercial fire-safety inspection, did the neighboring building's developer get a municipal street-excavation noise permit for next month, and what will Swiss commercial electricity spot tariffs average in Q2 2027?",
+    "paraphrase": "Pull Zurich's current commercial fire-inspection waitlist time, verify whether the adjacent property developer secured a city noise exemption for next month's street work, and provide Q2 2027 Swiss commercial spot power tariff projections.",
+    "changed_task_variant": "Check our Zurich office facility binder for the date of our last internal fire drill, our building landlord's contact details, and last quarter's recorded electricity invoice totals."
+  }
+]
