@@ -334,8 +334,12 @@ async def test_vacuous_matrix_retains_runner_results_but_flags_weak_proof():
     )
     before = copy.deepcopy(record)
     details = {c["id"]: c for c in inspect_story(record)["checks"]}
-    for index in range(len(cases)):
+    for index, (kind, _) in enumerate(cases):
         check = details[f"weak-{index}"]
+        if kind == "evaluation":
+            # A zero threshold cannot turn an incorrect answer into passing evidence.
+            assert check["outcome"] == "failed" and check["status"] == "executed"
+            continue
         assert check["outcome"] == "passed"
         assert check["status"] == "needs_review" and check["warnings"]
     assert details["meaningful"]["status"] == "passing"
