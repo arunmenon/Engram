@@ -1,0 +1,67 @@
+{
+  "source_sha256": "28ba019f6cc25dba0a4f7f01b1fa7fb5f02dc0084620edc9643fd2c3105ae123",
+  "definitions": "Primary question, question-only unless otherwise indicated. Positive requires every accepted alternative to contain at least one named intent. Two required intents means every alternative contains at least two. Domain counts overlap for cross-domain questions.",
+  "question": {
+    "families": 20,
+    "named_intent_required": 10,
+    "two_named_intents_required": 0,
+    "actions": {
+      "cross_domain": 11,
+      "search": 7,
+      "clarify": 1,
+      "unsupported": 1
+    },
+    "domain_counts": {
+      "support": 5,
+      "sales": 5,
+      "incops": 5,
+      "pdlc": 4,
+      "finance": 3,
+      "procure": 4,
+      "hr": 4,
+      "security": 3
+    }
+  },
+  "paraphrase": {
+    "families": 20,
+    "named_intent_required": 10,
+    "two_named_intents_required": 1,
+    "actions": {
+      "cross_domain": 11,
+      "search": 7,
+      "clarify": 1,
+      "unsupported": 1
+    },
+    "domain_counts": {
+      "support": 5,
+      "sales": 5,
+      "incops": 5,
+      "pdlc": 4,
+      "finance": 3,
+      "procure": 4,
+      "hr": 4,
+      "security": 3
+    }
+  },
+  "changed_task_variant": {
+    "families": 20,
+    "named_intent_required": 1,
+    "two_named_intents_required": 0,
+    "actions": {
+      "search": 13,
+      "cross_domain": 5,
+      "clarify": 1,
+      "unsupported": 1
+    },
+    "domain_counts": {
+      "support": 3,
+      "incops": 2,
+      "pdlc": 3,
+      "sales": 3,
+      "finance": 2,
+      "procure": 3,
+      "hr": 4,
+      "security": 3
+    }
+  }
+}
