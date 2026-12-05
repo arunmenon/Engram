@@ -19,7 +19,7 @@ Source: ADR-0018
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Literal, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol, runtime_checkable
 
 from context_graph.ports.relationship_recovery import RelationshipRecoveryStore
 
@@ -27,6 +27,15 @@ if TYPE_CHECKING:
     from context_graph.domain.ontology import OntologyRegistry
 
 Direction = Literal["out", "in", "both"]
+
+
+@runtime_checkable
+class GroupedLabelSearch(Protocol):
+    """Optional backend operation equivalent to calling search_nodes once per label."""
+
+    async def search_node_labels(
+        self, fields: dict[str, list[str]], terms: list[str], limit: int
+    ) -> dict[str, list[tuple[dict[str, Any], int]]]: ...
 
 
 @dataclass(frozen=True)

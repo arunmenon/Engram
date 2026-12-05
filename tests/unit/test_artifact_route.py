@@ -202,9 +202,9 @@ async def test_pending_contribution_to_another_packs_edge(monkeypatch):
     original = service._traverse
     observed = []
 
-    async def capture(result, weights, direction, depth, max_nodes):
+    async def capture(result, weights, direction, depth, max_nodes, second_hop=None):
         observed.append(weights.copy())
-        await original(result, weights, direction, depth, max_nodes)
+        await original(result, weights, direction, depth, max_nodes, second_hop)
 
     monkeypatch.setattr(service, "_traverse", capture)
     for text in ("novel APP-42", "why novel second third APP-42"):

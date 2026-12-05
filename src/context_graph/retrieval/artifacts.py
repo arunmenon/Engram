@@ -101,10 +101,10 @@ from context_graph.domain.ontology import OPEN_PACKS, PROVENANCE_EDGE, EnumSpec
 from context_graph.domain.pack_expressions import MATCH_TIMEOUT_SECONDS
 from context_graph.domain.pack_intents import RegistryIntents
 from context_graph.domain.pack_projection import coerce
-from context_graph.ports.pack_graph import NodeRef
+from context_graph.ports.pack_graph import GroupedLabelSearch, NodeRef
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import AsyncIterator, Iterable
 
     from context_graph.domain.ontology import NodeType, OntologyRegistry
     from context_graph.ports.pack_graph import Direction, PackGraph
@@ -374,8 +374,9 @@ class ArtifactRetriever:
             and e in self._artifact_edges
             and self._registry.edge_types[e].pack not in excluded
         }
-        depth = query.max_depth or (intent.definition.max_depth if intent else None)
-        depth = depth or self._default_depth
+        depth = query.max_depth
+        if depth is None:
+            depth = (intent.definition.max_depth if intent else None) or self._default_depth
         direction = DIRECTIONS[intent.definition.direction] if intent else "both"
 
         result = _Result()
@@ -389,6 +390,68 @@ class ArtifactRetriever:
         for seed in seeds[: query.max_nodes]:
             result.nodes[self._node_key(seed.ref)] = seed
 
+        named = re.search(
+            r"\bexact\s+[\w -]+?\s+named\s+"
+            r"""(?:"([^"]+)"|'([^']+)'|([\w-]+(?:\.[\w-]+)*))(?=\s|[?.!,]|$)""",
+            query.query,
+            re.I,
+        )
+        latest_targets: set[str] = set()
+        traversal_limit = query.max_nodes
+        second_hop = None
+        if (
+            not completeness
+            and depth > 0
+            and query.intent is None
+            and len(seeds) == 1
+            and seeds[0].origin in {"given", "number", "key"}
+            and re.search(r"\b(?:latest|most recent)\b", query.query, re.I)
+        ):
+            # Resolve explicitly named record types using this bundle's declared
+            # retrieval edges. A shared word such as "test" is insufficient.
+            latest_targets = {
+                label
+                for label in self._type_words
+                if label != seeds[0].ref.label
+                and re.search(r"\b" + re.escape(_split_camel(label)) + r"s?\b", query.query, re.I)
+            }
+            declared = self._intents.edge_weights(dict.fromkeys(self._intents.names, 1.0))
+            anchor = seeds[0].ref.label
+            links = {
+                edge: weight
+                for edge, weight in declared.items()
+                if weight > 0
+                and edge in self._artifact_edges
+                and self._registry.edge_types[edge].pack not in excluded
+                and any(
+                    self._registry.allows(edge, anchor, target)
+                    or self._registry.allows(edge, target, anchor)
+                    for target in latest_targets
+                )
+            }
+            if links:
+                # A named check can be one hop beyond the requested run.
+                weights, depth = links, 1
+                if named:
+                    second_hop = {
+                        edge: weight
+                        for edge, weight in declared.items()
+                        if weight > 0
+                        and edge in self._artifact_edges
+                        and self._registry.edge_types[edge].pack not in excluded
+                        and any(
+                            self._registry.allows(edge, target, other)
+                            or self._registry.allows(edge, other, target)
+                            for target in latest_targets
+                            for other in self._type_words
+                        )
+                    }
+                    depth = min(query.max_depth or 2, 2)
+                direction = "both"
+                traversal_limit = max(query.max_nodes, self._neighbor_limit)
+            else:
+                latest_targets.clear()
+
         reports: dict[str, int] = {}
         if completeness:
             # The completeness edge comes from that intent's own weights, not a tie's
@@ -400,10 +463,75 @@ class ArtifactRetriever:
             }
             reports = await self._missing_links(query, own, result, depth)
         else:
-            await self._traverse(result, weights, direction, depth, query.max_nodes)
+            await self._traverse(result, weights, direction, depth, traversal_limit, second_hop)
             await self._admit(result, dominant, query.include_untrusted)
+        if named and not completeness and len(seeds) == 1:
+            name = next(value for value in named.groups() if value is not None)
+            self._retain_named_paths(result, seeds[0], name)
         await self._attach_provenance(result)
-        return self._atlas(result, intents, seeds, query, depth, reports, started)
+        if latest_targets and len(result.nodes) > query.max_nodes:
+            # Consider eligible evidence before applying the response size limit.
+            seed_key = self._node_key(seeds[0].ref)
+            keep = {seed_key}
+            candidates = sorted(
+                (key for key, row in result.nodes.items() if row.ref.label in latest_targets),
+                key=lambda key: (-self._event_time(result.nodes[key]), key),
+            )
+            # Reserve a slot for the newest eligible answer of each requested type.
+            newest_by_type = {}
+            for key in candidates:
+                newest_by_type.setdefault(result.nodes[key].ref.label, key)
+            first = set(newest_by_type.values())
+            for key in sorted(candidates, key=lambda key: key not in first):
+                path = {key}
+                if named:
+                    path.update(
+                        end
+                        for a, b, _ in result.edges
+                        if key in (a, b)
+                        for end in (a, b)
+                        if result.nodes[end].depth == 2
+                    )
+                if len(keep | path) <= query.max_nodes:
+                    keep.update(path)
+            self._keep_nodes(result, keep)
+            result.truncated = True
+        return self._atlas(result, intents, seeds, query, depth, reports, started, latest_targets)
+
+    def _retain_named_paths(self, result: _Result, seed: _Found, name: str) -> None:
+        """Keep the seed and paths leading to a record with the requested exact key or name."""
+        keep = {self._node_key(seed.ref)}
+        for key, node in result.nodes.items():
+            kind = self._registry.node_types.get(node.ref.label)
+            if kind and any(
+                str(node.props.get(field, "")).casefold() == name.casefold()
+                for field in (kind.key[-1], "name")
+            ):
+                keep.add(key)
+        # Walk toward the seed, preserving alternate paths of equal length.
+        parents: dict[str, set[str]] = {}
+        for src, dst, _ in result.edges:
+            a, b = result.nodes[src], result.nodes[dst]
+            if a.depth + 1 == b.depth:
+                parents.setdefault(dst, set()).add(src)
+            elif b.depth + 1 == a.depth:
+                parents.setdefault(src, set()).add(dst)
+        pending = list(keep)
+        while pending:
+            for parent in parents.get(pending.pop(), ()):
+                if parent not in keep:
+                    keep.add(parent)
+                    pending.append(parent)
+        self._keep_nodes(result, keep)
+
+    @staticmethod
+    def _keep_nodes(result: _Result, keep: set[str]) -> None:
+        result.nodes = {key: node for key, node in result.nodes.items() if key in keep}
+        result.edges = {
+            edge: value
+            for edge, value in result.edges.items()
+            if edge[0] in keep and edge[1] in keep
+        }
 
     def _dominant(self, intents: dict[str, float]) -> str | None:
         """The strongest intent; a tie prefers one with a plugin, then the first declared."""
@@ -757,6 +885,32 @@ class ArtifactRetriever:
                 texts.extend(item.lower() for item in value if isinstance(item, str))
         return texts
 
+    async def _label_searches(
+        self, terms: list[str], limit: int, result: _Result
+    ) -> AsyncIterator[tuple[str, list[tuple[dict[str, Any], int]]]]:
+        # Some stores can read several label ranges in one round trip. Count
+        # each label against the same logical budget as the sequential path.
+        bulk = self._graph if isinstance(self._graph, GroupedLabelSearch) else None
+        labels = list(self._seed_types)
+        for start in range(0, len(labels), 4):
+            group = labels[start : start + 4]
+            fields = {
+                label: self._search_fields(self._registry.node_types[label]) for label in group
+            }
+            prefetched = {}
+            # Key matching may spend one additional read per label.
+            if bulk is not None and self._max_calls - result.calls >= 2 * len(group):
+                prefetched = await bulk.search_node_labels(fields, terms, limit)
+            for label in group:
+                if not self._spend(result):
+                    return
+                rows = (
+                    prefetched[label]
+                    if label in prefetched
+                    else await self._graph.search_nodes(label, fields[label], terms, limit)
+                )
+                yield label, rows
+
     async def _key_seeds(
         self,
         terms: list[str],
@@ -774,7 +928,7 @@ class ArtifactRetriever:
         folded = [term.lower() for term in terms]
         matched: dict[NodeRef, tuple[set[str], bool]] = {}
         named: set[str] = set()
-        for label in self._seed_types:
+        async for label, rows in self._label_searches(folded, self._seed_limit + 1, result):
             node_type = self._registry.node_types[label]
             key = node_type.key[-1]
             exact_queries = [
@@ -782,11 +936,6 @@ class ArtifactRetriever:
                 for term in terms
                 if (value := coerce(term, node_type.properties.get(key))) is not None
             ]
-            if not self._spend(result):
-                break
-            rows = await self._graph.search_nodes(
-                label, self._search_fields(node_type), folded, self._seed_limit + 1
-            )
             crowded = len(rows) > self._seed_limit
             if crowded:
                 result.truncated = True
@@ -886,10 +1035,8 @@ class ArtifactRetriever:
         """
         # Every candidate of every seed type, with how strongly it holds each word
         strengths: list[tuple[NodeRef, dict[str, Any], dict[str, float]]] = []
-        for label in self._seed_types:
+        async for label, rows in self._label_searches(words, self._word_scan_limit, result):
             node_type = self._registry.node_types[label]
-            if not self._spend(result):
-                break
             fields = self._search_fields(node_type)
             prose = [f for f in fields if node_type.properties.get(f) == "text"]
             named = [f for f in fields if f not in prose]
@@ -899,7 +1046,6 @@ class ArtifactRetriever:
                 node_type.properties.get(f) != "text" for f in node_type.definition.text_fields
             )
             prose_strength = _PROSE_STRENGTH if titled else 1.0
-            rows = await self._graph.search_nodes(label, fields, words, self._word_scan_limit)
             if len(rows) >= self._word_scan_limit:
                 result.truncated = True
             for props, _hits in rows:
@@ -945,15 +1091,20 @@ class ArtifactRetriever:
         direction: Direction,
         depth: int,
         max_nodes: int,
+        second_hop: dict[str, float] | None = None,
     ) -> None:
         if not weights:
             return
-        top = max(weights.values())
-        edge_order = sorted(weights, key=lambda e: (-weights[e], e))
         frontier = list(result.nodes.values())
         for level in range(1, depth + 1):
             if not frontier:
                 break
+            if level == 2 and second_hop is not None:
+                weights = second_hop
+            if not weights:
+                break
+            top = max(weights.values())
+            edge_order = sorted(weights, key=lambda e: (-weights[e], e))
             rows = await self._neighbors_all(
                 [f.ref for f in frontier], edge_order, direction, result
             )
@@ -1335,6 +1486,11 @@ class ArtifactRetriever:
         except (KeyError, ValueError):
             return None
 
+    def _event_time(self, found: _Found) -> float:
+        event = found.props.get("_provenance")
+        provenance = self._provenance(event) if isinstance(event, dict) else None
+        return provenance.occurred_at.timestamp() if provenance else float("-inf")
+
     def _atlas(
         self,
         result: _Result,
@@ -1344,9 +1500,23 @@ class ArtifactRetriever:
         depth: int,
         reports: dict[str, int],
         started: float,
+        latest_targets: set[str],
     ) -> AtlasResponse:
         nodes: dict[str, AtlasNode] = {}
-        for key, found in sorted(result.nodes.items(), key=lambda item: -item[1].score):
+        temporal = re.search(r"\b(?:latest|most recent|after)\b", query.query, re.I)
+
+        def output_order(item: tuple[str, _Found]) -> tuple[float, float, float]:
+            _, found = item
+            if latest_targets:
+                if not found.depth:
+                    return 0, 0, -found.score
+                if found.ref.label in latest_targets:
+                    return 1, -self._event_time(found), -found.score
+                return 2, -found.score, 0
+            timestamp = self._event_time(found) if temporal and found.depth else float("-inf")
+            return -found.score, int(bool(temporal) and found.depth > 0), -timestamp
+
+        for key, found in sorted(result.nodes.items(), key=output_order):
             attributes = {
                 k: v for k, v in found.props.items() if k not in ("embedding", "_provenance")
             }
