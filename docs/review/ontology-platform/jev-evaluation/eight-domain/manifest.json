@@ -1,0 +1,55 @@
+{
+  "runtime": "48a35307 plus PR 173",
+  "base_files": "workbench/fixtures/pdlc/{core,pdlc}.pack.yaml",
+  "pack_versions": {
+    "core": "1.1.0",
+    "hr": "1.0.0",
+    "pdlc": "2.1.0",
+    "incops": "1.0.0",
+    "procure": "1.0.0",
+    "finance": "1.0.0",
+    "sales": "1.0.0",
+    "security": "1.0.0",
+    "support": "1.0.0"
+  },
+  "bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+  "file_sha256": {
+    "finance.pack.yaml": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+    "hr.pack.yaml": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+    "incops.pack.yaml": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+    "procure.pack.yaml": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+    "sales.pack.yaml": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+    "security.pack.yaml": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+    "support.pack.yaml": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+    "core.pack.yaml": "ba9be0e85c621c0dbbc6fa3f7cfdeee6251896b06c3ea2ca994b275ddccaaf3f",
+    "pdlc.pack.yaml": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549"
+  },
+  "verified": "local composition, endpoint compatibility and presence of projection rules",
+  "candidate_sha": "1bc71251b17e1430120de748691a53720e2a3975",
+  "links": {
+    "ESCALATED_TO": [
+      "SupportTicket",
+      "R01Incident"
+    ],
+    "ASSOCIATED_DEPLOYMENT": [
+      "R01Incident",
+      "Deployment"
+    ],
+    "FULFILLED_BY_RELEASE": [
+      "SalesCommitment",
+      "Release"
+    ],
+    "BILLED_AGAINST": [
+      "VendorInvoice",
+      "PurchaseOrder"
+    ],
+    "APPROVED_BY": [
+      "Approval",
+      "Employee"
+    ],
+    "GRANTED_TO": [
+      "AccessGrant",
+      "Employee"
+    ]
+  }
+}

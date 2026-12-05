@@ -1,0 +1,375 @@
+pack:
+  name: sales
+  version: 1.0.0
+  requires:
+  - core>=1.1
+  - pdlc>=1.0
+  owner: r01
+types:
+  nodes:
+    R01Deal:
+      key:
+      - scope
+      - deal_key
+      properties:
+        account: string
+        region: string
+        territory: string
+        outcome: string
+        deal_key: string
+        scope: string
+        final_amount_usd: int
+        closing_note: string
+        summary: string
+        stage: string
+        amount_usd: int
+        note: string
+        update_seq: int
+      text_fields:
+      - summary
+      - note
+      - closing_note
+    R01Note:
+      key:
+      - scope
+      - note_key
+      properties:
+        scope: string
+        note_key: string
+        summary: string
+        author_role: string
+        topic: string
+      text_fields:
+      - summary
+    R01Handoff:
+      key:
+      - scope
+      - handoff_key
+      properties:
+        deal_key: string
+        number: int
+        scope: string
+        repo: string
+        deal_scope: string
+        summary: string
+        from_session: string
+        to_session: string
+        handoff_key: string
+      text_fields:
+      - summary
+    SalesCommitment:
+      key:
+      - commitment_id
+      properties:
+        commitment_id: string
+        account: string
+        promise: string
+        signed_on: string
+  edges:
+    LINKED_CHANGE:
+      from:
+      - R01Deal
+      to:
+      - pdlc:Change
+    FULFILLED_BY_RELEASE:
+      from:
+      - SalesCommitment
+      to:
+      - pdlc:Release
+events:
+  sales.deal.closed:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        deal_key:
+          type: string
+          required: true
+        account:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        territory:
+          type: string
+          required: false
+        outcome:
+          type: string
+          required: false
+        final_amount_usd:
+          type: integer
+          required: false
+        closing_note:
+          type: string
+          required: false
+  sales.deal.created:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        deal_key:
+          type: string
+          required: true
+        account:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        territory:
+          type: string
+          required: false
+        summary:
+          type: string
+          required: false
+        stage:
+          type: string
+          required: false
+        amount_usd:
+          type: integer
+          required: false
+  sales.deal.updated:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        deal_key:
+          type: string
+          required: true
+        region:
+          type: string
+          required: false
+        territory:
+          type: string
+          required: false
+        note:
+          type: string
+          required: false
+        stage:
+          type: string
+          required: false
+        update_seq:
+          type: integer
+          required: false
+        amount_usd:
+          type: integer
+          required: false
+  generic.note.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        note_key:
+          type: string
+          required: true
+        summary:
+          type: string
+          required: false
+        author_role:
+          type: string
+          required: false
+        topic:
+          type: string
+          required: false
+  generic.handoff.logged:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        handoff_key:
+          type: string
+          required: true
+        deal_key:
+          type: string
+          required: false
+        number:
+          type: integer
+          required: false
+        repo:
+          type: string
+          required: false
+        deal_scope:
+          type: string
+          required: false
+        summary:
+          type: string
+          required: false
+        from_session:
+          type: string
+          required: false
+        to_session:
+          type: string
+          required: false
+  sales.salescommitment.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        commitment_id:
+          type: string
+          required: true
+        account:
+          type: string
+          required: true
+        promise:
+          type: string
+          required: true
+        signed_on:
+          type: string
+          required: true
+  sales.fulfilled_by_release.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        commitment_id:
+          type: string
+          required: true
+        repo:
+          type: string
+          required: true
+        version:
+          type: string
+          required: true
+projection:
+- event: sales.deal.closed
+  upsert:
+  - type: R01Deal
+    key:
+      scope: $.scope
+      deal_key: $.deal_key
+    set:
+      account: $.account
+      region: $.region
+      territory: $.territory
+      outcome: $.outcome
+      final_amount_usd: $.final_amount_usd
+      closing_note: $.closing_note
+- event: sales.deal.created
+  upsert:
+  - type: R01Deal
+    key:
+      scope: $.scope
+      deal_key: $.deal_key
+    set:
+      account: $.account
+      region: $.region
+      territory: $.territory
+      summary: $.summary
+      stage: $.stage
+      amount_usd: $.amount_usd
+- event: sales.deal.updated
+  upsert:
+  - type: R01Deal
+    key:
+      scope: $.scope
+      deal_key: $.deal_key
+    set:
+      region: $.region
+      territory: $.territory
+      note: $.note
+      stage: $.stage
+      update_seq: $.update_seq
+      amount_usd: $.amount_usd
+- event: generic.note.recorded
+  upsert:
+  - type: R01Note
+    key:
+      scope: $.scope
+      note_key: $.note_key
+    set:
+      summary: $.summary
+      author_role: $.author_role
+      topic: $.topic
+- event: generic.handoff.logged
+  upsert:
+  - type: R01Handoff
+    key:
+      scope: $.scope
+      handoff_key: $.handoff_key
+    set:
+      deal_key: $.deal_key
+      number: $.number
+      repo: $.repo
+      deal_scope: $.deal_scope
+      summary: $.summary
+      from_session: $.from_session
+      to_session: $.to_session
+  edges:
+  - type: LINKED_CHANGE
+    from:
+      type: R01Deal
+      key:
+        scope: $.deal_scope
+        deal_key: $.deal_key
+    to:
+      type: pdlc:Change
+      key:
+        repo: $.repo
+        number: $.number
+    when: $.deal_scope
+- event: sales.salescommitment.recorded
+  upsert:
+  - type: SalesCommitment
+    key:
+      commitment_id: $.commitment_id
+    set:
+      account: $.account
+      promise: $.promise
+      signed_on: $.signed_on
+- event: sales.fulfilled_by_release.recorded
+  edges:
+  - type: FULFILLED_BY_RELEASE
+    from:
+      type: SalesCommitment
+      key:
+        commitment_id: $.commitment_id
+    to:
+      type: pdlc:Release
+      key:
+        repo: $.repo
+        version: $.version
+retrieval:
+  seed_types:
+  - R01Deal
+  - SalesCommitment
+  key_patterns:
+    R01Deal: DEAL-\d+
+    SalesCommitment: CMT-\d+
+  intents:
+    dealchange:
+      description: software change
+      keywords:
+      - software change
+      weights:
+        LINKED_CHANGE: 5
+    commitment_delivery:
+      description: Find the release that delivered a customer commitment
+      keywords:
+      - commitment
+      - promised
+      weights:
+        FULFILLED_BY_RELEASE: 5
