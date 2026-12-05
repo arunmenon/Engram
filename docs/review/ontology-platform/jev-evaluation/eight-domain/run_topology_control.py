@@ -98,7 +98,9 @@ async def main():
                 from context_graph.ontology.versioning import EvalPending, record_state
 
                 names = sorted(pack.name for pack in registry.packs if pack.name != "core")
-                await record_state(graph, registry, applied="topology-control", extra={"eval_pending": names})
+                await record_state(
+                    graph, registry, applied="topology-control", extra={"eval_pending": names}
+                )
                 reports = await evaluate_graph(rt.settings, graph, registry, [root], record=True)
                 result["evaluations"] = [report.as_dict() for report in reports]
                 app.include_router(artifacts.router, prefix="/v1")
@@ -106,19 +108,76 @@ async def main():
                 app.state.eval_pending = EvalPending(graph, registry, ttl_s=0)
                 result["pending"] = sorted(await app.state.eval_pending.packs())
                 result["queries"] = []
-                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://fixture") as client:
+                async with httpx.AsyncClient(
+                    transport=httpx.ASGITransport(app=app), base_url="http://fixture"
+                ) as client:
+                    from snapshot_receipt import snapshot_receipt
+
+                    result["before_repeat_ingest"] = snapshot_receipt(graph, registry)
+                    duplicate = await client.post("/v1/events/batch", json={"events": rows})
+                    duplicate.raise_for_status()
+                    result["repeat_ingest"] = duplicate.json()
+                    result["after_repeat_ingest"] = snapshot_receipt(graph, registry)
+                    before = result["before_repeat_ingest"]
+                    after = result["after_repeat_ingest"]
+                    assert all(before[k] == after[k] for k in before if k != "snapshot_time")
                     for control in json.loads((root / "topology-search-controls.json").read_text()):
-                        response = await client.post("/v1/query/artifacts", json={"query": control["query"]})
+                        response = await client.post(
+                            "/v1/query/artifacts", json={"query": control["query"]}
+                        )
                         body = response.json()
                         nodes = body.get("nodes", {})
-                        citations = sorted({n["provenance"]["event_id"] for n in nodes.values() if (n.get("provenance") or {}).get("event_id")})
-                        result["queries"].append({
-                            "pack": control["pack"], "status": response.status_code,
-                            "nodes": sorted(nodes), "citations": citations, "edges": body.get("edges", []),
-                            "truncated": body.get("meta", {}).get("truncated"),
-                            "found_target": control["expected_node"] in nodes,
-                            "missing_citations": sorted(set(control["required_citations"]) - set(citations)),
-                        })
+                        citations = sorted(
+                            {
+                                n["provenance"]["event_id"]
+                                for n in nodes.values()
+                                if (n.get("provenance") or {}).get("event_id")
+                            }
+                        )
+                        result["queries"].append(
+                            {
+                                "pack": control["pack"],
+                                "status": response.status_code,
+                                "nodes": sorted(nodes),
+                                "citations": citations,
+                                "edges": body.get("edges", []),
+                                "truncated": body.get("meta", {}).get("truncated"),
+                                "found_target": control["expected_node"] in nodes,
+                                "missing_citations": sorted(
+                                    set(control["required_citations"]) - set(citations)
+                                ),
+                            }
+                        )
+                    independent_targets = {
+                        "hr": "Employee:EMP-21",
+                        "procure": "Approval:APR-42",
+                        "finance": "VendorInvoice:INV-42",
+                        "sales": "SalesCommitment:CMT-42",
+                        "security": "AccessGrant:GRT-42",
+                        "support": "SupportTicket:TKT-42",
+                        "incops": "R01Incident:example|INC-42",
+                        "pdlc": "Release:example/payments|1.2.0",
+                    }
+                    result["independent_record_reads"] = []
+                    for domain, target in independent_targets.items():
+                        response = await client.post(
+                            "/v1/query/artifacts",
+                            json={
+                                "query": "Show this record.",
+                                "seed_mode": "explicit",
+                                "seed_node_ids": [target],
+                                "max_nodes": 1,
+                            },
+                        )
+                        node = response.json().get("nodes", {}).get(target, {})
+                        result["independent_record_reads"].append(
+                            {
+                                "domain": domain,
+                                "target": target,
+                                "status": response.status_code,
+                                "source_event_id": (node.get("provenance") or {}).get("event_id"),
+                            }
+                        )
             finally:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
