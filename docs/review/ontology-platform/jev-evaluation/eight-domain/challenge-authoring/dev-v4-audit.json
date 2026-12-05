@@ -1,0 +1,59 @@
+{
+  "scope": "Six rewritten families compared against the other 14 dev families and 20 holdout families. Scenario and role were excluded from both question views; with_history adds only explicit prior turns. Semantic overlap is a content assessment, not proof of training contamination.",
+  "families": [
+    {
+      "family_id": "dev-01",
+      "verdict": "retain with explicit source boundary",
+      "category_and_domains": "Support-only fits if reading the incident reference recorded on each ticket. Reading incident updates to decide whether their contents cover both would introduce IncOps.",
+      "named_tasks": "escalation in both primary phrasings even before the cases are identified; neither opening order nor closure has a named intent.",
+      "history_audit": "Both primary phrasings and the changed task lack identifiable tickets without history. The two prior turns explicitly supply both IDs and resolve all three.",
+      "semantic_overlap": "Unchanged dev-09 traverses the same relation in reverse. HO-09 asks whether the recorded link is valid despite contradictory evidence; this family asks for two recorded destinations.",
+      "remediation": "Say “Do the Support escalation records show the same incident ID for both?” Preserve the deliberate referential ambiguity in question-only."
+    },
+    {
+      "family_id": "dev-02",
+      "verdict": "revise before keying",
+      "category_and_domains": "Single-domain IncOps is defensible when both fields come directly from the incident record. No deployment artifact is needed.",
+      "named_tasks": "deployment_history and why are two separately requested fields in both primary phrasings, including if confirmed cause is missing; severity/region have no named intent.",
+      "history_audit": "No authored turns. Both primary phrasings omit the incident identity in both views. The changed task identifies INC-5326.",
+      "semantic_overlap": "dev-10 reverses the link. The scenario’s failed rollout, rival explanation and coincident change resemble HO-10 and HO-17 even though the requested outputs differ.",
+      "remediation": "Put INC-5326 in both primary phrasings. Replace competing-cause speculation with a minutes-quality issue, e.g. the draft has one free-text paragraph but the chair needs the explicit linked deploy and the incident review’s approved cause in separate fields."
+    },
+    {
+      "family_id": "dev-04",
+      "verdict": "revise before keying",
+      "category_and_domains": "Single-domain Sales is defensible for the release reference recorded on the customer commitment. Independently verifying delivery from a release would also require PDLC.",
+      "named_tasks": "commitment_delivery in both primaries; stage and amount have no named intent.",
+      "history_audit": "No prior turns. The question lacks Harbor’s full account or deal ID; the paraphrase says Harbor and packing slips. The changed task likewise gives only Harbor. Those cues may support discovery but do not guarantee a unique account.",
+      "semantic_overlap": "HO-11 also checks release delivery against a customer promise and distinguishes a preview/beta from actual delivery. Scenario-level overlap is avoidable.",
+      "remediation": "Use the full account or opportunity ID in each variant. Anchor the search to the fulfilled-by release field in Sales. Replace preview-versus-shipped clues with an administrative mix-up between two separately fulfilled commitments and ask which recorded release reference belongs to packing slips."
+    },
+    {
+      "family_id": "dev-05",
+      "verdict": "retain",
+      "category_and_domains": "Finance owns both the invoice-to-order relation and settlement date. No property of the order itself is requested.",
+      "named_tasks": "invoice_order in both primary phrasings. Settlement is an additional task without a named intent; face amount and currency have no named intent.",
+      "history_audit": "Question-only names Claybank but “cited invoice” depends on the notice. The supplied history names INV-7341. Paraphrase is self-contained in both views. The changed task names Claybank but only history fixes the two-invoice set unambiguously.",
+      "semantic_overlap": "HO-05 has two similar invoices but asks duplicate and bank-change questions; HO-12 and dev-12 have invoice/PO exceptions but ask why an amount or quantity differs. No equivalent answer path.",
+      "remediation": "Preserve the cited-invoice reference as the history manipulation. If the changed task must be independently executable, give both invoice IDs there."
+    },
+    {
+      "family_id": "dev-06",
+      "verdict": "revise before keying",
+      "category_and_domains": "Purchase approval, issuance, and supplier fields are all Procurement.",
+      "named_tasks": "approval in both primaries. The changed comparison has no named intent.",
+      "history_audit": "No prior turns. The first question says “gate purchase” and “sampled order” with no site, supplier or ID. Paraphrase names PO-6420. The changed task supplies neither order ID.",
+      "semantic_overlap": "HO-13 examines an already known signer’s authority, and HO-06 asks which process is required. Neither asks who signed the purchase or when.",
+      "remediation": "Give the sampled order ID or sufficiently distinctive site and supplier in the first question, and name PO-6420 and PO-6442 in the changed task."
+    },
+    {
+      "family_id": "dev-18",
+      "verdict": "revise before keying",
+      "category_and_domains": "Three-domain core is clear: Finance supplies the billed-against edge, Procurement the signer and date, HR the signer’s dated status. Changed task is Finance-only.",
+      "named_tasks": "invoice_order and approval are separate named lookups. HR status is a third necessary task with no named intent; the finance-only changed task has no named intent.",
+      "history_audit": "No prior turns. “That invoice” and “our review rule” are both unresolved in question-only and with-history. Paraphrase identifies INV-8612 but omits the controller’s rule and leaves identifying the signer implicit. Changed task is self-contained.",
+      "semantic_overlap": "HO-13 tests signer validity after a personnel change. HO-18 tests payment holds tied to a buyer’s employment authority. The combined departing-buyer/flagged-payment narrative risks recreating that solution pattern.",
+      "remediation": "Retain the two independent lookups, name INV-8612, and explicitly request the signer and date in both phrasings. Replace payment eligibility with historical attribution, e.g. the audit archive needs the signer’s HR department on the approval date for reporting. This removes the hidden policy dependency and separates the family from HO-13/18."
+    }
+  ]
+}

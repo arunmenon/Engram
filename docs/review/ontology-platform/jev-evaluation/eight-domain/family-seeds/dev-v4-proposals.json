@@ -1,0 +1,412 @@
+[
+  {
+    "family_id": "dev-01",
+    "evidence_scope": "full",
+    "limitation": "Closure refers to the recorded ticket state.",
+    "events": [
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-12T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5201",
+          "account": "Cedar Ferry",
+          "opened_on": "2026-11-06",
+          "summary": "Empty PDF for boarding passes",
+          "closed_on": "2026-11-12"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-08T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5214",
+          "account": "Cedar Ferry",
+          "opened_on": "2026-11-08",
+          "summary": "Empty PDF for customer receipts"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5201",
+          "incident_scope": "ferry",
+          "incident_key": "INC-8811"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5214",
+          "incident_scope": "ferry",
+          "incident_key": "INC-8826"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-5299",
+          "incident_scope": "ferry",
+          "incident_key": "INC-8800"
+        },
+        "local_id": "e5"
+      }
+    ],
+    "required_local_ids": [
+      "e3",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e5"
+    ]
+  },
+  {
+    "family_id": "dev-02",
+    "evidence_scope": "full",
+    "limitation": "The deployment association and the confirmed cause come from independent incident records.",
+    "events": [
+      {
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "scope": "labels",
+          "incident_key": "INC-5326",
+          "severity": "sev2",
+          "region": "eu-west-1",
+          "service": "label-service",
+          "title": "Label requests timing out"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "incident_scope": "labels",
+          "incident_key": "INC-5326",
+          "environment": "prod",
+          "artifact_id": "label-cache-r48",
+          "started_at": "2026-11-05T08:05:00Z"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-11-06T12:00:00Z",
+        "payload": {
+          "scope": "labels",
+          "incident_key": "INC-5326",
+          "confirmed_root_cause": "Cache clients exhausted their connection pools after the new retry default took effect."
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "incident_scope": "labels",
+          "incident_key": "INC-5329",
+          "environment": "prod",
+          "artifact_id": "cert-renew-r12",
+          "started_at": "2026-11-05T08:05:00Z"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "dev-04",
+    "evidence_scope": "full",
+    "limitation": "The release relationship is direct; a preview alone would not establish delivery.",
+    "events": [
+      {
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2026-11-02T12:00:00Z",
+        "payload": {
+          "commitment_id": "CMT-8201",
+          "account": "Harbor Glass",
+          "promise": "Separate packing slips for split shipments",
+          "signed_on": "2026-11-02"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2026-11-02T12:00:00Z",
+        "payload": {
+          "commitment_id": "CMT-8202",
+          "account": "Harbor Glass",
+          "promise": "Larger type on pallet labels",
+          "signed_on": "2026-11-02"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "sales.fulfilled_by_release.recorded",
+        "occurred_at": "2026-11-08T12:00:00Z",
+        "payload": {
+          "commitment_id": "CMT-8201",
+          "repo": "harbor/warehouse",
+          "version": "3.8.1"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "sales.fulfilled_by_release.recorded",
+        "occurred_at": "2026-11-08T12:00:00Z",
+        "payload": {
+          "commitment_id": "CMT-8202",
+          "repo": "harbor/warehouse",
+          "version": "3.7.9"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-11-01T12:00:00Z",
+        "payload": {
+          "scope": "wholesale",
+          "deal_key": "DEAL-6101",
+          "account": "Harbor Glass",
+          "stage": "negotiation",
+          "amount_usd": 72000,
+          "summary": "Harbor Glass renewal"
+        },
+        "local_id": "e5"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e2",
+      "e4"
+    ]
+  },
+  {
+    "family_id": "dev-05",
+    "evidence_scope": "full",
+    "limitation": "The register records settlements, not bank confirmations.",
+    "events": [
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-11T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-7341",
+          "supplier": "Claybank Labs",
+          "currency": "USD",
+          "amount_decimal": "9800.00",
+          "settled_on": "2026-11-11"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-12T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-7342",
+          "supplier": "Claybank Labs",
+          "currency": "USD",
+          "amount_decimal": "9800.00",
+          "settled_on": "2026-11-12"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-03T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-7341",
+          "po_id": "PO-8921"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-04T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-7342",
+          "po_id": "PO-8977"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e2",
+      "e4"
+    ]
+  },
+  {
+    "family_id": "dev-06",
+    "evidence_scope": "full",
+    "limitation": "Approval signers are identified by employee ID; no display names are supplied.",
+    "events": [
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-01T12:00:00Z",
+        "payload": {
+          "po_id": "PO-6420",
+          "supplier": "Gannet Gateworks",
+          "issued_on": "2026-11-01"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-04T12:00:00Z",
+        "payload": {
+          "po_id": "PO-6442",
+          "supplier": "Sable Installation",
+          "issued_on": "2026-11-04"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-02T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-2201",
+          "po_id": "PO-6420",
+          "employee_id": "EMP-7011",
+          "approved_on": "2026-11-02"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-2245",
+          "po_id": "PO-6442",
+          "employee_id": "EMP-7023",
+          "approved_on": "2026-11-05"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "dev-18",
+    "evidence_scope": "full",
+    "limitation": "Single effective HR observation for the signer, with no later status changes in the fixture. Employee IDs identify signers.",
+    "events": [
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-15T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-8612",
+          "supplier": "Morrow Print",
+          "currency": "USD",
+          "amount_decimal": "6350.00",
+          "settled_on": "2026-11-15"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-8612",
+          "po_id": "PO-9304"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-08T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-3301",
+          "po_id": "PO-9304",
+          "employee_id": "EMP-7802",
+          "approved_on": "2026-11-08"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-07T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-7802",
+          "employment_status": "terminated",
+          "effective_on": "2026-11-07"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-04T12:00:00Z",
+        "payload": {
+          "po_id": "PO-9304",
+          "supplier": "Morrow Print",
+          "issued_on": "2026-11-04"
+        },
+        "local_id": "e5"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-05T12:00:00Z",
+        "payload": {
+          "po_id": "PO-9310",
+          "supplier": "Morrow Print",
+          "issued_on": "2026-11-05"
+        },
+        "local_id": "e6"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-06T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-3320",
+          "po_id": "PO-9310",
+          "employee_id": "EMP-7890",
+          "approved_on": "2026-11-06"
+        },
+        "local_id": "e7"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-03T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-7890",
+          "employment_status": "active",
+          "effective_on": "2026-11-03"
+        },
+        "local_id": "e8"
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e3",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e6",
+      "e7",
+      "e8"
+    ]
+  }
+]
