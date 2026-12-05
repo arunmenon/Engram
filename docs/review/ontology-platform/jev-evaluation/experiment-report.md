@@ -132,3 +132,7 @@ Fable conditionally accepted type-level isolation for the hosted feasibility exp
 ### Eight-domain hosted topology control
 
 The eight business packs and their core dependency ran together in one leased Spanner database. Fifteen synthetic events went through the batch ingestion API. The projection worker produced all six declared cross-pack links, including an invoice linked to its purchase order and a support ticket linked to an incident that references a deployment. The [hosted receipt](eight-domain/hosted-topology-receipt.json) lists actual endpoints, the bundle and seed fingerprints, and verified cleanup. This control establishes graph construction. It does not establish that a user's question will return the links or cite the right events. The 18 retained R01 baseline files and four reviewed regression-input files also passed their checksum comparisons.
+
+### Decision request parity preflight
+
+The [experiment payload builder](eight-domain/decision_payloads.py) uses the same question, permitted prior turns and eligible predicate instructions for Jev and OpenAI Decisions. For Jev it emits the previously exercised `state` and named `noul` questions. For OpenAI Decisions it emits `input` and named predicate questions. A local check compared the resulting texts, predicate names and instructions for all 40 challenging questions in both history modes (80 matching request pairs). No provider calls or model scores were involved. The code receives the authorized catalogue from its caller; authorization of that catalogue remains a separate check.
