@@ -21,3 +21,5 @@ Each fixture has four order and four incident records with 2, 3, 4 and 8 source 
 ## Scope and tracking
 
 R07 is the retrieval subset of #121; simulation remains open. R08 is the generic route subset of #100; vector and cursor follow-ups remain open. #161 remains the owner for competing domain workloads. The two-pack probes contribute to R02. Candidate text representation, reviewed model-evaluation labels and versioned model research remain prerequisites for later reranking. Each implementation PR remains draft; cleanup and review evidence are recorded separately from implementation.
+
+Individual pass records for each pillar promise are in [regression-gates.json](regression-gates.json). The [R02 inventory](r02-readiness.md) distinguishes present evidence from remaining model-evaluation inputs. To run the grader separately, place the checksum-verified R01 generated/oracle.jsonl beside grade.py in a generated directory; per-question records must refer to the same fixture and pack versions.
