@@ -150,3 +150,7 @@ With Procurement and HR enabled on hosted Spanner, the authenticated approval qu
 ### Family-level scoring preflight
 
 The [paired scoring function](eight-domain/family_scoring.py) compares complete allowed intent sets, counts a failed call as incorrect even on an abstention question, and rejects unpaired observations. Each scenario family receives equal weight after averaging its variants and repeats. A controlled test gave one family three identical observations and another one observation. Winning the first and losing the second produced a zero paired difference. The paired percentile interval resamples families 10,000 times with seed 20261205. This is a scoring-method check with invented observations and contains no candidate performance result.
+
+### Choice lists by reader and evaluation state
+
+Using the eight-pack registry and Engram's installed artifact intent selector, the experiment generated 23 available predicates for the unrestricted fixture principal (8 domains, 14 intents, and clarification). The Procurement-only principal received three choices: Procurement, the approval intent and clarification. With Finance pending, the full profile had 21 choices and omitted both Finance and its invoice intent. An empty grant yielded only clarification. This local [profile preflight](eight-domain/profile-options-check.json) tests construction of outbound choices given an already authenticated principal, its bound registry and a known evaluation state. It made no remote decision calls.
