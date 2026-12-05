@@ -33,3 +33,15 @@ def provider_payload(provider: str, model: str, text: str, predicates: dict[str,
             ],
         }
     raise ValueError("Unknown decision provider")
+
+
+def eligible_predicates(catalogue, *, eligible_domains, eligible_intents):
+    """Construct outbound choices from server-resolved domain and intent sets."""
+    if not set(eligible_domains) <= catalogue["domains"].keys():
+        raise ValueError("Unknown eligible domain")
+    if not set(eligible_intents) <= catalogue["intents"].keys():
+        raise ValueError("Unknown eligible intent")
+    selected = {"needs_clarification"}
+    selected.update("domain_" + name for name in eligible_domains)
+    selected.update("intent_" + name for name in eligible_intents)
+    return {name: catalogue["questions"][name] for name in sorted(selected)}
