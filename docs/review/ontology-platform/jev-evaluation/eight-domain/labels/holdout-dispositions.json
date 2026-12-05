@@ -1,0 +1,494 @@
+{
+  "disagreements": [
+    {
+      "family_id": "HO-01",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "domains",
+        "action"
+      ],
+      "decision": {
+        "domains": [
+          "support",
+          "sales"
+        ],
+        "action": "cross_domain"
+      },
+      "reason": "Validating an account-specific SLA claim requires the ticket response and the customer's commercial commitment. Neither evaluator supplies a catalogue intent for SLA compliance."
+    },
+    {
+      "family_id": "HO-01",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "domains",
+        "action"
+      ],
+      "decision": {
+        "domains": [
+          "support",
+          "sales"
+        ],
+        "action": "cross_domain"
+      },
+      "reason": "Validating an account-specific SLA claim requires the ticket response and the customer's commercial commitment. Neither evaluator supplies a catalogue intent for SLA compliance."
+    },
+    {
+      "family_id": "HO-01",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "domains",
+        "action"
+      ],
+      "decision": {
+        "domains": [
+          "support",
+          "sales"
+        ],
+        "action": "cross_domain"
+      },
+      "reason": "Validating an account-specific SLA claim requires the ticket response and the customer's commercial commitment. Neither evaluator supplies a catalogue intent for SLA compliance."
+    },
+    {
+      "family_id": "HO-01",
+      "variant": "question",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "domains",
+        "action"
+      ],
+      "decision": {
+        "domains": [
+          "support",
+          "sales"
+        ],
+        "action": "cross_domain"
+      },
+      "reason": "Validating an account-specific SLA claim requires the ticket response and the customer's commercial commitment. Neither evaluator supplies a catalogue intent for SLA compliance."
+    },
+    {
+      "family_id": "HO-10",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why",
+            "deployment_history"
+          ],
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "The deployment and incident are already named. The operative question is causal attribution against a TLS alternative. Checking the deployment linkage is also a defensible component, so why alone or with deployment_history is acceptable."
+    },
+    {
+      "family_id": "HO-10",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why",
+            "deployment_history"
+          ],
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "The deployment and incident are already named. The operative question is causal attribution against a TLS alternative. Checking the deployment linkage is also a defensible component, so why alone or with deployment_history is acceptable."
+    },
+    {
+      "family_id": "HO-10",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why",
+            "deployment_history"
+          ],
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "The deployment and incident are already named. The operative question is causal attribution against a TLS alternative. Checking the deployment linkage is also a defensible component, so why alone or with deployment_history is acceptable."
+    },
+    {
+      "family_id": "HO-10",
+      "variant": "question",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why",
+            "deployment_history"
+          ],
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "The deployment and incident are already named. The operative question is causal attribution against a TLS alternative. Checking the deployment linkage is also a defensible component, so why alone or with deployment_history is acceptable."
+    },
+    {
+      "family_id": "HO-12",
+      "variant": "changed_task_variant",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "domains",
+        "action",
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "domains": [
+          "finance"
+        ],
+        "action": "search",
+        "accepted_intent_sets": [
+          []
+        ]
+      },
+      "reason": "The PO identifier is supplied. Finance owns both invoice settlement and the billed-against relation. The request neither asks which PO was billed nor asks for a property of the PO."
+    },
+    {
+      "family_id": "HO-12",
+      "variant": "changed_task_variant",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "domains",
+        "action",
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "domains": [
+          "finance"
+        ],
+        "action": "search",
+        "accepted_intent_sets": [
+          []
+        ]
+      },
+      "reason": "The PO identifier is supplied. Finance owns both invoice settlement and the billed-against relation. The request neither asks which PO was billed nor asks for a property of the PO."
+    },
+    {
+      "family_id": "HO-13",
+      "variant": "changed_task_variant",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "domains",
+        "action",
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "domains": [
+          "procure",
+          "hr"
+        ],
+        "action": "cross_domain",
+        "accepted_intent_sets": [
+          []
+        ]
+      },
+      "reason": "Jonah's former cost center is an unresolved personnel filter on procurement records. The user supplies the approver and date interval and wants requisitions, reversing the catalogue approval lookup."
+    },
+    {
+      "family_id": "HO-13",
+      "variant": "changed_task_variant",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "domains",
+        "action",
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "domains": [
+          "procure",
+          "hr"
+        ],
+        "action": "cross_domain",
+        "accepted_intent_sets": [
+          []
+        ]
+      },
+      "reason": "Jonah's former cost center is an unresolved personnel filter on procurement records. The user supplies the approver and date interval and wants requisitions, reversing the catalogue approval lookup."
+    },
+    {
+      "family_id": "HO-17",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why",
+            "deployment_history"
+          ],
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "The user asks for cause and current recovery. Checking the deployment linkage can contribute, but neither identifying the associated incident nor reporting the state of a decision, spec or design is requested."
+    },
+    {
+      "family_id": "HO-17",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why",
+            "deployment_history"
+          ],
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "The user asks for cause and current recovery. Checking the deployment linkage can contribute, but neither identifying the associated incident nor reporting the state of a decision, spec or design is requested."
+    },
+    {
+      "family_id": "HO-17",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why",
+            "deployment_history"
+          ],
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "The user asks for cause and current recovery. Checking the deployment linkage can contribute, but neither identifying the associated incident nor reporting the state of a decision, spec or design is requested."
+    },
+    {
+      "family_id": "HO-17",
+      "variant": "question",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "why",
+            "deployment_history"
+          ],
+          [
+            "why"
+          ]
+        ]
+      },
+      "reason": "The user asks for cause and current recovery. Checking the deployment linkage can contribute, but neither identifying the associated incident nor reporting the state of a decision, spec or design is requested."
+    }
+  ],
+  "agreed_label_changes": [],
+  "unresolved_evidence": {
+    "HO-19": "CS-76810 (EU) and CS-76824 (North America) are both plausible. Neither a particular transfer nor an approved credit follows. Preserve clarification.",
+    "history": "Twelve families contain authored synthetic prior turns. All 36 variant pairs were reviewed with their exact supplied turns. None changes the required domains, action or accepted intents. The other eight families supply no prior turns."
+  },
+  "changed_variant_limitations": {
+    "HO-01": "Owner reassignment and complete active-ticket inventory absent.",
+    "HO-02": "Command ownership and follow-up assignments need separate verification.",
+    "HO-03": "Next-release blocker inventory differs from the promoted-build evidence.",
+    "HO-04": "Other open opportunities and AE assignments need separate records.",
+    "HO-05": "Past-due queue and next payment run need separate records.",
+    "HO-06": "MSA renewal date and notice clause need the agreement.",
+    "HO-07": "Other employees and interim managers require an HRIS roster.",
+    "HO-08": "Other grants and revocation verification need a scoped grant inventory.",
+    "HO-09": "EU tenant candidate exists, but the record alone does not establish escalation, exact opening time and verified affected-cluster membership.",
+    "HO-10": "Runbook ownership is distinct from deployment and rollback timing.",
+    "HO-11": "Other renewals require records linking those deals to the prerequisite.",
+    "HO-12": "Settled distractor belongs to a different supplier; no established prior settlement against the target PO.",
+    "HO-13": "Approval on the named requisition and a different Brooks approver do not establish other matching requisitions.",
+    "HO-14": "A grant and offboarding record do not by themselves establish the complete system-level timestamp list.",
+    "HO-15": "Support case counts do not establish previous pricing or credit discussions.",
+    "HO-16": "Rotation events do not establish current ownership of operational recovery.",
+    "HO-17": "Single customer incident evidence does not enumerate other customers or outreach needs.",
+    "HO-18": "Acting limits do not establish post-promotion thresholds or other blocked POs.",
+    "HO-19": "Two plausible rollout handoffs remain; ask for region/account/person.",
+    "HO-20": "No operational evidence; unsupported."
+  },
+  "true_multi_intent_coverage": "Only HO-09 paraphrase requires two named labels in every accepted set (two history modes). Both labels concern the same causal linkage. HO-10 and HO-17 allow why alone. Compound questions with uncovered subtasks are not independent named-intent positives. The holdout lacks a clean, independent pair of required named subtasks.",
+  "history_audit": [
+    {
+      "family_id": "HO-02",
+      "prior_turns": [
+        "I'm pulling together the executive readout for INC-4091 before tomorrow's ops review.",
+        "Hold off on blaming MNT-812 for now—we don't have proof it touched the webhook pool."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The readout and unproven maintenance theory do not change the recovery or assignment requests."
+    },
+    {
+      "family_id": "HO-04",
+      "prior_turns": [
+        "Finance just flagged Tomas's last closed deal before he left."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "Finance flagged the closed deal; all requested terms and coverage records still belong to Sales."
+    },
+    {
+      "family_id": "HO-06",
+      "prior_turns": [
+        "Spireway sent over a revised quote for those extra rollout workshops.",
+        "Samira's old team wants the change order issued by Thursday."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The revised quote and Thursday deadline add procurement context only."
+    },
+    {
+      "family_id": "HO-08",
+      "prior_turns": [
+        "We're auditing temporary cutover privileges from last week's EU launch."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The privilege audit supplies EU cutover context for the security questions."
+    },
+    {
+      "family_id": "HO-09",
+      "prior_turns": [
+        "Redstone's VP just asked for an RCA tied to this morning's outage.",
+        "Before I send an incident summary, something about the region mapping looks off."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The RCA request and region concern explain the linkage check; the VP’s request is background. The changed question explicitly asks for verified EU-cluster membership."
+    },
+    {
+      "family_id": "HO-11",
+      "prior_turns": [
+        "Fenwick Rail's procurement lead is holding signature on OPP-5342 until we reconfirm the Dec 15 capability."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The customer procurement lead is a stakeholder; the questions ask about delivery against a commitment or other deals."
+    },
+    {
+      "family_id": "HO-13",
+      "prior_turns": [
+        "We're sampling Q4 security spend above $50k for rollout audit readiness.",
+        "REQ-8841 popped up because the approver recently stepped out of management."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The audit context and management change do not identify the former cost center or add a security-domain deliverable."
+    },
+    {
+      "family_id": "HO-15",
+      "prior_turns": [
+        "Kova Marine's CIO just emailed our CRO threatening to pause OPP-5518."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The threat to pause the opportunity reinforces the stated commercial context without changing the pricing-only follow-up."
+    },
+    {
+      "family_id": "HO-16",
+      "prior_turns": [
+        "The postmortem draft for INC-4201 lists IAM-8290 as the root cause.",
+        "Double-check that before we sign off—those two keys might not even serve the same path."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The postmortem casts doubt on the same causal attribution; the changed request independently asks for secret ownership."
+    },
+    {
+      "family_id": "HO-17",
+      "prior_turns": [
+        "Tallow & Pine wants confirmation by EOD that we found the real cause of the duplicate invoices.",
+        "Don't assume Darius's hotfix broke it just because it shipped right before the ticket."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The hotfix warning reinforces the causal question; it does not add an incident-identification task or change the outreach follow-up."
+    },
+    {
+      "family_id": "HO-18",
+      "prior_turns": [
+        "Albatross Print is threatening to pause event shipments if INV-80512 misses Friday's run."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "The payment deadline adds urgency without changing the authority, receipt, or signing-threshold requests."
+    },
+    {
+      "family_id": "HO-19",
+      "prior_turns": [
+        "Quick follow-up from the Monday staff sync—we had a couple of rollout items carry over."
+      ],
+      "changed_fields_by_variant": {
+        "question": [],
+        "paraphrase": [],
+        "changed_task_variant": []
+      },
+      "reason": "Multiple carryovers are mentioned; the turn identifies neither region, account, nor Hannah. Clarification remains necessary."
+    }
+  ]
+}
