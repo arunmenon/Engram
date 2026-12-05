@@ -40,13 +40,20 @@ async def main():
     rows = json.loads((root / "topology-control-events.json").read_text())
     cases = []
     expected_by_family = {}
-    if os.environ.get("ENGRAM_HOLDOUT_PROBE") == "1":
+    probe = os.environ.get("ENGRAM_PROBE_SPLIT", "holdout" if os.environ.get("ENGRAM_HOLDOUT_PROBE") == "1" else "")
+    if probe:
         from seed_families import compile_families
-        proposals = json.loads((root / "family-seeds/holdout-proposals.json").read_text())
+        if probe == "dev":
+            proposals = json.loads((root / "family-seeds/dev-v5-proposals.json").read_text())
+            cases = json.loads((root / "challenge-authoring/proposed-dev-v5.json").read_text())
+        elif probe == "holdout":
+            proposals = json.loads((root / "family-seeds/holdout-proposals.json").read_text())
+            authored = (root / "challenge-authoring/holdout-response.txt").read_text()
+            cases, _ = json.JSONDecoder().raw_decode(authored[authored.index("["):])
+        else:
+            raise ValueError("Unknown discovery split")
         extra, expected_by_family = compile_families(registry, proposals, "tenant-a")
         rows.extend(extra)
-        authored = (root / "challenge-authoring/holdout-response.txt").read_text()
-        cases, _ = json.JSONDecoder().raw_decode(authored[authored.index("["):])
     result = {"bundle": bundle.identity, "input": rows}
     try:
         async with execution.open(bundle, [source]) as rt:
@@ -194,14 +201,14 @@ async def main():
                                 "source_event_id": (node.get("provenance") or {}).get("event_id"),
                             }
                         )
-                    result["holdout_discovery"] = []
+                    result[f"{probe or 'holdout'}_discovery"] = []
                     for case in cases:
                         response = await client.post("/v1/query/artifacts", json={"query": case["question"]})
                         body = response.json()
                         citations = sorted({n["provenance"]["event_id"] for n in body.get("nodes", {}).values()
                             if (n.get("provenance") or {}).get("event_id")})
                         expected = expected_by_family[case["id"]]
-                        result["holdout_discovery"].append({
+                        result[f"{probe or 'holdout'}_discovery"].append({
                             "id": case["id"], "status": response.status_code, "citations": citations,
                             "required": expected["required"], "forbidden": expected["forbidden"],
                             "missing": sorted(set(expected["required"]) - set(citations)),
