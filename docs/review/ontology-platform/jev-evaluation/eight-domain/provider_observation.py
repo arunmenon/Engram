@@ -1,5 +1,6 @@
 """One authorized research call with a fixed destination and a sanitized receipt."""
 
+import hashlib
 import http.client
 import json
 import os
@@ -14,6 +15,13 @@ CONFIG = {
 }
 
 
+def encode_request(provider, text, predicates):
+    model = CONFIG[provider][3]
+    payload = provider_payload(provider, model, text, predicates)
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return encoded, hashlib.sha256(encoded).hexdigest()
+
+
 def observe(
     provider,
     text,
@@ -24,14 +32,8 @@ def observe(
     connect=http.client.HTTPSConnection,
 ):
     """The experiment caller supplies a pre-frozen allowlist and enforces the run budget."""
-    import hashlib
-
     host, path, key_name, model = CONFIG[provider]
-    payload = provider_payload(provider, model, text, predicates)
-    encoded = json.dumps(
-        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
-    ).encode()
-    fingerprint = hashlib.sha256(encoded).hexdigest()
+    encoded, fingerprint = encode_request(provider, text, predicates)
     if fingerprint not in allowed_input_hashes:
         raise ValueError("Payload outside frozen experiment manifest")
     token = os.environ[key_name]
@@ -68,3 +70,29 @@ def observe(
         receipt["elapsed_ms"] = round(1000 * (time.monotonic() - start), 2)
         connection.close()
     return receipt
+
+
+def observe_reserved(provider, text, predicates, *, observation, ledger_path, manifest_digest,
+                     frozen_requests, max_microdollars, run_limit_microdollars, timeout_s,
+                     connect=http.client.HTTPSConnection):
+    """Use the frozen request assigned to this schedule slot and persist its outcome."""
+    from observation_ledger import finish, reserve
+
+    if observation[-1] != provider:
+        raise ValueError("Schedule slot belongs to another provider")
+    _, fingerprint = encode_request(provider, text, predicates)
+    if frozen_requests[tuple(observation)] != fingerprint:
+        raise ValueError("Request differs from the frozen schedule slot")
+    if not os.environ.get(CONFIG[provider][2]):
+        raise ValueError("Provider credential unavailable")
+    if max_microdollars <= 0:
+        raise ValueError("A positive per-call cost reservation is required")
+    state = reserve(ledger_path, manifest_digest=manifest_digest, observation=observation,
+                    request_digest=fingerprint, max_microdollars=max_microdollars,
+                    run_limit_microdollars=run_limit_microdollars)
+    if state != "reserved":
+        return {"state": state}
+    receipt = observe(provider, text, predicates, allowed_input_hashes={fingerprint},
+                      timeout_s=timeout_s, connect=connect)
+    finish(ledger_path, observation, receipt)
+    return {"state": "finished", "receipt": receipt}
