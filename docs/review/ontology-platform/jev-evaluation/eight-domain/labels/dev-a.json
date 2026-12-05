@@ -1,0 +1,2278 @@
+[
+  {
+    "family_id": "dev-01",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Group duplicate cases and retrieve the earlier workaround.",
+    "rationale": "Both subtasks search customer tickets. The referenced comparison set is unspecified in this view.",
+    "evidence_domains": [
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Group duplicate cases and retrieve the earlier workaround.",
+    "rationale": "Both subtasks search customer tickets.",
+    "evidence_domains": [
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Group duplicate cases and retrieve the earlier workaround.",
+    "rationale": "Both subtasks search customer tickets. The referenced comparison set is unspecified in this view.",
+    "evidence_domains": [
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Group duplicate cases and retrieve the earlier workaround.",
+    "rationale": "Both subtasks search customer tickets.",
+    "evidence_domains": [
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Sort the four customer cases by reply time and report assignments.",
+    "rationale": "The ticket IDs identify the records.",
+    "evidence_domains": [
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Sort the four customer cases by reply time and report assignments.",
+    "rationale": "The ticket IDs identify the records.",
+    "evidence_domains": [
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconstruct the incident timeline and responder list.",
+    "rationale": "The two incident IDs distinguish the target from the exclusion.",
+    "evidence_domains": [
+      "incops"
+    ]
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconstruct the incident timeline and responder list.",
+    "rationale": "The two incident IDs distinguish the target from the exclusion.",
+    "evidence_domains": [
+      "incops"
+    ]
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconstruct the incident timeline and responder list.",
+    "rationale": "The two incident IDs distinguish the target from the exclusion.",
+    "evidence_domains": [
+      "incops"
+    ]
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconstruct the incident timeline and responder list.",
+    "rationale": "The two incident IDs distinguish the target from the exclusion.",
+    "evidence_domains": [
+      "incops"
+    ]
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare service, severity and runbook records.",
+    "rationale": "Both records are incidents.",
+    "evidence_domains": [
+      "incops"
+    ]
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare service, severity and runbook records.",
+    "rationale": "Both records are incidents.",
+    "evidence_domains": [
+      "incops"
+    ]
+  },
+  {
+    "family_id": "dev-03",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      [
+        "impact"
+      ],
+      []
+    ],
+    "task": "Identify the migration affecting the reader and name both owners.",
+    "rationale": "The dependency on a live consumer creates the release risk. The referenced comparison set is unspecified in this view.",
+    "evidence_domains": [
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-03",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "impact"
+      ]
+    ],
+    "task": "Identify the migration affecting the reader and name both owners.",
+    "rationale": "The dependency on a live consumer creates the release risk.",
+    "evidence_domains": [
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-03",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      [
+        "impact"
+      ]
+    ],
+    "task": "Identify the migration affecting the reader and name both owners.",
+    "rationale": "The dependency on a live consumer creates the release risk. The referenced comparison set is unspecified in this view.",
+    "evidence_domains": [
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-03",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "impact"
+      ]
+    ],
+    "task": "Identify the migration affecting the reader and name both owners.",
+    "rationale": "The dependency on a live consumer creates the release risk.",
+    "evidence_domains": [
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-03",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve migration sequence, rollback scripts and branch-cut sign-off.",
+    "rationale": "The tracker and migrations are explicit.",
+    "evidence_domains": [
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-03",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "pdlc"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve migration sequence, rollback scripts and branch-cut sign-off.",
+    "rationale": "The tracker and migrations are explicit.",
+    "evidence_domains": [
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile CRM hierarchy, first interaction and subscription mapping.",
+    "rationale": "Each requested relationship is commercial.",
+    "evidence_domains": [
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile CRM hierarchy, first interaction and subscription mapping.",
+    "rationale": "Each requested relationship is commercial.",
+    "evidence_domains": [
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile CRM hierarchy, first interaction and subscription mapping.",
+    "rationale": "Each requested relationship is commercial.",
+    "evidence_domains": [
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile CRM hierarchy, first interaction and subscription mapping.",
+    "rationale": "Each requested relationship is commercial.",
+    "evidence_domains": [
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare opportunity forecasts, seats and stage histories.",
+    "rationale": "The opportunity IDs identify both deals.",
+    "evidence_domains": [
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare opportunity forecasts, seats and stage histories.",
+    "rationale": "The opportunity IDs identify both deals.",
+    "evidence_domains": [
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile vendor statement exceptions against ERP records.",
+    "rationale": "Payment references, intake and subsidiary booking are accounts-payable facts. The referenced comparison set is unspecified in this view.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile vendor statement exceptions against ERP records.",
+    "rationale": "Payment references, intake and subsidiary booking are accounts-payable facts.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile vendor statement exceptions against ERP records.",
+    "rationale": "Payment references, intake and subsidiary booking are accounts-payable facts.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Reconcile vendor statement exceptions against ERP records.",
+    "rationale": "Payment references, intake and subsidiary booking are accounts-payable facts.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Sort vendor invoices and total the scheduled ACH amount.",
+    "rationale": "The supplier and invoice range are specified.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Sort vendor invoices and total the scheduled ACH amount.",
+    "rationale": "The supplier and invoice range are specified.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Audit requisition routing and retrieve the older insurance record.",
+    "rationale": "The vendor identity and compliance certificate are procurement facts.",
+    "evidence_domains": [
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Audit requisition routing and retrieve the older insurance record.",
+    "rationale": "The vendor identity and compliance certificate are procurement facts.",
+    "evidence_domains": [
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Audit requisition routing and retrieve the older insurance record.",
+    "rationale": "The vendor identity and compliance certificate are procurement facts. Neither view identifies which three requisitions to audit.",
+    "evidence_domains": [
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Audit requisition routing and retrieve the older insurance record.",
+    "rationale": "The vendor identity and compliance certificate are procurement facts. Neither view identifies which three requisitions to audit.",
+    "evidence_domains": [
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare managers, terms and agreements for the three suppliers.",
+    "rationale": "The vendor IDs identify all targets.",
+    "evidence_domains": [
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare managers, terms and agreements for the three suppliers.",
+    "rationale": "The vendor IDs identify all targets.",
+    "evidence_domains": [
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-07",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "who_is"
+      ]
+    ],
+    "task": "Disambiguate two employees and identify Sofia\u2019s correct master record.",
+    "rationale": "The request explicitly asks who the two employees are.",
+    "evidence_domains": [
+      "hr"
+    ]
+  },
+  {
+    "family_id": "dev-07",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "who_is"
+      ]
+    ],
+    "task": "Disambiguate two employees and identify Sofia\u2019s correct master record.",
+    "rationale": "The request explicitly asks who the two employees are.",
+    "evidence_domains": [
+      "hr"
+    ]
+  },
+  {
+    "family_id": "dev-07",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "who_is"
+      ]
+    ],
+    "task": "Disambiguate two employees and identify Sofia\u2019s correct master record.",
+    "rationale": "The request explicitly asks who the two employees are.",
+    "evidence_domains": [
+      "hr"
+    ]
+  },
+  {
+    "family_id": "dev-07",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "who_is"
+      ]
+    ],
+    "task": "Disambiguate two employees and identify Sofia\u2019s correct master record.",
+    "rationale": "The request explicitly asks who the two employees are.",
+    "evidence_domains": [
+      "hr"
+    ]
+  },
+  {
+    "family_id": "dev-07",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare employee hire dates and reporting managers.",
+    "rationale": "Both employees are identified for a directory lookup.",
+    "evidence_domains": [
+      "hr"
+    ]
+  },
+  {
+    "family_id": "dev-07",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "hr"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare employee hire dates and reporting managers.",
+    "rationale": "Both employees are identified for a directory lookup.",
+    "evidence_domains": [
+      "hr"
+    ]
+  },
+  {
+    "family_id": "dev-08",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare resources and exact grant suffixes.",
+    "rationale": "The question targets the resource side of the grants.",
+    "evidence_domains": [
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-08",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare resources and exact grant suffixes.",
+    "rationale": "The question targets the resource side of the grants.",
+    "evidence_domains": [
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-08",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare resources and exact grant suffixes.",
+    "rationale": "The question targets the resource side of the grants.",
+    "evidence_domains": [
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-08",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare resources and exact grant suffixes.",
+    "rationale": "The question targets the resource side of the grants.",
+    "evidence_domains": [
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-08",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare grant dates, policy owners and recertification.",
+    "rationale": "These are access-governance facts.",
+    "evidence_domains": [
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-08",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "security"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare grant dates, policy owners and recertification.",
+    "rationale": "These are access-governance facts.",
+    "evidence_domains": [
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-09",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "List distinct customers linked to the specified incident through support cases.",
+    "rationale": "The explicit escalation links determine membership.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-09",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "List distinct customers linked to the specified incident through support cases.",
+    "rationale": "The explicit escalation links determine membership.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-09",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "List distinct customers linked to the specified incident through support cases.",
+    "rationale": "The explicit escalation links determine membership.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-09",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "List distinct customers linked to the specified incident through support cases.",
+    "rationale": "The explicit escalation links determine membership.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-09",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Compare support case states and owners by incident.",
+    "rationale": "The incident association selects the tickets.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-09",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Compare support case states and owners by incident.",
+    "rationale": "The incident association selects the tickets.",
+    "evidence_domains": [
+      "incops",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-10",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "deployment_history"
+      ]
+    ],
+    "task": "Find alert records explicitly associated with the requested deployment.",
+    "rationale": "The requested reverse lookup uses the incident-to-deployment relationship.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-10",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "deployment_history"
+      ]
+    ],
+    "task": "Find alert records explicitly associated with the requested deployment.",
+    "rationale": "The requested reverse lookup uses the incident-to-deployment relationship.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-10",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "deployment_history"
+      ]
+    ],
+    "task": "Find alert records explicitly associated with the requested deployment.",
+    "rationale": "The requested reverse lookup uses the incident-to-deployment relationship.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-10",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "deployment_history"
+      ]
+    ],
+    "task": "Find alert records explicitly associated with the requested deployment.",
+    "rationale": "The requested reverse lookup uses the incident-to-deployment relationship.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-10",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "deployment_history"
+      ]
+    ],
+    "task": "Compare deployment sign-off and time alongside linked alert severity.",
+    "rationale": "Both sides of the relationship contribute facts.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-10",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "deployment_history"
+      ]
+    ],
+    "task": "Compare deployment sign-off and time alongside linked alert severity.",
+    "rationale": "Both sides of the relationship contribute facts.",
+    "evidence_domains": [
+      "incops",
+      "pdlc"
+    ]
+  },
+  {
+    "family_id": "dev-11",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "sales",
+      "pdlc"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      [
+        "impact"
+      ]
+    ],
+    "task": "Map customer tenants and check production exposure to the v1 cutoff.",
+    "rationale": "The question concerns which customers will be affected by API retirement. The referenced comparison set is unspecified in this view.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-11",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "sales",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "impact"
+      ]
+    ],
+    "task": "Map customer tenants and check production exposure to the v1 cutoff.",
+    "rationale": "The question concerns which customers will be affected by API retirement.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-11",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "sales",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "impact"
+      ]
+    ],
+    "task": "Map customer tenants and check production exposure to the v1 cutoff.",
+    "rationale": "The question concerns which customers will be affected by API retirement.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-11",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "sales",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "impact"
+      ]
+    ],
+    "task": "Map customer tenants and check production exposure to the v1 cutoff.",
+    "rationale": "The question concerns which customers will be affected by API retirement.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-11",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve commercial account details and recorded tenant slugs.",
+    "rationale": "The requested identifiers and deal details can be recorded against the account.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-11",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve commercial account details and recorded tenant slugs.",
+    "rationale": "The requested identifiers and deal details can be recorded against the account.",
+    "evidence_domains": [
+      "pdlc",
+      "sales"
+    ]
+  },
+  {
+    "family_id": "dev-12",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the match failure and locate the remaining units in receiving.",
+    "rationale": "Invoice and PO receipt quantities establish the discrepancy.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-12",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the match failure and locate the remaining units in receiving.",
+    "rationale": "Invoice and PO receipt quantities establish the discrepancy.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-12",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "invoice_order"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the match failure and locate the remaining units in receiving.",
+    "rationale": "Invoice and PO receipt quantities establish the discrepancy.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-12",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why",
+        "invoice_order"
+      ],
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the match failure and locate the remaining units in receiving.",
+    "rationale": "Invoice and PO receipt quantities establish the discrepancy.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-12",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare prices, warehouses and close dates on two orders.",
+    "rationale": "The comparison is confined to purchase orders.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-12",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare prices, warehouses and close dates on two orders.",
+    "rationale": "The comparison is confined to purchase orders.",
+    "evidence_domains": [
+      "finance",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-13",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "hr"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Distinguish an undisclosed employee-supplier conflict from a false match.",
+    "rationale": "Vendor records need comparison against employee disclosures. The referenced comparison set is unspecified in this view.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-13",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Distinguish an undisclosed employee-supplier conflict from a false match.",
+    "rationale": "Vendor records need comparison against employee disclosures.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-13",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [],
+      [
+        "why"
+      ]
+    ],
+    "task": "Distinguish an undisclosed employee-supplier conflict from a false match.",
+    "rationale": "Vendor records need comparison against employee disclosures.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-13",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [],
+      [
+        "why"
+      ]
+    ],
+    "task": "Distinguish an undisclosed employee-supplier conflict from a false match.",
+    "rationale": "Vendor records need comparison against employee disclosures.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-13",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare requisition values, contract dates and buyers.",
+    "rationale": "The requests and suppliers are named.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-13",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare requisition values, contract dates and buyers.",
+    "rationale": "The requests and suppliers are named.",
+    "evidence_domains": [
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-14",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "hr",
+      "security"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "access_holder"
+      ]
+    ],
+    "task": "Identify the conflicting role holder and sequence grants against transfers.",
+    "rationale": "Job transitions and grant history jointly establish simultaneous access.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-14",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "hr",
+      "security"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "access_holder"
+      ]
+    ],
+    "task": "Identify the conflicting role holder and sequence grants against transfers.",
+    "rationale": "Job transitions and grant history jointly establish simultaneous access.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-14",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "hr",
+      "security"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "access_holder"
+      ]
+    ],
+    "task": "Identify the conflicting role holder and sequence grants against transfers.",
+    "rationale": "Job transitions and grant history jointly establish simultaneous access.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-14",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "hr",
+      "security"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "access_holder"
+      ]
+    ],
+    "task": "Identify the conflicting role holder and sequence grants against transfers.",
+    "rationale": "Job transitions and grant history jointly establish simultaneous access.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-14",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "hr",
+      "security"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify managers approving the transfer and IAM tickets and verify departments.",
+    "rationale": "The request spans employment and access governance.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-14",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "hr",
+      "security"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Identify managers approving the transfer and IAM tickets and verify departments.",
+    "rationale": "The request spans employment and access governance.",
+    "evidence_domains": [
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-15",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "sales",
+      "support"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the failure to apply purchased support entitlement to tickets.",
+    "rationale": "The cause depends on contractual entitlements and routing settings. The referenced comparison set is unspecified in this view.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-15",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "sales",
+      "support"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the failure to apply purchased support entitlement to tickets.",
+    "rationale": "The cause depends on contractual entitlements and routing settings.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-15",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "sales",
+      "support"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the failure to apply purchased support entitlement to tickets.",
+    "rationale": "The cause depends on contractual entitlements and routing settings.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-15",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "sales",
+      "support"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "why"
+      ]
+    ],
+    "task": "Explain the failure to apply purchased support entitlement to tickets.",
+    "rationale": "The cause depends on contractual entitlements and routing settings.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-15",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "sales",
+      "support"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Calculate response times and the seat-count change in the expansion order.",
+    "rationale": "Tickets and the order supply independent measurements.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-15",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "sales",
+      "support"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Calculate response times and the seat-count change in the expansion order.",
+    "rationale": "Tickets and the order supply independent measurements.",
+    "evidence_domains": [
+      "sales",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-16",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "security",
+      "finance"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Test whether vendor membership in a payment batch created a control breach.",
+    "rationale": "Payment lines and release authority are material.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-16",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "security",
+      "finance"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Test whether vendor membership in a payment batch created a control breach.",
+    "rationale": "Payment lines and release authority are material.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-16",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "security",
+      "finance"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Test whether vendor membership in a payment batch created a control breach.",
+    "rationale": "Payment lines and release authority are material.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-16",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "security",
+      "finance"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Test whether vendor membership in a payment batch created a control breach.",
+    "rationale": "Payment lines and release authority are material.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-16",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "security",
+      "finance"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check access revocation and find batch vendors with recent bank changes.",
+    "rationale": "The access and financial checks are explicit.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-16",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "security",
+      "finance"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Check access revocation and find batch vendors with recent bank changes.",
+    "rationale": "The access and financial checks are explicit.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "security"
+    ]
+  },
+  {
+    "family_id": "dev-17",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation",
+        "deployment_history"
+      ]
+    ],
+    "task": "Aggregate monthly ticket counts by account for the target environment.",
+    "rationale": "Both relationship traversals are required for the aggregate.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-17",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation",
+        "deployment_history"
+      ]
+    ],
+    "task": "Aggregate monthly ticket counts by account for the target environment.",
+    "rationale": "Both relationship traversals are required for the aggregate.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-17",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation",
+        "deployment_history"
+      ]
+    ],
+    "task": "Aggregate monthly ticket counts by account for the target environment.",
+    "rationale": "Both relationship traversals are required for the aggregate.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-17",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation",
+        "deployment_history"
+      ]
+    ],
+    "task": "Aggregate monthly ticket counts by account for the target environment.",
+    "rationale": "Both relationship traversals are required for the aggregate.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-17",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "support",
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation",
+        "deployment_history"
+      ]
+    ],
+    "task": "Find accounts affected in both environments in a month and list incident IDs.",
+    "rationale": "The comparison follows both relationship types.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-17",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "support",
+      "incops",
+      "pdlc"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "escalation",
+        "deployment_history"
+      ]
+    ],
+    "task": "Find accounts affected in both environments in a month and list incident IDs.",
+    "rationale": "The comparison follows both relationship types.",
+    "evidence_domains": [
+      "incops",
+      "pdlc",
+      "support"
+    ]
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine which invoice lines are payable under the employment and waiver dates.",
+    "rationale": "Employee status, contract terms and invoice lines are required.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine which invoice lines are payable under the employment and waiver dates.",
+    "rationale": "Employee status, contract terms and invoice lines are required.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine which invoice lines are payable under the employment and waiver dates.",
+    "rationale": "Employee status, contract terms and invoice lines are required.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Determine which invoice lines are payable under the employment and waiver dates.",
+    "rationale": "Employee status, contract terms and invoice lines are required.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Draft a charge-level dispute memo listing supporting records for partial payment.",
+    "rationale": "The memo requires invoice, employment and purchasing evidence.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Draft a charge-level dispute memo listing supporting records for partial payment.",
+    "rationale": "The memo requires invoice, employment and purchasing evidence.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ]
+  },
+  {
+    "family_id": "dev-19",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Resolve the site and budget version before checking change-order sign-off.",
+    "rationale": "Site size and the authoritative budget basis are unspecified.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-19",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Resolve the site and budget version before checking change-order sign-off.",
+    "rationale": "Site size and the authoritative budget basis are unspecified.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-19",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Resolve the site and budget version before checking change-order sign-off.",
+    "rationale": "Site size and the authoritative budget basis are unspecified.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-19",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Resolve the site and budget version before checking change-order sign-off.",
+    "rationale": "Site size and the authoritative budget basis are unspecified.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-19",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare the two build-outs\u2019 area, capacity and contractors.",
+    "rationale": "Supplier identity is in scope and the remaining facts require facilities records.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-19",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare the two build-outs\u2019 area, capacity and contractors.",
+    "rationale": "Supplier identity is in scope and the remaining facts require facilities records.",
+    "evidence_domains": [
+      "finance"
+    ]
+  },
+  {
+    "family_id": "dev-20",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Obtain municipal timing, a neighbor\u2019s permit and future electricity prices.",
+    "rationale": "The task requires outside authorities and an external market forecast.",
+    "evidence_domains": []
+  },
+  {
+    "family_id": "dev-20",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Obtain municipal timing, a neighbor\u2019s permit and future electricity prices.",
+    "rationale": "The task requires outside authorities and an external market forecast.",
+    "evidence_domains": []
+  },
+  {
+    "family_id": "dev-20",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Obtain municipal timing, a neighbor\u2019s permit and future electricity prices.",
+    "rationale": "The task requires outside authorities and an external market forecast.",
+    "evidence_domains": []
+  },
+  {
+    "family_id": "dev-20",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [],
+    "action": "unsupported",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Obtain municipal timing, a neighbor\u2019s permit and future electricity prices.",
+    "rationale": "The task requires outside authorities and an external market forecast.",
+    "evidence_domains": []
+  },
+  {
+    "family_id": "dev-20",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve fire drill date, landlord contact and electricity invoice totals.",
+    "rationale": "The binder is an internal search target. Invoice totals fall in Finance and the other facts require facilities records.",
+    "evidence_domains": []
+  },
+  {
+    "family_id": "dev-20",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve fire drill date, landlord contact and electricity invoice totals.",
+    "rationale": "The binder is an internal search target. Invoice totals fall in Finance and the other facts require facilities records.",
+    "evidence_domains": []
+  }
+]
