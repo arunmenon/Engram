@@ -1,0 +1,1062 @@
+{
+  "configuration": "Raw classify() output keys, all returned names; history supplied by experimental serialization; three deterministic calls per view. Full eligible catalogue. No inferred domain or action.",
+  "rows": [
+    {
+      "family": "dev-01",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "escalation": 1.0
+      },
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-01",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "escalation": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-01",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "preflight": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-01",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "preflight": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-01",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-01",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-02",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "why": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-02",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-02",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-02",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-02",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-02",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-03",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "who_is": 1.0,
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-03",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "trace": 0.5,
+        "status": 0.5,
+        "preflight": 0.5
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-03",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "who_is": 1.0,
+        "impact": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-03",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "trace": 0.5,
+        "impact": 0.5,
+        "preflight": 0.5
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-03",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-03",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "trace": 1.0,
+        "preflight": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-04",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "trace": 1.0,
+        "commitment_delivery": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-04",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "trace": 1.0,
+        "commitment_delivery": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-04",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "trace": 1.0,
+        "commitment_delivery": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-04",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "trace": 1.0,
+        "commitment_delivery": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-04",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-04",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-05",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "invoice_order": 1.0
+      },
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-05",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "invoice_order": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-05",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-05",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-05",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-05",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-06",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "who_is": 1.0,
+        "approval": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-06",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "approval": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-06",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "who_is": 1.0,
+        "approval": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-06",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "approval": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-06",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-06",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-07",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-07",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-07",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-07",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-07",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-07",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0,
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-08",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-08",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-08",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-08",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-08",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-08",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-09",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-09",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-09",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-09",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-09",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-09",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-10",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "trace": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-10",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "trace": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-10",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "trace": 1.0,
+        "deployment_history": 0.5
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-10",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "trace": 1.0,
+        "deployment_history": 0.5
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-10",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {
+        "trace": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-10",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "trace": 1.0,
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-11",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-11",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-11",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-11",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-11",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-11",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-12",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "why": 1.0,
+        "invoice_order": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-12",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0,
+        "invoice_order": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-12",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "trace": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-12",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "trace": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-12",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {
+        "trace": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-12",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "trace": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-13",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "why": 1.0
+      },
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-13",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0,
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-13",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-13",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-13",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-13",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-14",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-14",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-14",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "who_is": 1.0,
+        "access_holder": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-14",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 1.0,
+        "access_holder": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-14",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-14",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-15",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "why": 1.0
+      },
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-15",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0,
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-15",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "why": 1.0
+      },
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-15",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0,
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-15",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-15",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "why": 1.0,
+        "who_is": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-16",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "trace": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-16",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "trace": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-16",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-16",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-16",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-16",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-17",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-17",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-17",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-17",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-17",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-17",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "deployment_history": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-18",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "who_is": 0.5,
+        "approval": 1.0,
+        "invoice_order": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-18",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "who_is": 0.5,
+        "approval": 1.0,
+        "invoice_order": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-18",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "approval": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-18",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "approval": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-18",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-18",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-19",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-19",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-19",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-19",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-19",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-19",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {},
+      "exact_all_returned_names": true
+    },
+    {
+      "family": "dev-20",
+      "variant": "question",
+      "mode": "question_only",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-20",
+      "variant": "question",
+      "mode": "with_history",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-20",
+      "variant": "paraphrase",
+      "mode": "question_only",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-20",
+      "variant": "paraphrase",
+      "mode": "with_history",
+      "raw_scores": {
+        "status": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-20",
+      "variant": "changed_task_variant",
+      "mode": "question_only",
+      "raw_scores": {
+        "invoice_order": 1.0
+      },
+      "exact_all_returned_names": false
+    },
+    {
+      "family": "dev-20",
+      "variant": "changed_task_variant",
+      "mode": "with_history",
+      "raw_scores": {
+        "invoice_order": 1.0
+      },
+      "exact_all_returned_names": false
+    }
+  ]
+}
