@@ -276,3 +276,40 @@ async def test_exact_named_check_retains_only_its_run_path(name):
     if name != "unknown-check":
         expected.update((f"TestCase:acme/payments|{name}", f"TestRun:{run_ids[name]}"))
     assert set(answer.nodes) == expected
+
+
+async def test_latest_run_for_exact_named_check_with_crowded_results():
+    service = await retriever()
+    change = NodeRef("Change", "Change:acme/payments|7")
+    for day in range(1, 9):
+        name = "integration-tests" if day == 8 else "unit-tests"
+        case = NodeRef("TestCase", f"TestCase:acme/payments|{name}")
+        run = NodeRef("TestRun", f"TestRun:{900 + day}")
+        event = NodeRef("Event", f"event-{day}", "event_id")
+        await service._graph.upsert_nodes(
+            [
+                NodeWrite(case, {"node_id": case.key, "test_id": name, "source_trust": "trusted"}),
+                NodeWrite(
+                    run, {"node_id": run.key, "run_id": str(900 + day), "source_trust": "trusted"}
+                ),
+                NodeWrite(
+                    event, {"event_id": event.key, "occurred_at": f"2026-11-{day:02d}T00:00:00Z"}
+                ),
+            ]
+        )
+        await service._graph.upsert_edges(
+            [
+                EdgeWrite("EXECUTES", run, case, {"link_status": "confirmed"}),
+                EdgeWrite("RAN_AGAINST", run, change, {"link_status": "confirmed"}),
+                EdgeWrite("DERIVED_FROM", run, event, {}),
+            ]
+        )
+    answer = await service.retrieve(
+        ArtifactQuery(
+            "On PR 7 in acme/payments, what is the latest test run "
+            "for the exact check named unit-tests?",
+            max_nodes=3,
+        )
+    )
+    assert set(answer.nodes) == {change.key, "TestRun:907", "TestCase:acme/payments|unit-tests"}
+    assert len(answer.edges) == 2

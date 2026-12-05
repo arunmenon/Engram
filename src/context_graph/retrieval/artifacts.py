@@ -101,7 +101,7 @@ from context_graph.domain.ontology import OPEN_PACKS, PROVENANCE_EDGE, EnumSpec
 from context_graph.domain.pack_expressions import MATCH_TIMEOUT_SECONDS
 from context_graph.domain.pack_intents import RegistryIntents
 from context_graph.domain.pack_projection import coerce
-from context_graph.ports.pack_graph import NodeRef
+from context_graph.ports.pack_graph import GroupedLabelSearch, NodeRef
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Iterable
@@ -389,6 +389,15 @@ class ArtifactRetriever:
         for seed in seeds[: query.max_nodes]:
             result.nodes[self._node_key(seed.ref)] = seed
 
+        named = re.search(
+            r"\bexact\s+[\w -]+?\s+named\s+"
+            r"""(?:"([^"]+)"|'([^']+)'|([\w-]+(?:\.[\w-]+)*))(?=\s|[?.!,]|$)""",
+            query.query,
+            re.I,
+        )
+        latest_targets: set[str] = set()
+        traversal_limit = query.max_nodes
+        second_hop = None
         if (
             not completeness
             and query.intent is None
@@ -419,7 +428,27 @@ class ArtifactRetriever:
                 )
             }
             if links:
-                weights, depth, direction = links, 1, "both"
+                # A named check can be one hop beyond the requested run.
+                weights, depth = links, 1
+                if named:
+                    second_hop = {
+                        edge: weight
+                        for edge, weight in declared.items()
+                        if weight > 0
+                        and edge in self._artifact_edges
+                        and self._registry.edge_types[edge].pack not in excluded
+                        and any(
+                            self._registry.allows(edge, target, other)
+                            or self._registry.allows(edge, other, target)
+                            for target in latest_targets
+                            for other in self._type_words
+                        )
+                    }
+                    depth = min(query.max_depth or 2, 2)
+                direction = "both"
+                traversal_limit = max(query.max_nodes, self._neighbor_limit)
+            else:
+                latest_targets.clear()
 
         reports: dict[str, int] = {}
         if completeness:
@@ -432,18 +461,35 @@ class ArtifactRetriever:
             }
             reports = await self._missing_links(query, own, result, depth)
         else:
-            await self._traverse(result, weights, direction, depth, query.max_nodes)
+            await self._traverse(result, weights, direction, depth, traversal_limit, second_hop)
             await self._admit(result, dominant, query.include_untrusted)
-        named = re.search(
-            r"""\bexact\s+[\w -]+?\s+named\s+(?:"([^"]+)"|'([^']+)'|([\w.-]+?))[?.!]?\s*$""",
-            query.query,
-            re.I,
-        )
         if named and not completeness and len(seeds) == 1:
             name = next(value for value in named.groups() if value is not None)
             self._retain_named_paths(result, seeds[0], name)
         await self._attach_provenance(result)
-        return self._atlas(result, intents, seeds, query, depth, reports, started)
+        if latest_targets and len(result.nodes) > query.max_nodes:
+            # Consider eligible evidence before applying the response size limit.
+            seed_key = self._node_key(seeds[0].ref)
+            keep = {seed_key}
+            candidates = sorted(
+                (key for key, row in result.nodes.items() if row.ref.label in latest_targets),
+                key=lambda key: (-self._event_time(result.nodes[key]), key),
+            )
+            for key in candidates:
+                path = {key}
+                if named:
+                    path.update(
+                        end
+                        for a, b, _ in result.edges
+                        if key in (a, b)
+                        for end in (a, b)
+                        if result.nodes[end].depth == 2
+                    )
+                if len(keep | path) <= query.max_nodes:
+                    keep.update(path)
+            self._keep_nodes(result, keep)
+            result.truncated = True
+        return self._atlas(result, intents, seeds, query, depth, reports, started, latest_targets)
 
     def _retain_named_paths(self, result: _Result, seed: _Found, name: str) -> None:
         """Keep the seed and paths leading to a record with the requested exact key or name."""
@@ -469,6 +515,10 @@ class ArtifactRetriever:
                 if parent not in keep:
                     keep.add(parent)
                     pending.append(parent)
+        self._keep_nodes(result, keep)
+
+    @staticmethod
+    def _keep_nodes(result: _Result, keep: set[str]) -> None:
         result.nodes = {key: node for key, node in result.nodes.items() if key in keep}
         result.edges = {
             edge: value
@@ -833,7 +883,7 @@ class ArtifactRetriever:
     ) -> AsyncIterator[tuple[str, list[tuple[dict[str, Any], int]]]]:
         # Some stores can read several label ranges in one round trip. Count
         # each label against the same logical budget as the sequential path.
-        bulk = getattr(self._graph, "search_node_labels", None)
+        bulk = self._graph if isinstance(self._graph, GroupedLabelSearch) else None
         labels = list(self._seed_types)
         for start in range(0, len(labels), 4):
             group = labels[start : start + 4]
@@ -843,7 +893,7 @@ class ArtifactRetriever:
             prefetched = {}
             # Key matching may spend one additional read per label.
             if bulk is not None and self._max_calls - result.calls >= 2 * len(group):
-                prefetched = await bulk(fields, terms, limit)
+                prefetched = await bulk.search_node_labels(fields, terms, limit)
             for label in group:
                 if not self._spend(result):
                     return
@@ -1034,15 +1084,20 @@ class ArtifactRetriever:
         direction: Direction,
         depth: int,
         max_nodes: int,
+        second_hop: dict[str, float] | None = None,
     ) -> None:
         if not weights:
             return
-        top = max(weights.values())
-        edge_order = sorted(weights, key=lambda e: (-weights[e], e))
         frontier = list(result.nodes.values())
         for level in range(1, depth + 1):
             if not frontier:
                 break
+            if level == 2 and second_hop is not None:
+                weights = second_hop
+            if not weights:
+                break
+            top = max(weights.values())
+            edge_order = sorted(weights, key=lambda e: (-weights[e], e))
             rows = await self._neighbors_all(
                 [f.ref for f in frontier], edge_order, direction, result
             )
@@ -1424,6 +1479,11 @@ class ArtifactRetriever:
         except (KeyError, ValueError):
             return None
 
+    def _event_time(self, found: _Found) -> float:
+        event = found.props.get("_provenance")
+        provenance = self._provenance(event) if isinstance(event, dict) else None
+        return provenance.occurred_at.timestamp() if provenance else float("-inf")
+
     def _atlas(
         self,
         result: _Result,
@@ -1433,20 +1493,20 @@ class ArtifactRetriever:
         depth: int,
         reports: dict[str, int],
         started: float,
+        latest_targets: set[str],
     ) -> AtlasResponse:
         nodes: dict[str, AtlasNode] = {}
         temporal = re.search(r"\b(?:latest|most recent|after)\b", query.query, re.I)
 
-        def output_order(item: tuple[str, _Found]) -> tuple[float, int, float]:
+        def output_order(item: tuple[str, _Found]) -> tuple[float, float, float]:
             _, found = item
-            timestamp = float("-inf")
-            event = found.props.get("_provenance")
-            if temporal and found.depth and isinstance(event, dict):
-                provenance = self._provenance(event)
-                if provenance:
-                    timestamp = provenance.occurred_at.timestamp()
-            # Preserve graph relevance and direct anchors. Only tied evidence
-            # for a temporal question needs the source event time as a tiebreaker.
+            if latest_targets:
+                if not found.depth:
+                    return 0, 0, -found.score
+                if found.ref.label in latest_targets:
+                    return 1, -self._event_time(found), -found.score
+                return 2, -found.score, 0
+            timestamp = self._event_time(found) if temporal and found.depth else float("-inf")
             return -found.score, int(bool(temporal) and found.depth > 0), -timestamp
 
         for key, found in sorted(result.nodes.items(), key=output_order):

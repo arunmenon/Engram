@@ -314,9 +314,10 @@ class SpannerGraphStore(GraphOperations):
         self, fields: dict[str, list[str]], terms: list[str], limit: int
     ) -> dict[str, list[tuple[dict[str, Any], int]]]:
         """Read the requested label ranges together in one tenant-fenced snapshot."""
-        rows = await self._read(
-            "GraphNodes", ["label", "props"], self._prefix_keyset([[label] for label in fields])
-        )
+        prefixes = [[label] for label, names in fields.items() if names]
+        if not terms or not prefixes or limit <= 0:
+            return {label: [] for label in fields}
+        rows = await self._read("GraphNodes", ["label", "props"], self._prefix_keyset(prefixes))
         grouped: dict[str, list[dict[str, Any]]] = {label: [] for label in fields}
         for label, props in rows:
             grouped[label].append(json_value(props))

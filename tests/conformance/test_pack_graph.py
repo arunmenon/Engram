@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pytest
+
 from context_graph.ports.pack_graph import EdgeWrite, NodeRef, NodeWrite, StateChange
 from tests.fixtures.events import make_event
 
@@ -305,3 +307,51 @@ class TestCreateOnlyEdges:
         assert written == 1
         (row,) = await graph.neighbors([CHANGE], ["IMPLEMENTS"], "out", 10)
         assert row["properties"]["link_status"] == "proposed"
+
+
+@pytest.mark.integration
+async def test_spanner_grouped_search_preserves_tenant_results_and_order():
+    from contextlib import AsyncExitStack
+    from dataclasses import replace
+
+    from context_graph.adapters.spanner.graph import SpannerGraphStore
+    from context_graph.adapters.spanner.tenant_control import (
+        TENANT_CONTROL_DDL,
+        TenantFence,
+        TenantFenceError,
+    )
+    from tests.conformance.conftest import _drop_spanner_database, _spanner_database_or_skip
+
+    fields = {"Change": ["title"], "WorkItem": ["title"], "Incident": []}
+    stores = {}
+    async with AsyncExitStack() as cleanup:
+        for tenant in ("east", "west"):
+            database, _ = await _spanner_database_or_skip()
+            cleanup.push_async_callback(_drop_spanner_database, database)
+            database.update_ddl([TENANT_CONTROL_DDL]).result()
+            fence = TenantFence(tenant, database.name, "active-pack", 1, "sha256:" + "a" * 64)
+            fence.bootstrap(database)
+            store = SpannerGraphStore(database, tenant_fence=fence)
+            stores[tenant] = (database, fence, store)
+            await store.upsert_nodes(
+                [
+                    NodeWrite(NodeRef(label, f"{label}:{n}"), {"title": "payment", "owner": tenant})
+                    for label in ("Change", "WorkItem")
+                    for n in (3, 2, 1)
+                ]
+            )
+        for tenant, (database, fence, store) in stores.items():
+            grouped = await store.search_node_labels(fields, ["payment"], 2)
+            for label, names in fields.items():
+                assert grouped[label] == await store.search_nodes(label, names, ["payment"], 2)
+                if names:
+                    assert [(row["node_id"], row["owner"]) for row, _ in grouped[label]] == [
+                        (f"{label}:1", tenant),
+                        (f"{label}:2", tenant),
+                    ]
+            assert await store.search_node_labels(fields, [], 2) == dict.fromkeys(fields, [])
+            assert await store.search_node_labels({}, ["payment"], 2) == {}
+            other = "west" if tenant == "east" else "east"
+            wrong = SpannerGraphStore(database, tenant_fence=replace(fence, tenant_id=other))
+            with pytest.raises(TenantFenceError):
+                await wrong.search_node_labels(fields, ["payment"], 2)
