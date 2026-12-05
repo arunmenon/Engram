@@ -1,0 +1,1533 @@
+{
+  "purpose": "Planning coverage only. Queued slice placeholders are not implementation-ready contracts or acceptance. At most two Codex/Fable review rounds per selected slice: one initial independent review, a second only if corrections require recheck.",
+  "original_findings": [
+    {
+      "finding_id": "ARCH-1-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/87",
+      "action": "implement",
+      "slice": "A5:ARCH-1-001",
+      "status": "event_declaration_slice_merged_verified_remaining_mechanisms_separate",
+      "acceptance_source": "findings.json:ARCH-1-001",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Merge decision pending; consumer-only changes and open-namespace settings remain separate",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/141",
+        "docs/review/ontology-v2/event-admission-impact.md",
+        "docs/review/ontology-v2/event-admission-impact-fable-round1.md"
+      ]
+    },
+    {
+      "finding_id": "ARCH-1-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/87",
+      "action": "implement",
+      "slice": "A5:ARCH-1-002",
+      "status": "merged_and_verified_on_integration",
+      "acceptance_source": "findings.json:ARCH-1-002",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "No automatic cutover claim; explicit override/cutover and broader removed-property convergence remain separate",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/142",
+        "docs/review/ontology-v2/link-default-impact.md",
+        "docs/review/ontology-v2/link-default-impact-fable-round1.md"
+      ]
+    },
+    {
+      "finding_id": "ARCH-1-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/87",
+      "action": "implement",
+      "slice": "A5:ARCH-1-003",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-1-003",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Merge separately authorized; whole-pack provenance fallback and concrete backend/CI gates remain open",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/145",
+        "docs/review/ontology-v2/contributor-version-impact.md"
+      ],
+      "pr_url": "https://github.com/arunmenon/Engram/pull/145",
+      "merge_performed": false
+    },
+    {
+      "finding_id": "ARCH-1-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/87",
+      "action": "implement",
+      "slice": "A5:ARCH-1-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-1-004",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-1-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "implement",
+      "slice": "A5:ARCH-1-005",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-1-005",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-1-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/88",
+      "action": "implement",
+      "slice": "A5:ARCH-1-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-1-006",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-1-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/90",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-1-007",
+      "rationale": "resolved by second-pass source evidence",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-1-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "implement",
+      "slice": "A5:ARCH-1-008",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-1-008",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-1-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/88",
+      "action": "implement",
+      "slice": "A5:ARCH-1-009",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-1-009",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-1-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/89",
+      "action": "implement",
+      "slice": "slice89",
+      "status": "merged_and_verified_on_integration",
+      "acceptance_source": "findings.json:ARCH-1-010",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Broader runtime rollout requires its separate open readiness and data-safety gates",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/136",
+        "docs/review/ontology-v2/slice89.md",
+        "docs/review/ontology-v2/slice89-fable-round1.md",
+        "docs/review/ontology-v2/slice89-fable-round2.md"
+      ]
+    },
+    {
+      "finding_id": "ARCH-1-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/36",
+      "action": "implement",
+      "slice": "A5:ARCH-1-011",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-1-011",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Pattern-author business identity policy, existing-data repair and concrete backend acceptance remain separate",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/144",
+        "docs/review/ontology-v2/complete-identity-operands.md",
+        "docs/review/ontology-v2/complete-identity-operands-fable-round1.md",
+        "docs/review/ontology-v2/complete-identity-operands-fable-round2.md"
+      ],
+      "pr_url": "https://github.com/arunmenon/Engram/pull/144",
+      "merge_performed": false
+    },
+    {
+      "finding_id": "ARCH-1-012",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/88",
+      "action": "implement",
+      "slice": "A5:ARCH-1-012",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-1-012",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-1-013",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/89",
+      "action": "implement",
+      "slice": "slice89",
+      "status": "merged_and_verified_on_integration",
+      "acceptance_source": "findings.json:ARCH-1-013",
+      "rationale": "verified; see codex-1-disposition.md for bounded agreement",
+      "revisit_trigger": "Broader runtime rollout requires its separate open readiness and data-safety gates",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/136",
+        "docs/review/ontology-v2/slice89.md",
+        "docs/review/ontology-v2/slice89-fable-round1.md",
+        "docs/review/ontology-v2/slice89-fable-round2.md"
+      ]
+    },
+    {
+      "finding_id": "ARCH-2-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/36",
+      "action": "implement",
+      "slice": "A5:ARCH-2-001",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-2-001",
+      "rationale": "PASS at final runtime/test source; publication afterward adds documents only",
+      "revisit_trigger": "Future merge/integration and separate real-backend gates; no remaining required finding in the bounded slice.",
+      "implementation_evidence": [
+        "output/implementation/ontology-v2/next-five-s3/",
+        "output/implementation/ontology-v2/next-five-s3/r3-correction/final-manifest.json"
+      ],
+      "pr_url": "https://github.com/arunmenon/Engram/pull/149",
+      "merge_performed": false,
+      "head": "c6cc832b3111af3026d92a52f9a2c8b42edee63d",
+      "final_manifest": "output/implementation/ontology-v2/next-five-s3/r3-correction/final-manifest.json",
+      "reviewed_head": "21f4f7319fd17d3c7b3ec62d7ed8ba84dfb5f0de",
+      "independent_acceptance_report": "docs/review/ontology-v2/next-five-joint-fable-recheck-r3.md"
+    },
+    {
+      "finding_id": "ARCH-2-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/38",
+      "action": "implement",
+      "slice": "A5:ARCH-2-002",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-002",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/8",
+      "action": "implement",
+      "slice": "A5:ARCH-2-003",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-003",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/38",
+      "action": "implement",
+      "slice": "A5:ARCH-2-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-004",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/38",
+      "action": "implement",
+      "slice": "A5:ARCH-2-005",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-005",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/19",
+      "action": "implement",
+      "slice": "A5:ARCH-2-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-006",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/4",
+      "action": "implement",
+      "slice": "A5:ARCH-2-007",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-007",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/9",
+      "action": "implement",
+      "slice": "A5:ARCH-2-008",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-008",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/5",
+      "action": "implement",
+      "slice": "A5:ARCH-2-009",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-009",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/91",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-2-010",
+      "rationale": "partial: no framework defect established",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-2-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/14",
+      "action": "implement",
+      "slice": "A5:ARCH-2-011",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-2-011",
+      "rationale": "verified bounded mechanism; see codex-2-disposition.md",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/94",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-001",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-001",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/94",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-002",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-002",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/94",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-003",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-003",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/92",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-004",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/95",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-005",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-005",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/94",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-006",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/93",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-007",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-007",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/93",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-008",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-008",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/93",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-009",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-009",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/94",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-3A-010",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/94",
+      "action": "defer",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-3A-011",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3A-012",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/119",
+      "action": "implement",
+      "slice": "C2:ARCH-3A-012",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3A-012",
+      "rationale": "See codex-3A-disposition.md for agree/partial qualification.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/97",
+      "action": "implement",
+      "slice": "C4-or-D1:ARCH-3B-001",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3B-001",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/83",
+      "action": "defer",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-3B-002",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-3B-003",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/99",
+      "action": "implement",
+      "slice": "C4-or-D1:ARCH-3B-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3B-004",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/99",
+      "action": "defer",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-3B-005",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/25",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-3B-006",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/98",
+      "action": "implement",
+      "slice": "C4-or-D1:ARCH-3B-007",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3B-007",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/39",
+      "action": "implement",
+      "slice": "C4-or-D1:ARCH-3B-008",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3B-008",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/100",
+      "action": "implement",
+      "slice": "C4-or-D1:ARCH-3B-009",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3B-009",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/95",
+      "action": "implement",
+      "slice": "C4-or-D1:ARCH-3B-010",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3B-010",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/24",
+      "action": "implement",
+      "slice": "C4-or-D1:ARCH-3B-011",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3B-011",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-012",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/100",
+      "action": "implement",
+      "slice": "C4-or-D1:ARCH-3B-012",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-3B-012",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-3B-013",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-3B-013",
+      "rationale": "verified bounded scope; partial qualifications retained in independent disposition",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/103",
+      "action": "implement",
+      "slice": "workbench-reliability-W4",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-4-001",
+      "rationale": "Fable accepted on first call; six lows, no required findings. No merge/deployment.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": [
+        "output/implementation/workbench-reliability/w4/"
+      ],
+      "merge_performed": false,
+      "pr_url": "https://github.com/arunmenon/Engram/pull/153",
+      "reviewed_head": "65ad577d"
+    },
+    {
+      "finding_id": "ARCH-4-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/104",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-002",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-002",
+      "rationale": "Codex Partial, policy/label boundary owned5A/8. Endpoint deliberately supplies a preview; it includes full record and approval=null. UI calls it preview, so the export is not wholly unmarked. It can nevertheless produce usable YAML for invalid/unreviewed content.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/105",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-003",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-003",
+      "rationale": "Codex Agree for in-job/initial strictness review gap. Structural diffs between saved proposals do expose contract changes. Plain prose specifications cannot be fully verified by JSON-Schema comparison.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/106",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-004",
+      "rationale": "Codex Agree, refined retained diagnosis above. Product terminal messages intentionally redact details. No need to store raw prompts/quotes to improve diagnostics.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/105",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-005",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-005",
+      "rationale": "Codex Agree as guarantee boundary, not a promise of semantic proof. Edge checks are traceability only; other elements can be unlinked.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/98",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-006",
+      "rationale": "Codex Partial. Per-question feedback makes the set development feedback, not independent holdout. Reducing feedback to pass/fail does not restore independence after repeated tuning.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/107",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-007",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-007",
+      "rationale": "Codex Agree on repeated acknowledgement risk. Old removed items accumulate; reintroduced items are subtracted. Intentional versus accidental removal is not structurally distinguishable today.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-008",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-008",
+      "rationale": "Codex Agree as context/maintenance gap. Expression registry exists (regex,regex_all,match,sha256,map,each), but prompt has prose and examples rather than its complete arity inventory.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/38",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-009",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-009",
+      "rationale": "Codex Partial. All-empty detection is deliberately bounded; mixed zero-effect examples may be intentional. Current message says nested payload paths are valid when actually nested, so it is conditional guidance, not an unconditional diagnosis.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/108",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-010",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-010",
+      "rationale": "Codex Partial provenance risk. An operator can knowingly adopt an agent-prepared instruction, giving it valid operator authority. Missing origin lineage does not itself mean unauthorized authority escalation.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/106",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-011",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-011",
+      "rationale": "Codex Agree on structural handling and absent finish_reason policy. Null/truncated output reaches format repair; malformed header can escape.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-012",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/106",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-012",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-012",
+      "rationale": "Codex Agree as explanation confidence boundary. Reference existence cannot validate causal prose. Failed-check context does include selected expected/observed result, event/rules and reviewed origin; author_error lacks specific failed-attempt details.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-013",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/108",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-013",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-013",
+      "rationale": "Codex Agree, low audit gap. Proposal has no provider/prompt identity stamp; job/approval/validation contain some revision and engine identity elsewhere.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-4-014",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/109",
+      "action": "implement",
+      "slice": "B-or-later-authoring:ARCH-4-014",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-4-014",
+      "rationale": "Codex Partial. Domain examples are not automatically domain branching. Snapshot-based story authoring removes PDLC examples and binds selected pack; defaultPDLC is intentional prepared-story compatibility. Clarification keyword deletion may still drop a distinct question.; focused Fable recheck agrees with the stated qualifications",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/104",
+      "action": "implement",
+      "slice": "B:ARCH-5A-001",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5A-001",
+      "rationale": "Codex Partial; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/114",
+      "action": "implement",
+      "slice": "B:ARCH-5A-002",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5A-002",
+      "rationale": "Codex Agree, bounded; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/114",
+      "action": "implement",
+      "slice": "B:ARCH-5A-003",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5A-003",
+      "rationale": "Codex Agree, reproduced; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/114",
+      "action": "implement",
+      "slice": "B:ARCH-5A-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5A-004",
+      "rationale": "Codex Agree, reproduced with controlled scheduling; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/115",
+      "action": "defer",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-5A-005",
+      "rationale": "Codex Agree risk, narrow prescription; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/115",
+      "action": "implement",
+      "slice": "B:ARCH-5A-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5A-006",
+      "rationale": "Codex Partial; policy decision; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/118",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-5A-007",
+      "rationale": "Codex Agree limitation; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/114",
+      "action": "implement",
+      "slice": "workbench-reliability-W5",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-5A-008",
+      "rationale": "Fable ACCEPT first call. Only candidate/origin retention closed; other issue114 job races remain open.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": [
+        "output/implementation/workbench-reliability/w5/"
+      ],
+      "merge_performed": false,
+      "pr_url": "https://github.com/arunmenon/Engram/pull/154",
+      "reviewed_head": "ae63cd1b"
+    },
+    {
+      "finding_id": "ARCH-5A-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/117",
+      "action": "defer",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-5A-009",
+      "rationale": "Codex Agree gap, narrow prescription; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/116",
+      "action": "implement",
+      "slice": "B:ARCH-5A-010",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5A-010",
+      "rationale": "Codex Partial bundle; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5A-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5A-011",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5A-011",
+      "rationale": "Codex Agree bounded shared-device risk; focused Fable reconciliation agrees; stated policy decisions remain open",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/102",
+      "action": "implement",
+      "slice": "workbench-reliability-W2",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-5B-001",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": [
+        "output/implementation/workbench-reliability/w2/"
+      ],
+      "merge_performed": false,
+      "pr_url": "https://github.com/arunmenon/Engram/pull/151"
+    },
+    {
+      "finding_id": "ARCH-5B-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/111",
+      "action": "implement",
+      "slice": "workbench-reliability-W3",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-5B-002",
+      "rationale": "R1 corrected and independently rechecked; no required findings remain. No merge/deployment.",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": [
+        "output/implementation/workbench-reliability/w3/"
+      ],
+      "merge_performed": false,
+      "pr_url": "https://github.com/arunmenon/Engram/pull/152",
+      "reviewed_head": "56a6415b"
+    },
+    {
+      "finding_id": "ARCH-5B-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5B-003",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-003",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5B-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-004",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/112",
+      "action": "implement",
+      "slice": "B:ARCH-5B-005",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-005",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5B-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-006",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5B-007",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-007",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5B-008",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-008",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5B-009",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-009",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5B-010",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-010",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/113",
+      "action": "implement",
+      "slice": "B:ARCH-5B-011",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-5B-011",
+      "rationale": "Fable first pass, Codex verification and focused Fable recheck reconciled; original F2 cause withdrawn; F13 high product priority / medium system risk",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-5B-012",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/101",
+      "action": "keep",
+      "slice": null,
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-5B-012",
+      "rationale": "W1 Fable call1 ACCEPT;13s/8polls real downloads on fresh incident/CRM copies; no required finding",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": [
+        "output/implementation/workbench-reliability/w1/",
+        "docs/review/workbench-reliability/download-continuity.md"
+      ],
+      "pr_url": "https://github.com/arunmenon/Engram/pull/150",
+      "head": "37a21316",
+      "reviewed_head": "cfc25584"
+    },
+    {
+      "finding_id": "ARCH-5B-013",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/101",
+      "action": "implement",
+      "slice": "B:ARCH-5B-013",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-5B-013",
+      "rationale": "W1 Fable call1 ACCEPT;13s/8polls real downloads on fresh incident/CRM copies; no required finding",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": [
+        "output/implementation/workbench-reliability/w1/",
+        "docs/review/workbench-reliability/download-continuity.md"
+      ],
+      "pr_url": "https://github.com/arunmenon/Engram/pull/150",
+      "head": "37a21316",
+      "reviewed_head": "cfc25584"
+    },
+    {
+      "finding_id": "ARCH-6-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/43",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-001",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-001",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/119",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-002",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-002",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/119",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-003",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-003",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/120",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-004",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/121",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-005",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-005",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-006",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/122",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-007",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-007",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-008",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-008",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/122",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-009",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-009",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/117",
+      "action": "defer",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-6-010",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/124",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-011",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-011",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-012",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/123",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-012",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-012",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-6-013",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/122",
+      "action": "implement",
+      "slice": "D2-or-E:ARCH-6-013",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-6-013",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-7-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/124",
+      "action": "implement",
+      "slice": "E:ARCH-7-001",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-7-001",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-7-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/124",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-7-002",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-7-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/115",
+      "action": "implement",
+      "slice": "E:ARCH-7-003",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-7-003",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-7-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/128",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-7-004",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-7-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "implement",
+      "slice": "E:ARCH-7-005",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-7-005",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-7-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/38",
+      "action": "implement",
+      "slice": "E:ARCH-7-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-7-006",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-7-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/125",
+      "action": "implement",
+      "slice": "E:ARCH-7-007",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-7-007",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-7-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/89",
+      "action": "implement",
+      "slice": "slice89",
+      "status": "merged_and_verified_on_integration",
+      "acceptance_source": "findings.json:ARCH-7-008",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Broader runtime rollout requires its separate open readiness and data-safety gates",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/136",
+        "docs/review/ontology-v2/slice89.md",
+        "docs/review/ontology-v2/slice89-fable-round1.md",
+        "docs/review/ontology-v2/slice89-fable-round2.md"
+      ]
+    },
+    {
+      "finding_id": "ARCH-7-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/128",
+      "action": "keep",
+      "slice": null,
+      "status": "completed_review_process_only",
+      "acceptance_source": "findings.json:ARCH-7-009",
+      "rationale": "Closed as review-process item by completion-audit.json; no product remediation closed.",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-001",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/11",
+      "action": "implement",
+      "slice": "slice11",
+      "status": "merged_and_verified_on_integration",
+      "acceptance_source": "findings.json:ARCH-8-001",
+      "rationale": "No false completion after failed replay;615 local tests, two Fable rounds accepted. Retained-log/memory scope, no full migration, readiness or live rollout claim.",
+      "revisit_trigger": "Broader runtime rollout requires its separate open readiness and data-safety gates",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/137",
+        "https://github.com/arunmenon/Engram/blob/32a00cf/docs/review/ontology-v2/reliable-upgrade-completion.md"
+      ]
+    },
+    {
+      "finding_id": "ARCH-8-002",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/126",
+      "action": "implement",
+      "slice": "slice126",
+      "status": "merged_and_verified_on_integration",
+      "acceptance_source": "findings.json:ARCH-8-002",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Merge decision and separate #12 history-policy gate; no live rollout proof",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/138",
+        "https://github.com/arunmenon/Engram/blob/2559fa1/docs/review/ontology-v2/consistent-ontology-readiness.md"
+      ]
+    },
+    {
+      "finding_id": "ARCH-8-003",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/12",
+      "action": "implement",
+      "slice": "slice12",
+      "status": "merged_default_safeguard_verified",
+      "acceptance_source": "findings.json:ARCH-8-003",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Optional partial-history admission remains unsupported; resource follow-up140 and source/cutover proof remain separate",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/139",
+        "https://github.com/arunmenon/Engram/blob/736ca6b/docs/review/ontology-v2/replacement-graph-completeness.md"
+      ]
+    },
+    {
+      "finding_id": "ARCH-8-004",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/87",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-004",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-8-004",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-005",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/36",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-005",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-8-005",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Dynamic-value/condition convergence, administrative overrides and concrete backend acceptance remain open",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/143",
+        "docs/review/ontology-v2/removed-field-impact.md",
+        "docs/review/ontology-v2/removed-field-impact-fable-round1.md",
+        "docs/review/ontology-v2/removed-field-impact-fable-round2.md"
+      ],
+      "pr_url": "https://github.com/arunmenon/Engram/pull/143",
+      "merge_performed": false
+    },
+    {
+      "finding_id": "ARCH-8-006",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/104",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-006",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-8-006",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-007",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/98",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-007",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-8-007",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-008",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/13",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-008",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-8-008",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-009",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/43",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-009",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-8-009",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-010",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/37",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-010",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-8-010",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-011",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/17",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-011",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-8-011",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-012",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/36",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-012",
+      "status": "ready_for_merge",
+      "acceptance_source": "findings.json:ARCH-8-012",
+      "rationale": "PASS at final runtime/test source; publication afterward adds documents only",
+      "revisit_trigger": "Future merge/integration and separate real-backend gates; no remaining required finding in the bounded slice.",
+      "implementation_evidence": [
+        "output/implementation/ontology-v2/next-five-s2/",
+        "output/implementation/ontology-v2/next-five-s2/r3-correction/final-manifest.json"
+      ],
+      "pr_url": "https://github.com/arunmenon/Engram/pull/146",
+      "merge_performed": false,
+      "head": "827b445ecff82d4093cc3ac917404628119fa0a6",
+      "final_manifest": "output/implementation/ontology-v2/next-five-s2/r3-correction/final-manifest.json",
+      "reviewed_head": "6a081be6a4e4f274cf0fb372b61e72e8c595a6b1",
+      "independent_acceptance_report": "docs/review/ontology-v2/next-five-joint-fable-recheck-r3.md"
+    },
+    {
+      "finding_id": "ARCH-8-013",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/35",
+      "action": "implement",
+      "slice": "A3-A5-or-D3-D4:ARCH-8-013",
+      "status": "queued_contract_not_ready",
+      "acceptance_source": "findings.json:ARCH-8-013",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Review ticket-specific contract before implementation",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-014",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/129",
+      "action": "keep",
+      "slice": null,
+      "status": "retained_disposition",
+      "acceptance_source": "findings.json:ARCH-8-014",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Before claiming affected capability or changing its owning component",
+      "implementation_evidence": []
+    },
+    {
+      "finding_id": "ARCH-8-015",
+      "issue_url": "https://github.com/arunmenon/Engram/issues/126",
+      "action": "implement",
+      "slice": "slice126",
+      "status": "merged_and_verified_on_integration",
+      "acceptance_source": "findings.json:ARCH-8-015",
+      "rationale": "Fable first pass and Codex verified; focused reconciliation retained, additional probe attribution explicit",
+      "revisit_trigger": "Merge decision and separate #12 history-policy gate; no live rollout proof",
+      "implementation_evidence": [
+        "https://github.com/arunmenon/Engram/pull/138",
+        "https://github.com/arunmenon/Engram/blob/2559fa1/docs/review/ontology-v2/consistent-ontology-readiness.md"
+      ]
+    }
+  ],
+  "followups": [
+    {
+      "issue": 130,
+      "status": "queued_contract_not_ready",
+      "note": "User-requested follow-up; not an original architecture finding"
+    },
+    {
+      "issue": 131,
+      "status": "queued_contract_not_ready",
+      "note": "User-requested follow-up; not an original architecture finding"
+    },
+    {
+      "issue": 132,
+      "status": "queued_contract_not_ready",
+      "note": "User-requested follow-up; not an original architecture finding"
+    },
+    {
+      "issue": 133,
+      "status": "queued_contract_not_ready",
+      "note": "User-requested follow-up; not an original architecture finding"
+    },
+    {
+      "issue": 134,
+      "status": "queued_contract_not_ready",
+      "note": "User-requested follow-up; not an original architecture finding"
+    },
+    {
+      "issue": 135,
+      "status": "queued_contract_not_ready",
+      "note": "User-requested follow-up; not an original architecture finding"
+    }
+  ],
+  "review_policy": {
+    "maximum_rounds": 2,
+    "mandatory_rounds": 1,
+    "second_round": "Only when findings/corrections require focused independent verification",
+    "after_cap": "Keep unresolved acceptance open; no automatic third review or false closure"
+  },
+  "retrieval_verification": {
+    "baseline_sha": "48a35307344a865465a1b4ce007debd2183af637",
+    "pr162": "All seven paths identical to integration; artifact route and resolved-seed suites passed (35 tests).",
+    "R07": {
+      "pr": 171,
+      "sha": "23ce5641",
+      "state": "draft; first Fable review requested revisions; hosted repeat and final review pending"
+    },
+    "R08": {
+      "pr": 172,
+      "sha": "06925fa4",
+      "base": "R07 draft #171",
+      "state": "draft; combined hosted comparison and independent review pending"
+    },
+    "R02": "Evidence tracing contributes to readiness. Freeze reviewed model-evaluation labels, pin the record text in #83, and finish local model and TypeSafe Jev research in #130/#131/#132 before comparing rerankers.",
+    "performance_issues": [
+      167,
+      168,
+      169,
+      170
+    ],
+    "remaining_isolation": "One configured sandbox tenant. Distinct-tenant hosted isolation requires a second authorized target."
+  }
+}

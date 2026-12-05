@@ -1,0 +1,10 @@
+pack: sales
+min_f1: 1.0
+questions:
+- id: r01-sales
+  query: Which software change is linked to DEAL-915?
+  intent: dealchange
+  expected:
+  - Change:northwind-east/identity|81
+  answer:
+    node_type: Change

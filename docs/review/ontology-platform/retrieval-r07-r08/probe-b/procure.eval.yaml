@@ -1,0 +1,10 @@
+pack: procure
+min_f1: 1.0
+questions:
+- id: r01-procure
+  query: Which incident justified PO-905?
+  intent: justification
+  expected:
+  - R01Incident:incops-east/network-core|INC-902
+  answer:
+    node_type: R01Incident

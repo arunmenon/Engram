@@ -1,0 +1,205 @@
+pack:
+  name: procure
+  version: 1.0.0
+  requires:
+  - core>=1.1
+  - incops>=1.0
+  owner: r01
+types:
+  nodes:
+    R01Order:
+      key:
+      - scope
+      - po_key
+      properties:
+        scope: string
+        approval_note: string
+        cost_center: string
+        region: string
+        po_key: string
+        approver_role: string
+        final_unit_price_usd: int
+        incident_key: string
+        unit_price_usd: int
+        vendor: string
+        justification: string
+        incident_scope: string
+        quantity: int
+        sku: string
+        note: string
+        status: string
+        revision: int
+      text_fields:
+      - note
+      - justification
+      - approval_note
+  edges:
+    JUSTIFIED_BY:
+      from:
+      - R01Order
+      to:
+      - incops:R01Incident
+events:
+  procure.po.approved:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        po_key:
+          type: string
+          required: true
+        approval_note:
+          type: string
+          required: false
+        cost_center:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        approver_role:
+          type: string
+          required: false
+        final_unit_price_usd:
+          type: integer
+          required: false
+  procure.po.created:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        po_key:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: false
+        unit_price_usd:
+          type: integer
+          required: false
+        cost_center:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        vendor:
+          type: string
+          required: false
+        justification:
+          type: string
+          required: false
+        incident_scope:
+          type: string
+          required: false
+        quantity:
+          type: integer
+          required: false
+        sku:
+          type: string
+          required: false
+  procure.po.updated:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        po_key:
+          type: string
+          required: true
+        unit_price_usd:
+          type: integer
+          required: false
+        cost_center:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        note:
+          type: string
+          required: false
+        status:
+          type: string
+          required: false
+        revision:
+          type: integer
+          required: false
+projection:
+- event: procure.po.approved
+  upsert:
+  - type: R01Order
+    key:
+      scope: $.scope
+      po_key: $.po_key
+    set:
+      approval_note: $.approval_note
+      cost_center: $.cost_center
+      region: $.region
+      approver_role: $.approver_role
+      final_unit_price_usd: $.final_unit_price_usd
+- event: procure.po.created
+  upsert:
+  - type: R01Order
+    key:
+      scope: $.scope
+      po_key: $.po_key
+    set:
+      incident_key: $.incident_key
+      unit_price_usd: $.unit_price_usd
+      cost_center: $.cost_center
+      region: $.region
+      vendor: $.vendor
+      justification: $.justification
+      incident_scope: $.incident_scope
+      quantity: $.quantity
+      sku: $.sku
+  edges:
+  - type: JUSTIFIED_BY
+    from:
+      type: R01Order
+      key:
+        scope: $.scope
+        po_key: $.po_key
+    to:
+      type: incops:R01Incident
+      key:
+        scope: $.incident_scope
+        incident_key: $.incident_key
+    when: $.incident_scope
+- event: procure.po.updated
+  upsert:
+  - type: R01Order
+    key:
+      scope: $.scope
+      po_key: $.po_key
+    set:
+      unit_price_usd: $.unit_price_usd
+      cost_center: $.cost_center
+      region: $.region
+      note: $.note
+      status: $.status
+      revision: $.revision
+retrieval:
+  seed_types:
+  - R01Order
+  key_patterns:
+    R01Order: PO-\d+
+  intents:
+    justification:
+      description: justified
+      keywords:
+      - justified
+      weights:
+        JUSTIFIED_BY: 5

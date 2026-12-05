@@ -1,0 +1,10 @@
+pack: pdlc
+min_f1: 1.0
+questions:
+- id: r01-pdlc
+  query: Which change implements PAY-341?
+  intent: trace
+  expected:
+  - Change:northwind-east/payments|71
+  answer:
+    node_type: Change

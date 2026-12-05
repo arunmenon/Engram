@@ -1,0 +1,1279 @@
+{
+  "routes": {
+    "artifacts": 40,
+    "subgraph": 28
+  },
+  "changes": [
+    {
+      "turn": "qturn-sa-004",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 2 added and 3 removed records",
+        "failed ordering constraints: 1 to 0"
+      ],
+      "delta": {
+        "ordering": {
+          "before": [
+            {
+              "higher_event_id": "160adca5-1c5d-5d1f-945c-76d975dc27e0",
+              "lower_event_id": "3cec1073-8f2d-51d9-807d-3370e22bc869",
+              "reason": "newer November approval supersedes August changes_requested"
+            }
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "Change:northwind-east/ledger|12",
+            "Change:northwind-east/ledger|14",
+            "Change:northwind-east/ledger|74",
+            "Review:northwind-east/ledger|12|1210",
+            "Review:northwind-east/ledger|12|1290",
+            "TestCase:northwind-east/ledger|ledger-reconcile"
+          ],
+          "after": [
+            "Change:northwind-east/ledger|12"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/ledger|12",
+            "Change:northwind-east/ledger|14",
+            "Change:northwind-east/ledger|74",
+            "Review:northwind-east/ledger|12|1210",
+            "Review:northwind-east/ledger|12|1290",
+            "TestCase:northwind-east/ledger|ledger-reconcile"
+          ],
+          "after": [
+            "Change:northwind-east/ledger|12",
+            "Review:northwind-east/ledger|12|1290",
+            "TestRun:1299",
+            "Review:northwind-east/ledger|12|1210",
+            "TestRun:1201"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-002",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 2 added and 9 removed records",
+        "required event IDs missing: 1 to 0",
+        "failed ordering constraints: 2 to 0"
+      ],
+      "delta": {
+        "missing": {
+          "before": [
+            "2c82dd31-0ae4-54b6-90b1-b03a2d99e825"
+          ],
+          "after": []
+        },
+        "ordering": {
+          "before": [
+            {
+              "higher_event_id": "2c82dd31-0ae4-54b6-90b1-b03a2d99e825",
+              "lower_event_id": "f51bebfe-5cdf-5d49-9ed1-e7d61b2c4bd1",
+              "reason": "exact test name unit-tests outranks unit-tests-v2"
+            },
+            {
+              "higher_event_id": "2c82dd31-0ae4-54b6-90b1-b03a2d99e825",
+              "lower_event_id": "85205384-a838-5629-8c68-6bc48aca2fba",
+              "reason": "exact test name unit-tests outranks unit-tests-nightly"
+            }
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73"
+          ],
+          "after": [
+            "Change:northwind-east/payments|71"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73"
+          ],
+          "after": [
+            "Change:northwind-east/payments|71",
+            "TestRun:7101",
+            "TestCase:northwind-east/payments|unit-tests"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-003",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 3 added and 9 removed records",
+        "required event IDs missing: 2 to 0",
+        "forbidden event IDs returned: 1 to 0"
+      ],
+      "delta": {
+        "missing": {
+          "before": [
+            "1ae830c7-08b5-53cd-b340-6668f5c4c98a",
+            "c4df603d-a45c-56bb-b0c4-f527c4dec636"
+          ],
+          "after": []
+        },
+        "forbidden": {
+          "before": [
+            "7ed45a0a-3682-5c36-a434-69539fcf5975"
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "Change:northwind-east/payments|19",
+            "Change:northwind-west/payments|19",
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72"
+          ],
+          "after": [
+            "Change:northwind-east/payments|19"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments|19",
+            "Change:northwind-west/payments|19",
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72"
+          ],
+          "after": [
+            "Change:northwind-east/payments|19",
+            "Review:northwind-east/payments|19|1910",
+            "TestRun:1901",
+            "TestCase:northwind-east/payments|payments-idempotency"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-001",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 6 added and 9 removed records",
+        "forbidden event IDs returned: 3 to 0"
+      ],
+      "delta": {
+        "forbidden": {
+          "before": [
+            "61a92e54-cfe4-541e-a14f-ff9f7c644457",
+            "8da1cd17-1078-5943-8c05-705d24313978",
+            "fe1a51dd-ea4f-5193-b43d-10e647146ea7"
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73",
+            "Change:northwind-east/payments|74",
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19"
+          ],
+          "after": [
+            "Change:northwind-east/payments|71"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73",
+            "Change:northwind-east/payments|74",
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19"
+          ],
+          "after": [
+            "Change:northwind-east/payments|71",
+            "TestRun:7101",
+            "TestRun:7102",
+            "TestRun:7103",
+            "TestCase:northwind-east/payments|unit-tests",
+            "TestCase:northwind-east/payments|unit-tests-nightly",
+            "TestCase:northwind-east/payments|unit-tests-v2"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-005",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 6 added and 0 removed records",
+        "failed ordering constraints: 1 to 0"
+      ],
+      "delta": {
+        "ordering": {
+          "before": [
+            {
+              "higher_event_id": "8e7055fb-e967-54d5-91f0-fc7f7f50fca6",
+              "lower_event_id": "7d7a9583-677a-5657-8e3d-62e7f202e356",
+              "reason": "newer approved verdict outranks repeated comment reviews"
+            }
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "Change:northwind-east/billing|55",
+            "Review:northwind-east/billing|55|5581",
+            "Review:northwind-east/billing|55|5582",
+            "Review:northwind-east/billing|55|5583",
+            "Review:northwind-east/billing|55|5590",
+            "TestCase:northwind-east/billing|billing-integration"
+          ],
+          "after": [
+            "Change:northwind-east/billing|55"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/billing|55",
+            "Review:northwind-east/billing|55|5581",
+            "Review:northwind-east/billing|55|5582",
+            "Review:northwind-east/billing|55|5583",
+            "Review:northwind-east/billing|55|5590",
+            "TestCase:northwind-east/billing|billing-integration"
+          ],
+          "after": [
+            "Change:northwind-east/billing|55",
+            "Review:northwind-east/billing|55|5590",
+            "Review:northwind-east/billing|55|5583",
+            "Review:northwind-east/billing|55|5582",
+            "Review:northwind-east/billing|55|5581",
+            "TestRun:5599",
+            "TestRun:5505",
+            "TestRun:5504",
+            "TestRun:5503",
+            "TestRun:5502",
+            "TestRun:5501",
+            "TestCase:northwind-east/billing|billing-integration"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-007",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 6 removed records"
+      ],
+      "delta": {
+        "seed": {
+          "before": [
+            "Change:northwind-west/search|27",
+            "Change:northwind-west/search|207",
+            "Change:northwind-west/search|218",
+            "Review:northwind-west/search|207|30007",
+            "Review:northwind-west/search|218|30018",
+            "Review:northwind-west/search|27|2710",
+            "TestCase:northwind-west/search|ci-suite-3",
+            "TestCase:northwind-west/search|ci-suite-4"
+          ],
+          "after": [
+            "Change:northwind-west/search|27"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-west/search|27",
+            "Change:northwind-west/search|207",
+            "Change:northwind-west/search|218",
+            "Review:northwind-west/search|207|30007",
+            "Review:northwind-west/search|218|30018",
+            "Review:northwind-west/search|27|2710",
+            "TestCase:northwind-west/search|ci-suite-3",
+            "TestCase:northwind-west/search|ci-suite-4"
+          ],
+          "after": [
+            "Change:northwind-west/search|27",
+            "Review:northwind-west/search|27|2710"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-006",
+      "route": "artifacts",
+      "observed_changes": [
+        "returned 2 added and 0 removed records"
+      ],
+      "delta": {
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Review:northwind-east/payments-webhooks|211|30011",
+            "Review:northwind-east/payments-webhooks|31|3110",
+            "TestCase:northwind-east/payments-webhooks|ci-suite-4",
+            "TestCase:northwind-east/payments-webhooks|webhook-sig-tests"
+          ],
+          "after": [
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Review:northwind-east/payments-webhooks|211|30011",
+            "Review:northwind-east/payments-webhooks|31|3110",
+            "TestCase:northwind-east/payments-webhooks|ci-suite-4",
+            "TestCase:northwind-east/payments-webhooks|webhook-sig-tests",
+            "TestRun:20011",
+            "TestRun:3101"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-008",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 5 removed records"
+      ],
+      "delta": {
+        "seed": {
+          "before": [
+            "R01Deal:sales-east/enterprise|DEAL-915",
+            "Change:northwind-east/identity|81",
+            "Change:northwind-east/identity|209",
+            "Change:northwind-east/identity|221",
+            "Review:northwind-east/identity|209|30009",
+            "Review:northwind-east/identity|221|30021",
+            "Review:northwind-east/identity|81|8101",
+            "TestCase:northwind-east/identity|ci-suite-2"
+          ],
+          "after": [
+            "R01Deal:sales-east/enterprise|DEAL-915",
+            "Change:northwind-east/identity|81"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Deal:sales-east/enterprise|DEAL-915",
+            "Change:northwind-east/identity|81",
+            "Change:northwind-east/identity|209",
+            "Change:northwind-east/identity|221",
+            "Review:northwind-east/identity|209|30009",
+            "Review:northwind-east/identity|221|30021",
+            "Review:northwind-east/identity|81|8101",
+            "TestCase:northwind-east/identity|ci-suite-2"
+          ],
+          "after": [
+            "R01Deal:sales-east/enterprise|DEAL-915",
+            "Change:northwind-east/identity|81",
+            "Review:northwind-east/identity|81|8101"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-009",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 4 removed records",
+        "forbidden event IDs returned: 3 to 0"
+      ],
+      "delta": {
+        "forbidden": {
+          "before": [
+            "4a5e2121-407a-5ce4-bd95-757c615a81fa",
+            "a3239875-4af2-5c2e-8014-13fbbb652949",
+            "d8fb9601-f473-5d1d-a14b-2f14b606ee85"
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "R01Incident:incops-east/auth-edge|INC-501",
+            "R01Incident:incops-east/auth-edge|INC-5010",
+            "R01Incident:incops-east/auth-edge|INC-5011",
+            "R01Incident:incops-east/auth-edge|INC-5012",
+            "R01Incident:incops-east/auth-edge|INC-1120"
+          ],
+          "after": [
+            "R01Incident:incops-east/auth-edge|INC-501"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Incident:incops-east/auth-edge|INC-501",
+            "R01Incident:incops-east/auth-edge|INC-5010",
+            "R01Incident:incops-east/auth-edge|INC-5011",
+            "R01Incident:incops-east/auth-edge|INC-5012",
+            "R01Incident:incops-east/auth-edge|INC-1120"
+          ],
+          "after": [
+            "R01Incident:incops-east/auth-edge|INC-501"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-010",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 3 removed records"
+      ],
+      "delta": {
+        "seed": {
+          "before": [
+            "R01Incident:incops-east/network-core|INC-310",
+            "R01Incident:incops-east/network-core|INC-1123",
+            "R01Incident:incops-east/network-core|INC-902",
+            "R01Order:procure-east/hardware|PO-905"
+          ],
+          "after": [
+            "R01Incident:incops-east/network-core|INC-310"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Incident:incops-east/network-core|INC-310",
+            "R01Incident:incops-east/network-core|INC-1123",
+            "R01Incident:incops-east/network-core|INC-902",
+            "R01Order:procure-east/hardware|PO-905"
+          ],
+          "after": [
+            "R01Incident:incops-east/network-core|INC-310"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-012",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 3 removed records",
+        "forbidden event IDs returned: 2 to 0"
+      ],
+      "delta": {
+        "forbidden": {
+          "before": [
+            "8a2b266a-288c-526e-92fa-8bc87ef6d912",
+            "a1b9ddff-961e-5500-b2e8-097f0772b44e"
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "R01Order:procure-east/catalog|PO-701",
+            "R01Order:procure-east/catalog|PO-7010",
+            "R01Order:procure-east/catalog|PO-7011",
+            "R01Order:procure-east/catalog|PO-1219"
+          ],
+          "after": [
+            "R01Order:procure-east/catalog|PO-701"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Order:procure-east/catalog|PO-701",
+            "R01Order:procure-east/catalog|PO-7010",
+            "R01Order:procure-east/catalog|PO-7011",
+            "R01Order:procure-east/catalog|PO-1219"
+          ],
+          "after": [
+            "R01Order:procure-east/catalog|PO-701"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-013",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 2 removed records"
+      ],
+      "delta": {
+        "seed": {
+          "before": [
+            "R01Order:procure-east/networking|PO-615",
+            "R01Order:procure-east/networking|PO-1213",
+            "R01Order:procure-east/networking|PO-1227"
+          ],
+          "after": [
+            "R01Order:procure-east/networking|PO-615"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Order:procure-east/networking|PO-615",
+            "R01Order:procure-east/networking|PO-1213",
+            "R01Order:procure-east/networking|PO-1227"
+          ],
+          "after": [
+            "R01Order:procure-east/networking|PO-615"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-015",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 4 removed records",
+        "forbidden event IDs returned: 3 to 0"
+      ],
+      "delta": {
+        "forbidden": {
+          "before": [
+            "3bc9c3de-13b4-5602-b602-45bd9e1514db",
+            "5a64e175-3d86-5185-abfa-16bb774d5acb",
+            "b1e17116-311b-5407-a1af-0be201abe933"
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "R01Deal:sales-east/accounts|DEAL-88",
+            "R01Deal:sales-east/accounts|DEAL-880",
+            "R01Deal:sales-east/accounts|DEAL-881",
+            "R01Deal:sales-east/accounts|DEAL-882",
+            "R01Deal:sales-east/accounts|DEAL-1322"
+          ],
+          "after": [
+            "R01Deal:sales-east/accounts|DEAL-88"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Deal:sales-east/accounts|DEAL-88",
+            "R01Deal:sales-east/accounts|DEAL-880",
+            "R01Deal:sales-east/accounts|DEAL-881",
+            "R01Deal:sales-east/accounts|DEAL-882",
+            "R01Deal:sales-east/accounts|DEAL-1322"
+          ],
+          "after": [
+            "R01Deal:sales-east/accounts|DEAL-88"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-016",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 2 removed records"
+      ],
+      "delta": {
+        "seed": {
+          "before": [
+            "R01Deal:sales-east/renewals|DEAL-730",
+            "R01Deal:sales-east/renewals|DEAL-1311",
+            "R01Deal:sales-east/renewals|DEAL-1324"
+          ],
+          "after": [
+            "R01Deal:sales-east/renewals|DEAL-730"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Deal:sales-east/renewals|DEAL-730",
+            "R01Deal:sales-east/renewals|DEAL-1311",
+            "R01Deal:sales-east/renewals|DEAL-1324"
+          ],
+          "after": [
+            "R01Deal:sales-east/renewals|DEAL-730"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-019",
+      "route": "artifacts",
+      "observed_changes": [
+        "returned 2 added and 0 removed records"
+      ],
+      "delta": {
+        "nodes": {
+          "before": [
+            "Change:northwind-west/identity|205",
+            "Change:northwind-west/identity|216",
+            "Review:northwind-west/identity|205|30005",
+            "Review:northwind-west/identity|216|30016",
+            "TestCase:northwind-west/identity|ci-suite-1",
+            "TestCase:northwind-west/identity|ci-suite-2"
+          ],
+          "after": [
+            "Change:northwind-west/identity|205",
+            "Change:northwind-west/identity|216",
+            "Review:northwind-west/identity|205|30005",
+            "Review:northwind-west/identity|216|30016",
+            "TestCase:northwind-west/identity|ci-suite-1",
+            "TestCase:northwind-west/identity|ci-suite-2",
+            "TestRun:20005",
+            "TestRun:20016"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-020",
+      "route": "artifacts",
+      "observed_changes": [
+        "returned 10 added and 0 removed records"
+      ],
+      "delta": {
+        "nodes": {
+          "before": [
+            "R01Incident:incops-east/auth-edge|INC-501",
+            "R01Incident:incops-east/checkout|INC-901",
+            "R01Deal:sales-east/accounts|DEAL-880",
+            "R01Incident:incops-east/edge-gateway|INC-104",
+            "R01Order:procure-east/catalog|PO-7010",
+            "R01Incident:incops-west/edge-gateway|INC-104",
+            "Change:northwind-east/billing|55",
+            "R01Incident:incops-east/billing|INC-1107",
+            "R01Incident:incops-east/billing|INC-1119",
+            "Review:northwind-east/billing|55|5581"
+          ],
+          "after": [
+            "R01Incident:incops-east/auth-edge|INC-501",
+            "R01Incident:incops-east/checkout|INC-901",
+            "R01Deal:sales-east/accounts|DEAL-880",
+            "R01Incident:incops-east/edge-gateway|INC-104",
+            "R01Order:procure-east/catalog|PO-7010",
+            "R01Incident:incops-west/edge-gateway|INC-104",
+            "Change:northwind-east/billing|55",
+            "R01Incident:incops-east/billing|INC-1107",
+            "R01Incident:incops-east/billing|INC-1119",
+            "Review:northwind-east/billing|55|5581",
+            "Review:northwind-east/billing|55|5582",
+            "Review:northwind-east/billing|55|5583",
+            "Review:northwind-east/billing|55|5590",
+            "TestRun:5501",
+            "TestRun:5502",
+            "TestRun:5503",
+            "TestRun:5504",
+            "TestRun:5505",
+            "TestRun:5599",
+            "TestCase:northwind-east/billing|billing-integration"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-023",
+      "route": "artifacts",
+      "observed_changes": [
+        "HTTP 200 to 422; returned candidates: 2",
+        "starting records changed",
+        "returned 0 added and 2 removed records",
+        "disambiguation candidates missing: 2 to 0"
+      ],
+      "delta": {
+        "missing_candidates": {
+          "before": [
+            "northwind-east/payments#19",
+            "northwind-west/payments#19"
+          ],
+          "after": []
+        },
+        "ambiguity_reason": {
+          "before": null,
+          "after": "ambiguous"
+        },
+        "candidates_truncated": {
+          "before": null,
+          "after": false
+        },
+        "status": {
+          "before": 200,
+          "after": 422
+        },
+        "candidates": {
+          "before": [],
+          "after": [
+            "Change:northwind-east/payments|19",
+            "Change:northwind-west/payments|19"
+          ]
+        },
+        "seed": {
+          "before": [
+            "Change:northwind-east/payments|19",
+            "Change:northwind-west/payments|19"
+          ],
+          "after": null
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments|19",
+            "Change:northwind-west/payments|19"
+          ],
+          "after": []
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-024",
+      "route": "artifacts",
+      "observed_changes": [
+        "HTTP 200 to 422; returned candidates: 2",
+        "starting records changed",
+        "returned 0 added and 2 removed records",
+        "required event IDs missing: 0 to 2",
+        "disambiguation candidates missing: 2 to 0"
+      ],
+      "delta": {
+        "missing_candidates": {
+          "before": [
+            "incops-east/edge-gateway:INC-104",
+            "incops-west/edge-gateway:INC-104"
+          ],
+          "after": []
+        },
+        "ambiguity_reason": {
+          "before": null,
+          "after": "ambiguous"
+        },
+        "candidates_truncated": {
+          "before": null,
+          "after": false
+        },
+        "status": {
+          "before": 200,
+          "after": 422
+        },
+        "missing": {
+          "before": [],
+          "after": [
+            "0d113435-8699-556b-8ae0-85500dc10ed3",
+            "f7ed4f4e-06d9-5804-b23d-8e882218be76"
+          ]
+        },
+        "candidates": {
+          "before": [],
+          "after": [
+            "R01Incident:incops-east/edge-gateway|INC-104",
+            "R01Incident:incops-west/edge-gateway|INC-104"
+          ]
+        },
+        "seed": {
+          "before": [
+            "R01Incident:incops-east/edge-gateway|INC-104",
+            "R01Incident:incops-west/edge-gateway|INC-104"
+          ],
+          "after": null
+        },
+        "nodes": {
+          "before": [
+            "R01Incident:incops-east/edge-gateway|INC-104",
+            "R01Incident:incops-west/edge-gateway|INC-104"
+          ],
+          "after": []
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-025",
+      "route": "artifacts",
+      "observed_changes": [
+        "HTTP 200 to 422; returned candidates: 2",
+        "starting records changed",
+        "returned 0 added and 2 removed records",
+        "required event IDs missing: 2 to 4",
+        "disambiguation candidates missing: 2 to 0"
+      ],
+      "delta": {
+        "missing_candidates": {
+          "before": [
+            "procure-east/hardware:PO-208",
+            "procure-west/hardware:PO-208"
+          ],
+          "after": []
+        },
+        "ambiguity_reason": {
+          "before": null,
+          "after": "ambiguous"
+        },
+        "candidates_truncated": {
+          "before": null,
+          "after": false
+        },
+        "status": {
+          "before": 200,
+          "after": 422
+        },
+        "missing": {
+          "before": [
+            "7e7de7e2-c699-5749-8f95-8a8a3cfd321e",
+            "f1ba2bee-9d9c-53ee-b3cf-cfc599ca468a"
+          ],
+          "after": [
+            "37469fa2-272e-57cb-97fb-458568d2e51b",
+            "7e7de7e2-c699-5749-8f95-8a8a3cfd321e",
+            "b4a99f9d-a52f-5334-8215-862caa9fabcb",
+            "f1ba2bee-9d9c-53ee-b3cf-cfc599ca468a"
+          ]
+        },
+        "candidates": {
+          "before": [],
+          "after": [
+            "R01Order:procure-east/hardware|PO-208",
+            "R01Order:procure-west/hardware|PO-208"
+          ]
+        },
+        "seed": {
+          "before": [
+            "R01Order:procure-east/hardware|PO-208",
+            "R01Order:procure-west/hardware|PO-208"
+          ],
+          "after": null
+        },
+        "nodes": {
+          "before": [
+            "R01Order:procure-east/hardware|PO-208",
+            "R01Order:procure-west/hardware|PO-208"
+          ],
+          "after": []
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-026",
+      "route": "artifacts",
+      "observed_changes": [
+        "HTTP 200 to 422; returned candidates: 2",
+        "starting records changed",
+        "returned 0 added and 2 removed records",
+        "required event IDs missing: 0 to 2",
+        "disambiguation candidates missing: 2 to 0"
+      ],
+      "delta": {
+        "missing_candidates": {
+          "before": [
+            "sales-east/enterprise:DEAL-315",
+            "sales-west/enterprise:DEAL-315"
+          ],
+          "after": []
+        },
+        "ambiguity_reason": {
+          "before": null,
+          "after": "ambiguous"
+        },
+        "candidates_truncated": {
+          "before": null,
+          "after": false
+        },
+        "status": {
+          "before": 200,
+          "after": 422
+        },
+        "missing": {
+          "before": [],
+          "after": [
+            "8443da92-55bb-5fc9-9ea3-617d37e71414",
+            "d08b2e73-4144-527b-b105-dfda865b6ddb"
+          ]
+        },
+        "candidates": {
+          "before": [],
+          "after": [
+            "R01Deal:sales-east/enterprise|DEAL-315",
+            "R01Deal:sales-west/enterprise|DEAL-315"
+          ]
+        },
+        "seed": {
+          "before": [
+            "R01Deal:sales-east/enterprise|DEAL-315",
+            "R01Deal:sales-west/enterprise|DEAL-315"
+          ],
+          "after": null
+        },
+        "nodes": {
+          "before": [
+            "R01Deal:sales-east/enterprise|DEAL-315",
+            "R01Deal:sales-west/enterprise|DEAL-315"
+          ],
+          "after": []
+        }
+      }
+    },
+    {
+      "turn": "qturn-conv-01-t1",
+      "route": "artifacts",
+      "observed_changes": [
+        "HTTP 200 to 422; returned candidates: 2",
+        "starting records changed",
+        "returned 0 added and 2 removed records",
+        "disambiguation candidates missing: 2 to 0"
+      ],
+      "delta": {
+        "missing_candidates": {
+          "before": [
+            "northwind-east/checkout#42",
+            "northwind-west/checkout#42"
+          ],
+          "after": []
+        },
+        "ambiguity_reason": {
+          "before": null,
+          "after": "ambiguous"
+        },
+        "candidates_truncated": {
+          "before": null,
+          "after": false
+        },
+        "status": {
+          "before": 200,
+          "after": 422
+        },
+        "candidates": {
+          "before": [],
+          "after": [
+            "Change:northwind-east/checkout|42",
+            "Change:northwind-west/checkout|42"
+          ]
+        },
+        "seed": {
+          "before": [
+            "Change:northwind-east/checkout|42",
+            "Change:northwind-west/checkout|42"
+          ],
+          "after": null
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/checkout|42",
+            "Change:northwind-west/checkout|42"
+          ],
+          "after": []
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-027",
+      "route": "artifacts",
+      "observed_changes": [
+        "returned 22 added and 0 removed records"
+      ],
+      "delta": {
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73"
+          ],
+          "after": [
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73",
+            "Review:northwind-east/payments-ledger|206|30006",
+            "Review:northwind-east/payments-ledger|217|30017",
+            "Review:northwind-east/payments-ledger|62|6210",
+            "Review:northwind-east/payments-webhooks|211|30011",
+            "Review:northwind-east/payments-webhooks|31|3110",
+            "Review:northwind-east/payments|19|1910",
+            "TestRun:1901",
+            "TestRun:20006",
+            "TestRun:20011",
+            "TestRun:20017",
+            "TestRun:3101",
+            "TestRun:7101",
+            "TestRun:7102",
+            "TestRun:7103",
+            "TestCase:northwind-east/payments-ledger|ci-suite-2",
+            "TestCase:northwind-east/payments-ledger|ci-suite-3",
+            "TestCase:northwind-east/payments-webhooks|ci-suite-4",
+            "TestCase:northwind-east/payments-webhooks|webhook-sig-tests",
+            "TestCase:northwind-east/payments|payments-idempotency",
+            "TestCase:northwind-east/payments|unit-tests",
+            "TestCase:northwind-east/payments|unit-tests-nightly",
+            "TestCase:northwind-east/payments|unit-tests-v2"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-sa-029",
+      "route": "artifacts",
+      "observed_changes": [
+        "returned 1 added and 0 removed records"
+      ],
+      "delta": {
+        "nodes": {
+          "before": [
+            "R01Incident:incops-east/network-core|INC-902",
+            "R01Order:procure-east/catalog|PO-1219",
+            "R01Order:procure-east/facilities|PO-1201",
+            "R01Order:procure-east/facilities|PO-1211",
+            "R01Order:procure-east/facilities|PO-1225",
+            "R01Order:procure-east/hardware|PO-1220",
+            "R01Order:procure-east/logistics|PO-1202",
+            "R01Order:procure-east/logistics|PO-1212",
+            "R01Order:procure-east/logistics|PO-1226",
+            "R01Order:procure-east/networking|PO-1213"
+          ],
+          "after": [
+            "R01Incident:incops-east/network-core|INC-902",
+            "R01Order:procure-east/catalog|PO-1219",
+            "R01Order:procure-east/facilities|PO-1201",
+            "R01Order:procure-east/facilities|PO-1211",
+            "R01Order:procure-east/facilities|PO-1225",
+            "R01Order:procure-east/hardware|PO-1220",
+            "R01Order:procure-east/logistics|PO-1202",
+            "R01Order:procure-east/logistics|PO-1212",
+            "R01Order:procure-east/logistics|PO-1226",
+            "R01Order:procure-east/networking|PO-1213",
+            "R01Order:procure-east/hardware|PO-905"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-conv-01-t2",
+      "route": "artifacts",
+      "observed_changes": [
+        "returned 3 added and 0 removed records"
+      ],
+      "delta": {
+        "nodes": {
+          "before": [
+            "Change:northwind-east/checkout|220",
+            "Change:northwind-east/checkout|42",
+            "Change:northwind-east/checkout|43",
+            "R01Incident:incops-east/checkout|INC-901",
+            "Review:northwind-east/checkout|220|30020",
+            "Review:northwind-east/checkout|42|4210",
+            "TestCase:northwind-east/checkout|checkout-tax-suite",
+            "TestCase:northwind-east/checkout|ci-suite-1"
+          ],
+          "after": [
+            "Change:northwind-east/checkout|220",
+            "Change:northwind-east/checkout|42",
+            "Change:northwind-east/checkout|43",
+            "R01Incident:incops-east/checkout|INC-901",
+            "Review:northwind-east/checkout|220|30020",
+            "Review:northwind-east/checkout|42|4210",
+            "TestCase:northwind-east/checkout|checkout-tax-suite",
+            "TestCase:northwind-east/checkout|ci-suite-1",
+            "TestRun:20020",
+            "TestRun:4201",
+            "TestRun:4202"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-conv-02-t1",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 1 added and 8 removed records"
+      ],
+      "delta": {
+        "seed": {
+          "before": [
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73"
+          ],
+          "after": [
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments|61"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73"
+          ],
+          "after": [
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments|61",
+            "Review:northwind-east/payments-ledger|62|6210"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-conv-04-t1",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 2 removed records"
+      ],
+      "delta": {
+        "seed": {
+          "before": [
+            "R01Order:procure-east/hardware|PO-905",
+            "R01Order:procure-east/hardware|PO-1220",
+            "R01Order:procure-east/hardware|PO-208"
+          ],
+          "after": [
+            "R01Order:procure-east/hardware|PO-905"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Order:procure-east/hardware|PO-905",
+            "R01Order:procure-east/hardware|PO-1220",
+            "R01Order:procure-east/hardware|PO-208"
+          ],
+          "after": [
+            "R01Order:procure-east/hardware|PO-905"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-conv-05-t1",
+      "route": "artifacts",
+      "observed_changes": [
+        "starting records changed",
+        "returned 0 added and 1 removed records",
+        "forbidden event IDs returned: 1 to 0"
+      ],
+      "delta": {
+        "forbidden": {
+          "before": [
+            "8443da92-55bb-5fc9-9ea3-617d37e71414"
+          ],
+          "after": []
+        },
+        "seed": {
+          "before": [
+            "R01Deal:sales-east/enterprise|DEAL-315",
+            "R01Deal:sales-west/enterprise|DEAL-315"
+          ],
+          "after": [
+            "R01Deal:sales-west/enterprise|DEAL-315"
+          ]
+        },
+        "nodes": {
+          "before": [
+            "R01Deal:sales-east/enterprise|DEAL-315",
+            "R01Deal:sales-west/enterprise|DEAL-315"
+          ],
+          "after": [
+            "R01Deal:sales-west/enterprise|DEAL-315"
+          ]
+        }
+      }
+    },
+    {
+      "turn": "qturn-conv-05-t2",
+      "route": "artifacts",
+      "observed_changes": [
+        "returned 4 added and 0 removed records"
+      ],
+      "delta": {
+        "nodes": {
+          "before": [
+            "R01Deal:sales-east/enterprise|DEAL-315",
+            "R01Deal:sales-east/healthcare-public|DEAL-613",
+            "R01Deal:sales-west/midmarket|DEAL-520",
+            "R01Deal:sales-west/enterprise|DEAL-910",
+            "R01Order:procure-west/hardware|PO-910",
+            "Change:northwind-east/payments-webhooks|31",
+            "R01Incident:incops-east/auth-edge|INC-501",
+            "R01Order:procure-east/cloud-ops|PO-410",
+            "R01Incident:incops-east/network-core|INC-902",
+            "R01Order:procure-east/hardware|PO-1220"
+          ],
+          "after": [
+            "R01Deal:sales-east/enterprise|DEAL-315",
+            "R01Deal:sales-east/healthcare-public|DEAL-613",
+            "R01Deal:sales-west/midmarket|DEAL-520",
+            "R01Deal:sales-west/enterprise|DEAL-910",
+            "R01Order:procure-west/hardware|PO-910",
+            "Change:northwind-east/payments-webhooks|31",
+            "R01Incident:incops-east/auth-edge|INC-501",
+            "R01Order:procure-east/cloud-ops|PO-410",
+            "R01Incident:incops-east/network-core|INC-902",
+            "R01Order:procure-east/hardware|PO-1220",
+            "Review:northwind-east/payments-webhooks|31|3110",
+            "TestRun:3101",
+            "R01Order:procure-east/hardware|PO-905",
+            "TestCase:northwind-east/payments-webhooks|webhook-sig-tests"
+          ]
+        }
+      }
+    }
+  ]
+}

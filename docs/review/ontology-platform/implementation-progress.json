@@ -1,0 +1,716 @@
+{
+  "slice": "89",
+  "branch": "fix/89-pack-test-baseline",
+  "base": "integration/engram-ontology-v2",
+  "pr": "https://github.com/arunmenon/Engram/pull/136",
+  "head": "ebe27b1e56d0a1eb6bae053d64ac3c521d33dd8a",
+  "status": "merged_and_verified_on_integration",
+  "rounds": 2,
+  "reported_review_cost_usd": 3.1027014,
+  "changed_paths": [
+    "docs/review/ontology-v2/slice89-fable-round1.md",
+    "docs/review/ontology-v2/slice89-fable-round2.md",
+    "docs/review/ontology-v2/slice89.md",
+    "docs/runbooks/pack-authoring.md",
+    "tests/unit/test_ontology_packs.py",
+    "tests/unit/test_pack_admission.py"
+  ],
+  "runtime_or_fixture_changes": false,
+  "merge_performed": true,
+  "next_product_slice": "Relationship default impact, issue87 ARCH-1-002",
+  "limits": "Local Python3.14, no target-main CI or live external backend proof",
+  "active_followup": {
+    "name": "Consistent ontology update status",
+    "issue": 126,
+    "branch": "fix/126-ontology-readiness",
+    "head": "2559fa1",
+    "base": "7ebe37b",
+    "pr": "https://github.com/arunmenon/Engram/pull/138",
+    "status": "merged_and_verified_on_integration",
+    "review_rounds": 2,
+    "regression_tests": 701,
+    "post_review_test": "One additional recovery regression passes and fails under mutation; runtime unchanged",
+    "memory_controls": "2 passed, 4 external cases deselected",
+    "merge_performed": true,
+    "live_backend_verified": false,
+    "merge_commit": "b917a0750141bdfe34d5374c0c87dc8d59df9a1e",
+    "merged_combined_tests": 767,
+    "merged_memory_controls": "2 passed, 4 external deselected"
+  },
+  "latest_completed_slice": {
+    "name": "Relationship-default impact of pack edits",
+    "issue": 87,
+    "finding": "ARCH-1-002",
+    "branch": "fix/87-link-default-impact",
+    "base": "b0bfcf688307f51d3cda8de9290cea31b17ecc0d",
+    "status": "merged_and_verified_on_integration",
+    "focused_combined_tests": 85,
+    "review_rounds_started": 1,
+    "review_round_cap": 2,
+    "merge_performed": true,
+    "scope": "Effective default additions/removals/changes require existing breaking-change/fresh-graph path; no automatic migration/UI/activation.",
+    "head": "e349e63",
+    "pr": "https://github.com/arunmenon/Engram/pull/142",
+    "selected_tests": 895,
+    "external_cases_deselected": 4,
+    "review_rounds_completed": 1,
+    "review_verdict": "PASS; documentation/comment corrections only after review; no second review requested",
+    "review_reported_cost_usd": 2.451401,
+    "merge_commit": "9013a83fe0171c31d8be62b851047f5a9725d0e0",
+    "merged_tests": 895,
+    "merged_external_deselected": 4
+  },
+  "active_slice": {
+    "name": "Retain usable packs and close acceptance test provenance",
+    "state": "implementing",
+    "note": "W1 accepted150; W2 corrections after required test-provenance finding; W3 frozen for independent review."
+  },
+  "completed_slice_prs": [
+    136,
+    137,
+    138,
+    139,
+    141,
+    142
+  ],
+  "delivery_counts": {
+    "merged_slices": 6,
+    "remaining_queued_original_findings": 97,
+    "remaining_open_original_issue_groups": 47,
+    "remaining_open_requested_followup_tickets": 6,
+    "additional_low_resource_followup_issue": 140,
+    "remaining_exact_slice_count": null,
+    "explanation": "Issue groups and finding placeholders are not a fixed count of future implementation slices; some require multiple focused PRs."
+  },
+  "next_five_goal": {
+    "contract": "docs/ontology-v2-next-five-slices-goal.md",
+    "base": "9013a83fe0171c31d8be62b851047f5a9725d0e0",
+    "delivery": "five independently accepted draft PRs plus cumulative verification; merges separately authorized",
+    "review_cap_per_slice": 2,
+    "fable_cap_usd_per_call": 5,
+    "slices": [
+      {
+        "id": "S1",
+        "name": "Removed fields stay removed",
+        "issue": 36,
+        "finding": "ARCH-8-005",
+        "state": "ready_for_merge",
+        "review_rounds": 2,
+        "branch": "fix/36-removed-field-impact",
+        "base": "9013a83fe0171c31d8be62b851047f5a9725d0e0",
+        "evidence": "output/implementation/ontology-v2/next-five-s1/",
+        "focused_tests": 146,
+        "head": "c831f18",
+        "pr": "https://github.com/arunmenon/Engram/pull/143",
+        "selected_tests": 956,
+        "external_cases_deselected": 4,
+        "review_verdict": "PASS",
+        "review_reported_cost_usd": 3.4452006,
+        "merge_performed": false,
+        "record": "docs/review/ontology-v2/removed-field-impact.md",
+        "remaining_limits": [
+          "dynamic null/condition/lookup convergence",
+          "S5 contributor attribution",
+          "explicit administrative override",
+          "live backend gate"
+        ]
+      },
+      {
+        "id": "S2",
+        "name": "Recover missing relationships",
+        "issue": 36,
+        "finding": "ARCH-8-012",
+        "state": "ready_for_merge",
+        "review_rounds": 2,
+        "note": "Final Fable call13 closes R3 and confirms R1/R2 plus S3 integration; remaining lows and real-backend gates retained. Documentation-only publication verified against unchanged source hashes.",
+        "decision": "Approved explicit required relationship declaration, preserving optional empty results.",
+        "branch": "fix/36-missing-relationship-recovery",
+        "base": "cb302ee",
+        "evidence": "output/implementation/ontology-v2/next-five-s2/",
+        "characterization_manifest": "output/implementation/ontology-v2/next-five-s2/endpoint-matrix-manifest.json",
+        "stack_parent_pr": 144,
+        "focused_tests": 79,
+        "new_tests": 52,
+        "selected_tests": 1267,
+        "memory_conformance_tests": 111,
+        "review_round1_reported_cost_usd": 2.921166,
+        "head": "827b445ecff82d4093cc3ac917404628119fa0a6",
+        "review_verdict": "PASS at final runtime/test source; publication afterward adds documents only",
+        "review_reported_cost_usd": 6.2358044,
+        "pr": "https://github.com/arunmenon/Engram/pull/146",
+        "final_source_independently_verified": true,
+        "final_manifest": "output/implementation/ontology-v2/next-five-s2/r3-correction/final-manifest.json",
+        "joint_recheck": "output/implementation/ontology-v2/next-five-joint-recheck/",
+        "reviewed_head": "6a081be6a4e4f274cf0fb372b61e72e8c595a6b1",
+        "independent_acceptance_report": "docs/review/ontology-v2/next-five-joint-fable-recheck-r3.md"
+      },
+      {
+        "id": "S3",
+        "name": "Protect newer data",
+        "issue": 36,
+        "finding": "ARCH-2-001",
+        "state": "ready_for_merge",
+        "review_rounds": 2,
+        "decision": "Approved explicit per-pack/source trusted ordering field; missing/conflicting authority reported.",
+        "record": "docs/review/ontology-platform/s3-ordering-contract.md",
+        "branch": "fix/36-ordered-recovery-final",
+        "base": "5017998",
+        "evidence": "output/implementation/ontology-v2/next-five-s3/",
+        "note": "Final Fable call13 closes R3 and confirms R1/R2 plus S3 integration; remaining lows and real-backend gates retained. Documentation-only publication verified against unchanged source hashes.",
+        "stack_parent_pr": 146,
+        "head": "c6cc832b3111af3026d92a52f9a2c8b42edee63d",
+        "focused_tests": 161,
+        "selected_tests": 1352,
+        "memory_conformance_tests": 111,
+        "pr": "https://github.com/arunmenon/Engram/pull/149",
+        "review_verdict": "PASS at final runtime/test source; publication afterward adds documents only",
+        "review_reported_cost_usd": 7.249221,
+        "reviewed_head": "21f4f7319fd17d3c7b3ec62d7ed8ba84dfb5f0de",
+        "reviewed_source_tag": "review/ontology-s3-round2-33e809e",
+        "final_source_independently_verified": true,
+        "superseded_pr": 148,
+        "final_manifest": "output/implementation/ontology-v2/next-five-s3/r3-correction/final-manifest.json",
+        "joint_recheck": "output/implementation/ontology-v2/next-five-joint-recheck/",
+        "independent_acceptance_report": "docs/review/ontology-v2/next-five-joint-fable-recheck-r3.md"
+      },
+      {
+        "id": "S4",
+        "name": "Reject incomplete identities",
+        "issue": 36,
+        "finding": "ARCH-1-011",
+        "state": "ready_for_merge",
+        "review_rounds": 2,
+        "branch": "fix/36-complete-identity-operands",
+        "base": "9013a83fe0171c31d8be62b851047f5a9725d0e0",
+        "focused_tests": 161,
+        "evidence": "output/implementation/ontology-v2/next-five-s4/",
+        "note": "Two reviews complete. Final low compatibility fixes and four extra cases verified locally; exact final source not independently re-reviewed after cap.",
+        "selected_tests": 995,
+        "external_cases_deselected": 4,
+        "review_round1_reported_cost_usd": 2.5563828,
+        "head": "cb302ee",
+        "pr": "https://github.com/arunmenon/Engram/pull/144",
+        "review_verdict": "PASS; final low compatibility corrections verified locally, not independently re-reviewed",
+        "review_reported_cost_usd": 5.5235266,
+        "merge_performed": false,
+        "record": "docs/review/ontology-v2/complete-identity-operands.md"
+      },
+      {
+        "id": "S5",
+        "name": "Correct pack version attribution",
+        "issue": 87,
+        "finding": "ARCH-1-003",
+        "state": "ready_for_merge",
+        "review_rounds": 2,
+        "branch": "fix/87-contributor-version-impact",
+        "base": "c831f18d158eebf8aa1a3ed73d0117bd60c61bf8",
+        "stack_parent_pr": 143,
+        "evidence": "output/implementation/ontology-v2/next-five-s5/",
+        "focused_tests": 155,
+        "note": "Two Fable rounds completed; exact runtime/test hashes accepted. Final documentation-only corrections disclosed. Whole-pack provenance fallback attribution remains a recorded low.",
+        "selected_tests": 1090,
+        "skipped_tests": 2,
+        "review_round1_reported_cost_usd": 2.8990462,
+        "head": "05b67a2",
+        "pr": "https://github.com/arunmenon/Engram/pull/145",
+        "review_verdict": "PASS",
+        "review_reported_cost_usd": 5.764019,
+        "merge_performed": false,
+        "record": "docs/review/ontology-v2/contributor-version-impact.md",
+        "remaining_limits": [
+          "whole-pack implicit provenance fallback",
+          "reorder wording",
+          "real-backend and Python3.12 CI gates"
+        ]
+      }
+    ],
+    "ready_slices": 5,
+    "complete": true,
+    "review_calls_used": 13,
+    "review_reported_cost_usd": 36.8767508,
+    "cumulative_candidate": {
+      "branch": "verify/ontology-next-five-final",
+      "head": "9a2e3afd77cf4d5002803e0795aae532b9fbce43",
+      "contains": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "contains_all_five": true,
+      "state": "verified_locally_with_bounded_independent_acceptance",
+      "selected_tests": 1382,
+      "external_cases_deselected": 2,
+      "memory_conformance_tests": 111,
+      "conformance_external_deselected": 222,
+      "runtime_typechecked_modules": 24,
+      "evidence": "output/implementation/ontology-v2/next-five-final-cumulative/r3-correction/final-manifest.json",
+      "complete_five_slice_candidate": true,
+      "goal_complete": true,
+      "independent_acceptance_open": false,
+      "acceptance_report": "output/implementation/ontology-v2/next-five-joint-recheck-r3/report.md"
+    },
+    "blocked_audit": {
+      "status": "resolved_by_user",
+      "condition": "S2 required-versus-optional lookup semantics and S3 ordering/source authority remain unanswered. Existing contracts do not authorize choosing them silently.",
+      "consecutive_goal_turns_condition_observed": 3,
+      "independent_work_exhausted": "S1/S4/S5 draft PRs published; combined candidate1123 passing tests. S2 baseline18 cases/54 rebuilds complete. No live process to await.",
+      "completion": "Not achieved: S2/S3 implementation, independent review, draft PRs and all-five cumulative verification remain missing.",
+      "resume_requirement": "User supplies or approves the two policies; then finish contracts, implementation and remaining review gates.",
+      "resolved_by": "User approved both recommendations"
+    },
+    "policy_approval": {
+      "source": "User: Yes go, following the two plain-language recommendations",
+      "required_relationships": "Explicit pack declaration; optional empty results valid",
+      "ordering": "Declared trusted timestamp or sequence per source; missing/conflicting authority reported, no guessed overwrite"
+    },
+    "work_resumed_after_policy_approval": true,
+    "preservation_check": {
+      "integration_remote_head": "9013a83fe0171c31d8be62b851047f5a9725d0e0",
+      "original_dirty_file_numstats": [
+        "OperatorFlow.tsx 2/0",
+        "types.ts 1/0",
+        "authoring.py 171/44",
+        "models.py 6/0"
+      ],
+      "original_dirty_changes_preserved": true,
+      "new_merges_or_deployments": false
+    },
+    "implemented_slices": 5,
+    "current_draft_prs": 5,
+    "review_calls_remaining_under_current_authorization": 0,
+    "review_authority_gate": {
+      "state": "closed",
+      "reason": "User-authorized call13 accepted final R3 correction and preserved ordering integration. No required finding remains; no further review authorized or needed for this bounded goal."
+    },
+    "review_exception": {
+      "authorization": "User ok to explicit one joint Fable verification request, up to $5",
+      "additional_calls_authorized": 1,
+      "additional_cap_usd": 5,
+      "state": "completed",
+      "cost_usd": 3.534857,
+      "result": "S2 REVISE R1/R2; S3 bounded null-aware follow-up PASS but inherits S2 defects"
+    },
+    "review_exception_2": {
+      "authorization": "User 2026-11-30 ok go ahead after explicit further $5 joint-check request",
+      "additional_calls_authorized": 1,
+      "additional_cap_usd": 5,
+      "state": "finished",
+      "evidence": "output/implementation/ontology-v2/next-five-joint-recheck-r2/",
+      "reported_cost_usd": 3.4404386,
+      "result": "R1/R2 fixed; S2 REVISE for narrow R3. S3 PASS for own integration, inheriting dependency."
+    },
+    "review_exception_3": {
+      "authorization": "User go ahead please after explicit final focused $5 check request",
+      "additional_calls_authorized": 1,
+      "additional_cap_usd": 5,
+      "state": "finished",
+      "evidence": "output/implementation/ontology-v2/next-five-joint-recheck-r3/",
+      "reported_cost_usd": 1.6836836,
+      "result": "S2 PASS; S3 PASS; no required finding remains; both bounded independent review gates close."
+    }
+  },
+  "workbench_reliability_goal": {
+    "contract": "docs/workbench-reliability-goal.md",
+    "base": "9013a83fe0171c31d8be62b851047f5a9725d0e0",
+    "scope": "Five workbench reliability slices, no merges/deployments/live product-provider/backend runs",
+    "review_cap_per_slice": 2,
+    "fable_cap_usd_per_call": 5,
+    "review_calls_used": 7,
+    "review_reported_cost_usd": 19.087803,
+    "complete": true,
+    "slices": [
+      {
+        "id": "W1",
+        "issue": 101,
+        "name": "Keep downloads available",
+        "findings": [
+          "ARCH-5B-012",
+          "ARCH-5B-013"
+        ],
+        "state": "ready_for_merge",
+        "review_rounds": 1,
+        "review_calls": [
+          {
+            "round": 1,
+            "state": "finished",
+            "reported_cost_usd": 2.8706646,
+            "evidence": "output/implementation/workbench-reliability/w1/fable-round1/"
+          }
+        ],
+        "pr": "https://github.com/arunmenon/Engram/pull/150",
+        "head": "37a21316",
+        "branch": "fix/101-export-continuity",
+        "evidence": "output/implementation/workbench-reliability/w1/",
+        "frontend_tests": 19,
+        "backend_tests": 71,
+        "reviewed_head": "cfc25584",
+        "review_verdict": "ACCEPT, no required findings; functionality/visual clarity/tested keyboard PASS; AI not exercised",
+        "review_reported_cost_usd": 2.8706646
+      },
+      {
+        "id": "W2",
+        "issue": 102,
+        "name": "Make acceptance rules truthful",
+        "findings": [
+          "ARCH-5B-001"
+        ],
+        "state": "ready_for_merge",
+        "review_rounds": 2,
+        "review_calls": [
+          {
+            "round": 1,
+            "state": "finished",
+            "reported_cost_usd": 3.0846634,
+            "evidence": "output/implementation/workbench-reliability/w2/fable-round1/"
+          },
+          {
+            "round": 2,
+            "state": "finished",
+            "cap_usd": 5,
+            "evidence": "output/implementation/workbench-reliability/w2/fable-round2/",
+            "reported_cost_usd": 1.9883056
+          }
+        ],
+        "pr": "https://github.com/arunmenon/Engram/pull/151",
+        "branch": "fix/102-relationship-acceptance",
+        "evidence": "output/implementation/workbench-reliability/w2/",
+        "backend_tests": 632,
+        "head": "9dc519a5",
+        "review_verdict": "ACCEPT fixture scope; R1 closed; no required findings",
+        "review_reported_cost_usd": 5.072969,
+        "focused_tests": 84,
+        "frontend_tests": 19,
+        "final_manifest": "output/implementation/workbench-reliability/w2/round2-manifest.json",
+        "reviewed_head": "b064648c"
+      },
+      {
+        "id": "W3",
+        "issue": 111,
+        "name": "Remove false conflicts after restore",
+        "findings": [
+          "ARCH-5B-002"
+        ],
+        "state": "ready_for_merge",
+        "review_rounds": 2,
+        "review_calls": [
+          {
+            "round": 1,
+            "state": "finished",
+            "cap_usd": 5,
+            "evidence": "output/implementation/workbench-reliability/w3/fable-round1/",
+            "reported_cost_usd": 3.2613776
+          },
+          {
+            "round": 2,
+            "state": "finished",
+            "cap_usd": 5,
+            "evidence": "output/implementation/workbench-reliability/w3/fable-round2/",
+            "reported_cost_usd": 1.389484
+          }
+        ],
+        "pr": "https://github.com/arunmenon/Engram/pull/152",
+        "branch": "fix/111-restore-conflicts",
+        "head": "9cde87a2",
+        "evidence": "output/implementation/workbench-reliability/w3/",
+        "frontend_tests": 19,
+        "backend_tests": 71,
+        "review_verdict": "PASS after R1 correction; no required findings",
+        "reviewed_head": "56a6415b",
+        "review_reported_cost_usd": 4.6508616
+      },
+      {
+        "id": "W4",
+        "issue": 103,
+        "name": "Preserve usable pack after failed repair",
+        "findings": [
+          "ARCH-4-001"
+        ],
+        "state": "ready_for_merge",
+        "review_rounds": 1,
+        "review_calls": [
+          {
+            "round": 1,
+            "state": "finished",
+            "cap_usd": 5,
+            "evidence": "output/implementation/workbench-reliability/w4/fable-round1/",
+            "reported_cost_usd": 3.3771084
+          }
+        ],
+        "pr": "https://github.com/arunmenon/Engram/pull/153",
+        "branch": "fix/103-preserve-pack-candidate",
+        "note": "Real ModelAuthor3-reply/API red reproduced; guard and separate rejected candidate implemented; focused green2cases.",
+        "head": "595d10c2",
+        "backend_tests": 627,
+        "frontend_tests": 19,
+        "reviewed_head": "65ad577d",
+        "review_verdict": "ACCEPT fixture scope, no required findings;6 lows",
+        "review_reported_cost_usd": 3.3771084
+      },
+      {
+        "id": "W5",
+        "issue": 114,
+        "name": "Preserve story when replacement fails",
+        "findings": [
+          "ARCH-5A-008"
+        ],
+        "state": "ready_for_merge",
+        "review_rounds": 1,
+        "review_calls": [
+          {
+            "round": 1,
+            "state": "finished",
+            "cap_usd": 5,
+            "evidence": "output/implementation/workbench-reliability/w5/fable-round1/",
+            "reported_cost_usd": 3.1161994
+          }
+        ],
+        "pr": "https://github.com/arunmenon/Engram/pull/154",
+        "branch": "fix/114-preserve-story-candidate",
+        "backend_tests": 629,
+        "frontend_tests": 19,
+        "note": "29 focused/629 backend/19frontend and two fresh story browser cases PASS; first independent review running.",
+        "head": "199acb2f",
+        "reviewed_head": "ae63cd1b",
+        "review_verdict": "ACCEPT first call, no required findings; other114 races remain open",
+        "review_reported_cost_usd": 3.1161994
+      }
+    ],
+    "baseline_reconciliation": {
+      "preserved_sha256": {
+        "demo/frontend/src/workbench/OperatorFlow.tsx": "da719c1b43274e4f8be50f7f7176df8719003f90b6f2355f82492b4b5e9ba866",
+        "demo/frontend/src/workbench/types.ts": "bf0e0095d69fb65d240e046bd61aefe07b8f059c131f102012a5866d7ba6d94d",
+        "src/context_graph/workbench/authoring.py": "8d9de469033e2539934d8d246a7ca49623c614b2f4fb068b5d7a5c0555b2c2e6",
+        "src/context_graph/workbench/models.py": "26d71195445396acb92954f1958ddae02efe2c5c268d9590afbd2c8cc22e60df"
+      },
+      "scope": "Existing changes add operator-scope citations, aggregated author diagnostics and empty projection warnings. Excluded from this batch; fresh isolated baseline uses accepted integration. Where files overlap, implement only named reliability behavior and retain baseline evidence. No existing patch is discarded or silently published."
+    },
+    "ready_slices": 5,
+    "combined_candidate": {
+      "branch": "verify/workbench-reliability-final",
+      "head": "32637bf8",
+      "state": "verified",
+      "base": "9013a83",
+      "evidence": "output/implementation/workbench-reliability/combined/",
+      "integration_unchanged": true,
+      "backend_tests": 638,
+      "frontend_tests": 19,
+      "browser_all_five": "PASS",
+      "cross_feature": "PASS",
+      "newer_write_probes": 2,
+      "services_stopped": true,
+      "tested_runtime_head": "425c09d5",
+      "story_ui_save": "34 ticks retained11seconds; HTTP201 new workspace; parent/origin unchanged",
+      "independent_acceptance": "all5 ACCEPT"
+    },
+    "status": "complete_all_five_ready_unmerged",
+    "completion_evidence": "output/implementation/workbench-reliability/completion-audit.json",
+    "merged": false,
+    "deployed": false
+  },
+  "next_batch_plan": {
+    "name": "Ontology-aware retrieval and selectable reranking",
+    "count": 16,
+    "status": "awaiting_user_scope_signoff",
+    "plan": "docs/review/ontology-platform/retrieval-batch-plan.md",
+    "disposition": "docs/review/ontology-platform/retrieval-batch-plan-disposition.md",
+    "base_source": "9013a83fe0171c31d8be62b851047f5a9725d0e0",
+    "implementation_started": false,
+    "new_goal_created": false,
+    "slices": [
+      {
+        "id": "R01",
+        "outcome": "Agree route behavior and freeze the current search baseline",
+        "issues": "#94 contracts/characterization",
+        "prerequisites": "Pin accepted source",
+        "state": "proposed"
+      },
+      {
+        "id": "R02",
+        "outcome": "Finish model research, candidate text design and reviewed evaluation labels",
+        "issues": "#130/#131/#132 research inputs; bounded #83 representation",
+        "prerequisites": "R01; parallel with deterministic fixes",
+        "state": "proposed"
+      },
+      {
+        "id": "R03",
+        "outcome": "Pending/ineligible packs cannot influence search",
+        "issues": "#92",
+        "prerequisites": "R01",
+        "state": "proposed"
+      },
+      {
+        "id": "R04",
+        "outcome": "Exact, scoped IDs survive partial-match crowding",
+        "issues": "#93",
+        "prerequisites": "R01",
+        "state": "proposed"
+      },
+      {
+        "id": "R05",
+        "outcome": "Depth and reported execution agree",
+        "issues": "#95; #24 paging remains separate",
+        "prerequisites": "R01",
+        "state": "proposed"
+      },
+      {
+        "id": "R06",
+        "outcome": "Evaluation cannot mistake invalid or incomplete checks for useful proof",
+        "issues": "Scoped #98",
+        "prerequisites": "R01; before quality claims",
+        "state": "proposed"
+      },
+      {
+        "id": "R07",
+        "outcome": "Retrieval's external calls obey server-selected permission and budgets",
+        "issues": "Retrieval subset #121, including existing HyDE/classifier calls",
+        "prerequisites": "R01",
+        "state": "proposed"
+      },
+      {
+        "id": "R08",
+        "outcome": "Callers can distinguish failed, disabled and empty search channels",
+        "issues": "Generic-route subset #100",
+        "prerequisites": "R01; policy fields coordinated with R07",
+        "state": "proposed"
+      },
+      {
+        "id": "R09",
+        "outcome": "Optional Jev identifies domains/intents and flags ambiguity or cross-domain needs",
+        "issues": "#130 implementation",
+        "prerequisites": "R02/R03/R07; scope schema from R01",
+        "state": "proposed"
+      },
+      {
+        "id": "R10",
+        "outcome": "Pack-record traversal stays within a validated single-domain scope",
+        "issues": "#134 artifact-route implementation",
+        "prerequisites": "R01/R03/R04; independent of Jev",
+        "state": "proposed"
+      },
+      {
+        "id": "R11",
+        "outcome": "A shared contract and server configuration select a supported reranker",
+        "issues": "#132 interface/selector",
+        "prerequisites": "R01/R02/R08; R07 for remote use",
+        "state": "proposed"
+      },
+      {
+        "id": "R12",
+        "outcome": "A real local cross-encoder works through that contract",
+        "issues": "#132 local adapter",
+        "prerequisites": "R02/R11",
+        "state": "proposed"
+      },
+      {
+        "id": "R13",
+        "outcome": "A real Jev relevance adapter works through that contract",
+        "issues": "#132 Jev adapter; #131 rubric",
+        "prerequisites": "R02/R07/R11",
+        "state": "proposed"
+      },
+      {
+        "id": "R14",
+        "outcome": "Generic results consume corrected relevance/diversity ordering",
+        "issues": "#97 + joint #132 integration",
+        "prerequisites": "R08/R11/R12/R13; R07 policy",
+        "state": "proposed"
+      },
+      {
+        "id": "R15",
+        "outcome": "Ontology-pack results can be reranked without losing supporting graph links",
+        "issues": "#132 artifact-route composition, explicit scope addition",
+        "prerequisites": "R10/R11/R12/R13; R07 for remote use, R08 diagnostic field shapes",
+        "state": "proposed"
+      },
+      {
+        "id": "R16",
+        "outcome": "Supported combinations pass engineering checks and measured quality gates",
+        "issues": "#130/#131 verification; consumes R06",
+        "prerequisites": "Labels/targets in R02; final exit after R03–R15",
+        "state": "proposed"
+      }
+    ],
+    "reviews": {
+      "fable_original": "APPROVE WITH CHANGES; recommends15",
+      "neon_original": "APPROVE WITH CHANGES; recommends13; artifact-only",
+      "fable_recheck": "Original9 findings closed;16 honest; final2 text corrections applied with no further call requested",
+      "fable_calls": 2,
+      "fable_reported_cost_usd": 3.564835,
+      "neon_requested_model": "gemini-4-neon-high",
+      "neon_cost_usd": null,
+      "neon_attempts": "parser failure; command-denied empty turn; successful tool-free artifact opinion"
+    },
+    "merged": false,
+    "deployed": false
+  },
+  "recent_cross_batch_regression": {
+    "date": "2026-12-01",
+    "status": "no_new_failure_found_in_exercised_paths_baseline_not_green",
+    "candidate": "f4ad9542",
+    "branch": "verify/ontology-workbench-regression-20261201",
+    "ontology_slices": 5,
+    "workbench_slices": 5,
+    "unit_passed": 3165,
+    "unit_failed_existing": 6,
+    "unit_integration_deselected": 15,
+    "memory_conformance_passed": 111,
+    "frontend_passed": 19,
+    "browser_flows": "all5 pass; initial immediatefocus assertion retained, bounded scheduled-focus recheck passes",
+    "baseline_failures_proven": true,
+    "procurement_coverage": "blocked by missing baseline pack asset",
+    "report": "docs/review/ontology-platform/recent-slices-regression-20261201.md",
+    "evidence": "output/review/recent-slices-regression-20261201/",
+    "native_backend_verified": false,
+    "new_merge_or_deployment": false,
+    "native_spanner_followup": {
+      "date": "2026-12-01",
+      "status": "bounded_native_checks_pass",
+      "independent_review": false,
+      "report": "docs/review/ontology-platform/recent-slices-spanner-20261201.md",
+      "evidence": "output/review/recent-slices-spanner-20261201/",
+      "epochs": [
+        34,
+        35,
+        36,
+        37,
+        38,
+        39
+      ],
+      "story": {
+        "passed": 33,
+        "failed": 0,
+        "unsupported": 1,
+        "error": 0
+      },
+      "recovery_cases_passed": 4,
+      "concurrency_and_fencing_probe": "pass",
+      "cleanup": "all six leases verified; independent postflight all seven application tables empty, slot ready at epoch39",
+      "limit": "Not full native acceptance of all ten slices or production rollout"
+    }
+  },
+  "retrieval_r07_r08": {
+    "baseline_sha": "48a35307344a865465a1b4ce007debd2183af637",
+    "pr162": "All seven paths identical to integration; artifact route and resolved-seed suites passed (35 tests).",
+    "R07": {
+      "pr": 171,
+      "sha": "23ce5641",
+      "state": "draft; first Fable review requested revisions; hosted repeat and final review pending"
+    },
+    "R08": {
+      "pr": 172,
+      "sha": "06925fa4",
+      "base": "R07 draft #171",
+      "state": "draft; combined hosted comparison and independent review pending"
+    },
+    "R02": "Evidence tracing contributes to readiness. Freeze reviewed model-evaluation labels, pin the record text in #83, and finish local model and TypeSafe Jev research in #130/#131/#132 before comparing rerankers.",
+    "performance_issues": [
+      167,
+      168,
+      169,
+      170
+    ],
+    "remaining_isolation": "One configured sandbox tenant. Distinct-tenant hosted isolation requires a second authorized target."
+  }
+}

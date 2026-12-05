@@ -1,0 +1,84 @@
+[
+  {
+    "key": [
+      "qturn-sa-004",
+      "artifacts"
+    ],
+    "delta": {
+      "nodes": [
+        [
+          "Change:northwind-east/ledger|12",
+          "Review:northwind-east/ledger|12|1290",
+          "Review:northwind-east/ledger|12|1210",
+          "TestRun:1299",
+          "TestRun:1201"
+        ],
+        [
+          "Change:northwind-east/ledger|12",
+          "Review:northwind-east/ledger|12|1290",
+          "TestRun:1299",
+          "Review:northwind-east/ledger|12|1210",
+          "TestRun:1201"
+        ]
+      ]
+    }
+  },
+  {
+    "key": [
+      "qturn-sa-005",
+      "artifacts"
+    ],
+    "delta": {
+      "ordering": [
+        [
+          {
+            "higher_event_id": "b19e453a-49be-5151-8196-7f0fc88491bc",
+            "lower_event_id": "c017b4b0-afb4-531d-b294-2d9e35311fa6",
+            "reason": "newer final passing run outranks repeated failure noise"
+          },
+          {
+            "higher_event_id": "b19e453a-49be-5151-8196-7f0fc88491bc",
+            "lower_event_id": "221e0c74-4920-54af-af6b-dfec1981f022",
+            "reason": "newer final passing run outranks repeated failure noise"
+          },
+          {
+            "higher_event_id": "8e7055fb-e967-54d5-91f0-fc7f7f50fca6",
+            "lower_event_id": "7d7a9583-677a-5657-8e3d-62e7f202e356",
+            "reason": "newer approved verdict outranks repeated comment reviews"
+          }
+        ],
+        []
+      ],
+      "nodes": [
+        [
+          "Change:northwind-east/billing|55",
+          "Review:northwind-east/billing|55|5581",
+          "Review:northwind-east/billing|55|5582",
+          "Review:northwind-east/billing|55|5583",
+          "Review:northwind-east/billing|55|5590",
+          "TestRun:5501",
+          "TestRun:5502",
+          "TestRun:5503",
+          "TestRun:5504",
+          "TestRun:5505",
+          "TestRun:5599",
+          "TestCase:northwind-east/billing|billing-integration"
+        ],
+        [
+          "Change:northwind-east/billing|55",
+          "Review:northwind-east/billing|55|5590",
+          "Review:northwind-east/billing|55|5583",
+          "Review:northwind-east/billing|55|5582",
+          "Review:northwind-east/billing|55|5581",
+          "TestRun:5599",
+          "TestRun:5505",
+          "TestRun:5504",
+          "TestRun:5503",
+          "TestRun:5502",
+          "TestRun:5501",
+          "TestCase:northwind-east/billing|billing-integration"
+        ]
+      ]
+    }
+  }
+]
