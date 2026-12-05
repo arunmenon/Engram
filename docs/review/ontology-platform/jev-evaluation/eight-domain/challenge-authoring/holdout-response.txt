@@ -1,0 +1,224 @@
+[
+  {
+    "id": "HO-01",
+    "category": "single-domain: Customer Support",
+    "role": "Enterprise Support Lead",
+    "scenario": "During the CairnFlow 3.0 migration for customer Halcyon Freight, two tickets (CS-74102 and CS-74189) were opened on the same afternoon. Halcyon Freight's admin claims a first-response SLA breach on CS-74102, while the queue summary records an automated acknowledgement sent in 9 minutes. Former owner Devon Gallagher transferred to the EMEA pod mid-week, and a handoff note mentions a drafted manual reply with no confirmation that it was ever sent.",
+    "question": "Did CS-74102 actually breach Halcyon Freight's first-response SLA, or did the automated reply satisfy their tier terms?",
+    "paraphrase": "Can you verify whether Halcyon Freight has a valid first-response SLA breach claim on CS-74102 given the 9-minute auto-ack and Devon's handoff?",
+    "changed_task_variant": "Which active CairnFlow 3.0 migration tickets for Halcyon Freight still lack a confirmed owner after Devon Gallagher moved to the EMEA pod?"
+  },
+  {
+    "id": "HO-02",
+    "category": "single-domain: Incident Operations",
+    "role": "On-Call Incident Commander",
+    "scenario": "SEV-1 INC-4091 (US-West webhook delivery stalls during CairnFlow 3.0 wave 1) overlapped with routine certificate maintenance MNT-812 and an on-call shift swap while Kenji Takahashi was out on paternity leave. Two post-incident timeline entries disagree by 22 minutes on when error rates actually stabilized, and one responder casually noted MNT-812 in chat without linking telemetry.",
+    "question": "When did customer-facing webhook failures in INC-4091 actually subside, and what explains the 22-minute gap between the two timeline entries?",
+    "prior_turns": [
+      "I'm pulling together the executive readout for INC-4091 before tomorrow's ops review.",
+      "Hold off on blaming MNT-812 for now—we don't have proof it touched the webhook pool."
+    ],
+    "paraphrase": "Can you pin down the true recovery timestamp for INC-4091 and clarify why the two logged mitigation times differ by 22 minutes?",
+    "changed_task_variant": "Who held primary incident command during the INC-4091 handoff window after Kenji's leave started, and which post-incident follow-ups remain unassigned?"
+  },
+  {
+    "id": "HO-03",
+    "category": "single-domain: Software Delivery",
+    "role": "Release Engineering Manager",
+    "scenario": "Release train CF-3.0.14 for CairnFlow 3.0 lists feature flag ff_ledger_v3_batch and late cherry-pick PR-6823 in the internal rollout summary. After Mei-Ling Zhou moved from Core Platform to Billing Infrastructure, QA signed off on CF-3.0.14, but the compiled build manifest appears to omit the commit SHA referenced for PR-6823.",
+    "question": "Does the promoted CF-3.0.14 build artifact actually include PR-6823, or was that cherry-pick dropped despite being listed in the rollout notes?",
+    "paraphrase": "Can you check the build manifest for CF-3.0.14 to confirm whether PR-6823 made it into the release or only into the notes?",
+    "changed_task_variant": "Which open release blockers are still targeting CF-3.0.15 now that Mei-Ling Zhou is no longer reviewing Core Platform merges?"
+  },
+  {
+    "id": "HO-04",
+    "category": "single-domain: Sales",
+    "role": "Regional Sales Director",
+    "scenario": "Orinoco MedTech's expansion opportunity OPP-5190 was marked Closed-Won two days before AE Tomas Herrera departed the company. The CRM opportunity record shows $184k ARR with standard CairnFlow 3.0 early-access terms, whereas the countersigned order form PDF attached to the account lists $162k ARR and includes a 60-day opt-out addendum. Tomas also left a side note mentioning a postponed Q1 workshop.",
+    "question": "What is the binding ARR and opt-out language on OPP-5190 for Orinoco MedTech given the conflict between CRM and the signed order form?",
+    "prior_turns": [
+      "Finance just flagged Tomas's last closed deal before he left."
+    ],
+    "paraphrase": "Between the CRM summary and the executed PDF on OPP-5190, what ARR and opt-out terms actually govern Orinoco MedTech's expansion?",
+    "changed_task_variant": "Which of Tomas Herrera's remaining open Q4 opportunities still lack an assigned covering AE?"
+  },
+  {
+    "id": "HO-05",
+    "category": "single-domain: Accounts Payable",
+    "role": "Accounts Payable Specialist",
+    "scenario": "Infrastructure vendor Nori Cloud Systems submitted invoices INV-99210 and INV-99211 for load-testing capacity used ahead of CairnFlow 3.0 GA. Both invoices total $14,850, though INV-99211 carries a date four days later and a forwarded email requests payment to a revised remit-to bank account. AP analyst Ronan Byrne moved to Treasury last Monday, and no vendor master update ticket is linked.",
+    "question": "Is INV-99211 a duplicate of INV-99210, and has Nori Cloud Systems' new remit-to account cleared our vendor bank-change verification?",
+    "paraphrase": "Before I release anything to Nori Cloud Systems, can you confirm whether INV-99211 duplicates INV-99210 and whether the bank-detail change was formally verified?",
+    "changed_task_variant": "Which other Nori Cloud Systems invoices are already past Net-30 terms and queued for the next AP payment run?"
+  },
+  {
+    "id": "HO-06",
+    "category": "single-domain: Procurement",
+    "role": "Strategic Sourcing Manager",
+    "scenario": "PO-33814 with Spireway Consulting covers CairnFlow 3.0 launch enablement workshops under SOW-2026-09. An updated vendor quote adds two regional sessions that push cumulative spend past the $50k competitive-bid threshold, while requester Samira Haddad moved from Enablement to Product Operations mid-month and no sole-source justification appears in the sourcing folder.",
+    "question": "Does the expanded Spireway Consulting scope on PO-33814 require competitive bids or a sole-source waiver before we approve the change order?",
+    "prior_turns": [
+      "Spireway sent over a revised quote for those extra rollout workshops.",
+      "Samira's old team wants the change order issued by Thursday."
+    ],
+    "paraphrase": "Can we issue the change order on PO-33814 right away, or does crossing $50k trigger a competitive bid or missing sole-source waiver?",
+    "changed_task_variant": "When does Spireway Consulting's master agreement MSA-4402 renew, and has the opt-out notice window already closed?"
+  },
+  {
+    "id": "HO-07",
+    "category": "single-domain: HR",
+    "role": "People Operations Partner",
+    "scenario": "As part of the pre-GA CairnFlow 3.0 reorg, Claire Okafor moved from Senior CSM to Implementation Lead reporting to Henrik Lindholm. HRIS lists her transfer effective Nov 16 under cost center CC-410, Henrik's team announcement cites Nov 9, and the current payroll feed still maps her to CC-305.",
+    "question": "What are Claire Okafor's official transfer effective date and cost center, and has anyone opened a payroll correction for the mismatch?",
+    "paraphrase": "Can you reconcile the conflicting Nov 9 vs. Nov 16 transfer dates and cost centers for Claire Okafor and check if payroll already has a fix in progress?",
+    "changed_task_variant": "Which other employees in Claire Okafor's former CS group still show an interim manager assignment in HRIS?"
+  },
+  {
+    "id": "HO-08",
+    "category": "single-domain: Security Access",
+    "role": "Identity and Access Management Engineer",
+    "scenario": "Break-glass ticket IAM-7814 granted prod-db-readonly and feature-flag-admin to contractor account ext-vp-09 (Victor Popescu) for the CairnFlow 3.0 EU cluster cutover with a stated 24-hour TTL. Identity provider logs still show an active SSO session 9 days later with no recorded revocation event, while a separate ticket modified his VPN group for routine office badge testing.",
+    "question": "Why does ext-vp-09 still have active sessions past IAM-7814's 24-hour window, and which elevated roles are still assigned right now?",
+    "prior_turns": [
+      "We're auditing temporary cutover privileges from last week's EU launch."
+    ],
+    "paraphrase": "Can you check why Victor Popescu's ext-vp-09 account wasn't revoked after IAM-7814 expired and list every privileged entitlement it currently holds?",
+    "changed_task_variant": "Which other temporary break-glass grants approved for the CairnFlow 3.0 EU cutover still lack a documented revocation verification?"
+  },
+  {
+    "id": "HO-09",
+    "category": "two-domain: Customer Support + Incident Operations",
+    "role": "Customer Escalations Manager",
+    "scenario": "Redstone Agro filed urgent escalation SUP-88140 at 09:14 UTC reporting batch export timeouts on CairnFlow 3.0. At 09:40 UTC, on-call opened SEV-2 INC-4120 for EU queue worker saturation. New tier-2 lead Nadia Kowalski (who stepped in during Priya Natarajan's rotation) linked SUP-88140 to INC-4120, even though Redstone Agro's tenant runs on US-East and their uploaded error bundle references a malformed CSV header.",
+    "question": "Is Redstone Agro's escalation SUP-88140 actually tied to INC-4120, or were they linked solely because they happened the same morning?",
+    "prior_turns": [
+      "Redstone's VP just asked for an RCA tied to this morning's outage.",
+      "Before I send an incident summary, something about the region mapping looks off."
+    ],
+    "paraphrase": "Does any evidence show INC-4120 caused Redstone Agro's export timeouts in SUP-88140, or is the link a false match across regions?",
+    "changed_task_variant": "Which other escalated customer tickets opened that morning are verified to belong to tenants on the affected EU cluster from INC-4120?"
+  },
+  {
+    "id": "HO-10",
+    "category": "two-domain: Incident Operations + Software Delivery",
+    "role": "Site Reliability Manager",
+    "scenario": "SEV-2 INC-4155 (502 errors on CairnFlow 3.0 billing sync) started at 14:07 UTC. Deployment DEP-9021 (build cf-3.0.16-rc2, authored by Mateo Silva on his last day before transferring to Mobile) finished at 14:03 UTC, and the upstream payment gateway posted a TLS handshake degradation notice at 14:05 UTC. Rolling back DEP-9021 did not clear the 502s until 11 minutes later.",
+    "question": "What evidence actually implicates DEP-9021 in INC-4155 versus the upstream gateway TLS issue, especially given the 11-minute lag after rollback?",
+    "paraphrase": "Can we verify whether DEP-9021 triggered INC-4155 or merely coincided with the payment gateway TLS flap?",
+    "changed_task_variant": "Who is responsible for updating DEP-9021's rollback runbook now that Mateo Silva has transferred to the Mobile group?"
+  },
+  {
+    "id": "HO-11",
+    "category": "two-domain: Sales + Software Delivery",
+    "role": "VP of Product and Revenue Operations",
+    "scenario": "In Q4 renewal negotiation OPP-5342, AE Farah Al-Mansoor sent Fenwick Rail an email recap stating CairnFlow 3.0 SAML group-sync would ship in Wave 2 before Dec 15. Delivery epic CF-2409 shows SAML group-sync was pulled from rel-3.0.18 after tech lead Soren Bergstrom went on medical leave, though an experimental backend toggle exists behind an internal flag with no GA sign-off.",
+    "question": "Can we genuinely meet the Dec 15 SAML group-sync promise made to Fenwick Rail in OPP-5342, or is CF-2409 unshipped outside an internal beta flag?",
+    "prior_turns": [
+      "Fenwick Rail's procurement lead is holding signature on OPP-5342 until we reconfirm the Dec 15 capability."
+    ],
+    "paraphrase": "Does current delivery status on CF-2409 support Farah's Dec 15 commitment to Fenwick Rail under OPP-5342, or was it descoped from GA?",
+    "changed_task_variant": "Which other Q4 enterprise renewals list CF-2409 as a go-live prerequisite?"
+  },
+  {
+    "id": "HO-12",
+    "category": "two-domain: Accounts Payable + Procurement",
+    "role": "Financial Controller",
+    "scenario": "Vendor Bracken Data Labs invoiced $48,200 on INV-77409 for CairnFlow 3.0 migration connectors and 120 hours of backfill support. Linked order PO-34102 caps spend at $36,000 for 80 hours, buyer Tessa Van Der Berg left on sabbatical before logging any goods receipt, and a forwarded chat excerpt mentions an informal weekend approval for overtime migration hours with no formal amendment.",
+    "question": "Why does INV-77409 exceed PO-34102 by $12,200, and what receiving or amendment records are missing before AP can pay it?",
+    "paraphrase": "Can you break down the $12,200 variance between INV-77409 and PO-34102 and list the missing procurement or receipt approvals blocking AP?",
+    "changed_task_variant": "Have any prior Bracken Data Labs invoices against PO-34102 already been paid or short-paid this quarter?"
+  },
+  {
+    "id": "HO-13",
+    "category": "two-domain: Procurement + HR",
+    "role": "Internal Audit Lead",
+    "scenario": "Requisition REQ-8841 ($74,500 for Quayline Security's pre-launch CairnFlow 3.0 penetration test) carries final budget approval from Jonah Brooks dated Nov 18. HR records show Jonah transitioned from Director of Engineering to Principal IC—removing his budget sign-off authority—effective Nov 15, while the procurement portal did not sync his role change until Nov 21.",
+    "question": "Did Jonah Brooks still hold valid signing authority when he approved REQ-8841 on Nov 18, or does it need re-approval from his successor?",
+    "prior_turns": [
+      "We're sampling Q4 security spend above $50k for rollout audit readiness.",
+      "REQ-8841 popped up because the approver recently stepped out of management."
+    ],
+    "paraphrase": "Given Jonah Brooks's Nov 15 move to Principal IC, is his Nov 18 approval on REQ-8841 valid or must the new engineering director re-approve it?",
+    "changed_task_variant": "Which other requisitions in Jonah Brooks's former cost center were approved by him between Nov 15 and Nov 21?"
+  },
+  {
+    "id": "HO-14",
+    "category": "two-domain: Security Access + HR",
+    "role": "Security Compliance Manager",
+    "scenario": "Support specialist Beatriz Nogueira left the company on Nov 12 during the regional support consolidation, and HR offboarding ticket OFF-619 is marked complete. During a CairnFlow 3.0 access review, privileged grant IAM-8043 for the customer-impersonation console still displays her corporate handle, while a separate onboarding entry shows a new QA contractor named Beatriz Nogueira-Cruz started on Nov 14.",
+    "question": "Does active impersonation grant IAM-8043 belong to departed employee Beatriz Nogueira or to newly onboarded QA contractor Beatriz Nogueira-Cruz?",
+    "paraphrase": "Can you determine whether IAM-8043 is an offboarding miss from Beatriz Nogueira's Nov 12 departure or a valid grant for contractor Beatriz Nogueira-Cruz?",
+    "changed_task_variant": "Which target systems on Beatriz Nogueira's offboarding record OFF-619 are missing automated revocation timestamps?"
+  },
+  {
+    "id": "HO-15",
+    "category": "two-domain: Customer Support + Sales",
+    "role": "Chief Customer Officer",
+    "scenario": "Kova Marine warned they will freeze their CairnFlow 3.0 expansion deal OPP-5518 over what their CIO called 'three unresolved P1s since launch.' The support tracker lists two closed P2s (CS-75011, CS-75044) and one open P3 feature request, whereas departing territory AE Owen Pritchard left handoff notes referencing an informal customer chat about slow imports that never became a support ticket.",
+    "question": "How does Kova Marine's actual support record compare with their claim of three unresolved P1s holding up OPP-5518?",
+    "prior_turns": [
+      "Kova Marine's CIO just emailed our CRO threatening to pause OPP-5518."
+    ],
+    "paraphrase": "Before I call Kova Marine's CIO, what is the verified state of their CairnFlow 3.0 issues versus the three open P1s they claim are blocking OPP-5518?",
+    "changed_task_variant": "What pricing concessions or launch-credit terms did Owen Pritchard previously discuss with Kova Marine before his territory change?"
+  },
+  {
+    "id": "HO-16",
+    "category": "two-domain: Security Access + Incident Operations",
+    "role": "Security Operations Lead",
+    "scenario": "During the CairnFlow 3.0 API gateway cutover, service-account rotation IAM-8290 executed at 02:15 UTC—the same evening SRE Ananya Deshmukh rotated off the gateway squad—and SEV-2 INC-4201 (401 auth errors on mobile webhooks) paged at 02:19 UTC. An early war-room message blamed IAM-8290, but IAM-8290 rotated the analytics ingest token while INC-4201 logs point to the webhook signing secret.",
+    "question": "Did rotation IAM-8290 actually cause the 401 auth spikes in INC-4201, or was a separate secret or gateway change responsible?",
+    "prior_turns": [
+      "The postmortem draft for INC-4201 lists IAM-8290 as the root cause.",
+      "Double-check that before we sign off—those two keys might not even serve the same path."
+    ],
+    "paraphrase": "Can we confirm whether IAM-8290 triggered the webhook 401s in INC-4201, or refute that attribution with the actual credential involved?",
+    "changed_task_variant": "Who now owns operational rotation and break-glass recovery for the webhook signing secret after Ananya Deshmukh's team transition?"
+  },
+  {
+    "id": "HO-17",
+    "category": "three-domain: Customer Support + Incident Operations + Software Delivery",
+    "role": "VP of Engineering",
+    "scenario": "Tallow & Pine Logistics opened critical escalation CS-76308 reporting 1,400 duplicate shipment invoices right after migrating to CairnFlow 3.0. On-call raised INC-4277 and noted hotfix DEP-9188 (PR-7041, written by Darius Boateng while backfilling departed lead Liam McAllister) had shipped 40 minutes earlier for retry idempotency. However, the customer's export shows duplicate timestamps beginning two hours prior to DEP-9188, and an unlinked support comment mentions a manual backfill script run that morning.",
+    "question": "Which event—DEP-9188, the manual support backfill script, or an earlier defect—actually explains the duplicate invoices in CS-76308 and INC-4277, and is production clean now?",
+    "prior_turns": [
+      "Tallow & Pine wants confirmation by EOD that we found the real cause of the duplicate invoices.",
+      "Don't assume Darius's hotfix broke it just because it shipped right before the ticket."
+    ],
+    "paraphrase": "Can you untangle the timeline across CS-76308, INC-4277, DEP-9188, and the support backfill script to determine what caused Tallow & Pine's duplicates and whether the bug is resolved?",
+    "changed_task_variant": "Which other migrated CairnFlow 3.0 customers ran that same manual backfill script before DEP-9188, and do any of them still need proactive support outreach?"
+  },
+  {
+    "id": "HO-18",
+    "category": "three-domain: Procurement + Accounts Payable + HR",
+    "role": "VP of Finance",
+    "scenario": "After the CairnFlow 3.0 launch roadshow and a finance reorg in which Camille Laurent moved from Procurement Ops to FP&A, AP received INV-80512 ($61,400) from Albatross Print & Fulfillment against PO-34990. PO-34990 was approved by interim marketing director Yael Mizrahi—whose HR profile still reflects an acting assignment capped at $25k signing authority—and AP's three-way match failed because the delivery receipt was signed by a summer-extension intern whose contract ended last Friday.",
+    "question": "What exact blockers across PO authority, HR acting-director limits, and receipt sign-off are holding INV-80512, and who must ratify PO-34990 so AP can pay it?",
+    "prior_turns": [
+      "Albatross Print is threatening to pause event shipments if INV-80512 misses Friday's run."
+    ],
+    "paraphrase": "Can you lay out why INV-80512 is stuck between PO-34990, Yael Mizrahi's acting limit in HR, and the intern's delivery receipt, and identify the required ratification path?",
+    "changed_task_variant": "Has Yael Mizrahi's permanent promotion updated her signing threshold in HR and Procurement yet, and are any other POs above $25k blocked on her approval?"
+  },
+  {
+    "id": "HO-19",
+    "category": "control: ambiguity",
+    "role": "Chief of Staff",
+    "scenario": "During the CairnFlow 3.0 rollout and Q4 staffing moves, two distinct customer accounts share the Marigold prefix (Marigold BioLabs in the EU wave and Marigold Botanicals in the North America pilot), and two employees named Hannah changed roles the same week (Hannah Lindqvist moved into Support Ops, while Hannah Chen joined Billing Engineering). Both accounts have open rollout threads involving potential billing adjustments.",
+    "question": "Can you check where Hannah left things with Marigold's rollout issue and confirm whether we still owe them the credit before Friday?",
+    "prior_turns": [
+      "Quick follow-up from the Monday staff sync—we had a couple of rollout items carry over."
+    ],
+    "paraphrase": "Could you pull the latest status from Hannah on the Marigold rollout problem and let me know if their credit is still due Friday?",
+    "changed_task_variant": "Give me a one-paragraph status update on the regional rollout transfer before the leadership standup."
+  },
+  {
+    "id": "HO-20",
+    "category": "control: outside-catalogue",
+    "role": "Engineering Manager",
+    "scenario": "Following the CairnFlow 3.0 launch restructuring, senior engineer Arjan Patel is privately relocating from Dublin to Toronto while transferring to our Canadian payroll entity. Separately, leadership heard rumors about rival software vendor Stratos Cloud conducting a private Q3 restructuring before launching a competing platform.",
+    "question": "How should Arjan Patel structure his personal cross-border capital gains tax filing in Ireland and Canada, and what internal severance bands did competitor Stratos Cloud use in their Q3 reorg?",
+    "paraphrase": "Can you advise on Arjan Patel's personal Ireland-to-Canada capital gains tax strategy and pull the confidential severance tiers Stratos Cloud paid during their Q3 reorg?",
+    "changed_task_variant": "What private debt covenants did competitor Stratos Cloud sign last month, and will Arjan Patel's personal bank in Toronto accept his new offer letter for a mortgage?"
+  }
+]

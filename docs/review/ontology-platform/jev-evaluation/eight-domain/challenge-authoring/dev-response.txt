@@ -1,0 +1,214 @@
+[
+  {
+    "id": "dev-01",
+    "category": "single-domain",
+    "role": "Support Operations Lead",
+    "scenario": "During the Q3-to-Q4 support tier transition, enterprise account Northstar Freight (ACCT-419) is moving onto a Premier 2-hour response SLA effective Oct 1. Two urgent tickets (CS-7821 and CS-7845) arrived late Sept 30 around the cutover; CS-7821 was auto-closed as a duplicate of CS-7790, but the customer replied that CS-7790 covered their EMEA tenant rather than North America. Separately, the team's Q3 CSAT survey export is running behind schedule.",
+    "question": "Are any of Northstar Freight's open quarter-end tickets breaching their new Premier SLA yet, or was CS-7821 closed prematurely?",
+    "paraphrase": "For Northstar Freight across the quarter-end handoff, have any active tickets violated the Premier SLA, and was CS-7821 mistakenly closed as a duplicate?",
+    "changed_task_variant": "List which ACCT-419 tickets need manual re-opening or re-routing before the Q4 support rotation starts, noting any SLA clock discrepancies."
+  },
+  {
+    "id": "dev-02",
+    "category": "single-domain",
+    "role": "Incoming Primary On-Call Commander",
+    "scenario": "At the Q3-to-Q4 on-call handover, SEV-2 incident INC-4092 (webhook retry storm) is marked resolved on the external status page at 23:40 UTC. However, the outgoing shift's PagerDuty notes mention dead-letter queue depth still climbing at 00:15 UTC, and no postmortem owner is recorded after the prior commander traded shifts for Q4. A scheduled quarterly billing batch also kicked off at 23:30 UTC, though nothing in the timeline confirms it triggered the storm.",
+    "question": "Was INC-4092 actually stabilized before handoff, and who owns its postmortem going into Q4?",
+    "prior_turns": [
+      "User: Pull the SEV-1 and SEV-2 incidents carrying over from the Q3 close shift.",
+      "Assistant: Two items appear in the handover log: INC-4088 (mitigated, monitoring) and INC-4092 (marked resolved on the status page at 23:40 UTC)."
+    ],
+    "paraphrase": "Did INC-4092 truly stabilize prior to the shift change, and who is currently accountable for running its Q4 postmortem?",
+    "changed_task_variant": "Check whether the 23:30 UTC quarterly billing job has any corroborated causal link to INC-4092 or only overlapping timestamps."
+  },
+  {
+    "id": "dev-03",
+    "category": "single-domain",
+    "role": "Release Manager",
+    "scenario": "Ahead of the Q4 release freeze cutover, release train REL-2026.3Q-cutover received an exception request (CHG-914) to include PR #4418, a ledger rounding patch. CI logs show the cherry-pick passed on the staging branch, yet the production release manifest still points to older build commit a91c4e2, and chat messages mention verbal CAB approval with no written sign-off attached to CHG-914. The public docs rebuild also threw a broken-link warning in the same pipeline.",
+    "question": "Did PR #4418 actually land in REL-2026.3Q-cutover with documented freeze-exception approval?",
+    "paraphrase": "Is PR #4418 included in the REL-2026.3Q-cutover build, and do we have recorded CAB sign-off on its code-freeze exception?",
+    "changed_task_variant": "Compare the commits in the production manifest for REL-2026.3Q-cutover against staging and flag every change missing written freeze-exception approval."
+  },
+  {
+    "id": "dev-04",
+    "category": "single-domain",
+    "role": "Deal Desk Manager",
+    "scenario": "On the final afternoon of Q3 close, Kestrel Bio's renewal and expansion opportunity (OPP-6620, $240k ARR) was flipped to Closed-Won in CRM at 17:52 PT with a 15% multi-year discount and Net-60 terms. The PDF uploaded to the deal room omits the vendor countersignature page, and an earlier finance thread only granted a 12% discount conditioned on standard Net-30 billing. The AE mentioned hopping straight onto a Q4 kickoff prep call right after uploading the file.",
+    "question": "Can OPP-6620 be booked in Q3 as-is, or are the discount approval and countersignature still incomplete?",
+    "paraphrase": "Does OPP-6620 satisfy Q3 booking rules right now, or are we missing valid approval on the 15% discount and a fully executed order form?",
+    "changed_task_variant": "Reconcile the CRM commercial fields for OPP-6620 against the uploaded order PDF and finance emails, listing every blocker to Q3 revenue recognition."
+  },
+  {
+    "id": "dev-05",
+    "category": "single-domain",
+    "role": "Accounts Payable Controller",
+    "scenario": "During Q3 accrual close, vendor CloudPulse submitted INV-90341 for $48,500 dated Sept 29 covering Q3 pipeline consulting plus a $6,200 rush surcharge. An August credit memo (CM-1182 for $4,000) remains unapplied on their ledger, and the remittance section on INV-90341 displays a new routing number that contradicts the verified vendor master file, accompanied only by an unverified note citing a bank merger. Separately, the corporate travel card feed synced three hours late.",
+    "question": "Should we accrue or hold INV-90341 for Q3 close given the open credit memo and changed bank details?",
+    "prior_turns": [
+      "User: Which vendor invoices above $25k are still stuck in Q3 close exceptions?",
+      "Assistant: Three remain unposted: INV-90298 (duplicate check), INV-90315 (missing W-9), and INV-90341 from CloudPulse ($48,500)."
+    ],
+    "paraphrase": "For Q3 close, can we safely accrue and queue INV-90341 for payout, or do CM-1182 and the unverified bank routing change require a hold?",
+    "changed_task_variant": "Compute CloudPulse's net payable balance if CM-1182 is applied and the $6,200 rush fee is stripped out pending confirmation."
+  },
+  {
+    "id": "dev-06",
+    "category": "single-domain",
+    "role": "Strategic Sourcing Specialist",
+    "scenario": "In the Q3-to-Q4 vendor renewal sweep, annual analytics contract CTR-2209 with Veridian Analytics auto-renews Oct 1 unless written non-renewal notice was delivered 30 days ahead. The internal tracker marks 'opt-out sent Aug 28' under REQ-3104, but no delivery receipt is stored in the contract repo, and Veridian's renewals desk emailed Sept 25 saying they never received notice while proposing a 90-day bridge amendment (AMD-2209-B) at a 14% price uplift. Procurement is also consolidating pantry vendors this week.",
+    "question": "Do we have proof we validly opted out of CTR-2209 in time, or are we stuck negotiating AMD-2209-B?",
+    "paraphrase": "Is there documented confirmation that our CTR-2209 cancellation notice beat the 30-day cutoff, or does auto-renewal leave us needing the AMD-2209-B bridge?",
+    "changed_task_variant": "Compare our total Q4 financial commitment and termination flexibility under CTR-2209 auto-renewal versus signing the 90-day AMD-2209-B extension."
+  },
+  {
+    "id": "dev-07",
+    "category": "single-domain",
+    "role": "People Operations Partner",
+    "scenario": "As part of the Oct 1 quarter-end org realignment, senior CSM Elena Park (EMP-3419) is moving from Enterprise Support to Solutions Architecture with a new compensation band, while starting five days of pre-approved PTO on Oct 2. Workday lists her manager and role transfer as effective Oct 1, yet her countersigned transfer letter states Oct 15 and the payroll cutoff roster still maps her to legacy cost center CC-410.",
+    "question": "Which effective date governs EMP-3419's transfer and cost-center move for the Q4 roster?",
+    "paraphrase": "For the Q4 org transition, does Elena Park's internal transfer and cost-center switch take effect Oct 1 or Oct 15 across HR and payroll records?",
+    "changed_task_variant": "Flag every conflicting HR, payroll, and PTO-approval record for EMP-3419 that must be corrected before the Oct 2 leave starts."
+  },
+  {
+    "id": "dev-08",
+    "category": "single-domain",
+    "role": "IAM Operations Engineer",
+    "scenario": "Under the Q3 privileged-access recertification (CERT-Q3-26), temporary break-glass role prod-db-super assigned to migration account svc-mig-07 was scheduled to expire Sept 30 at 23:59 UTC. IdP logs confirm an interactive SSO session ended at 23:50 UTC, but a static API key tied to svc-mig-07 still shows active in the secrets vault and recertification ticket IAM-6620 lacks final revoker sign-off.",
+    "question": "Is svc-mig-07 fully locked out of prod-db-super after cutover, or is its vault key still live?",
+    "prior_turns": [
+      "User: Did all temporary Q3 migration entitlements expire cleanly at midnight UTC?",
+      "Assistant: SSO roles auto-revoked on schedule, except IAM-6620 for svc-mig-07 is still flagged open in the recertification queue."
+    ],
+    "paraphrase": "Has svc-mig-07 lost all access to prod-db-super following the quarter-end cutoff, or does an active static API key remain in the vault?",
+    "changed_task_variant": "Review all non-SSO credentials linked to Q3 migration service accounts and report which ones missed the Sept 30 expiration deadline."
+  },
+  {
+    "id": "dev-09",
+    "category": "two-domain",
+    "role": "Incident and Escalation Duty Manager",
+    "scenario": "On Q3 close evening, strategic customer Redbridge Logistics escalated support ticket ZD-51204 reporting batch export timeouts since 16:00 UTC and warning it could pause their Q4 expansion. At 16:08 UTC, Incident Operations opened INC-4118 for EU-West API latency affecting billing webhooks. A support agent linked ZD-51204 to INC-4118 because the timestamps aligned, yet Redbridge runs on US-East where API latency remained normal, and their diagnostic bundle contains an unhandled customer-side OAuth token expiry warning.",
+    "question": "Is Redbridge's escalation ZD-51204 actually caused by INC-4118, or were they only linked because the timestamps overlapped?",
+    "paraphrase": "Does INC-4118 explain the export timeouts in Redbridge's escalated ticket ZD-51204, or was that link based purely on coincidence in timing?",
+    "changed_task_variant": "Prepare a factual status brief for Redbridge's account team separating verified platform incident impact from unconfirmed customer-side causes."
+  },
+  {
+    "id": "dev-10",
+    "category": "two-domain",
+    "role": "SRE Tech Lead",
+    "scenario": "Early on the Q4 cutover morning, SEV-1 incident INC-4131 began alerting at 02:14 UTC for OOM crashes in the invoice PDF generator. Because deployment DEP-8802 (billing-renderer v4.12.0) had finished rolling out at 02:03 UTC, the on-call engineer rolled back DEP-8802 at 02:35 UTC. Even after rollback completed, OOM crashes continued until 03:10 UTC when an out-of-band feature flag (ff_q4_tax_table) was disabled, though the incident channel summary still blames DEP-8802.",
+    "question": "Did DEP-8802 actually cause INC-4131, given the OOM crashes kept happening after the rollback?",
+    "prior_turns": [
+      "User: Which deployments shipped right before INC-4131 started firing?",
+      "Assistant: DEP-8802 for billing-renderer v4.12.0 finished at 02:03 UTC, eleven minutes before the first OOM alert at 02:14 UTC."
+    ],
+    "paraphrase": "Was DEP-8802 really responsible for INC-4131, considering the OOM failures persisted even after billing-renderer v4.12.0 was rolled back?",
+    "changed_task_variant": "Assess whether billing-renderer v4.12.0 can be safely re-deployed during the Q4 freeze and specify what log evidence is still needed to close the root-cause analysis."
+  },
+  {
+    "id": "dev-11",
+    "category": "two-domain",
+    "role": "Product Operations Director",
+    "scenario": "Quarter-end enterprise deal OPP-7189 with Helios MedTech closed Sept 30 with an executed side letter promising GA delivery of SCIM group-nesting by Oct 15 to trigger a $90k milestone invoice. In Software Delivery, epic ENG-1940 for SCIM group-nesting was quietly moved out of REL-26.4.0 into REL-26.5.0 (slated for Nov 12) due to upstream identity refactor ENG-1877, while the Q3 sales enablement deck still shows Oct 15. Separately, a dark-mode UI polish ticket shipped ahead of schedule in REL-26.4.0.",
+    "question": "Will our October release actually deliver the SCIM group-nesting feature promised in OPP-7189's side letter?",
+    "paraphrase": "Is SCIM group-nesting still shipping in time for the Oct 15 commercial commitment on OPP-7189, or has engineering slipped it to a later release?",
+    "changed_task_variant": "Detail which contractual milestone dates on OPP-7189 are exposed by the REL-26.4.0 scope slip and identify the exact engineering dependency blocking an earlier hotfix."
+  },
+  {
+    "id": "dev-12",
+    "category": "two-domain",
+    "role": "Procurement and Payables Analyst",
+    "scenario": "At the Q3-to-Q4 accrual cutoff, Accounts Payable received INV-88210 for $74,000 from DataHarbor covering Q4 annual seat licenses plus an overage settlement. Procurement's active order PO-55108 is capped at $62,000 for 250 seats and bars overage billing without an executed change order. Draft change order CO-55108-1 for $12,000 has sat in legal redline since Sept 26, and DataHarbor dated the invoice Sept 30 even though the subscription term begins Oct 1.",
+    "question": "Does PO-55108 authorize paying INV-88210 in full, or is that $12k overage still unapproved?",
+    "paraphrase": "Can AP three-way match and pay all $74,000 of INV-88210 against PO-55108, or does the $12,000 overage lack a signed change order?",
+    "changed_task_variant": "Specify how INV-88210 should be split between Q3 accrual, Q4 prepaid deferral, and disputed holdback until CO-55108-1 is finalized."
+  },
+  {
+    "id": "dev-13",
+    "category": "two-domain",
+    "role": "Internal Audit Manager",
+    "scenario": "During the quarter-end spend audit, urgent purchase request PR-9402 ($95,000 for Q4 ERP cutover consulting, exceeding the $50k director cap) shows VP approval by d.okonkwo (EMP-2041) on Sept 29 at 14:22. However, HR records confirm Devon Okonkwo began parental leave on Sept 25 and formally delegated signing authority to Priya Nair (EMP-1884) through Nov 1, with no record of Priya reviewing PR-9402. Procurement also rolled out a new Q4 budget template the same afternoon.",
+    "question": "Is the VP approval on PR-9402 valid if Devon was already on HR-logged leave and had delegated authority to Priya?",
+    "prior_turns": [
+      "User: Check every Q3-close purchase request over $50k for valid VP sign-off.",
+      "Assistant: Four PRs topped $50k. Three show clean approvals; PR-9402 lists approval by d.okonkwo on Sept 29."
+    ],
+    "paraphrase": "Can we accept d.okonkwo's Sept 29 sign-off on PR-9402 as compliant when HR shows Devon on parental leave with approval authority delegated to Priya Nair?",
+    "changed_task_variant": "Identify who holds valid delegated authority to re-approve PR-9402 today and check whether any other Sept 25 to Sept 30 approvals by EMP-2041 require re-ratification."
+  },
+  {
+    "id": "dev-14",
+    "category": "two-domain",
+    "role": "Security Compliance Lead",
+    "scenario": "At quarter-end, HR processed an involuntary termination for billing specialist Jordan Reyes (EMP-4812) effective Sept 30 at 17:00 local time, triggering offboarding workflow OFF-309. Because of a timezone mismatch in the HRIS-to-IdP connector, Okta deactivation did not run until 00:00 UTC Oct 1. Earlier on Sept 30, a manual ticket (IAM-6704) had granted EMP-4812 the q3-close-readwrite role on the analytics warehouse, and the access logs do not confirm whether that manual warehouse role is revoked automatically on Okta deactivation.",
+    "question": "Did Jordan Reyes's warehouse access from IAM-6704 actually get revoked when HR offboarded EMP-4812, or is there a gap?",
+    "paraphrase": "After HR terminated EMP-4812 at quarter-end, was the manually granted q3-close-readwrite warehouse permission in IAM-6704 revoked too, or might it still be active?",
+    "changed_task_variant": "Reconstruct the exact UTC timeline between HR's termination timestamp for EMP-4812 and each revocation event to quantify any post-termination exposure window."
+  },
+  {
+    "id": "dev-15",
+    "category": "two-domain",
+    "role": "VP of Customer Success",
+    "scenario": "At the Q3-to-Q4 renewal cutoff, Cobalt Retail (ACCT-882) is holding back signature on renewal OPP-7305 ($185k ARR) unless we deduct a $15k SLA credit for what they call three Q3 P1 outages. Support records show only one confirmed P1 (TKT-6102, 42 minutes downtime, under the contract's 60-minute credit floor) plus two P2 configuration tickets (TKT-6290 and TKT-6411). However, their former AE emailed on Sept 18 promising to 'make you whole on Q3 downtime' without specifying an amount or looping in Support or Deal Desk.",
+    "question": "Does Cobalt Retail actually qualify for that $15k SLA credit under Support's Q3 records, or are they leaning on the outgoing AE's email?",
+    "prior_turns": [
+      "User: Why is Cobalt Retail's OPP-7305 renewal still unsigned past Sept 30?",
+      "Assistant: Their procurement contact replied requesting a $15k SLA credit off Year 1 before they will countersign."
+    ],
+    "paraphrase": "Do Q3 support logs entitle Cobalt Retail to a $15k SLA credit on OPP-7305, or is their demand based on the departing AE's informal email?",
+    "changed_task_variant": "Compare the contractually owed SLA credit for ACCT-882 against the commercial concession requested to close OPP-7305 and recommend guardrails so it doesn't set an SLA precedent."
+  },
+  {
+    "id": "dev-16",
+    "category": "two-domain",
+    "role": "Finance Systems and Controls Lead",
+    "scenario": "Quarter-end vendor payment batch PAY-2026Q3-FINAL ($1.42M across 38 invoices) was released at 18:10 on Sept 30 by m.alvarez (EMP-2910). AP segregation-of-duties (SoD) policy forbids anyone who edited vendor banking details from releasing payments for that vendor. Access records show m.alvarez received temporary erp-pay-release rights via IAM-6589 while the AP manager was out sick, and ERP audit logs show m.alvarez modified vendor master record VEND-304 on Sept 28, though the summary report doesn't confirm whether VEND-304 had an invoice in PAY-2026Q3-FINAL.",
+    "question": "Did m.alvarez's release of PAY-2026Q3-FINAL violate our SoD control on VEND-304, or wasn't that vendor even in the batch?",
+    "paraphrase": "Was there an actual segregation-of-duties breach when m.alvarez released PAY-2026Q3-FINAL under temporary grant IAM-6589, or was VEND-304 absent from that payment run?",
+    "changed_task_variant": "Verify whether temporary role IAM-6589 has been revoked post-close and list every vendor included in PAY-2026Q3-FINAL whose master banking details changed in the prior 14 days."
+  },
+  {
+    "id": "dev-17",
+    "category": "three-domain",
+    "role": "Head of Technical Operations",
+    "scenario": "Over the Q3-to-Q4 cutover weekend, enterprise account Meridian Health (ACCT-510) escalated support case CS-8019 over missing rows in their Sept 30 audit-export file needed for quarter-end reconciliation. Support linked CS-8019 to INC-4140 (replica lag during quarter-end archival), which started 20 minutes after release REL-26.3.9 ran schema migration MIG-302. Yet Incident Ops notes confirm the replica lag only delayed reads without dropping writes and cleared by 01:20 UTC, whereas REL-26.3.9 release notes quietly switched the export cutoff filter from inclusive (<=) to exclusive (<) at midnight UTC—and nobody has checked whether Meridian's missing rows sit on the exact boundary timestamp.",
+    "question": "Are Meridian's missing export rows in CS-8019 from the INC-4140 replica lag, or from the boundary-filter change in REL-26.3.9?",
+    "prior_turns": [
+      "User: Meridian Health is threatening to pause their Q4 rollout over missing Sept 30 audit-export rows in CS-8019.",
+      "Assistant: CS-8019 is currently tied to INC-4140, and REL-26.3.9 went out twenty minutes before that incident opened."
+    ],
+    "paraphrase": "What actually explains the missing rows in Meridian Health's CS-8019 export—the database replica lag in INC-4140 or the midnight filter change shipped in REL-26.3.9?",
+    "changed_task_variant": "Define the exact timestamp verification needed before building a backfill for ACCT-510 and identify which other enterprise tenants could have lost boundary rows under REL-26.3.9."
+  },
+  {
+    "id": "dev-18",
+    "category": "three-domain",
+    "role": "Finance and Operations Transition Lead",
+    "scenario": "At quarter-end close, staffing firm NorthPeak Solutions sent INV-90812 for $18,400 covering full-month September engineering hours for contractor Samira Patel (CONT-774) plus a $22,000 conversion fee. HR records show Samira converted to full-time employee EMP-5103 on Sept 16, contradicting agency hours billed after Sept 15. Procurement's MSA-1190 waives conversion fees after six months of engagement, and Samira started via NorthPeak on March 14, but NorthPeak cites an unpaid three-week June break to claim she fell short of six active months. Meanwhile, PO-54820 has only $9,600 remaining and includes no conversion-fee line item.",
+    "question": "Should AP reject the post-Sept-15 hours and the $22k conversion fee on INV-90812 given HR's start date and MSA-1190's waiver clause?",
+    "paraphrase": "Based on Samira Patel's Sept 16 FTE start date and the six-month waiver rule in MSA-1190, which charges on NorthPeak's INV-90812 are valid against PO-54820?",
+    "changed_task_variant": "Prepare a line-by-line dispute memo for INV-90812 specifying what supporting records HR and Procurement must provide before AP authorizes a partial payment."
+  },
+  {
+    "id": "dev-19",
+    "category": "ambiguity/outside-catalogue",
+    "role": "Operations Chief of Staff",
+    "scenario": "During the hectic Q3-to-Q4 cutover week, staff use the shorthand 'the Atlas rollover' to refer to three separate open items: enterprise customer Atlas Manufacturing's slipping Q3 renewal (OPP-7211), the Atlas billing microservice deployment cutover (REL-26.4-atlas), and Procurement's rollover purchase order for Atlas Cloud Hosting (PO-55301). Two different team leads named Alex are active across those threads, and an executive sends a quick follow-up without ticket IDs or team context.",
+    "question": "Did Alex sign off on pushing the Atlas rollover to Monday, and do we need to notify anyone before EOD?",
+    "prior_turns": [
+      "User: Keep me posted on any quarter-end exceptions slipping past Friday.",
+      "Assistant: Will do—let me know which account, release, or vendor exception you want me to check first."
+    ],
+    "paraphrase": "Has Alex approved moving the Atlas rollover to Monday, and who needs a heads-up before end of day?",
+    "changed_task_variant": "If the Atlas rollover slips past Monday, tell me what penalty or SLA exposure we hit and draft the status note for Alex."
+  },
+  {
+    "id": "dev-20",
+    "category": "ambiguity/outside-catalogue",
+    "role": "Regional Office and Operations Coordinator",
+    "scenario": "Alongside the Q3-to-Q4 operations transition, leadership is weighing whether to sublease the unused fourth floor of the Austin office in Q4 and answering informal employee questions about whether quarter-end transition bonuses can be sheltered via personal backdoor Roth IRA contributions before calendar year-end. Neither Texas commercial real-estate sublease statutes nor personal IRS retirement tax advice sits within the company's internal operational domains.",
+    "question": "Under Texas commercial lease law and IRS rules, can we sublease the 4th floor before Q4 close and should staff route their transition bonus into a backdoor Roth?",
+    "paraphrase": "Does Texas real-estate law let us sublease our Austin 4th floor ahead of Q4, and is a backdoor Roth IRA the right tax move for employees' transition bonuses?",
+    "changed_task_variant": "Compare the Austin sublease commercial tax deduction against what employees would owe in personal income tax if they take the Q4 transition bonus in cash instead."
+  }
+]

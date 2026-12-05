@@ -110,3 +110,7 @@ The [manifest](eight-domain/manifest.json) pins all nine source hashes (eight bu
 ### Independent review of the reader grant
 
 Fable requested changes on PR 173. The previously published hosted acceptance proves the specific Procurement–HR case on its recorded SHA. The reviewer identified broader questions about principal presence, read filtering before limits and hydration, mixed-owner data, grant semantics and regression tests. Re-review and exact-revision verification are outstanding. [First-round review](feasibility/fable-reader-review.md)
+
+### Challenging question authoring
+
+Two separate AGY Neon author sessions produced 20 proposed synthetic scenarios each. Each split contains eight single-domain, eight two-domain, two three-domain and two control scenarios. Every scenario includes a question, a paraphrase and a variant that changes the task. A structural check found 40 distinct primary question texts. Independent grading, semantic checks for overlap across splits, and verification against the hosted records remain pending. Author category tags are provisional and must stay out of model inputs. The [authoring receipt](eight-domain/challenge-authoring/receipt.json) identifies the original prompts and responses by content hash.
