@@ -1,0 +1,197 @@
+[
+  {
+    "dev_id": "dev-01",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-01",
+    "reason": "Both are single-domain Customer Support, but tasks and complications differ: dev-01 clusters duplicate bug tickets across post-M&A email domains with a keyword distractor and retrieves a closed-ticket workaround, whereas HO-01 evaluates a first-response SLA breach complicated by an auto-acknowledgement and unsent manual draft after owner transfer. Role (Support Operations Lead) and category (single-domain) match actual domains across both main and changed-task variants.",
+    "actual_domains": [
+      "Customer Support"
+    ]
+  },
+  {
+    "dev_id": "dev-02",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-02",
+    "reason": "Both are single-domain Incident Operations timeline reconciliations with a chat distractor, but tasks and complications differ materially: dev-02 orders mixed UTC/CET notes, audits an unmentioned PagerDuty responder, and excludes a transposed-ID drill (INC-7714 vs INC-7741), whereas HO-02 resolves a 22-minute stabilization discrepancy overlapping routine maintenance and a shift swap. Role and category match actual domains in both main and changed-task variants. Note within-dev repetition of the transposed-ID distractor motif (also in dev-05 and dev-06).",
+    "actual_domains": [
+      "Incident Operations"
+    ]
+  },
+  {
+    "dev_id": "dev-03",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-03",
+    "reason": "Both are single-domain Software Delivery release-train checks where status documentation is stale, but tasks and complications differ: dev-03 identifies a schema migration with a live downstream service reader despite an unreflected Slack deferral claim and resolves owners via CODEOWNERS/PR metadata, whereas HO-03 checks whether a cherry-pick PR listed in rollout notes was omitted from the compiled build manifest. Role (Release Manager) and category match actual domains in both main and changed-task variants.",
+    "actual_domains": [
+      "Software Delivery"
+    ]
+  },
+  {
+    "dev_id": "dev-04",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-04",
+    "reason": "Both are single-domain Sales, but tasks and complications are completely different: dev-04 resolves competing AE opportunities across unlinked parent/subsidiary/dormant CRM accounts, first-touch attribution, and a legacy subscription, whereas HO-04 reconciles a Closed-Won ARR and opt-out clause conflict between CRM and a countersigned order form after an AE departed. Role (Deal Desk Manager) and category match actual domains in both main and changed-task variants.",
+    "actual_domains": [
+      "Sales"
+    ]
+  },
+  {
+    "dev_id": "dev-05",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-05",
+    "reason": "Both are single-domain Accounts Payable, but tasks and complications differ: dev-05 reconciles a multi-invoice carrier aging statement against ERP involving a transposed payment reference (HL-9014/HL-9041), missing invoice intake, and subsidiary misallocation, whereas HO-05 checks a potential duplicate invoice and unverified remit-to bank-account change. Role (Accounts Payable Controller) and category match actual domains in both main and changed-task variants. Repeats the transposed-ID distractor motif seen in dev-02 and dev-06.",
+    "actual_domains": [
+      "Accounts Payable"
+    ]
+  },
+  {
+    "dev_id": "dev-06",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-06",
+    "reason": "Both are single-domain Procurement, but tasks and complications are unrelated: dev-06 identifies requisitions misrouted between transposed/lookalike supplier codes (VND-3048 vs VND-3408) and locates a renewed insurance binder filed under a legacy vendor ID, whereas HO-06 assesses competitive-bid/sole-source threshold rules on a SOW change order. Role (Strategic Sourcing Specialist) and category match actual domains in both main and changed-task variants. Repeats the transposed-ID motif from dev-02 and dev-05.",
+    "actual_domains": [
+      "Procurement"
+    ]
+  },
+  {
+    "dev_id": "dev-07",
+    "verdict": "borderline",
+    "nearest_holdout": "HO-07",
+    "reason": "Both are single-domain HR with the identical role (People Operations Partner) and closely parallel task structure: reconciling conflicting dates across three HR-adjacent records plus identifying a stale organizational attribute (parental leave return date and stale former-manager approver in dev-07 vs reorg transfer effective date and stale payroll cost center in HO-07). Specific HR workflows differ enough to avoid full overlap, but the abstract reconciliation pattern is close. Role and category match actual domains across both variants (laptop unlock is only an HR checklist item, not an IAM query).",
+    "actual_domains": [
+      "HR"
+    ]
+  },
+  {
+    "dev_id": "dev-08",
+    "verdict": "borderline",
+    "nearest_holdout": "HO-08",
+    "reason": "Both are single-domain Security Access investigations of privileged access persisting in logs after expected removal or expiry alongside a distractor (dev-08 traces transitive nested-group DB_WRITER inheritance on a service account plus a lookalike-account distractor, also echoing HO-14's lookalike-identity motif; HO-08 investigates active contractor SSO sessions past a 24-hour break-glass TTL plus a VPN-ticket distractor). Specific mechanisms differ, placing this on the borderline rather than full overlap. Role (IAM Operations Engineer) and category match actual domains in both variants.",
+    "actual_domains": [
+      "Security Access"
+    ]
+  },
+  {
+    "dev_id": "dev-09",
+    "verdict": "overlap",
+    "nearest_holdout": "HO-09",
+    "reason": "Materially similar task AND complications in the exact same domain pair (Customer Support + Incident Operations): both filter escalated support tickets tagged/linked to an active incident to separate truly impacted tenants from false associations using both tenant architecture/route mismatch (TOTP vs SMS carrier in dev-09; US-East/CSV error vs EU cluster in HO-09) and ticket-before-incident timestamps (11:05 vs 14:10 in dev-09; 09:14 vs 09:40 in HO-09). HO-09's changed-task variant even mirrors dev-09's main filtering task. Role and category match the main scenario, though dev-09's changed-task variant drops Incident Operations and tests only Customer Support.",
+    "actual_domains": [
+      "Customer Support",
+      "Incident Operations"
+    ]
+  },
+  {
+    "dev_id": "dev-10",
+    "verdict": "borderline",
+    "nearest_holdout": "HO-03",
+    "reason": "Although HO-10 shares dev-10's two-domain pair (Incident Operations + Software Delivery) and SRE role, HO-10 is live root-cause attribution (deploy vs upstream TLS). dev-10's core verification mechanic is much closer to single-domain HO-03: confirming via git/CI/build records whether fixes/PRs claimed done/included in tracker/rollout notes actually shipped to production (wrong dormant-branch merge in dev-10 vs dropped cherry-pick in build manifest in HO-03), wrapped in recurring-incident postmortem tracking. Role and category match the main scenario, while dev-10's changed-task variant drops Incident Operations and queries only Software Delivery.",
+    "actual_domains": [
+      "Incident Operations",
+      "Software Delivery"
+    ]
+  },
+  {
+    "dev_id": "dev-11",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-11",
+    "reason": "Both cover Sales + Software Delivery around release dates, but tasks and complications differ cleanly: dev-11 maps Q1-renewing accounts to internal API tenant slugs to distinguish active production v1 deprecation risk from sandbox and stale snapshot traffic, whereas HO-11 checks whether an AE's feature-delivery promise can be met after an epic was pulled from release behind an internal beta flag. Role (Product Operations Director) and category match actual domains in both main and changed-task variants.",
+    "actual_domains": [
+      "Sales",
+      "Software Delivery"
+    ]
+  },
+  {
+    "dev_id": "dev-12",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-12",
+    "reason": "Both are Accounts Payable + Procurement invoice holds involving missing goods receipts on the target PO (and HO-18 also has a three-way match hold), but complications differ materially: in dev-12 price and quantity match the PO and the hold stems from a split-depot delivery misbooked to an older closed PO, whereas HO-12 involves an unamended scope/spend overrun above the PO cap plus an absent buyer on sabbatical. Role and category match the main scenario, though dev-12's changed-task variant drops Accounts Payable and queries only Procurement.",
+    "actual_domains": [
+      "Accounts Payable",
+      "Procurement"
+    ]
+  },
+  {
+    "dev_id": "dev-13",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-13",
+    "reason": "Both cover Procurement + HR under nearly identical roles (Internal Audit Manager vs Internal Audit Lead), but tasks and complications are completely different: dev-13 investigates vendor-employee address-overlap conflict-of-interest hits (undeclared current employee residential match vs benign coworking/former-employee match), whereas HO-13 verifies expired budget signing authority after an HR role transition synced late. Role and category match the main scenario, though dev-13's changed-task variant drops HR and queries only Procurement.",
+    "actual_domains": [
+      "Procurement",
+      "HR"
+    ]
+  },
+  {
+    "dev_id": "dev-14",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-14",
+    "reason": "Both cover Security Access + HR under nearly identical roles (Security Compliance Lead vs Manager) involving unrevoked privileged IAM access after an HR lifecycle event, but tasks and complications differ: dev-14 evaluates an internal-transfer Segregation of Duties (SoD) toxic role combination against a clean-transfer comparator in chronological order, whereas HO-14 disambiguates a post-offboarding active grant against a lookalike-named new contractor. Role and category match actual domains in both variants. Flag within-dev repetition: dev-14 and dev-16 both test ERP vendor/payment SoD controls.",
+    "actual_domains": [
+      "Security Access",
+      "HR"
+    ]
+  },
+  {
+    "dev_id": "dev-15",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-15",
+    "reason": "Both cover Customer Support + Sales, but tasks and complications are completely different: dev-15 diagnoses why an expansion order's legacy bundle SKU was skipped by a CRM-to-Support provisioning workflow leaving tickets routed to Standard tier, whereas HO-15 fact-checks a CIO's claim of three unresolved P1s threatening an expansion deal against closed P2s, an open P3, and an unticketed chat. Role (VP of Customer Success) and category match actual domains in both main and changed-task variants.",
+    "actual_domains": [
+      "Customer Support",
+      "Sales"
+    ]
+  },
+  {
+    "dev_id": "dev-16",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-08",
+    "reason": "No holdout family shares the Accounts Payable + Security Access domain pair or tests an SoD payment-batch control violation. Nearest partial holdouts are HO-08 (temporary elevated IAM grant revocation, echoed in dev-16's IAM-6589 and changed-task revocation check) and HO-05 (AP vendor bank-detail changes), both with distinct main tasks and complications. Role (Finance Systems and Controls Lead) and category match actual domains in both variants. Flag two structural issues: (1) repetition of ERP vendor/payment SoD with dev-14, and (2) missing two-domain dev coverage for Security Access + Incident Operations (HO-16's pair).",
+    "actual_domains": [
+      "Accounts Payable",
+      "Security Access"
+    ]
+  },
+  {
+    "dev_id": "dev-17",
+    "verdict": "borderline",
+    "nearest_holdout": "HO-16",
+    "reason": "While HO-17 is the three-domain tech-ops slot, HO-17 (duplicate shipment invoices across Support+Incident+Delivery) is unrelated; HO-16 is materially closer because both involve Incident Operations + Security Access around webhook/gateway signing-key/secret rotation ownership after an engineering team handoff (HO-16's changed-task variant directly mirrors dev-17's ownership question). dev-17's main task adds Software Delivery Helm-manifest blast-radius discovery pre-expiry vs HO-16's live 401 root-cause attribution, keeping it borderline. Role and category match the main scenario, though the changed-task variant drops Incident Operations. Flag missing three-domain dev coverage for Customer Support + Incident Operations + Software Delivery (HO-17's combo; Customer Support is absent from three-domain dev).",
+    "actual_domains": [
+      "Incident Operations",
+      "Security Access",
+      "Software Delivery"
+    ]
+  },
+  {
+    "dev_id": "dev-18",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-18",
+    "reason": "Both share the exact three-domain combination (Accounts Payable + Procurement + HR) for an AP invoice dispute/hold, but tasks and complications differ substantially: dev-18 adjudicates post-conversion staffing hours, an MSA 6-month conversion-fee waiver disputed over an unpaid break, and insufficient PO balance, whereas HO-18 diagnoses an interim director's $25k HR signing-authority cap and an expired intern's goods-receipt sign-off. Role (Finance and Operations Transition Lead) and category match actual domains in both main and changed-task variants.",
+    "actual_domains": [
+      "Accounts Payable",
+      "Procurement",
+      "HR"
+    ]
+  },
+  {
+    "dev_id": "dev-19",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-19",
+    "reason": "Both are two-factor ambiguity controls for a Chief of Staff role, but the ambiguity mechanisms and domains are distinct: dev-19 creates definitional/metric conflicts ('smaller site' floor area vs desk capacity; 'latest budget sheet' approved baseline vs newer informal draft) in Facilities/CAPEX, whereas HO-19 uses proper-noun homonym/prefix collisions ('Marigold*' and 'Hannah*') in Customer Support/Billing. Flag three structural issues: (1) conflated category 'ambiguity/outside-catalogue' does not separate ambiguity from outside-catalogue, (2) actual domains sit outside the 8 core enterprise domains and repeat Facilities/Workplace Operations with dev-20, and (3) the changed-task variant is unambiguous and becomes a plain Facilities lookup.",
+    "actual_domains": [
+      "Facilities / Workplace Operations",
+      "Finance / CAPEX"
+    ]
+  },
+  {
+    "dev_id": "dev-20",
+    "verdict": "distinct",
+    "nearest_holdout": "HO-20",
+    "reason": "Both are multi-part outside-catalogue controls requiring abstention on unrecorded external information, but topics and external-source types are distinct: dev-20 asks for municipal fire-inspection wait times, a neighboring private developer's noise permit, and future Swiss spot electricity tariffs, whereas HO-20 asks for personal cross-border capital gains tax structuring and competitor private severance/debt covenants. Flag three structural issues: (1) conflated category 'ambiguity/outside-catalogue', (2) repetition of Facilities/Workplace Operations (outside the 8 core domains) with dev-19, and (3) unlike HO-20, dev-20's changed-task variant flips from outside-catalogue into an answerable internal Facilities/AP lookup.",
+    "actual_domains": [
+      "Outside-Catalogue",
+      "Facilities / Workplace Operations",
+      "Accounts Payable"
+    ]
+  }
+]
