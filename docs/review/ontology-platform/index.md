@@ -199,3 +199,5 @@ Status: awaiting user scope sign-off. No code, provider/model experiment, new im
 ## Retrieval evidence and provider controls
 
 [Verification record](retrieval-r07-r08/README.md) · [R07 draft PR](https://github.com/arunmenon/Engram/pull/171) · [R08 draft PR](https://github.com/arunmenon/Engram/pull/172)
+
+Both final commits preserved the 40 artifact answers and 28 generic answers on hosted Spanner. Fable accepted the R08 commit. R07 awaits independent review of its final tenant-policy correction. The isolation check requires a second authorized test tenant. The recommended next retrieval change is #170, which addresses answers that claim an older event is the latest. [Delivery handoff](retrieval-r07-r08/handoff.md) · [Repeatable Spanner measurements](retrieval-r07-r08/probe-b/hosted-results.md)
