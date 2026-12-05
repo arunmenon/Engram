@@ -712,14 +712,21 @@
       "pr": 172,
       "sha": "acc3f789",
       "base": "R07 draft #171",
-      "state": "draft; Fable accepted 06925fa4; combined candidate queued for final hosted comparison and independent recheck",
+      "state": "draft; exact candidate independently accepted by Fable",
       "verification": {
         "local_passed": 259,
         "local_skipped": 223,
-        "bound_lifespan_roles": "passed on both final candidates"
+        "bound_lifespan_roles": "passed on both final candidates",
+        "hosted": "40/40 artifact and 28/28 generic matched integration; all four channel states plus typed fence verified on separate hosted fixture",
+        "evidence": [
+          "retrieval-r07-r08/r08-final-hosted.json",
+          "retrieval-r07-r08/r08-hosted-fault-cases.json",
+          "retrieval-r07-r08/r08-fable-round2.md"
+        ]
       },
       "fable_cost_usd": [
-        2.5321304
+        2.5321304,
+        2.3711214000000003
       ]
     },
     "R02": "Evidence tracing contributes to readiness. Freeze reviewed model-evaluation labels, pin the record text in #83, and finish local model and TypeSafe Jev research in #130/#131/#132 before comparing rerankers.",
@@ -750,6 +757,8 @@
         "retrieval-r07-r08/probe-a/hosted-results.md",
         "retrieval-r07-r08/probe-b/hosted-results.md"
       ]
-    }
+    },
+    "fable_calls": 4,
+    "fable_total_usd": 9.635142
   }
 }
