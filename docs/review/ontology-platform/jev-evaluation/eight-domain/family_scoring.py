@@ -59,3 +59,19 @@ def history_effect(gold, predictions):
                    (False, True): "history_correct_only", (True, False): "question_correct_only"}
         bucket[outcome[before[1], after[1]]] += 1
     return counts
+
+
+def intent_error_counts(prediction, accepted_sets):
+    """Count unambiguous label errors while respecting interchangeable complete answers."""
+    if not accepted_sets:
+        raise ValueError("Missing accepted intent sets")
+    alternatives = [set(a) for a in accepted_sets]
+    required = set.intersection(*alternatives)
+    permitted = set.union(*alternatives)
+    if prediction is None:
+        return {"failed": True, "exact": False, "missing_required": sorted(required),
+                "extra": [], "correct_empty": False}
+    chosen = set(prediction)
+    return {"failed": False, "exact": chosen in alternatives,
+            "missing_required": sorted(required - chosen), "extra": sorted(chosen - permitted),
+            "correct_empty": not chosen and chosen in alternatives}
