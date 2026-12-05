@@ -145,3 +145,110 @@ async def test_real_retriever_route_preserves_discovery_and_rejects_missing_expl
     strict = await _post(app, dict(body, seed_mode="explicit"))
     assert strict.status_code == 422
     assert strict.json()["unresolved_seed_ids"] == body["seed_node_ids"]
+
+
+async def test_pending_pack_does_not_discover_its_own_key():
+    from context_graph.retrieval.artifacts import ArtifactQuery
+    from tests.unit.test_resolved_artifact_seeds import retriever
+
+    service = await retriever()
+    query = dict(query="APP-42", max_nodes=20)
+    eligible = await service.retrieve(ArtifactQuery(**query))
+    pending = await service.retrieve(ArtifactQuery(**query, exclude_packs=frozenset({"pdlc"})))
+    assert "WorkItem:jira|APP-42" in eligible.nodes
+    assert "WorkItem:jira|APP-42" not in pending.nodes
+
+
+async def test_pending_explicit_intent_is_refused_by_service():
+    from context_graph.retrieval.artifacts import ArtifactQuery
+    from tests.unit.test_resolved_artifact_seeds import retriever
+
+    service = await retriever()
+    with pytest.raises(ValueError, match="pending"):
+        await service.retrieve(
+            ArtifactQuery(query="APP-42", intent="trace", exclude_packs=frozenset({"pdlc"}))
+        )
+
+
+async def test_pending_contribution_to_another_packs_edge(monkeypatch):
+    from context_graph.domain.ontology import OntologyRegistry, Pack
+    from context_graph.retrieval.artifacts import ArtifactQuery, ArtifactRetriever
+    from tests.unit.test_resolved_artifact_seeds import retriever
+
+    stable = await retriever()
+    extra = Pack.model_validate(
+        {
+            "pack": {"name": "pending", "version": "1.0.0", "requires": ["pdlc>=1.0"]},
+            "retrieval": {
+                "core_intent_weights": {"why": {"OWNED_BY": 71}},
+                "intents": {
+                    "extra": {
+                        "keywords": ["novel", "second", "third"],
+                        "weights": {"IMPLEMENTS": 99},
+                    }
+                }
+            },
+        }
+    )
+    registry = OntologyRegistry([*stable._registry.packs, extra])
+    service = ArtifactRetriever(
+        stable._graph,
+        registry,
+        default_max_depth=5,
+        seed_limit=20,
+        neighbor_limit=100,
+        provenance_source="memory",
+    )
+    original = service._traverse
+    observed = []
+
+    async def capture(result, weights, direction, depth, max_nodes, second_hop=None):
+        observed.append(weights.copy())
+        await original(result, weights, direction, depth, max_nodes, second_hop)
+
+    monkeypatch.setattr(service, "_traverse", capture)
+    for text in ("novel APP-42", "why novel second third APP-42"):
+        control = await stable.retrieve(ArtifactQuery(query=text))
+        actual = await service.retrieve(
+            ArtifactQuery(query=text, exclude_packs=frozenset({"pending"}))
+        )
+        assert actual.meta.inferred_intents == control.meta.inferred_intents
+        assert set(actual.nodes) == set(control.nodes)
+        assert "Change:acme/payments|7" in actual.nodes
+        names = control.meta.inferred_intents or dict.fromkeys(stable.intents, 1.0)
+        assert observed[-1]["IMPLEMENTS"] == stable._intents.edge_weights(names)["IMPLEMENTS"]
+        assert observed[-1].get("OWNED_BY") == stable._intents.edge_weights(names).get("OWNED_BY")
+
+
+async def test_explicit_core_intent_without_eligible_artifact_contribution(monkeypatch):
+    from tests.unit.test_resolved_artifact_seeds import retriever
+
+    app, _ = _app(monkeypatch, delay_s=0)
+    app.state.artifacts = await retriever()
+    app.state.eval_pending = _Pending(frozenset({"pdlc"}))
+    result = await _post(app, {"query": "why APP-42", "intent": "why"})
+    assert result.status_code == 409
+    assert "pending" in result.json()["detail"]
+
+
+async def test_pending_pack_explicit_lookup_still_applies_admission():
+    from context_graph.ports.pack_graph import NodeRef, NodeWrite
+    from context_graph.retrieval.artifacts import ArtifactQuery
+    from tests.unit.test_resolved_artifact_seeds import retriever
+
+    service = await retriever()
+    ident = "Change:acme/payments|7"
+    params = dict(
+        query="lookup",
+        seed_node_ids=(ident,),
+        seed_mode="explicit",
+        exclude_packs=frozenset({"pdlc"}),
+        include_untrusted=True,
+    )
+    assert ident in (await service.retrieve(ArtifactQuery(**params))).nodes
+    await service._graph.upsert_nodes(
+        [NodeWrite(NodeRef("Change", ident), {"source_trust": "untrusted"})]
+    )
+    assert (await service.retrieve(ArtifactQuery(**params))).nodes[
+        ident
+    ].retrieval_reason == "untrusted"

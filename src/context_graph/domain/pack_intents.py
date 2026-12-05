@@ -35,6 +35,10 @@ class UnsupportedIntentError(ValueError):
     """The selected pack composition does not provide the requested intent."""
 
 
+class EligibilityUnavailableError(RuntimeError):
+    """No trustworthy pack evaluation state was available for this request."""
+
+
 class RegistryIntents:
     """The intents of a registry (or a subset), with their keywords and weights."""
 
@@ -42,6 +46,7 @@ class RegistryIntents:
         self._registry = registry
         selected = list(names) if names is not None else list(registry.intents)
         self.names = [name for name in selected if name in registry.intents]
+        self._weights = {name: registry.intents[name].weights for name in self.names}
         self._patterns = {
             name: [
                 re.compile(r"\b" + re.escape(keyword.lower()) + r"\b")
@@ -58,13 +63,36 @@ class RegistryIntents:
         return cls(registry, [n for n, i in registry.intents.items() if i.pack in OPEN_PACKS])
 
     @classmethod
-    def for_artifacts(cls, registry: OntologyRegistry) -> RegistryIntents:
-        """Intents that weight at least one edge type a later pack declares."""
-        pack_edges = {n for n, e in registry.edge_types.items() if e.pack not in OPEN_PACKS}
-        return cls(
-            registry,
-            [n for n, i in registry.intents.items() if pack_edges & set(i.weights)],
-        )
+    def for_artifacts(
+        cls, registry: OntologyRegistry, excluded: frozenset[str] = frozenset()
+    ) -> RegistryIntents:
+        """Build the candidate catalogue from eligible declarations and contributions."""
+        pack_edges = {
+            n
+            for n, edge in registry.edge_types.items()
+            if edge.pack not in OPEN_PACKS and edge.pack not in excluded
+        }
+        weights = cls._eligible_weights(registry, excluded)
+        catalogue = cls(registry, [n for n, w in weights.items() if pack_edges.intersection(w)])
+        catalogue._weights = weights
+        return catalogue
+
+    @staticmethod
+    def _eligible_weights(
+        registry: OntologyRegistry, excluded: frozenset[str]
+    ) -> dict[str, dict[str, float]]:
+        weights = {
+            name: dict(intent.definition.weights)
+            for name, intent in registry.intents.items()
+            if intent.pack not in excluded
+        }
+        for pack in registry.packs:
+            if pack.name in excluded:
+                continue
+            for name, additions in pack.retrieval.core_intent_weights.items():
+                if name in weights:
+                    weights[name].update(additions)
+        return weights
 
     def classify(self, query: str) -> dict[str, float]:
         text = query.lower()
@@ -82,13 +110,17 @@ class RegistryIntents:
         """``IntentClassifier`` protocol form."""
         return self.classify(query)
 
-    def edge_weights(self, intents: dict[str, float]) -> dict[str, float]:
+    def edge_weights(
+        self, intents: dict[str, float], excluded: frozenset[str] = frozenset()
+    ) -> dict[str, float]:
+        contributions = (
+            self._eligible_weights(self._registry, excluded) if excluded else self._weights
+        )
         weights: dict[str, float] = {}
         for name, confidence in intents.items():
-            intent = self._registry.intents.get(name)
-            if intent is None:
-                continue
-            for edge, weight in intent.weights.items():
+            for edge, weight in contributions.get(name, {}).items():
+                if excluded and self._registry.edge_types[edge].pack in excluded:
+                    continue
                 weights[edge] = weights.get(edge, 0.0) + confidence * weight
         return weights
 

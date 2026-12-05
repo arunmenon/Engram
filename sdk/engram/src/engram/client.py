@@ -162,6 +162,8 @@ class EngramClient:
         _validate_numeric_param(max_depth, "max_depth", 1, MAX_DEPTH_LIMIT)
         _validate_numeric_param(max_nodes, "max_nodes", 1, MAX_NODES_LIMIT)
         params: dict[str, Any] = {"max_depth": max_depth, "max_nodes": max_nodes}
+        if intent not in (None, "why"):
+            raise ValueError("Causal lineage supports only the why intent")
         if intent is not None:
             params["intent"] = intent
         if cursor is not None:

@@ -80,6 +80,7 @@ from __future__ import annotations
 import math
 import re
 import time
+from copy import copy
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
@@ -100,10 +101,10 @@ from context_graph.domain.ontology import OPEN_PACKS, PROVENANCE_EDGE, EnumSpec
 from context_graph.domain.pack_expressions import MATCH_TIMEOUT_SECONDS
 from context_graph.domain.pack_intents import RegistryIntents
 from context_graph.domain.pack_projection import coerce
-from context_graph.ports.pack_graph import NodeRef
+from context_graph.ports.pack_graph import GroupedLabelSearch, NodeRef
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import AsyncIterator, Iterable
 
     from context_graph.domain.ontology import NodeType, OntologyRegistry
     from context_graph.ports.pack_graph import Direction, PackGraph
@@ -134,17 +135,24 @@ _STOP = frozenset(
 )  # fmt: skip
 
 
+class PendingIntentError(ValueError):
+    """The requested intent needs a contribution from an unevaluated pack."""
+
+
 class UnresolvedSeedsError(ValueError):
     """An explicit artifact query could not resolve its complete starting selection."""
 
     def __init__(
         self,
         unresolved: list[str],
-        reason: Literal["empty", "unparseable", "missing", "budget", "over_capacity"],
+        reason: Literal["empty", "unparseable", "missing", "budget", "over_capacity", "ambiguous"],
     ) -> None:
         self.unresolved = unresolved
         self.reason = reason
         explanations = {
+            "ambiguous": (
+                "Several records have this identifier. Supply a scope or complete record ID."
+            ),
             "empty": "Choose at least one starting entity for this question.",
             "unparseable": "Some starting entities have invalid IDs or unknown types.",
             "missing": "Some starting entities do not exist with those IDs on this graph.",
@@ -153,6 +161,15 @@ class UnresolvedSeedsError(ValueError):
         }
         detail = explanations[reason]
         super().__init__(detail + (" Entities: " + ", ".join(unresolved) if unresolved else ""))
+
+
+class AmbiguousSeedError(UnresolvedSeedsError):
+    """A discovery reference matches several scoped records."""
+
+    def __init__(self, candidates: list[str], candidates_truncated: bool) -> None:
+        self.candidates = candidates
+        self.candidates_truncated = candidates_truncated
+        super().__init__([], "ambiguous")
 
 
 @dataclass(frozen=True)
@@ -224,6 +241,44 @@ def _split_camel(name: str) -> str:
     return re.sub(r"(?<!^)(?=[A-Z])", " ", name).lower()
 
 
+def artifact_admission_rules(registry: OntologyRegistry) -> dict[str, dict[str, Any]]:
+    """The active packs' admission rules; a rule several packs declare is merged.
+
+    Intents that keep superseded items are the union of what the packs
+    list; for other settings the first pack (in load order) wins.
+    """
+    rules: dict[str, dict[str, Any]] = {}
+    for pack in registry.packs:
+        for name, rule in pack.retrieval.admission.items():
+            declared = rule.model_dump()
+            merged = rules.setdefault(name, declared)
+            if merged is not declared:
+                merged["include_for_intents"] = list(
+                    dict.fromkeys(
+                        [*merged["include_for_intents"], *declared["include_for_intents"]]
+                    )
+                )
+                for setting, value in declared.items():
+                    merged.setdefault(setting, value)
+    return rules
+
+
+def evaluation_reasons(registry: OntologyRegistry, intent_name: str | None) -> set[str]:
+    """Result labels obtainable by an artifact evaluation (trusted admission)."""
+    intents = (
+        [registry.intents[intent_name]]
+        if intent_name in registry.intents
+        else list(registry.intents.values())
+    )
+    reasons = {"direct", "proactive"}
+    if any(intent.definition.plugin == MISSING_LINKS_PLUGIN for intent in intents):
+        reasons.update({"no_link", "proposed_only"})
+    supersession = artifact_admission_rules(registry).get("superseded_or_reversed", {})
+    if set(supersession.get("include_for_intents", [])) & {intent.name for intent in intents}:
+        reasons.add(supersession.get("label_as") or "superseded")
+    return reasons
+
+
 class ArtifactRetriever:
     """Questions about pack artifacts, answered from the graph through ``PackGraph``."""
 
@@ -244,7 +299,6 @@ class ArtifactRetriever:
     ) -> None:
         self._graph = graph
         self._registry = registry
-        self._intents = RegistryIntents.for_artifacts(registry)
         self._default_depth = default_max_depth
         self._seed_limit = seed_limit
         self._neighbor_limit = neighbor_limit
@@ -254,20 +308,30 @@ class ArtifactRetriever:
         self._max_calls = max_graph_calls
         self._scan_limit = scan_limit
         self._word_scan_limit = word_scan_limit
+        self._artifact_edges = self._edges_between_pack_types()
+        self._configure_catalogue(frozenset())
+
+    def _configure_catalogue(self, excluded: frozenset[str]) -> None:
+        packs = [pack for pack in self._registry.packs if pack.name not in excluded]
+        self._intents = RegistryIntents.for_artifacts(self._registry, excluded)
         self._seed_types = [
             name
-            for pack in registry.packs
+            for pack in packs
             if pack.name not in OPEN_PACKS
             for name in pack.retrieval.seed_types
         ]
         # Pack-declared key patterns: (type, compiled pattern)
         self._key_patterns = [
             (type_name, regex.compile(pattern))
-            for pack in registry.packs
+            for pack in packs
             for type_name, pattern in pack.retrieval.key_patterns.items()
         ]
-        self._type_words = self._type_vocabulary()
-        self._artifact_edges = self._edges_between_pack_types()
+        self._type_words = self._type_vocabulary(excluded)
+
+    @property
+    def registry(self) -> OntologyRegistry:
+        """The composition whose record types and admission labels this retriever uses."""
+        return self._registry
 
     @property
     def intents(self) -> list[str]:
@@ -276,6 +340,18 @@ class ArtifactRetriever:
     # -- public ------------------------------------------------------------------------
 
     async def retrieve(self, query: ArtifactQuery) -> AtlasResponse:
+        if query.exclude_packs:
+            # Request-local selection: simultaneous eligible queries share only read-only data.
+            scoped = copy(self)
+            scoped._configure_catalogue(query.exclude_packs)
+            if query.intent in self.intents and query.intent not in scoped.intents:
+                raise PendingIntentError(
+                    f"Artifact intent unavailable while evaluation is pending: {query.intent}"
+                )
+            return await scoped._retrieve(query)
+        return await self._retrieve(query)
+
+    async def _retrieve(self, query: ArtifactQuery) -> AtlasResponse:
         started = time.monotonic()
         excluded = query.exclude_packs
         if query.intent is not None:
@@ -284,12 +360,6 @@ class ArtifactRetriever:
             intents = {query.intent: 1.0}
         else:
             intents = self._intents.classify(query.query)
-        if excluded:
-            intents = {
-                name: confidence
-                for name, confidence in intents.items()
-                if self._registry.intents[name].pack not in excluded
-            }
         dominant = self._dominant(intents)
         intent = self._registry.intents[dominant] if dominant else None
         if intents:
@@ -304,8 +374,9 @@ class ArtifactRetriever:
             and e in self._artifact_edges
             and self._registry.edge_types[e].pack not in excluded
         }
-        depth = query.max_depth or (intent.definition.max_depth if intent else None)
-        depth = depth or self._default_depth
+        depth = query.max_depth
+        if depth is None:
+            depth = (intent.definition.max_depth if intent else None) or self._default_depth
         direction = DIRECTIONS[intent.definition.direction] if intent else "both"
 
         result = _Result()
@@ -319,17 +390,148 @@ class ArtifactRetriever:
         for seed in seeds[: query.max_nodes]:
             result.nodes[self._node_key(seed.ref)] = seed
 
+        named = re.search(
+            r"\bexact\s+[\w -]+?\s+named\s+"
+            r"""(?:"([^"]+)"|'([^']+)'|([\w-]+(?:\.[\w-]+)*))(?=\s|[?.!,]|$)""",
+            query.query,
+            re.I,
+        )
+        latest_targets: set[str] = set()
+        traversal_limit = query.max_nodes
+        second_hop = None
+        if (
+            not completeness
+            and depth > 0
+            and query.intent is None
+            and len(seeds) == 1
+            and seeds[0].origin in {"given", "number", "key"}
+            and re.search(r"\b(?:latest|most recent)\b", query.query, re.I)
+        ):
+            # Resolve explicitly named record types using this bundle's declared
+            # retrieval edges. A shared word such as "test" is insufficient.
+            latest_targets = {
+                label
+                for label in self._type_words
+                if label != seeds[0].ref.label
+                and re.search(r"\b" + re.escape(_split_camel(label)) + r"s?\b", query.query, re.I)
+            }
+            declared = self._intents.edge_weights(dict.fromkeys(self._intents.names, 1.0))
+            anchor = seeds[0].ref.label
+            links = {
+                edge: weight
+                for edge, weight in declared.items()
+                if weight > 0
+                and edge in self._artifact_edges
+                and self._registry.edge_types[edge].pack not in excluded
+                and any(
+                    self._registry.allows(edge, anchor, target)
+                    or self._registry.allows(edge, target, anchor)
+                    for target in latest_targets
+                )
+            }
+            if links:
+                # A named check can be one hop beyond the requested run.
+                weights, depth = links, 1
+                if named:
+                    second_hop = {
+                        edge: weight
+                        for edge, weight in declared.items()
+                        if weight > 0
+                        and edge in self._artifact_edges
+                        and self._registry.edge_types[edge].pack not in excluded
+                        and any(
+                            self._registry.allows(edge, target, other)
+                            or self._registry.allows(edge, other, target)
+                            for target in latest_targets
+                            for other in self._type_words
+                        )
+                    }
+                    depth = min(query.max_depth or 2, 2)
+                direction = "both"
+                traversal_limit = max(query.max_nodes, self._neighbor_limit)
+            else:
+                latest_targets.clear()
+
         reports: dict[str, int] = {}
         if completeness:
             # The completeness edge comes from that intent's own weights, not a tie's
             assert intent is not None
-            own = {e: w for e, w in intent.weights.items() if w > 0 and e in self._artifact_edges}
+            own = {
+                e: w
+                for e, w in self._intents.edge_weights({intent.name: 1.0}).items()
+                if w > 0 and e in weights
+            }
             reports = await self._missing_links(query, own, result, depth)
         else:
-            await self._traverse(result, weights, direction, depth, query.max_nodes)
+            await self._traverse(result, weights, direction, depth, traversal_limit, second_hop)
             await self._admit(result, dominant, query.include_untrusted)
+        if named and not completeness and len(seeds) == 1:
+            name = next(value for value in named.groups() if value is not None)
+            self._retain_named_paths(result, seeds[0], name)
         await self._attach_provenance(result)
-        return self._atlas(result, intents, seeds, query, depth, reports, started)
+        if latest_targets and len(result.nodes) > query.max_nodes:
+            # Consider eligible evidence before applying the response size limit.
+            seed_key = self._node_key(seeds[0].ref)
+            keep = {seed_key}
+            candidates = sorted(
+                (key for key, row in result.nodes.items() if row.ref.label in latest_targets),
+                key=lambda key: (-self._event_time(result.nodes[key]), key),
+            )
+            # Reserve a slot for the newest eligible answer of each requested type.
+            newest_by_type = {}
+            for key in candidates:
+                newest_by_type.setdefault(result.nodes[key].ref.label, key)
+            first = set(newest_by_type.values())
+            for key in sorted(candidates, key=lambda key: key not in first):
+                path = {key}
+                if named:
+                    path.update(
+                        end
+                        for a, b, _ in result.edges
+                        if key in (a, b)
+                        for end in (a, b)
+                        if result.nodes[end].depth == 2
+                    )
+                if len(keep | path) <= query.max_nodes:
+                    keep.update(path)
+            self._keep_nodes(result, keep)
+            result.truncated = True
+        return self._atlas(result, intents, seeds, query, depth, reports, started, latest_targets)
+
+    def _retain_named_paths(self, result: _Result, seed: _Found, name: str) -> None:
+        """Keep the seed and paths leading to a record with the requested exact key or name."""
+        keep = {self._node_key(seed.ref)}
+        for key, node in result.nodes.items():
+            kind = self._registry.node_types.get(node.ref.label)
+            if kind and any(
+                str(node.props.get(field, "")).casefold() == name.casefold()
+                for field in (kind.key[-1], "name")
+            ):
+                keep.add(key)
+        # Walk toward the seed, preserving alternate paths of equal length.
+        parents: dict[str, set[str]] = {}
+        for src, dst, _ in result.edges:
+            a, b = result.nodes[src], result.nodes[dst]
+            if a.depth + 1 == b.depth:
+                parents.setdefault(dst, set()).add(src)
+            elif b.depth + 1 == a.depth:
+                parents.setdefault(src, set()).add(dst)
+        pending = list(keep)
+        while pending:
+            for parent in parents.get(pending.pop(), ()):
+                if parent not in keep:
+                    keep.add(parent)
+                    pending.append(parent)
+        self._keep_nodes(result, keep)
+
+    @staticmethod
+    def _keep_nodes(result: _Result, keep: set[str]) -> None:
+        result.nodes = {key: node for key, node in result.nodes.items() if key in keep}
+        result.edges = {
+            edge: value
+            for edge, value in result.edges.items()
+            if edge[0] in keep and edge[1] in keep
+        }
 
     def _dominant(self, intents: dict[str, float]) -> str | None:
         """The strongest intent; a tie prefers one with a plugin, then the first declared."""
@@ -416,15 +618,17 @@ class ArtifactRetriever:
 
     # -- seeds ----------------------------------------------------------------------------
 
-    def _type_vocabulary(self) -> dict[str, list[str]]:
+    def _type_vocabulary(self, excluded: frozenset[str]) -> dict[str, list[str]]:
         """Words that name each pack type ("requirements", "tests", "pull request")."""
         synonyms: dict[str, list[str]] = {}
         for pack in self._registry.packs:
+            if pack.name in excluded:
+                continue
             for name, words in pack.mappings.get("synonyms", {}).items():
                 synonyms.setdefault(name, []).extend(str(w).lower() for w in words)
         vocabulary: dict[str, list[str]] = {}
         for name, node_type in self._registry.node_types.items():
-            if node_type.pack in OPEN_PACKS:
+            if node_type.pack in OPEN_PACKS or node_type.pack in excluded:
                 continue
             phrase = _split_camel(name)
             words = {phrase, phrase.split()[0], *synonyms.get(name, [])}
@@ -534,7 +738,7 @@ class ArtifactRetriever:
                 " ",
                 text,
             )
-        key_terms = list(dict.fromkeys(t.lower() for t in _KEY_TOKEN.findall(text)))
+        key_terms = list(dict.fromkeys(_KEY_TOKEN.findall(text)))
         numbers = list(dict.fromkeys(int(n) for n in _NUMBER_REF.findall(text)))
         referenced = {str(n) for n in numbers}
         words = [w for w in _WORD.findall(text.lower()) if w not in _STOP and w not in referenced]
@@ -551,27 +755,109 @@ class ArtifactRetriever:
         if len(numbers) > self._max_terms:
             result.truncated = True
             numbers = numbers[: self._max_terms]
-        if key_terms:
-            await self._key_seeds(key_terms, found, given_refs, result)
         await self._pattern_seeds(text, found, given_refs, result)
+        folded_terms = {term.casefold() for term in key_terms}
         for number in numbers:
             for label in self._seed_types:
                 node_type = self._registry.node_types[label]
                 key_field = node_type.key[-1]
                 if node_type.properties.get(key_field) != "int" or not self._spend(result):
                     continue
-                for props in await self._graph.find_nodes(
-                    label, {key_field: number}, self._seed_limit
-                ):
+                rows = await self._graph.find_nodes(
+                    label, {key_field: number}, self._seed_limit + 1
+                )
+                if len(rows) > self._seed_limit:
+                    result.truncated = True
+                for props in rows:
                     number_ref = self._ref(label, props)
                     if number_ref is None or number_ref in given_refs:
                         continue
                     # Its own key; more so when the question also names its other key values
                     others = [str(props.get(k, "")).lower() for k in node_type.key[:-1]]
-                    score = 2.0 + (0.5 if others and all(o in key_terms for o in others) else 0.0)
+                    score = 2.0 + (
+                        0.5 if others and all(o in folded_terms for o in others) else 0.0
+                    )
                     if number_ref not in found or found[number_ref].score < score:
                         found[number_ref] = _Found(number_ref, props, score, 0, origin="number")
-        if words and not found:
+        # Resolve business identifiers before repository/path terms. When the
+        # latter names an anchor's key scope, it qualifies that anchor and must
+        # not independently seed every record in the repository.
+        identifiers = [term for term in key_terms if "/" not in term]
+        paths = [term for term in key_terms if "/" in term]
+        if identifiers:
+            await self._key_seeds(identifiers, found, given_refs, result)
+        anchor_scopes = {
+            str(anchor.props[field]).casefold()
+            for anchor in [*given, *found.values()]
+            for field in self._registry.node_types[anchor.ref.label].key[:-1]
+            if anchor.props.get(field) is not None
+        }
+        remaining = [term for term in paths if term.casefold() not in anchor_scopes]
+        if remaining:
+            await self._key_seeds(remaining, found, given_refs, result)
+        # A composite identity is scoped by its leading key fields. A supplied
+        # scope must match a complete field value; substring overlap is insufficient.
+        pattern_labels = {label for label, _ in self._key_patterns}
+        exact_groups: dict[tuple[str, str], list[NodeRef]] = {}
+        for ref, candidate in found.items():
+            keys = self._registry.node_types[ref.label].key
+            leaf = str(candidate.props.get(keys[-1], ""))
+            if len(keys) < 2 or candidate.origin not in {"key", "number"}:
+                continue
+            if ref.label not in pattern_labels and candidate.origin != "number":
+                continue
+            if leaf and re.search(r"(?<![\w])" + re.escape(leaf) + r"(?![\w])", text, re.I):
+                exact_groups.setdefault((ref.label, leaf), []).append(ref)
+        resolved_given_group = False
+        for (label, leaf), refs in exact_groups.items():
+            node = self._registry.node_types[label]
+            key = node.key[-1]
+            if any(f.ref.label == label and str(f.props.get(key)) == leaf for f in given):
+                resolved_given_group = True
+                for ref in refs:
+                    del found[ref]
+                continue
+            if len(refs) < 2:
+                continue
+            leading = node.key[:-1]
+            scoped = [
+                ref
+                for ref in refs
+                if all(
+                    (value := found[ref].props.get(field)) is not None
+                    and str(value)
+                    and re.search(
+                        r"(?<![\w/-])" + re.escape(str(value)) + r"(?![\w/-])", text, re.I
+                    )
+                    for field in leading
+                )
+            ]
+            if len(leading) == 1 and len(refs) > self._seed_limit:
+                # Look up complete keys before deciding that a requested scope is
+                # absent. The unqualified sample can end before that scope.
+                tokens = list(dict.fromkeys(re.findall(r"[\w./-]+", text)))[: self._max_terms]
+                predicates = [
+                    {leading[0]: scope, key: found[refs[0]].props[key]}
+                    for token in tokens
+                    if token.casefold() != leaf.casefold()
+                    and (scope := coerce(token, node.properties.get(leading[0]))) is not None
+                ]
+                if predicates and self._spend(result):
+                    for rows in await self._graph.find_nodes_matching(label, predicates, 1):
+                        for props in rows:
+                            ref = self._ref(label, props)
+                            if ref and ref not in scoped:
+                                found[ref] = _Found(ref, props, 2.5, 0, origin="key")
+                                scoped.append(ref)
+            if scoped:
+                for ref in refs:
+                    if ref not in scoped:
+                        del found[ref]
+            else:
+                raise AmbiguousSeedError(
+                    [self._node_key(ref) for ref in refs], len(refs) > self._seed_limit
+                )
+        if words and not found and not resolved_given_group:
             # Precise references found nothing: match words, the rarer the stronger
             await self._word_seeds(words, found, given_refs, result)
         # Word matches far weaker than the best one are noise
@@ -599,6 +885,32 @@ class ArtifactRetriever:
                 texts.extend(item.lower() for item in value if isinstance(item, str))
         return texts
 
+    async def _label_searches(
+        self, terms: list[str], limit: int, result: _Result
+    ) -> AsyncIterator[tuple[str, list[tuple[dict[str, Any], int]]]]:
+        # Some stores can read several label ranges in one round trip. Count
+        # each label against the same logical budget as the sequential path.
+        bulk = self._graph if isinstance(self._graph, GroupedLabelSearch) else None
+        labels = list(self._seed_types)
+        for start in range(0, len(labels), 4):
+            group = labels[start : start + 4]
+            fields = {
+                label: self._search_fields(self._registry.node_types[label]) for label in group
+            }
+            prefetched = {}
+            # Key matching may spend one additional read per label.
+            if bulk is not None and self._max_calls - result.calls >= 2 * len(group):
+                prefetched = await bulk.search_node_labels(fields, terms, limit)
+            for label in group:
+                if not self._spend(result):
+                    return
+                rows = (
+                    prefetched[label]
+                    if label in prefetched
+                    else await self._graph.search_nodes(label, fields[label], terms, limit)
+                )
+                yield label, rows
+
     async def _key_seeds(
         self,
         terms: list[str],
@@ -613,27 +925,60 @@ class ArtifactRetriever:
         prepare release v0.59.1") are not seeds for it.
         """
         # Per matched node: the terms its text holds, and whether one is its own key
+        folded = [term.lower() for term in terms]
         matched: dict[NodeRef, tuple[set[str], bool]] = {}
         named: set[str] = set()
-        for label in self._seed_types:
+        async for label, rows in self._label_searches(folded, self._seed_limit + 1, result):
             node_type = self._registry.node_types[label]
-            if not self._spend(result):
-                break
-            rows = await self._graph.search_nodes(
-                label, self._search_fields(node_type), terms, self._seed_limit
-            )
-            for props, hits in rows:
+            key = node_type.key[-1]
+            exact_queries = [
+                {key: value}
+                for term in terms
+                if (value := coerce(term, node_type.properties.get(key))) is not None
+            ]
+            crowded = len(rows) > self._seed_limit
+            if crowded:
+                result.truncated = True
+            # A complete text search includes every exact string-key match. Read
+            # the label again only if loose hits hide rows or keys are non-text.
+            values = [condition[key] for condition in exact_queries]
+            if crowded or any(not isinstance(value, str) for value in values):
+                if values and self._spend(result):
+                    groups = await self._graph.find_nodes_matching(
+                        label, exact_queries, self._seed_limit + 1
+                    )
+                    exact_rows = [props for group in groups for props in group]
+                else:
+                    exact_rows = []
+            else:
+                exact_rows = [props for props, _ in rows if props.get(key) in values]
+            for props in exact_rows:
+                ref = self._ref(label, props)
+                if ref:
+                    named.add(str(props[key]).lower())
+                    if ref not in given_refs:
+                        found[ref] = _Found(ref, props, 2.0, 0, origin="key")
+            for props, _hits in rows[: self._seed_limit]:
                 match_ref = self._ref(label, props)
                 if match_ref is None or match_ref in found or match_ref in given_refs:
                     continue
-                score = hits / len(terms)
                 own_key = str(props.get(node_type.key[-1], "")).lower()
-                is_named = own_key in terms
+                is_named = own_key in folded
                 if is_named:
-                    score += 1.0  # the token is this node's own (most specific) key
                     named.add(own_key)
                 texts = self._texts(node_type, props)
-                matched[match_ref] = ({t for t in terms if any(t in x for x in texts)}, is_named)
+                term_hits = {
+                    term
+                    for term in folded
+                    if any(
+                        re.search(r"(?<![\w])" + re.escape(term) + r"(?![\w])", text)
+                        for text in texts
+                    )
+                }
+                if not term_hits:
+                    continue
+                score = len(term_hits) / len(terms) + float(is_named)
+                matched[match_ref] = (term_hits, is_named)
                 found[match_ref] = _Found(match_ref, props, score, 0, origin="key")
         for match_ref, (terms_hit, is_named) in matched.items():
             if not is_named and terms_hit and terms_hit <= named:
@@ -662,9 +1007,10 @@ class ArtifactRetriever:
                 value = coerce(token, node_type.properties.get(key_field))
                 if value is None or not self._spend(result):
                     continue
-                for props in await self._graph.find_nodes(
-                    label, {key_field: value}, self._seed_limit
-                ):
+                rows = await self._graph.find_nodes(label, {key_field: value}, self._seed_limit + 1)
+                if len(rows) > self._seed_limit:
+                    result.truncated = True
+                for props in rows:
                     ref = self._ref(label, props)
                     if ref is not None and ref not in given_refs:
                         found[ref] = _Found(ref, props, 2.0, 0, origin="key")
@@ -689,10 +1035,8 @@ class ArtifactRetriever:
         """
         # Every candidate of every seed type, with how strongly it holds each word
         strengths: list[tuple[NodeRef, dict[str, Any], dict[str, float]]] = []
-        for label in self._seed_types:
+        async for label, rows in self._label_searches(words, self._word_scan_limit, result):
             node_type = self._registry.node_types[label]
-            if not self._spend(result):
-                break
             fields = self._search_fields(node_type)
             prose = [f for f in fields if node_type.properties.get(f) == "text"]
             named = [f for f in fields if f not in prose]
@@ -702,7 +1046,6 @@ class ArtifactRetriever:
                 node_type.properties.get(f) != "text" for f in node_type.definition.text_fields
             )
             prose_strength = _PROSE_STRENGTH if titled else 1.0
-            rows = await self._graph.search_nodes(label, fields, words, self._word_scan_limit)
             if len(rows) >= self._word_scan_limit:
                 result.truncated = True
             for props, _hits in rows:
@@ -748,15 +1091,20 @@ class ArtifactRetriever:
         direction: Direction,
         depth: int,
         max_nodes: int,
+        second_hop: dict[str, float] | None = None,
     ) -> None:
         if not weights:
             return
-        top = max(weights.values())
-        edge_order = sorted(weights, key=lambda e: (-weights[e], e))
         frontier = list(result.nodes.values())
         for level in range(1, depth + 1):
             if not frontier:
                 break
+            if level == 2 and second_hop is not None:
+                weights = second_hop
+            if not weights:
+                break
+            top = max(weights.values())
+            edge_order = sorted(weights, key=lambda e: (-weights[e], e))
             rows = await self._neighbors_all(
                 [f.ref for f in frontier], edge_order, direction, result
             )
@@ -835,27 +1183,6 @@ class ArtifactRetriever:
 
     # -- admission ---------------------------------------------------------------------------
 
-    def _admission(self) -> dict[str, dict[str, Any]]:
-        """The active packs' admission rules; a rule several packs declare is merged.
-
-        Intents that keep superseded items are the union of what the packs
-        list; for other settings the first pack (in load order) wins.
-        """
-        rules: dict[str, dict[str, Any]] = {}
-        for pack in self._registry.packs:
-            for name, rule in pack.retrieval.admission.items():
-                declared = rule.model_dump()
-                merged = rules.setdefault(name, declared)
-                if merged is not declared:
-                    merged["include_for_intents"] = list(
-                        dict.fromkeys(
-                            [*merged["include_for_intents"], *declared["include_for_intents"]]
-                        )
-                    )
-                    for setting, value in declared.items():
-                        merged.setdefault(setting, value)
-        return rules
-
     def _superseded_state(self, found: _Found) -> bool:
         """Whether the node's status is one its type's lifecycle calls superseded."""
         node_type = self._registry.node_types.get(found.ref.label)
@@ -884,7 +1211,7 @@ class ArtifactRetriever:
         )
 
     async def _admit(self, result: _Result, intent: str | None, include_untrusted: bool) -> None:
-        rules = self._admission()
+        rules = artifact_admission_rules(self._registry)
         superseded_rule = rules.get("superseded_or_reversed")
         if superseded_rule is not None:
             keep_for = set(superseded_rule.get("include_for_intents") or [])
@@ -1159,6 +1486,11 @@ class ArtifactRetriever:
         except (KeyError, ValueError):
             return None
 
+    def _event_time(self, found: _Found) -> float:
+        event = found.props.get("_provenance")
+        provenance = self._provenance(event) if isinstance(event, dict) else None
+        return provenance.occurred_at.timestamp() if provenance else float("-inf")
+
     def _atlas(
         self,
         result: _Result,
@@ -1168,9 +1500,23 @@ class ArtifactRetriever:
         depth: int,
         reports: dict[str, int],
         started: float,
+        latest_targets: set[str],
     ) -> AtlasResponse:
         nodes: dict[str, AtlasNode] = {}
-        for key, found in sorted(result.nodes.items(), key=lambda item: -item[1].score):
+        temporal = re.search(r"\b(?:latest|most recent|after)\b", query.query, re.I)
+
+        def output_order(item: tuple[str, _Found]) -> tuple[float, float, float]:
+            _, found = item
+            if latest_targets:
+                if not found.depth:
+                    return 0, 0, -found.score
+                if found.ref.label in latest_targets:
+                    return 1, -self._event_time(found), -found.score
+                return 2, -found.score, 0
+            timestamp = self._event_time(found) if temporal and found.depth else float("-inf")
+            return -found.score, int(bool(temporal) and found.depth > 0), -timestamp
+
+        for key, found in sorted(result.nodes.items(), key=output_order):
             attributes = {
                 k: v for k, v in found.props.items() if k not in ("embedding", "_provenance")
             }

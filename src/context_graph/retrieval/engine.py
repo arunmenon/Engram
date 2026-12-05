@@ -38,7 +38,7 @@ from context_graph.domain.models import (
     QueryCapacity,
     QueryMeta,
 )
-from context_graph.domain.pack_intents import UnsupportedIntentError
+from context_graph.domain.pack_intents import EligibilityUnavailableError, UnsupportedIntentError
 from context_graph.domain.pagination import decode_cursor, encode_cursor
 from context_graph.domain.ppr import approximate_ppr
 from context_graph.domain.query_expansion import build_hyde_prompt, expand_query
@@ -50,6 +50,8 @@ from context_graph.retrieval.atlas import build_adjacency, build_atlas_node
 from context_graph.settings import INTENT_WEIGHTS
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
     from context_graph.domain.models import LineageQuery, SubgraphQuery
     from context_graph.domain.pack_bundle import ActiveBundle
     from context_graph.domain.pack_intents import RegistryIntents
@@ -62,6 +64,9 @@ if TYPE_CHECKING:
     from context_graph.settings import DecaySettings, PPRSettings
 
 logger = structlog.get_logger(__name__)
+
+EVENT_NEIGHBOR_DEPTH = 1
+SESSION_ENUMERATION_DEPTH = 0
 
 # Similarity floor for the vector seed channel
 VECTOR_SEED_THRESHOLD = 0.5
@@ -100,6 +105,7 @@ class RetrievalEngine:
         hyde_hot_path_timeout: float = 2.0,
         provenance_source: str = "redis",
         intents: RegistryIntents | None = None,
+        pending_packs: Callable[[], Awaitable[frozenset[str]]] | None = None,
         bundle: ActiveBundle | None = None,
         pack_graph: PackGraph | None = None,
     ) -> None:
@@ -116,6 +122,7 @@ class RetrievalEngine:
         self._hyde_hot_path_timeout = hyde_hot_path_timeout
         self._provenance_source = provenance_source
         # The active packs' intents (ADR-0018); without them, today's fixed tables
+        self._pending_packs = pending_packs
         self._intents = intents
         self._bundle = bundle
         self._pack_graph = pack_graph
@@ -140,6 +147,12 @@ class RetrievalEngine:
             raise UnsupportedIntentError(
                 f"Intent {query.intent!r} is not enabled by selected packs"
             )
+        try:
+            excluded = await self._pending_packs() if self._pending_packs else frozenset()
+        except RuntimeFencedError:
+            raise
+        except Exception as exc:
+            raise EligibilityUnavailableError("Pack evaluation status is unavailable") from exc
         start_ms = time.monotonic_ns()
 
         # HyDE query expansion (L6) — with configurable timeout
@@ -192,7 +205,7 @@ class RetrievalEngine:
 
         # Get edge weights based on intents
         if self._intents is not None:
-            edge_weights = self._intents.edge_weights(inferred_intents)
+            edge_weights = self._intents.edge_weights(inferred_intents, excluded)
             seed_strategy = self._intents.seed_strategy(inferred_intents)
         else:
             edge_weights = get_edge_weights(inferred_intents, INTENT_WEIGHTS)
@@ -329,7 +342,8 @@ class RetrievalEngine:
             capacity=QueryCapacity(
                 max_nodes=query.max_nodes,
                 used_nodes=len(nodes),
-                max_depth=query.max_depth,
+                max_depth=EVENT_NEIGHBOR_DEPTH,
+                requested_max_depth=query.max_depth,
             ),
         )
 
@@ -428,7 +442,8 @@ class RetrievalEngine:
             capacity=QueryCapacity(
                 max_nodes=max_nodes,
                 used_nodes=len(nodes),
-                max_depth=max_depth,
+                max_depth=SESSION_ENUMERATION_DEPTH,
+                requested_max_depth=max_depth,
             ),
         )
 
@@ -447,6 +462,8 @@ class RetrievalEngine:
         self, query: LineageQuery, query_text: str | None = None
     ) -> AtlasResponse:
         """Traverse lineage (CAUSED_BY chains) from a node."""
+        if query.intent is not None and query.intent != "why":
+            raise UnsupportedIntentError("Causal lineage supports only the why intent")
         start_ms = time.monotonic_ns()
 
         # Embed query text for relevance scoring
@@ -523,6 +540,7 @@ class RetrievalEngine:
                 max_nodes=clamped_nodes,
                 used_nodes=len(nodes),
                 max_depth=clamped_depth,
+                requested_max_depth=query.max_depth,
             ),
         )
 

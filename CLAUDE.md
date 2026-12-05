@@ -257,7 +257,7 @@ All graph query responses use the Atlas pattern:
     "seed_nodes": ["entity:card_declined"],
     "proactive_nodes_count": 3,
     "scoring_weights": {"recency": 1.0, "importance": 1.0, "relevance": 1.0},
-    "capacity": {"max_nodes": 100, "used_nodes": 18, "max_depth": 3}
+    "capacity": {"max_nodes": 100, "used_nodes": 18, "max_depth": 1, "requested_max_depth": 3}
   }
 }
 ```

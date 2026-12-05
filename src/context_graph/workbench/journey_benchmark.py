@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import Field
 
-from context_graph.retrieval.artifacts import ArtifactQuery, ArtifactRetriever
+from context_graph.retrieval.artifacts import ArtifactQuery, ArtifactRetriever, UnresolvedSeedsError
 from context_graph.workbench.models import Strict
 
 if TYPE_CHECKING:
@@ -68,8 +68,13 @@ async def run_benchmark(
     rows = []
     categories: dict[str, dict[str, list[float]]] = {}
     for q in spec.questions:
-        response = await retriever.retrieve(ArtifactQuery(q.text))
-        found = selected_answer(q.category, q.asked_type, response)
+        error = None
+        try:
+            response = await retriever.retrieve(ArtifactQuery(q.text))
+            found = selected_answer(q.category, q.asked_type, response)
+        except UnresolvedSeedsError as exc:
+            error = str(exc)
+            found = set()
         words = [w for w in q.text.lower().replace("?", " ").split() if len(w) > 3]
         baseline: dict[str, str] = {}
         # Deliberately reproduce the source's text-only baseline, without graph expansion.
@@ -83,10 +88,13 @@ async def run_benchmark(
         baseline_found = {k for k, label in baseline.items() if label == q.asked_type}
         ours, theirs = score(found, set(q.expected)), score(baseline_found, set(q.expected))
         group = categories.setdefault(q.category, {"retrieval": [], "baseline": []})
+        if error:
+            ours = 0.0
         group["retrieval"].append(ours)
         group["baseline"].append(theirs)
         rows.append(
             dict(
+                **({"error": error} if error else {}),
                 question=q.text,
                 category=q.category,
                 expected=q.expected,
@@ -103,7 +111,9 @@ async def run_benchmark(
     passed = {c: s["retrieval"] for c, s in means.items()} == spec.expected_mean_f1 and all(
         s["retrieval"] > s["baseline"] for s in means.values()
     )
-    return dict(passed=passed, categories=means, questions=rows)
+    return dict(
+        passed=passed and all("error" not in row for row in rows), categories=means, questions=rows
+    )
 
 
 class WorkBudget(Strict):

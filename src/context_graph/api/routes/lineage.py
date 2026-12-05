@@ -7,7 +7,7 @@ Source: ADR-0009
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 
@@ -30,7 +30,9 @@ async def get_lineage(
     retrieval: RetrievalDep,
     max_depth: int = Query(default=3, ge=1, le=10),
     max_nodes: int = Query(default=100, ge=1, le=500),
-    intent: str | None = Query(default="why"),
+    intent: Literal["why"] = Query(
+        default="why", description="Lineage follows causal relationships."
+    ),
     cursor: str | None = Query(default=None, description="Pagination cursor"),
 ) -> AtlasResponse:
     """Traverse lineage (CAUSED_BY chains) from a node."""

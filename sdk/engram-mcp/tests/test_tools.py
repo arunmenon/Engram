@@ -177,11 +177,14 @@ class TestEngramTrace:
 
         mock_client.get_lineage.return_value = make_atlas_response(num_nodes=3)
 
+        invalid = await _handle_trace(mcp_server, {"node_id": "evt-abc-123", "intent": "when"})
+        assert "only the why intent" in invalid[0].text
+        mock_client.get_lineage.assert_not_called()
         result = await _handle_trace(
-            mcp_server, {"node_id": "evt-abc-123", "max_depth": 5, "intent": "when"}
+            mcp_server, {"node_id": "evt-abc-123", "max_depth": 5, "intent": "why"}
         )
 
-        mock_client.get_lineage.assert_called_once_with("evt-abc-123", max_depth=5, intent="when")
+        mock_client.get_lineage.assert_called_once_with("evt-abc-123", max_depth=5, intent="why")
         assert "Lineage for evt-abc-123" in result[0].text
 
 
