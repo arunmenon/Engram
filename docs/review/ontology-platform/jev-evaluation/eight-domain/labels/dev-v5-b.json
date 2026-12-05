@@ -1,0 +1,686 @@
+[
+  {
+    "family_id": "dev-01",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "support"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Read and compare the incident references on two Support escalations.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The requested IDs are recorded on the support escalations. The current wording omits the specific records to inspect."
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Read and compare the incident references on two Support escalations.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The requested IDs are recorded on the support escalations. The supplied history identifies the records."
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "support"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Read and compare the incident references on two Support escalations.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The requested IDs are recorded on the support escalations. The current wording omits the specific records to inspect."
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "escalation"
+      ]
+    ],
+    "task": "Read and compare the incident references on two Support escalations.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "The requested IDs are recorded on the support escalations. The supplied history identifies the records."
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "support"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare case opening order and recorded closure.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "Compare case opening order and recorded closure. The current wording omits the specific records to inspect."
+  },
+  {
+    "family_id": "dev-01",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "support"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare case opening order and recorded closure.",
+    "evidence_domains": [
+      "support"
+    ],
+    "rationale": "Compare case opening order and recorded closure. The supplied history identifies the records."
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "deployment_history",
+        "why"
+      ]
+    ],
+    "task": "Recover the incident\u2019s linked rollout and documented cause.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Both the association and the review finding are requested from incident records."
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "deployment_history",
+        "why"
+      ]
+    ],
+    "task": "Recover the incident\u2019s linked rollout and documented cause.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Both the association and the review finding are requested from incident records."
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "deployment_history",
+        "why"
+      ]
+    ],
+    "task": "Recover the incident\u2019s linked rollout and documented cause.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Both the association and the review finding are requested from incident records."
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "deployment_history",
+        "why"
+      ]
+    ],
+    "task": "Recover the incident\u2019s linked rollout and documented cause.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Both the association and the review finding are requested from incident records."
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve the severity and region assigned to the named incident.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Retrieve the severity and region assigned to the named incident."
+  },
+  {
+    "family_id": "dev-02",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "incops"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve the severity and region assigned to the named incident.",
+    "evidence_domains": [
+      "incops"
+    ],
+    "rationale": "Retrieve the severity and region assigned to the named incident."
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "commitment_delivery"
+      ]
+    ],
+    "task": "Find the release recorded against the packing-slip promise.",
+    "evidence_domains": [
+      "sales"
+    ],
+    "rationale": "The source requested is the Sales commitment record."
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "commitment_delivery"
+      ]
+    ],
+    "task": "Find the release recorded against the packing-slip promise.",
+    "evidence_domains": [
+      "sales"
+    ],
+    "rationale": "The source requested is the Sales commitment record."
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "commitment_delivery"
+      ]
+    ],
+    "task": "Find the release recorded against the packing-slip promise.",
+    "evidence_domains": [
+      "sales"
+    ],
+    "rationale": "The source requested is the Sales commitment record."
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "commitment_delivery"
+      ]
+    ],
+    "task": "Find the release recorded against the packing-slip promise.",
+    "evidence_domains": [
+      "sales"
+    ],
+    "rationale": "The source requested is the Sales commitment record."
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Read stage and amount for the named renewal deal.",
+    "evidence_domains": [
+      "sales"
+    ],
+    "rationale": "Read stage and amount for the named renewal deal."
+  },
+  {
+    "family_id": "dev-04",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "sales"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Read stage and amount for the named renewal deal.",
+    "evidence_domains": [
+      "sales"
+    ],
+    "rationale": "Read stage and amount for the named renewal deal."
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "clarify",
+    "accepted_intent_sets": [
+      [
+        "invoice_order"
+      ]
+    ],
+    "task": "Identify the billed order and any recorded settlement date.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "The invoice and its ledger relationship supply both requested fields. The current wording omits the specific records to inspect."
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "invoice_order"
+      ]
+    ],
+    "task": "Identify the billed order and any recorded settlement date.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "The invoice and its ledger relationship supply both requested fields. The supplied history identifies the records."
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "invoice_order"
+      ]
+    ],
+    "task": "Identify the billed order and any recorded settlement date.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "The invoice and its ledger relationship supply both requested fields."
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "invoice_order"
+      ]
+    ],
+    "task": "Identify the billed order and any recorded settlement date.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "The invoice and its ledger relationship supply both requested fields."
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare face amounts and currencies on the two identified invoices.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "Compare face amounts and currencies on the two identified invoices."
+  },
+  {
+    "family_id": "dev-05",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare face amounts and currencies on the two identified invoices.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "Compare face amounts and currencies on the two identified invoices."
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "approval"
+      ]
+    ],
+    "task": "Identify the dated approver for PO-6420.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "The named purchase approval supplies the signer and date."
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "approval"
+      ]
+    ],
+    "task": "Identify the dated approver for PO-6420.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "The named purchase approval supplies the signer and date."
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "approval"
+      ]
+    ],
+    "task": "Identify the dated approver for PO-6420.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "The named purchase approval supplies the signer and date."
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      [
+        "approval"
+      ]
+    ],
+    "task": "Identify the dated approver for PO-6420.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "The named purchase approval supplies the signer and date."
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare issue dates and suppliers on the two named orders.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "Compare issue dates and suppliers on the two named orders."
+  },
+  {
+    "family_id": "dev-06",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "procure"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Compare issue dates and suppliers on the two named orders.",
+    "evidence_domains": [
+      "procure"
+    ],
+    "rationale": "Compare issue dates and suppliers on the two named orders."
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "question",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "invoice_order",
+        "approval"
+      ]
+    ],
+    "task": "Identify the invoice\u2019s order and its dated approver, then calculate elapsed days from the earliest active employment record.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "The billed-order link, purchase approval and signer\u2019s HR history are all necessary."
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "question",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "invoice_order",
+        "approval"
+      ]
+    ],
+    "task": "Identify the invoice\u2019s order and its dated approver, then calculate elapsed days from the earliest active employment record.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "The billed-order link, purchase approval and signer\u2019s HR history are all necessary."
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "paraphrase",
+    "history_mode": "question_only",
+    "domains": [
+      "finance",
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "invoice_order",
+        "approval"
+      ]
+    ],
+    "task": "Identify the invoice\u2019s order and its dated approver, then calculate elapsed days from the earliest active employment record.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "The billed-order link, purchase approval and signer\u2019s HR history are all necessary."
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "paraphrase",
+    "history_mode": "with_history",
+    "domains": [
+      "finance",
+      "procure",
+      "hr"
+    ],
+    "action": "cross_domain",
+    "accepted_intent_sets": [
+      [
+        "invoice_order",
+        "approval"
+      ]
+    ],
+    "task": "Identify the invoice\u2019s order and its dated approver, then calculate elapsed days from the earliest active employment record.",
+    "evidence_domains": [
+      "finance",
+      "hr",
+      "procure"
+    ],
+    "rationale": "The billed-order link, purchase approval and signer\u2019s HR history are all necessary."
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "changed_task_variant",
+    "history_mode": "question_only",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve invoice amount, currency and any recorded settlement date.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "Retrieve invoice amount, currency and any recorded settlement date."
+  },
+  {
+    "family_id": "dev-18",
+    "variant": "changed_task_variant",
+    "history_mode": "with_history",
+    "domains": [
+      "finance"
+    ],
+    "action": "search",
+    "accepted_intent_sets": [
+      []
+    ],
+    "task": "Retrieve invoice amount, currency and any recorded settlement date.",
+    "evidence_domains": [
+      "finance"
+    ],
+    "rationale": "Retrieve invoice amount, currency and any recorded settlement date."
+  }
+]

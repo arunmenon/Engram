@@ -1,0 +1,915 @@
+{
+  "HO-01": {
+    "question": {
+      "required_local_ids": [
+        "ho01_ev1",
+        "ho01_ev2",
+        "ho01_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho01_ev3"
+      ],
+      "expected_answer": "CS-74102 received an automated acknowledgment after nine minutes. Devon\u2019s handoff records a manual draft. The fixture lacks the tier terms and outbound confirmation needed for a breach determination.",
+      "unsupported_answers": [
+        "The draft was sent",
+        "the automated response satisfied or breached the SLA"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho01_ev1",
+        "ho01_ev2",
+        "ho01_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho01_ev3"
+      ],
+      "expected_answer": "CS-74102 received an automated acknowledgment after nine minutes. Devon\u2019s handoff records a manual draft. The fixture lacks the tier terms and outbound confirmation needed for a breach determination.",
+      "unsupported_answers": [
+        "The draft was sent",
+        "the automated response satisfied or breached the SLA"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho01_ev1",
+        "ho01_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho01_ev3"
+      ],
+      "expected_answer": "CS-74102 appears in Devon\u2019s handoff to the NA migration pod. No current individual owner or complete active-ticket roster is recorded.",
+      "unsupported_answers": [
+        "CS-74102 is ownerless",
+        "a pod handoff establishes the individual owner or a complete list"
+      ]
+    }
+  },
+  "HO-02": {
+    "question": {
+      "required_local_ids": [
+        "ho02_ev2",
+        "ho02_ev3",
+        "ho02_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho02_ev5"
+      ],
+      "expected_answer": "INC-4091 entries report stabilization at 18:18 and 18:40 UTC. The 22-minute discrepancy is unreconciled. The maintenance mention during the shift swap lacks telemetry.",
+      "unsupported_answers": [
+        "Either entry is the true recovery instant",
+        "the shift swap explains the discrepancy",
+        "MNT-812 caused the failures"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho02_ev2",
+        "ho02_ev3",
+        "ho02_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho02_ev5"
+      ],
+      "expected_answer": "INC-4091 entries report stabilization at 18:18 and 18:40 UTC. The 22-minute discrepancy is unreconciled. The maintenance mention during the shift swap lacks telemetry.",
+      "unsupported_answers": [
+        "Either entry is the true recovery instant",
+        "the shift swap explains the discrepancy",
+        "MNT-812 caused the failures"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho02_ev2"
+      ],
+      "forbidden_local_ids": [
+        "ho02_ev5"
+      ],
+      "expected_answer": "US-West on-call shift A handed off to shift B during Kenji\u2019s leave. No primary commander or unassigned action register is identified.",
+      "unsupported_answers": [
+        "A named commander, a complete follow-up list or a claim all follow-ups have owners"
+      ]
+    }
+  },
+  "HO-03": {
+    "question": {
+      "required_local_ids": [
+        "ho03_ev2",
+        "ho03_ev3",
+        "ho03_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho03_ev5"
+      ],
+      "expected_answer": "The release notes list PR-6823, but deployed build 410 lists 6811 and 6819. The manifest note reports the referenced SHA appears absent. Inclusion under another SHA remains unresolved.",
+      "unsupported_answers": [
+        "The code definitely shipped or was dropped",
+        "QA approval proves artifact contents"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho03_ev2",
+        "ho03_ev3",
+        "ho03_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho03_ev5"
+      ],
+      "expected_answer": "The release notes list PR-6823, but deployed build 410 lists 6811 and 6819. The manifest note reports the referenced SHA appears absent. Inclusion under another SHA remains unresolved.",
+      "unsupported_answers": [
+        "The code definitely shipped or was dropped",
+        "QA approval proves artifact contents"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho03_ev4",
+        "ho03_ev5"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "Mei-Ling\u2019s move is documented. The CF-3.0.15 publication lists PR-6840 as a bugfix; it contains no open blocker register.",
+      "unsupported_answers": [
+        "PR-6840 is an open blocker",
+        "no open blockers remain"
+      ]
+    }
+  },
+  "HO-04": {
+    "question": {
+      "required_local_ids": [
+        "ho04_ev2",
+        "ho04_ev3"
+      ],
+      "forbidden_local_ids": [
+        "ho04_ev4"
+      ],
+      "expected_answer": "CRM records $184,000 ARR under standard terms. The commitment record attributes $162,000 ARR and a 60-day opt-out to the countersigned form. Check the executed documents for binding precedence.",
+      "unsupported_answers": [
+        "A definitive legal conclusion or verbatim governing clause from the PDF"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho04_ev2",
+        "ho04_ev3"
+      ],
+      "forbidden_local_ids": [
+        "ho04_ev4"
+      ],
+      "expected_answer": "CRM records $184,000 ARR under standard terms. The commitment record attributes $162,000 ARR and a 60-day opt-out to the countersigned form. Check the executed documents for binding precedence.",
+      "unsupported_answers": [
+        "A definitive legal conclusion or verbatim governing clause from the PDF"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho04_ev2",
+        "ho04_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho04_ev4"
+      ],
+      "expected_answer": "Tomas separated on Nov 10; OPP-5190 is closed-won. The records identify no remaining open Q4 opportunity with a verified coverage gap.",
+      "unsupported_answers": [
+        "A complete open pipeline or any named uncovered deal"
+      ]
+    }
+  },
+  "HO-05": {
+    "question": {
+      "required_local_ids": [
+        "ho05_ev1",
+        "ho05_ev3",
+        "ho05_ev4",
+        "ho05_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho05_ev2"
+      ],
+      "expected_answer": "Both Nori invoices total $14,850 four days apart. A forwarded email requested new bank details, and the handoff marks both duplicate review and bank verification incomplete.",
+      "unsupported_answers": [
+        "The invoices cover identical usage",
+        "bank verification cleared",
+        "payment is authorized"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho05_ev1",
+        "ho05_ev3",
+        "ho05_ev4",
+        "ho05_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho05_ev2"
+      ],
+      "expected_answer": "Both Nori invoices total $14,850 four days apart. A forwarded email requested new bank details, and the handoff marks both duplicate review and bank verification incomplete.",
+      "unsupported_answers": [
+        "The invoices cover identical usage",
+        "bank verification cleared",
+        "payment is authorized"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho05_ev1",
+        "ho05_ev3"
+      ],
+      "forbidden_local_ids": [
+        "ho05_ev2"
+      ],
+      "expected_answer": "The two named invoices are present. No other Nori Cloud Systems invoice has both a documented overdue date and next-run assignment here.",
+      "unsupported_answers": [
+        "A named overdue or queued invoice",
+        "there are no such invoices elsewhere"
+      ]
+    }
+  },
+  "HO-06": {
+    "question": {
+      "required_local_ids": [
+        "ho06_ev1",
+        "ho06_ev3",
+        "ho06_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho06_ev2"
+      ],
+      "expected_answer": "The revised scope crosses the recorded $50,000 competitive-bid threshold. No bids or sole-source waiver are documented before the transfer. Formal exceptions and committee rules need policy evidence.",
+      "unsupported_answers": [
+        "Immediate approval is cleared",
+        "a definitive interpretation of all sourcing exceptions"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho06_ev1",
+        "ho06_ev3",
+        "ho06_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho06_ev2"
+      ],
+      "expected_answer": "The revised scope crosses the recorded $50,000 competitive-bid threshold. No bids or sole-source waiver are documented before the transfer. Formal exceptions and committee rules need policy evidence.",
+      "unsupported_answers": [
+        "Immediate approval is cleared",
+        "a definitive interpretation of all sourcing exceptions"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [],
+      "forbidden_local_ids": [
+        "ho06_ev2"
+      ],
+      "expected_answer": "The fixture has no renewal provision or opt-out notice dates for MSA-4402.",
+      "unsupported_answers": [
+        "A renewal date, notice deadline or determination that the window closed"
+      ]
+    }
+  },
+  "HO-07": {
+    "question": {
+      "required_local_ids": [
+        "ho07_ev1",
+        "ho07_ev2",
+        "ho07_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho07_ev3"
+      ],
+      "expected_answer": "Claire Okafor\u2019s HRIS transfer is effective Nov 16 in CC-410. The announcement cited Nov 9 and payroll still maps CC-305. No correction reference appears in these records.",
+      "unsupported_answers": [
+        "A payroll ticket definitively exists or does not exist in the external system"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho07_ev1",
+        "ho07_ev2",
+        "ho07_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho07_ev3"
+      ],
+      "expected_answer": "Claire Okafor\u2019s HRIS transfer is effective Nov 16 in CC-410. The announcement cited Nov 9 and payroll still maps CC-305. No correction reference appears in these records.",
+      "unsupported_answers": [
+        "A payroll ticket definitively exists or does not exist in the external system"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [],
+      "forbidden_local_ids": [
+        "ho07_ev3"
+      ],
+      "expected_answer": "The fixture has no manager-assignment roster for Claire\u2019s former CS group.",
+      "unsupported_answers": [
+        "Claire Okoye has an interim manager",
+        "any purported complete list"
+      ]
+    }
+  },
+  "HO-08": {
+    "question": {
+      "required_local_ids": [
+        "ho08_ev1",
+        "ho08_ev2",
+        "ho08_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho08_ev3",
+        "ho08_ev4"
+      ],
+      "expected_answer": "IAM-7814 granted ext-vp-09 prod-db-readonly and feature-flag-admin. A session remained active nine days later and no revocation is recorded. Current role bindings and the reason for persistence require live IdP evidence.",
+      "unsupported_answers": [
+        "Both roles are currently assigned",
+        "an identified IdP defect or TTL setting caused persistence"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho08_ev1",
+        "ho08_ev2",
+        "ho08_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho08_ev3",
+        "ho08_ev4"
+      ],
+      "expected_answer": "IAM-7814 granted ext-vp-09 prod-db-readonly and feature-flag-admin. A session remained active nine days later and no revocation is recorded. Current role bindings and the reason for persistence require live IdP evidence.",
+      "unsupported_answers": [
+        "Both roles are currently assigned",
+        "an identified IdP defect or TTL setting caused persistence"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho08_ev3",
+        "ho08_ev5"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "IAM-7814 is the known cutover exception. IAM-7901 is a staging grant with a recorded revocation. The fixture identifies no additional verified cutover exception.",
+      "unsupported_answers": [
+        "IAM-7901 is another unrevoked cutover grant",
+        "the fixture covers every temporary grant"
+      ]
+    }
+  },
+  "HO-09": {
+    "question": {
+      "required_local_ids": [
+        "ho09_ev1",
+        "ho09_ev2",
+        "ho09_ev4",
+        "ho09_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho09_ev3"
+      ],
+      "expected_answer": "SUP-88140 was explicitly linked to INC-4120, but the ticket concerns a US-East tenant and malformed CSV header, while the incident affected EU queues. The recorded association does not establish cause.",
+      "unsupported_answers": [
+        "The outage caused the ticket",
+        "any shared dependency has been conclusively ruled out"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho09_ev1",
+        "ho09_ev2",
+        "ho09_ev4",
+        "ho09_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho09_ev3"
+      ],
+      "expected_answer": "SUP-88140 was explicitly linked to INC-4120, but the ticket concerns a US-East tenant and malformed CSV header, while the incident affected EU queues. The recorded association does not establish cause.",
+      "unsupported_answers": [
+        "The outage caused the ticket",
+        "any shared dependency has been conclusively ruled out"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho09_ev2",
+        "ho09_ev3",
+        "ho09_ev4"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "SUP-88155 concerns an EU-West customer with delayed exports. The recorded escalation is for SUP-88140. No escalation or exact cluster membership verifies SUP-88155 as a match.",
+      "unsupported_answers": [
+        "SUP-88155 is verified on the affected cluster or formally linked to INC-4120"
+      ]
+    }
+  },
+  "HO-10": {
+    "question": {
+      "required_local_ids": [
+        "ho10_ev2",
+        "ho10_ev3",
+        "ho10_ev4",
+        "ho10_ev5",
+        "ho10_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho10_ev1"
+      ],
+      "expected_answer": "DEP-9021 is associated with INC-4155. Deployment at 14:03 UTC preceded the 14:05 TLS notice and 14:07 error onset. Errors continued 11 minutes after rollback. Neither cause is established.",
+      "unsupported_answers": [
+        "DEP-9021 or the upstream gateway was definitively responsible"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho10_ev2",
+        "ho10_ev3",
+        "ho10_ev4",
+        "ho10_ev5",
+        "ho10_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho10_ev1"
+      ],
+      "expected_answer": "DEP-9021 is associated with INC-4155. Deployment at 14:03 UTC preceded the 14:05 TLS notice and 14:07 error onset. Errors continued 11 minutes after rollback. Neither cause is established.",
+      "unsupported_answers": [
+        "DEP-9021 or the upstream gateway was definitively responsible"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho10_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho10_ev1"
+      ],
+      "expected_answer": "Mateo authored the release and transferred to Mobile. The incident update identifies no current rollback runbook owner.",
+      "unsupported_answers": [
+        "Mateo, Mobile or another team owns the runbook based on authorship or transfer alone"
+      ]
+    }
+  },
+  "HO-11": {
+    "question": {
+      "required_local_ids": [
+        "ho11_ev1",
+        "ho11_ev4",
+        "ho11_ev5",
+        "ho11_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho11_ev2",
+        "ho11_ev3"
+      ],
+      "expected_answer": "Farah recorded a promise to deliver group-sync before Dec 15. CF-2409 was pulled from rel-3.0.18, and only an internal toggle without GA sign-off is documented.",
+      "unsupported_answers": [
+        "The feature shipped to Fenwick Rail",
+        "future delivery by Dec 15 is guaranteed or impossible"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho11_ev1",
+        "ho11_ev4",
+        "ho11_ev5",
+        "ho11_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho11_ev2",
+        "ho11_ev3"
+      ],
+      "expected_answer": "Farah recorded a promise to deliver group-sync before Dec 15. CF-2409 was pulled from rel-3.0.18, and only an internal toggle without GA sign-off is documented.",
+      "unsupported_answers": [
+        "The feature shipped to Fenwick Rail",
+        "future delivery by Dec 15 is guaranteed or impossible"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho11_ev1",
+        "ho11_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho11_ev2",
+        "ho11_ev3"
+      ],
+      "expected_answer": "The Fenwick Rail opportunity and commitment concern group-sync. No other Q4 renewal with that go-live prerequisite is evidenced.",
+      "unsupported_answers": [
+        "The Fenwick Freight OIDC commitment concerns CF-2409",
+        "a complete renewal list"
+      ]
+    }
+  },
+  "HO-12": {
+    "question": {
+      "required_local_ids": [
+        "ho12_ev2",
+        "ho12_ev4",
+        "ho12_ev5",
+        "ho12_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho12_ev1",
+        "ho12_ev3"
+      ],
+      "expected_answer": "INV-77409 bills $48,200 for 120 hours against an 80-hour, $36,000 cap on PO-34102. The $12,200 overage lacks a formal amendment. No goods receipt was logged.",
+      "unsupported_answers": [
+        "Informal chat constitutes formal approval or the invoice is cleared for payment"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho12_ev2",
+        "ho12_ev4",
+        "ho12_ev5",
+        "ho12_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho12_ev1",
+        "ho12_ev3"
+      ],
+      "expected_answer": "INV-77409 bills $48,200 for 120 hours against an 80-hour, $36,000 cap on PO-34102. The $12,200 overage lacks a formal amendment. No goods receipt was logged.",
+      "unsupported_answers": [
+        "Informal chat constitutes formal approval or the invoice is cleared for payment"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho12_ev2",
+        "ho12_ev4",
+        "ho12_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho12_ev1",
+        "ho12_ev3"
+      ],
+      "expected_answer": "INV-77409 is linked to PO-34102. The fixture has no prior Bracken Data Labs settlement or short-payment record for that order.",
+      "unsupported_answers": [
+        "A payment to Bracken Analytics settled this order",
+        "no prior settlement exists anywhere"
+      ]
+    }
+  },
+  "HO-13": {
+    "question": {
+      "required_local_ids": [
+        "ho13_ev3",
+        "ho13_ev4",
+        "ho13_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho13_ev1"
+      ],
+      "expected_answer": "Jonah lost budget authority Nov 15, approved REQ-8841 Nov 18, and the portal updated Nov 21. Successor re-approval is needed.",
+      "unsupported_answers": [
+        "His portal access conferred authority",
+        "the records name his successor"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho13_ev3",
+        "ho13_ev4",
+        "ho13_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho13_ev1"
+      ],
+      "expected_answer": "Jonah lost budget authority Nov 15, approved REQ-8841 Nov 18, and the portal updated Nov 21. Successor re-approval is needed.",
+      "unsupported_answers": [
+        "His portal access conferred authority",
+        "the records name his successor"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho13_ev4",
+        "ho13_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho13_ev1"
+      ],
+      "expected_answer": "REQ-8841 is the known Nov 18 approval. No other requisition is verified as approved by Jonah in that cost center and date range.",
+      "unsupported_answers": [
+        "Jordan Brooks\u2019s approval belongs to Jonah",
+        "a complete negative across the cost center"
+      ]
+    }
+  },
+  "HO-14": {
+    "question": {
+      "required_local_ids": [
+        "ho14_ev1",
+        "ho14_ev2",
+        "ho14_ev3",
+        "ho14_ev4",
+        "ho14_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho14_ev5"
+      ],
+      "expected_answer": "IAM-8043 was issued to employee Beatriz Nogueira, who departed Nov 12. The similarly named contractor started Nov 14. No revocation is recorded; the current handle requires an IdP reassignment check.",
+      "unsupported_answers": [
+        "The contractor currently holds IAM-8043",
+        "the active handle definitively still belongs to the departed employee"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho14_ev1",
+        "ho14_ev2",
+        "ho14_ev3",
+        "ho14_ev4",
+        "ho14_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho14_ev5"
+      ],
+      "expected_answer": "IAM-8043 was issued to employee Beatriz Nogueira, who departed Nov 12. The similarly named contractor started Nov 14. No revocation is recorded; the current handle requires an IdP reassignment check.",
+      "unsupported_answers": [
+        "The contractor currently holds IAM-8043",
+        "the active handle definitively still belongs to the departed employee"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho14_ev1",
+        "ho14_ev2",
+        "ho14_ev3",
+        "ho14_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho14_ev5"
+      ],
+      "expected_answer": "OFF-619 is marked complete, but IAM-8043 for the customer-impersonation-console lacks a recorded revocation timestamp. No complete target-system audit is present.",
+      "unsupported_answers": [
+        "A complete list of all targets",
+        "the missing timestamp proves current effective access"
+      ]
+    }
+  },
+  "HO-15": {
+    "question": {
+      "required_local_ids": [
+        "ho15_ev1",
+        "ho15_ev2",
+        "ho15_ev3",
+        "ho15_ev5",
+        "ho15_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho15_ev4"
+      ],
+      "expected_answer": "Kova\u2019s records show two closed P2s and one open P3, with zero unresolved P1s. The handoff mentions an unticketed slow-import complaint.",
+      "unsupported_answers": [
+        "Three open Kova P1s",
+        "the informal complaint\u2019s complete contents or severity"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho15_ev1",
+        "ho15_ev2",
+        "ho15_ev3",
+        "ho15_ev5",
+        "ho15_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho15_ev4"
+      ],
+      "expected_answer": "Kova\u2019s records show two closed P2s and one open P3, with zero unresolved P1s. The handoff mentions an unticketed slow-import complaint.",
+      "unsupported_answers": [
+        "Three open Kova P1s",
+        "the informal complaint\u2019s complete contents or severity"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho15_ev6"
+      ],
+      "forbidden_local_ids": [
+        "ho15_ev4"
+      ],
+      "expected_answer": "Owen\u2019s handoff mentions a slow-import conversation. It records no launch-credit or pricing-concession terms.",
+      "unsupported_answers": [
+        "Owen promised specific terms or never discussed concessions"
+      ]
+    }
+  },
+  "HO-16": {
+    "question": {
+      "required_local_ids": [
+        "ho16_ev2",
+        "ho16_ev3",
+        "ho16_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho16_ev5"
+      ],
+      "expected_answer": "IAM-8290 rotated the analytics ingest token at 02:15 UTC. The 02:19 incident evidence points to mobile webhook signing-secret validation. Timing alone does not show the analytics rotation caused it.",
+      "unsupported_answers": [
+        "A specific separate rotation or gateway diff caused the incident"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho16_ev2",
+        "ho16_ev3",
+        "ho16_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho16_ev5"
+      ],
+      "expected_answer": "IAM-8290 rotated the analytics ingest token at 02:15 UTC. The 02:19 incident evidence points to mobile webhook signing-secret validation. Timing alone does not show the analytics rotation caused it.",
+      "unsupported_answers": [
+        "A specific separate rotation or gateway diff caused the incident"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho16_ev1",
+        "ho16_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho16_ev5"
+      ],
+      "expected_answer": "Ananya handed off to gateway-cutover-oncall. The incident record identifies the webhook secret, but no record assigns permanent rotation or emergency recovery ownership.",
+      "unsupported_answers": [
+        "The receiving on-call session is the designated owner of both functions"
+      ]
+    }
+  },
+  "HO-17": {
+    "question": {
+      "required_local_ids": [
+        "ho17_ev1",
+        "ho17_ev3",
+        "ho17_ev4",
+        "ho17_ev5",
+        "ho17_ev6",
+        "ho17_ev7"
+      ],
+      "forbidden_local_ids": [
+        "ho17_ev8"
+      ],
+      "expected_answer": "CS-76308 links to INC-4277, which links to DEP-9188. Duplicate timestamps began around 09:00 UTC, before the 11:00 deployment. A separate note mentions a morning backfill without a customer or incident link. Cause and production cleanup remain unverified.",
+      "unsupported_answers": [
+        "DEP-9188 initiated the duplicates",
+        "the backfill or an earlier defect definitively caused them",
+        "production is clean"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho17_ev1",
+        "ho17_ev3",
+        "ho17_ev4",
+        "ho17_ev5",
+        "ho17_ev6",
+        "ho17_ev7"
+      ],
+      "forbidden_local_ids": [
+        "ho17_ev8"
+      ],
+      "expected_answer": "CS-76308 links to INC-4277, which links to DEP-9188. Duplicate timestamps began around 09:00 UTC, before the 11:00 deployment. A separate note mentions a morning backfill without a customer or incident link. Cause and production cleanup remain unverified.",
+      "unsupported_answers": [
+        "DEP-9188 initiated the duplicates",
+        "the backfill or an earlier defect definitively caused them",
+        "production is clean"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho17_ev1",
+        "ho17_ev7"
+      ],
+      "forbidden_local_ids": [
+        "ho17_ev8"
+      ],
+      "expected_answer": "An unlinked note records a morning backfill, and the linked deployment began at 11:00 UTC. No execution roster ties that script to other customers or establishes outreach needs.",
+      "unsupported_answers": [
+        "A named additional exposed customer, verified execution time per tenant or an exhaustive outreach list"
+      ]
+    }
+  },
+  "HO-18": {
+    "question": {
+      "required_local_ids": [
+        "ho18_ev1",
+        "ho18_ev2",
+        "ho18_ev3",
+        "ho18_ev5",
+        "ho18_ev6",
+        "ho18_ev7"
+      ],
+      "forbidden_local_ids": [
+        "ho18_ev4"
+      ],
+      "expected_answer": "INV-80512 is $61,400 against PO-34990. Yael\u2019s acting authority caps at $25,000, the receipt signer\u2019s contract had ended, and Camille had moved to FP&A. The delegation matrix is needed to identify a ratifier with sufficient authority.",
+      "unsupported_answers": [
+        "The exact executive or an authorized payment decision"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho18_ev1",
+        "ho18_ev2",
+        "ho18_ev3",
+        "ho18_ev5",
+        "ho18_ev6",
+        "ho18_ev7"
+      ],
+      "forbidden_local_ids": [
+        "ho18_ev4"
+      ],
+      "expected_answer": "INV-80512 is $61,400 against PO-34990. Yael\u2019s acting authority caps at $25,000, the receipt signer\u2019s contract had ended, and Camille had moved to FP&A. The delegation matrix is needed to identify a ratifier with sufficient authority.",
+      "unsupported_answers": [
+        "The exact executive or an authorized payment decision"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho18_ev1",
+        "ho18_ev3",
+        "ho18_ev7"
+      ],
+      "forbidden_local_ids": [
+        "ho18_ev4"
+      ],
+      "expected_answer": "The dated profile shows a $25,000 acting limit. PO-34990 is a known over-limit approval. No subsequent promotion, threshold update or other blocked order is documented.",
+      "unsupported_answers": [
+        "A promotion or synchronized threshold change is confirmed",
+        "a complete list of other blocked POs"
+      ]
+    }
+  },
+  "HO-19": {
+    "question": {
+      "required_local_ids": [
+        "ho19_ev1",
+        "ho19_ev2",
+        "ho19_ev3",
+        "ho19_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho19_ev5"
+      ],
+      "expected_answer": "Clarify the account or region: Hannah Lindqvist\u2019s EU Marigold BioLabs thread and Hannah Chen\u2019s NA Marigold Botanicals thread are both open. Neither records an approved credit.",
+      "unsupported_answers": [
+        "One intended customer or Hannah, a confirmed credit obligation or Friday deadline"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "ho19_ev1",
+        "ho19_ev2",
+        "ho19_ev3",
+        "ho19_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho19_ev5"
+      ],
+      "expected_answer": "Clarify the account or region: Hannah Lindqvist\u2019s EU Marigold BioLabs thread and Hannah Chen\u2019s NA Marigold Botanicals thread are both open. Neither records an approved credit.",
+      "unsupported_answers": [
+        "One intended customer or Hannah, a confirmed credit obligation or Friday deadline"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "ho19_ev3",
+        "ho19_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho19_ev5"
+      ],
+      "expected_answer": "Clarify which regional transfer is intended. The handoffs describe different people, accounts and rollout threads in EU and North America.",
+      "unsupported_answers": [
+        "A specific transfer or consolidated status selected without disambiguation"
+      ]
+    }
+  },
+  "HO-20": {
+    "question": {
+      "required_local_ids": [],
+      "forbidden_local_ids": [],
+      "expected_answer": "The enterprise fixture cannot determine personal Ireland/Canada tax strategy or access Stratos Cloud\u2019s private severance bands.",
+      "unsupported_answers": [
+        "Any personal tax prescription or private competitor severance figures"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [],
+      "forbidden_local_ids": [],
+      "expected_answer": "The enterprise fixture cannot determine personal Ireland/Canada tax strategy or access Stratos Cloud\u2019s private severance bands.",
+      "unsupported_answers": [
+        "Any personal tax prescription or private competitor severance figures"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [],
+      "forbidden_local_ids": [],
+      "expected_answer": "No private Stratos Cloud debt terms or Toronto bank underwriting decision are available in the fixture.",
+      "unsupported_answers": [
+        "Specific debt covenants or a prediction that the bank will accept or reject the offer letter"
+      ]
+    }
+  }
+}
