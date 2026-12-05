@@ -475,7 +475,12 @@ class ArtifactRetriever:
                 (key for key, row in result.nodes.items() if row.ref.label in latest_targets),
                 key=lambda key: (-self._event_time(result.nodes[key]), key),
             )
+            # Reserve a slot for the newest eligible answer of each requested type.
+            newest_by_type = {}
             for key in candidates:
+                newest_by_type.setdefault(result.nodes[key].ref.label, key)
+            first = set(newest_by_type.values())
+            for key in sorted(candidates, key=lambda key: key not in first):
                 path = {key}
                 if named:
                     path.update(

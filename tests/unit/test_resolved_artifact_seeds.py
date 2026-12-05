@@ -278,9 +278,11 @@ async def test_exact_named_check_retains_only_its_run_path(name):
     assert set(answer.nodes) == expected
 
 
-async def test_latest_run_for_exact_named_check_with_crowded_results():
+@pytest.mark.parametrize("neighbor_limit", [4, 100])
+async def test_latest_run_for_exact_named_check_with_crowded_results(neighbor_limit):
     service = await retriever()
     change = NodeRef("Change", "Change:acme/payments|7")
+    service._neighbor_limit = neighbor_limit
     for day in range(1, 9):
         name = "integration-tests" if day == 8 else "unit-tests"
         case = NodeRef("TestCase", f"TestCase:acme/payments|{name}")
@@ -311,5 +313,43 @@ async def test_latest_run_for_exact_named_check_with_crowded_results():
             max_nodes=3,
         )
     )
+    if neighbor_limit < 8:
+        assert answer.meta.truncated
+        return
     assert set(answer.nodes) == {change.key, "TestRun:907", "TestCase:acme/payments|unit-tests"}
     assert len(answer.edges) == 2
+
+
+async def test_latest_request_reserves_space_for_each_requested_type():
+    engine = await retriever()
+    change = NodeRef("Change", "Change:acme/payments|7")
+    for day in range(1, 7):
+        label, edge = ("Review", "REVIEWS") if day == 1 else ("TestRun", "RAN_AGAINST")
+        record = NodeRef(label, f"{label}:record-{day}")
+        event = NodeRef("Event", f"event-{day}", "event_id")
+        await engine._graph.upsert_nodes(
+            [
+                NodeWrite(record, {"node_id": record.key, "source_trust": "trusted"}),
+                NodeWrite(
+                    event, {"event_id": event.key, "occurred_at": f"2026-11-{day:02d}T00:00:00Z"}
+                ),
+            ]
+        )
+        await engine._graph.upsert_edges(
+            [
+                EdgeWrite(edge, record, change, {"link_status": "confirmed"}),
+                EdgeWrite("DERIVED_FROM", record, event, {}),
+            ]
+        )
+    answer = await engine.retrieve(
+        ArtifactQuery(
+            "What are the latest test run and latest review for PR 7 in acme/payments?",
+            max_nodes=4,
+        )
+    )
+    assert set(answer.nodes) == {
+        change.key,
+        "TestRun:record-6",
+        "TestRun:record-5",
+        "Review:record-1",
+    }
