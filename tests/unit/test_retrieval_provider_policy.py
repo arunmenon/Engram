@@ -124,7 +124,7 @@ async def test_cancellation_or_deadline_stops_provider_and_prevents_next_call(ca
     classifier.classify.assert_not_called()
 
 
-def test_local_only_preserves_existing_tenant_binding():
+def test_local_only_preserves_existing_tenant_binding(monkeypatch):
     import json
     from dataclasses import replace
 
@@ -133,6 +133,7 @@ def test_local_only_preserves_existing_tenant_binding():
     current = bind()
     settings = json.loads(current._settings_json)
     settings["query"].pop("provider_policy")
+    monkeypatch.setenv("CG_QUERY_PROVIDER_POLICY", '{"operations":["intent"]}')
     legacy = replace(current, _settings_json=json.dumps(settings))
     assert legacy.bundle_digest == current.bundle_digest
     assert legacy.settings().query.provider_policy.operations == ()
