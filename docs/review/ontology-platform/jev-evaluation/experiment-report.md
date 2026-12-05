@@ -146,3 +146,7 @@ The reason HR has no separate report is visible in `packs_needing_eval` in `src/
 ### Reduced-bundle availability control
 
 With Procurement and HR enabled on hosted Spanner, the authenticated approval question found APR-42 and its employee. Asking about invoice INV-42 in the same profile returned zero records and did not select the Finance invoice intent. This checks Engram retrieval when the Finance pack is absent. Provider-side selection against this profile still requires the blind comparison. [Hosted reduced-profile reads](eight-domain/hosted-reduced-bundle.json).
+
+### Family-level scoring preflight
+
+The [paired scoring function](eight-domain/family_scoring.py) compares complete allowed intent sets, counts a failed call as incorrect even on an abstention question, and rejects unpaired observations. Each scenario family receives equal weight after averaging its variants and repeats. A controlled test gave one family three identical observations and another one observation. Winning the first and losing the second produced a zero paired difference. The paired percentile interval resamples families 10,000 times with seed 20261205. This is a scoring-method check with invented observations and contains no candidate performance result.
