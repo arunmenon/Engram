@@ -53,3 +53,7 @@ For each completed stage append the exact SHA, manifest and pack versions, tenan
 ## Reproduce the completed scores
 
 From this directory run `shasum -a 256 -c reviewed-inputs.sha256` then `python3 score_evaluation.py`. Scoring uses the committed observations and requires no provider account. The live runner intentionally creates a new observations file exclusively; use a separate run directory for a new experiment and retain the original. Replaying historical hosted R01 also requires the retained fixture archive and a fresh sandbox.
+
+## Hosted Procurement–HR projection check
+
+On integration revision 48a35307, the first attempt rejected four events because both fixture packs omitted required payload contracts. After declaring those contracts, the batch ingestion API accepted all four synthetic events. The projection worker produced one APPROVED_BY edge in hosted Spanner. The runner used a synthetic authenticated principal injected in the test application. This check covers ingestion and stored projection; named-pack eligibility, dated retrieval with citations, restricted-reader policy and cross-tenant same-ID verification remain open. See the [runner](feasibility/run_hosted.py), [corrected pack manifest](feasibility/composition.json) and [hosted read and cleanup receipt](feasibility/hosted-projection.json).

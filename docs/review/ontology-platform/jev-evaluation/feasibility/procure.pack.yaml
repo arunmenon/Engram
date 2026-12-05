@@ -15,6 +15,14 @@ types:
 events:
   procure.approval.recorded:
     handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        approval_id: {type: string, required: true}
+        po_id: {type: string, required: true}
+        approved_on: {type: string, required: true}
+        employee_id: {type: string, required: true}
 projection:
   - event: procure.approval.recorded
     upsert:

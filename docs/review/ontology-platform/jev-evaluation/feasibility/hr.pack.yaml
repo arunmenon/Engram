@@ -11,6 +11,13 @@ types:
 events:
   hr.employment.recorded:
     handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        employee_id: {type: string, required: true}
+        employment_status: {type: string, required: true}
+        effective_on: {type: string, required: true}
 projection:
   - event: hr.employment.recorded
     upsert:

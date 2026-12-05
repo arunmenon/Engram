@@ -1,0 +1,90 @@
+"""Exercise normal ingest and projection in a leased Spanner sandbox."""
+import asyncio
+import json
+import os
+from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
+
+import httpx
+from fastapi import FastAPI
+from rehearse_workbench_lifecycle import existing_gcloud_credentials
+from context_graph.adapters.spanner.tenant_control import tenant_snapshot
+from context_graph.api.routes import events
+from context_graph.domain.pack_bundle import resolve_bundle
+from context_graph.workbench.execution import Principal, sandbox_source_id
+from context_graph.workbench.journey_runner import (
+    OntologyRegistry, PackProjector, ProjectionConsumer, SourceTrustPolicy,
+    frozen_registry, load_pack_file,
+)
+from context_graph.workbench.pool_config import configured_execution
+
+root = Path(__file__).resolve().parent
+source = "decision-fixture"
+
+
+def event(kind, number, payload):
+    return dict(event_id=str(uuid5(NAMESPACE_URL, "decision-fit/" + str(number))),
+                event_type=kind, occurred_at=f"2026-11-0{number}T10:00:00Z",
+                session_id="decision-fit", agent_id=source, trace_id=f"trace-{number}",
+                payload_ref=f"fixture:{number}", payload=payload)
+
+
+async def main():
+    existing_gcloud_credentials(os.environ["GCLOUD_BIN"])
+    registry = OntologyRegistry([*frozen_registry().packs, *[
+        load_pack_file(root / name) for name in ("hr.pack.yaml", "procure.pack.yaml")]])
+    bundle = resolve_bundle(registry)
+    execution = configured_execution(Path(os.environ["ENGRAM_POOL_CONFIG"]))
+    rows = [
+        event("hr.employment.recorded", 1, dict(employee_id="EMP-21", employment_status="active", effective_on="2026-11-01")),
+        event("procure.approval.recorded", 2, dict(approval_id="APR-42", po_id="PO-42", approved_on="2026-11-02", employee_id="EMP-21")),
+        event("hr.employment.recorded", 3, dict(employee_id="EMP-21", employment_status="departed", effective_on="2026-11-03")),
+        event("hr.employment.recorded", 4, dict(employee_id="EMP-22", employment_status="active", effective_on="2026-11-04")),
+    ]
+    result = {"bundle": bundle.identity, "input": rows}
+    try:
+        async with execution.open(bundle, [source]) as rt:
+            graph = rt.stores.graph
+            await graph.ensure_pack_schema(registry, rt.settings.embedding.dimensions)
+            app = FastAPI()
+            app.include_router(events.router, prefix="/v1")
+            app.state.settings = rt.settings
+            app.state.ontology = registry
+            app.state.event_store = rt.stores.event_log
+            app.state.tenant_binding = rt.binding
+
+            @app.middleware("http")
+            async def synthetic_principal(request, call_next):
+                request.scope["engram.principal"] = Principal("fixture", rt.binding.tenant_id,
+                    frozenset({"api"}), sandbox_source_id(source))
+                return await call_next(request)
+
+            sub = rt.stores.subscription("decision-fit", "worker")
+            await sub.ensure_group()
+            projector = PackProjector(registry, frozenset([source]), source_policy=SourceTrustPolicy.from_binding(rt.binding))
+            task = asyncio.create_task(ProjectionConsumer(sub, rt.stores.event_log, graph, rt.settings, projector).run())
+            try:
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://fixture") as client:
+                    response = await client.post("/v1/events/batch", json={"events": rows})
+                    result["ingest"] = response.json()
+                    response.raise_for_status()
+                async with asyncio.timeout(120):
+                    while await sub.lag() or await sub.delivery_counts(100):
+                        if task.done():
+                            await task
+                        await asyncio.sleep(.5)
+                with tenant_snapshot(graph._database, graph._tenant_fence, operation="read") as snap:
+                    result["nodes"] = list(snap.execute_sql("SELECT node_id,label FROM GraphNodes WHERE label IN ('Approval','Employee') ORDER BY node_id"))
+                    result["edges"] = list(snap.execute_sql("SELECT src_id,dst_id FROM GraphEdges WHERE edge_type='APPROVED_BY'"))
+                assert len(result["edges"]) == 1, result["edges"]
+            finally:
+                task.cancel()
+                await asyncio.gather(task, return_exceptions=True)
+    finally:
+        if "rt" in locals():
+            result["storage"] = rt.evidence
+        Path(os.environ["ENGRAM_RECEIPT"]).write_text(json.dumps(result, default=str, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

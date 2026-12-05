@@ -1,0 +1,86 @@
+{
+  "bundle": "sha256:6040cc15c7cf70b3a093b82bb59551483fadc315d7c8fa540c12b2fb37584181",
+  "input": [
+    {
+      "event_id": "a26b9f27-6341-5bf9-a68d-1293e142d383",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-11-01T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-1",
+      "payload_ref": "fixture:1",
+      "payload": {
+        "employee_id": "EMP-21",
+        "employment_status": "active",
+        "effective_on": "2026-11-01"
+      }
+    },
+    {
+      "event_id": "f5613d8d-e82e-5dcf-89d1-357b700d1c25",
+      "event_type": "procure.approval.recorded",
+      "occurred_at": "2026-11-02T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-2",
+      "payload_ref": "fixture:2",
+      "payload": {
+        "approval_id": "APR-42",
+        "po_id": "PO-42",
+        "approved_on": "2026-11-02",
+        "employee_id": "EMP-21"
+      }
+    },
+    {
+      "event_id": "25a2722c-c5e8-5b12-9b66-f08e43ace6f3",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-11-03T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-3",
+      "payload_ref": "fixture:3",
+      "payload": {
+        "employee_id": "EMP-21",
+        "employment_status": "departed",
+        "effective_on": "2026-11-03"
+      }
+    },
+    {
+      "event_id": "f73ea413-6ab6-5532-92d3-507f7efd2858",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-11-04T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-4",
+      "payload_ref": "fixture:4",
+      "payload": {
+        "employee_id": "EMP-22",
+        "employment_status": "active",
+        "effective_on": "2026-11-04"
+      }
+    }
+  ],
+  "accepted": 4,
+  "rejected": 0,
+  "nodes": [
+    [
+      "Approval:APR-42",
+      "Approval"
+    ],
+    [
+      "Employee:EMP-21",
+      "Employee"
+    ],
+    [
+      "Employee:EMP-22",
+      "Employee"
+    ]
+  ],
+  "edges": [
+    [
+      "Approval:APR-42",
+      "Employee:EMP-21"
+    ]
+  ],
+  "backend": "spanner",
+  "cleanup": "verified"
+}
