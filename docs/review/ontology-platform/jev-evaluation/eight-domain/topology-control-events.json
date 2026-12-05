@@ -1,0 +1,222 @@
+[
+  {
+    "event_type": "hr.employment.recorded",
+    "event_id": "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-1",
+    "occurred_at": "2026-11-01T10:01:00Z",
+    "payload_ref": "synthetic:topology:1",
+    "payload": {
+      "employee_id": "EMP-21",
+      "employment_status": "active",
+      "effective_on": "2026-11-01"
+    }
+  },
+  {
+    "event_type": "procure.purchaseorder.recorded",
+    "event_id": "f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-2",
+    "occurred_at": "2026-11-01T10:02:00Z",
+    "payload_ref": "synthetic:topology:2",
+    "payload": {
+      "po_id": "PO-42",
+      "supplier": "Example Supply",
+      "issued_on": "2026-11-01"
+    }
+  },
+  {
+    "event_type": "procure.approval.recorded",
+    "event_id": "f6f74247-c71e-5d16-ade4-b811afd5aa21",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-3",
+    "occurred_at": "2026-11-01T10:03:00Z",
+    "payload_ref": "synthetic:topology:3",
+    "payload": {
+      "approval_id": "APR-42",
+      "po_id": "PO-42",
+      "approved_on": "2026-11-01",
+      "employee_id": "EMP-21"
+    }
+  },
+  {
+    "event_type": "finance.vendorinvoice.recorded",
+    "event_id": "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-4",
+    "occurred_at": "2026-11-01T10:04:00Z",
+    "payload_ref": "synthetic:topology:4",
+    "payload": {
+      "invoice_id": "INV-42",
+      "supplier": "Example Supply",
+      "currency": "USD",
+      "amount_decimal": "725.00"
+    }
+  },
+  {
+    "event_type": "finance.billed_against.recorded",
+    "event_id": "856afd0b-85b0-59fb-8db3-f9a43f1f6be3",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-5",
+    "occurred_at": "2026-11-01T10:05:00Z",
+    "payload_ref": "synthetic:topology:5",
+    "payload": {
+      "invoice_id": "INV-42",
+      "po_id": "PO-42"
+    }
+  },
+  {
+    "event_type": "security.accessgrant.recorded",
+    "event_id": "ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-6",
+    "occurred_at": "2026-11-01T10:06:00Z",
+    "payload_ref": "synthetic:topology:6",
+    "payload": {
+      "grant_id": "GRT-42",
+      "resource": "reports",
+      "granted_on": "2026-11-01"
+    }
+  },
+  {
+    "event_type": "security.granted_to.recorded",
+    "event_id": "77a263a4-ad15-5127-a5fa-2de38faa7556",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-7",
+    "occurred_at": "2026-11-01T10:07:00Z",
+    "payload_ref": "synthetic:topology:7",
+    "payload": {
+      "grant_id": "GRT-42",
+      "employee_id": "EMP-21"
+    }
+  },
+  {
+    "event_type": "pdlc.release.published",
+    "event_id": "e626d3da-166b-5378-92ff-421c55632479",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-8",
+    "occurred_at": "2026-11-01T10:08:00Z",
+    "payload_ref": "synthetic:topology:8",
+    "payload": {
+      "repo": "example/payments",
+      "version": "1.2.0",
+      "entries": []
+    }
+  },
+  {
+    "event_type": "sales.salescommitment.recorded",
+    "event_id": "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-9",
+    "occurred_at": "2026-11-01T10:09:00Z",
+    "payload_ref": "synthetic:topology:9",
+    "payload": {
+      "commitment_id": "CMT-42",
+      "account": "Example Freight",
+      "promise": "deliver payment export",
+      "signed_on": "2026-11-01"
+    }
+  },
+  {
+    "event_type": "sales.fulfilled_by_release.recorded",
+    "event_id": "60a34e81-a6d2-5310-9292-99d780af8cad",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-10",
+    "occurred_at": "2026-11-01T10:10:00Z",
+    "payload_ref": "synthetic:topology:10",
+    "payload": {
+      "commitment_id": "CMT-42",
+      "repo": "example/payments",
+      "version": "1.2.0"
+    }
+  },
+  {
+    "event_type": "pdlc.service.deployed",
+    "event_id": "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-11",
+    "occurred_at": "2026-11-01T10:11:00Z",
+    "payload_ref": "synthetic:topology:11",
+    "payload": {
+      "service": "payments",
+      "environment": "preview",
+      "artifact_id": "build-42",
+      "repo": "example/payments",
+      "change_numbers": []
+    }
+  },
+  {
+    "event_type": "incops.incident.opened",
+    "event_id": "92768d66-a39d-57c5-be93-348bbf0c40aa",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-12",
+    "occurred_at": "2026-11-01T10:12:00Z",
+    "payload_ref": "synthetic:topology:12",
+    "payload": {
+      "scope": "example",
+      "incident_key": "INC-42",
+      "severity": "high",
+      "title": "Export delayed",
+      "region": "west",
+      "summary": "Payment export queue delayed",
+      "service": "payments"
+    }
+  },
+  {
+    "event_type": "incops.associated_deployment.recorded",
+    "event_id": "cd840c07-26a6-5066-81c2-b801a2d23dd4",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-13",
+    "occurred_at": "2026-11-01T10:13:00Z",
+    "payload_ref": "synthetic:topology:13",
+    "payload": {
+      "incident_scope": "example",
+      "incident_key": "INC-42",
+      "environment": "preview",
+      "artifact_id": "build-42",
+      "started_at": "2026-11-01T10:11:00Z"
+    }
+  },
+  {
+    "event_type": "support.supportticket.recorded",
+    "event_id": "3f4d4e44-6535-5349-8463-dc348b08d629",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-14",
+    "occurred_at": "2026-11-01T10:14:00Z",
+    "payload_ref": "synthetic:topology:14",
+    "payload": {
+      "ticket_id": "TKT-42",
+      "account": "Example Freight",
+      "summary": "Export delayed",
+      "opened_on": "2026-11-01"
+    }
+  },
+  {
+    "event_type": "support.escalated_to.recorded",
+    "event_id": "0973ca8e-ed12-52f5-a085-fa465535884f",
+    "session_id": "topology-control",
+    "agent_id": "decision-fixture",
+    "trace_id": "topology-15",
+    "occurred_at": "2026-11-01T10:15:00Z",
+    "payload_ref": "synthetic:topology:15",
+    "payload": {
+      "ticket_id": "TKT-42",
+      "incident_scope": "example",
+      "incident_key": "INC-42"
+    }
+  }
+]
