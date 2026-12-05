@@ -226,4 +226,6 @@ def test_readable_pack_grants_are_immutable_and_bound_to_tenant_bundle():
     catalog = TenantCatalog((binding,), (registered,))
     assert catalog.authenticate("a" * 32).readable_packs == frozenset({"core"})
     with pytest.raises(TenantConfigurationError, match="unknown pack"):
-        TenantCatalog((binding,), (replace(credential, principal=replace(principal, readable_packs={"hr"})),))
+        TenantCatalog(
+            (binding,), (replace(credential, principal=replace(principal, readable_packs={"hr"})),)
+        )
