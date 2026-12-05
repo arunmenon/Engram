@@ -1,5 +1,7 @@
 # Context Graph — Project Guide
 
+For ontology and Workbench reviews, apply the [cross-pack verification instructions](AGENTS.md#cross-pack-verification).
+
 ## Overview
 
 A traceability-first context graph service for AI agents. Captures immutable event records of agent/tool actions, projects them into a graph for lineage queries, and returns provenance-annotated context to agents.
