@@ -221,3 +221,44 @@ async def test_shutdown_drains_inflight_before_closing_and_refuses_new_requests(
         assert (await request).status_code == 200
         await asyncio.wait_for(shutdown, 2)
     assert events[-2:] == [("close", "b"), ("close", "a")]
+
+
+@pytest.mark.asyncio
+async def test_pack_reader_only_dispatches_artifact_post_with_its_grant():
+    from dataclasses import replace
+
+    credential = grant("a")
+    principal = replace(credential.principal, readable_packs={"core"})
+    scoped = replace(credential, principal=principal)
+    seen = []
+
+    def factory(binding):
+        child = FastAPI()
+
+        @child.post("/v1/query/artifacts")
+        async def read(request: Request):
+            seen.append(request.scope["engram.principal"])
+            return {"ok": True}
+
+        return child
+
+    gateway = _TenantDispatcher(TenantCatalog([bind("a")], [scoped]), factory)
+    await gateway._start()
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=gateway),
+            base_url="http://test",
+            headers={"Authorization": "Bearer " + "a" * 32},
+        ) as client:
+            for method, path in [
+                ("GET", "/v1/query/artifacts"),
+                ("POST", "/v1/query/artifacts/"),
+                ("POST", "/v1/query/subgraph"),
+                ("POST", "/v1/events/batch"),
+            ]:
+                assert (await client.request(method, path)).status_code == 403
+            assert not seen
+            assert (await client.post("/v1/query/artifacts")).status_code == 200
+            assert seen == [principal]
+    finally:
+        await gateway._stop()

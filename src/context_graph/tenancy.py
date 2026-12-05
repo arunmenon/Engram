@@ -200,8 +200,19 @@ class Principal:
     roles: frozenset[str]
     source_id: str | None = None
 
+    # None preserves the existing tenant-wide credential. An empty grant allows no packs.
+    readable_packs: frozenset[str] | None = None
+
     def __post_init__(self) -> None:
         object.__setattr__(self, "roles", frozenset(self.roles))
+        if self.readable_packs is not None:
+            if "admin" in self.roles:
+                raise TenantConfigurationError("A pack reader cannot hold an admin role")
+            if not isinstance(self.readable_packs, (set, frozenset)) or not all(
+                _identifier(name) for name in self.readable_packs
+            ):
+                raise TenantConfigurationError("Invalid readable pack grant")
+            object.__setattr__(self, "readable_packs", frozenset(self.readable_packs))
         if not _identifier(self.credential_id) or not _identifier(self.tenant_id):
             raise TenantConfigurationError("Invalid credential principal identity")
         if not self.roles or self.roles - {"api", "admin"}:
@@ -252,12 +263,16 @@ class TenantCatalog:
             if len(values) != len(set(values)):
                 raise TenantConfigurationError(f"Duplicate catalog {field_name}")
         tenants = {binding.tenant_id for binding in self.bindings}
+        packs = {b.tenant_id: dict(b.bundle.pack_identities).keys() for b in self.bindings}
         ids, digests = set(), set()
         for grant in self.credentials:
             if grant.principal.source_id is None:
                 raise TenantConfigurationError("Tenant credentials require an explicit source_id")
             if grant.principal.tenant_id not in tenants:
                 raise TenantConfigurationError("Credential references unknown tenant")
+            allowed = grant.principal.readable_packs
+            if allowed is not None and not allowed.issubset(packs[grant.principal.tenant_id]):
+                raise TenantConfigurationError("Credential references unknown pack")
             if grant.principal.credential_id in ids or grant.token_digest in digests:
                 raise TenantConfigurationError("Ambiguous credential assignment")
             ids.add(grant.principal.credential_id)
