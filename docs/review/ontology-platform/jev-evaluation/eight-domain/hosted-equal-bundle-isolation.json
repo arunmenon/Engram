@@ -1,0 +1,83 @@
+{
+  "previous_binding": [
+    "tenant-b-20261030",
+    "projects/portiq-mvp/instances/engram-experiment/databases/engram-tenant-b-20261030",
+    "binding-b-20261030",
+    6,
+    "sha256:b410eb7576b72b378ecc08a0f79da90c21f370240aa53a0dbf1c5bbb413ddd78",
+    "active"
+  ],
+  "new_binding": [
+    "tenant-b-20261030",
+    "projects/portiq-mvp/instances/engram-experiment/databases/engram-tenant-b-20261030",
+    "binding-b-20261030",
+    7,
+    "sha256:c641d61ae039535d6a62eca495320dbf9124fc90305627b2b398b6053680a150",
+    "active"
+  ],
+  "engine_revision": "sha256:6ecf016ae22c1712e51314e64f19b16b6702a1e30b07511d9cc55e5f22f249cb",
+  "packs": [
+    "core",
+    "hr",
+    "pdlc",
+    "incops",
+    "procure",
+    "finance",
+    "sales",
+    "security",
+    "support"
+  ],
+  "tenant_a": "wb-engram-workbench",
+  "reads": [
+    {
+      "tenant": "wb-engram-workbench",
+      "approval": "APR-42",
+      "employee_status": "departed",
+      "cited": [
+        "72d85730-80bb-5bda-b123-76cb2155e119",
+        "bfb534ae-8e6f-58d0-b94a-01cb173b72d2"
+      ]
+    },
+    {
+      "tenant": "tenant-b-20261030",
+      "approval": "APR-42",
+      "employee_status": "active",
+      "cited": [
+        "32643791-c770-58f9-bb2e-c8ff04021293",
+        "ffaffe94-8ffa-5b50-8c96-5f85b4d215aa"
+      ]
+    }
+  ],
+  "discovery_status": [
+    {
+      "tenant": "wb-engram-workbench",
+      "status": 200
+    },
+    {
+      "tenant": "tenant-b-20261030",
+      "status": 200
+    }
+  ],
+  "removed": {
+    "Events": 15,
+    "GraphNodes": 27,
+    "GraphEdges": 32,
+    "ConsumerGroups": 1,
+    "ConsumerDeliveries": 0,
+    "ConsumerCursors": 16,
+    "ConsumerDeadLetters": 0
+  },
+  "b_cleanup": "verified",
+  "a_cleanup": {
+    "backend": "spanner",
+    "run_id": "wb-714c6320-99fa-4884-82f9-086b07ed9dce",
+    "phase": "released",
+    "resource": "projects/portiq-mvp/instances/engram-experiment/databases/engram-sandbox-01",
+    "epoch": 119,
+    "pool_id": "engram-workbench",
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  },
+  "runtime_revision": "1506f17b",
+  "runner_revision": "c0ff7d25"
+}
