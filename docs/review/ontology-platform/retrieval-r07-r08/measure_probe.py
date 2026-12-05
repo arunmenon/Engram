@@ -11,6 +11,7 @@ async def measure(root,graph,registry,settings,app,api):
     from google.cloud.spanner_v1.snapshot import Snapshot
     from google.cloud.spanner_v1.types import ExecuteSqlRequest
     metrics=ContextVar("probe_metrics",default=None)
+    method=ContextVar("engram_graph_method",default="outside_query")
     original_sql=Snapshot.execute_sql
     original_read=Snapshot.read
     def sql(snapshot, statement, *args, **kwargs):
@@ -21,7 +22,7 @@ async def measure(root,graph,registry,settings,app,api):
         if profile:
             kwargs["query_mode"]=ExecuteSqlRequest.QueryMode.PROFILE
         result=original_sql(snapshot,statement,*args,**kwargs)
-        entry={"sql":statement,"profile":profile}
+        entry={"sql":statement,"profile":profile,"method":method.get()}
         records.append(entry)
         def consume():
             count=0
@@ -31,19 +32,37 @@ async def measure(root,graph,registry,settings,app,api):
             entry["rows"]=count
             if profile and result.stats:
                 entry["stats"]=dict(result.stats.query_stats or {})
-                entry["operators"]=[n.display_name for n in result.stats.query_plan.plan_nodes]
+                plan=result.stats.query_plan
+                entry["operators"]=[n.display_name for n in plan.plan_nodes] if plan else []
         return consume()
     def read(snapshot,table,*args,**kwargs):
         ctx=metrics.get()
-        if ctx is not None:ctx[0].append({"read_table":table})
-        return original_read(snapshot,table,*args,**kwargs)
+        stream=original_read(snapshot,table,*args,**kwargs)
+        if ctx is None:
+            return stream
+        entry={"read_table":table,"method":method.get(),"rows":0}
+        ctx[0].append(entry)
+        def consume():
+            for row in stream:
+                entry["rows"]+=1
+                yield row
+        return consume()
     Snapshot.execute_sql=sql
     Snapshot.read=read
     def instrument(name,operation):
         async def run(*args,**kwargs):
             t=time.perf_counter()
-            rows=await operation(*args,**kwargs)
-            calls.append(dict(operation=name,rows=len(rows),ms=round((time.perf_counter()-t)*1000,3),
+            token=method.set(name)
+            try:
+                rows=await operation(*args,**kwargs)
+            finally:
+                method.reset(token)
+            evidence_edges=[]
+            event_ids=[]
+            if name=="neighbors":
+                evidence_edges=[{"source":r.get("source_key"),"event_id":r["node"]["event_id"]} for r in rows if r.get("node_label")=="Event" and r.get("node",{}).get("event_id")]
+                event_ids=[edge["event_id"] for edge in evidence_edges]
+            calls.append(dict(operation=name,rows=len(rows),event_ids=event_ids,evidence_edges=evidence_edges,ms=round((time.perf_counter()-t)*1000,3),
                               bytes_serialized=len(json.dumps(list(rows.items()) if isinstance(rows,dict) else rows,default=str).encode())))
             return rows
         return run
