@@ -45,3 +45,28 @@ def eligible_predicates(catalogue, *, eligible_domains, eligible_intents):
     selected.update("domain_" + name for name in eligible_domains)
     selected.update("intent_" + name for name in eligible_intents)
     return {name: catalogue["questions"][name] for name in sorted(selected)}
+
+
+def read_probabilities(provider: str, body: dict, *, model: str, predicates: dict[str, str]) -> dict:
+    """Require a complete, version-matched decision before applying thresholds."""
+    import math
+
+    if body.get("model") != model:
+        raise ValueError("Unexpected model in decision receipt")
+    answers = body["answers"]
+    if provider == "jev":
+        scores = {key: item["noul"] for key, item in answers.items()}
+    elif provider == "openai":
+        if any(a.get("type") != "predicate" for a in answers):
+            raise ValueError("Unexpected answer type")
+        scores = {a["name"]: a["probability"] for a in answers}
+        if len(scores) != len(answers):
+            raise ValueError("Duplicate decision answer")
+    else:
+        raise ValueError("Unknown decision provider")
+    if scores.keys() != predicates.keys():
+        raise ValueError("Decision answers differ from eligible choices")
+    for value in scores.values():
+        if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError("Invalid decision probability")
+    return scores
