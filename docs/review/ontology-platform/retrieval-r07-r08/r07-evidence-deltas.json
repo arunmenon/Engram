@@ -1,0 +1,155 @@
+{
+  "checked": {
+    "artifacts": 40,
+    "subgraph": 28
+  },
+  "changes": [
+    {
+      "route": "artifacts",
+      "turn": "qturn-sa-027",
+      "changed": {
+        "status": {
+          "before": 200,
+          "after": 504
+        },
+        "nodes": {
+          "before": [
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73",
+            "Review:northwind-east/payments-ledger|206|30006",
+            "Review:northwind-east/payments-ledger|217|30017",
+            "Review:northwind-east/payments-ledger|62|6210",
+            "Review:northwind-east/payments-webhooks|211|30011",
+            "Review:northwind-east/payments-webhooks|31|3110",
+            "Review:northwind-east/payments|19|1910",
+            "TestRun:1901",
+            "TestRun:20006",
+            "TestRun:20011",
+            "TestRun:20017",
+            "TestRun:3101",
+            "TestRun:7101",
+            "TestRun:7102",
+            "TestRun:7103",
+            "TestCase:northwind-east/payments-ledger|ci-suite-2",
+            "TestCase:northwind-east/payments-ledger|ci-suite-3",
+            "TestCase:northwind-east/payments-webhooks|ci-suite-4",
+            "TestCase:northwind-east/payments-webhooks|webhook-sig-tests",
+            "TestCase:northwind-east/payments|payments-idempotency",
+            "TestCase:northwind-east/payments|unit-tests",
+            "TestCase:northwind-east/payments|unit-tests-nightly",
+            "TestCase:northwind-east/payments|unit-tests-v2"
+          ],
+          "after": []
+        },
+        "citations": {
+          "before": {
+            "Change:northwind-east/payments-ledger|206": "d5b87c4b-6bd5-50b2-8866-209c06fe8cd6",
+            "Change:northwind-east/payments-ledger|217": "8737d450-0cdc-5476-90d8-06c74db838f8",
+            "Change:northwind-east/payments-ledger|62": "4a9a3974-da46-5c3f-b15c-30cf25072e22",
+            "Change:northwind-east/payments-webhooks|211": "194081af-3b59-5c27-af77-016bf4e100f0",
+            "Change:northwind-east/payments-webhooks|31": "f5fc2c62-c5e9-5042-a6df-725a51b7a868",
+            "Change:northwind-east/payments|19": "a6bf0d3c-7b18-5785-aa47-d69a3aa83a98",
+            "Change:northwind-east/payments|61": "670165fc-5c8b-5566-bfc0-88a71579de9d",
+            "Change:northwind-east/payments|71": "681e6714-fa09-5fc8-8a15-547e42a7e1ee",
+            "Change:northwind-east/payments|72": "61a92e54-cfe4-541e-a14f-ff9f7c644457",
+            "Change:northwind-east/payments|73": "8da1cd17-1078-5943-8c05-705d24313978",
+            "Review:northwind-east/payments-ledger|206|30006": "753fcdc9-ef8d-5cc9-a0d6-81b4e9f810ea",
+            "Review:northwind-east/payments-ledger|217|30017": "c6c8c48f-298f-5cab-9db9-9484191f58e4",
+            "Review:northwind-east/payments-ledger|62|6210": "73d2f71b-e258-5a0d-a55d-c84abdf526c6",
+            "Review:northwind-east/payments-webhooks|211|30011": "67b903d3-2217-5b32-acc3-3990da2b55e2",
+            "Review:northwind-east/payments-webhooks|31|3110": "f26fc7fe-f965-5263-84dc-bcc1677f03bd",
+            "Review:northwind-east/payments|19|1910": "1ae830c7-08b5-53cd-b340-6668f5c4c98a",
+            "TestRun:1901": "c4df603d-a45c-56bb-b0c4-f527c4dec636",
+            "TestRun:20006": "6b7cea2e-7574-5a9c-a6df-696e5a687131",
+            "TestRun:20011": "2cf81a77-7a32-57aa-943f-c7ba4df8548e",
+            "TestRun:20017": "3e362834-2663-51af-9c93-b1c6e0188fdc",
+            "TestRun:3101": "39cb95b4-7236-57ee-b74d-c38c9d3373fd",
+            "TestRun:7101": "2c82dd31-0ae4-54b6-90b1-b03a2d99e825",
+            "TestRun:7102": "f51bebfe-5cdf-5d49-9ed1-e7d61b2c4bd1",
+            "TestRun:7103": "85205384-a838-5629-8c68-6bc48aca2fba",
+            "TestCase:northwind-east/payments-ledger|ci-suite-2": "3e362834-2663-51af-9c93-b1c6e0188fdc",
+            "TestCase:northwind-east/payments-ledger|ci-suite-3": "6b7cea2e-7574-5a9c-a6df-696e5a687131",
+            "TestCase:northwind-east/payments-webhooks|ci-suite-4": "2cf81a77-7a32-57aa-943f-c7ba4df8548e",
+            "TestCase:northwind-east/payments-webhooks|webhook-sig-tests": "39cb95b4-7236-57ee-b74d-c38c9d3373fd",
+            "TestCase:northwind-east/payments|payments-idempotency": "c4df603d-a45c-56bb-b0c4-f527c4dec636",
+            "TestCase:northwind-east/payments|unit-tests": "2c82dd31-0ae4-54b6-90b1-b03a2d99e825",
+            "TestCase:northwind-east/payments|unit-tests-nightly": "85205384-a838-5629-8c68-6bc48aca2fba",
+            "TestCase:northwind-east/payments|unit-tests-v2": "f51bebfe-5cdf-5d49-9ed1-e7d61b2c4bd1"
+          },
+          "after": {}
+        },
+        "edges": {
+          "before": [
+            "[\"Review:northwind-east/payments-ledger|206|30006\", \"Change:northwind-east/payments-ledger|206\", \"REVIEWS\"]",
+            "[\"Review:northwind-east/payments-ledger|217|30017\", \"Change:northwind-east/payments-ledger|217\", \"REVIEWS\"]",
+            "[\"Review:northwind-east/payments-ledger|62|6210\", \"Change:northwind-east/payments-ledger|62\", \"REVIEWS\"]",
+            "[\"Review:northwind-east/payments-webhooks|211|30011\", \"Change:northwind-east/payments-webhooks|211\", \"REVIEWS\"]",
+            "[\"Review:northwind-east/payments-webhooks|31|3110\", \"Change:northwind-east/payments-webhooks|31\", \"REVIEWS\"]",
+            "[\"Review:northwind-east/payments|19|1910\", \"Change:northwind-east/payments|19\", \"REVIEWS\"]",
+            "[\"TestRun:1901\", \"Change:northwind-east/payments|19\", \"RAN_AGAINST\"]",
+            "[\"TestRun:1901\", \"TestCase:northwind-east/payments|payments-idempotency\", \"EXECUTES\"]",
+            "[\"TestRun:20006\", \"Change:northwind-east/payments-ledger|206\", \"RAN_AGAINST\"]",
+            "[\"TestRun:20006\", \"TestCase:northwind-east/payments-ledger|ci-suite-3\", \"EXECUTES\"]",
+            "[\"TestRun:20011\", \"Change:northwind-east/payments-webhooks|211\", \"RAN_AGAINST\"]",
+            "[\"TestRun:20011\", \"TestCase:northwind-east/payments-webhooks|ci-suite-4\", \"EXECUTES\"]",
+            "[\"TestRun:20017\", \"Change:northwind-east/payments-ledger|217\", \"RAN_AGAINST\"]",
+            "[\"TestRun:20017\", \"TestCase:northwind-east/payments-ledger|ci-suite-2\", \"EXECUTES\"]",
+            "[\"TestRun:3101\", \"Change:northwind-east/payments-webhooks|31\", \"RAN_AGAINST\"]",
+            "[\"TestRun:3101\", \"TestCase:northwind-east/payments-webhooks|webhook-sig-tests\", \"EXECUTES\"]",
+            "[\"TestRun:7101\", \"Change:northwind-east/payments|71\", \"RAN_AGAINST\"]",
+            "[\"TestRun:7101\", \"TestCase:northwind-east/payments|unit-tests\", \"EXECUTES\"]",
+            "[\"TestRun:7102\", \"Change:northwind-east/payments|71\", \"RAN_AGAINST\"]",
+            "[\"TestRun:7102\", \"TestCase:northwind-east/payments|unit-tests-v2\", \"EXECUTES\"]",
+            "[\"TestRun:7103\", \"Change:northwind-east/payments|71\", \"RAN_AGAINST\"]",
+            "[\"TestRun:7103\", \"TestCase:northwind-east/payments|unit-tests-nightly\", \"EXECUTES\"]"
+          ],
+          "after": []
+        },
+        "seed_nodes": {
+          "before": [
+            "Change:northwind-east/payments-ledger|206",
+            "Change:northwind-east/payments-ledger|217",
+            "Change:northwind-east/payments-ledger|62",
+            "Change:northwind-east/payments-webhooks|211",
+            "Change:northwind-east/payments-webhooks|31",
+            "Change:northwind-east/payments|19",
+            "Change:northwind-east/payments|61",
+            "Change:northwind-east/payments|71",
+            "Change:northwind-east/payments|72",
+            "Change:northwind-east/payments|73"
+          ],
+          "after": null
+        },
+        "inferred_intents": {
+          "before": {},
+          "after": null
+        },
+        "truncated": {
+          "before": true,
+          "after": null
+        },
+        "capacity": {
+          "before": {
+            "max_nodes": 100,
+            "used_nodes": 32,
+            "max_depth": 3,
+            "requested_max_depth": null
+          },
+          "after": null
+        },
+        "retrieval_channels": {
+          "before": {},
+          "after": null
+        }
+      }
+    }
+  ]
+}

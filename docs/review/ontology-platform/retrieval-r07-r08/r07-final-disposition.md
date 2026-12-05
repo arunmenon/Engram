@@ -1,0 +1,3 @@
+Fable returned ACCEPT for 23ce5641 in round two. Codex then reproduced a case Fable had marked unverified: a legacy binding with no provider_policy could inherit CG_QUERY_PROVIDER_POLICY from the environment. That contradicts the pinned local-only rule. The focused regression failed on the reviewed SHA. The subsequent correction inserts the historical local-only value before settings resolution. The binding/provider suites passed 44 tests after correction.
+
+The two R07 Fable rounds cost $1.756088 and $2.975802 ($4.731890 total). Acceptance of 23ce5641 does not sign off this newer correction. Keep this PR draft pending independent sign-off of the exact head.
