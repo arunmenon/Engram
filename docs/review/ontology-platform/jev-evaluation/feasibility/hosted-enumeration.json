@@ -1,0 +1,270 @@
+{
+  "bundle": "sha256:e39a5e1aa84333f8a2221ec21969c70c89925d13517f878675f300879e194d89",
+  "input": [
+    {
+      "event_id": "a26b9f27-6341-5bf9-a68d-1293e142d383",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-11-01T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-1",
+      "payload_ref": "fixture:1",
+      "payload": {
+        "employee_id": "EMP-21",
+        "employment_status": "active",
+        "effective_on": "2026-11-01"
+      }
+    },
+    {
+      "event_id": "f5613d8d-e82e-5dcf-89d1-357b700d1c25",
+      "event_type": "procure.approval.recorded",
+      "occurred_at": "2026-11-02T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-2",
+      "payload_ref": "fixture:2",
+      "payload": {
+        "approval_id": "APR-42",
+        "po_id": "PO-42",
+        "approved_on": "2026-11-02",
+        "employee_id": "EMP-21"
+      }
+    },
+    {
+      "event_id": "25a2722c-c5e8-5b12-9b66-f08e43ace6f3",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-11-03T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-3",
+      "payload_ref": "fixture:3",
+      "payload": {
+        "employee_id": "EMP-21",
+        "employment_status": "departed",
+        "effective_on": "2026-11-03"
+      }
+    },
+    {
+      "event_id": "f73ea413-6ab6-5532-92d3-507f7efd2858",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-11-04T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-4",
+      "payload_ref": "fixture:4",
+      "payload": {
+        "employee_id": "EMP-22",
+        "employment_status": "active",
+        "effective_on": "2026-11-04"
+      }
+    },
+    {
+      "event_id": "98b7117f-2055-5fd7-b6e0-4c62a0222eb5",
+      "event_type": "procure.approval.recorded",
+      "occurred_at": "2026-11-05T10:00:00Z",
+      "session_id": "decision-fit",
+      "agent_id": "decision-fixture",
+      "trace_id": "trace-5",
+      "payload_ref": "fixture:5",
+      "payload": {
+        "approval_id": "APR-43",
+        "po_id": "PO-43",
+        "approved_on": "2026-11-05",
+        "employee_id": "EMP-22"
+      }
+    }
+  ],
+  "accepted": 5,
+  "edges": [
+    [
+      "Approval:APR-42",
+      "Employee:EMP-21"
+    ],
+    [
+      "Approval:APR-43",
+      "Employee:EMP-22"
+    ]
+  ],
+  "evaluations": [
+    {
+      "pack": "procure",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:1cfa5424993570fb",
+      "definition_sha256": "0ac6a24eedccf9880fc06af34457e90a2424bf40a699ec3da845644058beabea",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "approval-employee-link",
+          "f1": 1.0,
+          "found": [
+            "Employee:EMP-21"
+          ],
+          "expected": [
+            "Employee:EMP-21"
+          ],
+          "error": null,
+          "source_events": [
+            "25a2722c-c5e8-5b12-9b66-f08e43ace6f3",
+            "f5613d8d-e82e-5dcf-89d1-357b700d1c25"
+          ]
+        }
+      ]
+    }
+  ],
+  "pending": [],
+  "exact_lookup": {
+    "status": 200,
+    "body": {
+      "nodes": {
+        "Approval:APR-42": {
+          "node_id": "Approval:APR-42",
+          "node_type": "Approval",
+          "attributes": {
+            "approval_id": "APR-42",
+            "approved_on": "2026-11-02",
+            "node_id": "Approval:APR-42",
+            "node_type": "Approval",
+            "ontology_version": "sha256:1cfa5424993570fb",
+            "po_id": "PO-42",
+            "updated_at": "2026-11-02T10:00:00+00:00"
+          },
+          "provenance": {
+            "event_id": "f5613d8d-e82e-5dcf-89d1-357b700d1c25",
+            "global_position": "2026-12-05T17:45:39.702511000Z/000001/f5613d8d-e82e-5dcf-89d1-357b700d1c25",
+            "source": "spanner",
+            "occurred_at": "2026-11-02T10:00:00Z",
+            "session_id": "decision-fit",
+            "agent_id": "decision-fixture",
+            "trace_id": "trace-2"
+          },
+          "scores": {
+            "decay_score": 0.0,
+            "relevance_score": 2.0,
+            "importance_score": 0,
+            "ppr_score": 0.0
+          },
+          "retrieval_reason": "direct",
+          "proactive_signal": null
+        },
+        "Employee:EMP-21": {
+          "node_id": "Employee:EMP-21",
+          "node_type": "Employee",
+          "attributes": {
+            "effective_on": "2026-11-03",
+            "employee_id": "EMP-21",
+            "employment_status": "departed",
+            "node_id": "Employee:EMP-21",
+            "node_type": "Employee",
+            "ontology_version": "sha256:1cfa5424993570fb",
+            "updated_at": "2026-11-03T10:00:00+00:00"
+          },
+          "provenance": {
+            "event_id": "25a2722c-c5e8-5b12-9b66-f08e43ace6f3",
+            "global_position": "2026-12-05T17:45:39.702511000Z/000002/25a2722c-c5e8-5b12-9b66-f08e43ace6f3",
+            "source": "spanner",
+            "occurred_at": "2026-11-03T10:00:00Z",
+            "session_id": "decision-fit",
+            "agent_id": "decision-fixture",
+            "trace_id": "trace-3"
+          },
+          "scores": {
+            "decay_score": 0.0,
+            "relevance_score": 2.0,
+            "importance_score": 0,
+            "ppr_score": 0.0
+          },
+          "retrieval_reason": "proactive",
+          "proactive_signal": null
+        }
+      },
+      "edges": [
+        {
+          "source": "Approval:APR-42",
+          "target": "Employee:EMP-21",
+          "edge_type": "APPROVED_BY",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "pagination": {
+        "cursor": null,
+        "has_more": false
+      },
+      "meta": {
+        "query_ms": 1060,
+        "nodes_returned": 2,
+        "truncated": false,
+        "inferred_intents": {
+          "approval": 1.0
+        },
+        "intent_override": null,
+        "seed_nodes": [
+          "Approval:APR-42"
+        ],
+        "seed_strategy": "artifact_seeds",
+        "proactive_nodes_count": 0,
+        "scoring_weights": {
+          "recency": 1.0,
+          "importance": 1.0,
+          "relevance": 1.0
+        },
+        "retrieval_channels": {},
+        "capacity": {
+          "max_nodes": 100,
+          "used_nodes": 2,
+          "max_depth": 3,
+          "requested_max_depth": null
+        },
+        "eval_pending": []
+      }
+    }
+  },
+  "enumeration": {
+    "query": "Which purchases were approved by employees who later left the company?",
+    "status": 200,
+    "body": {
+      "nodes": {},
+      "edges": [],
+      "pagination": {
+        "cursor": null,
+        "has_more": false
+      },
+      "meta": {
+        "query_ms": 134,
+        "nodes_returned": 0,
+        "truncated": false,
+        "inferred_intents": {
+          "approval": 1.0
+        },
+        "intent_override": null,
+        "seed_nodes": [],
+        "seed_strategy": "artifact_seeds",
+        "proactive_nodes_count": 0,
+        "scoring_weights": {
+          "recency": 1.0,
+          "importance": 1.0,
+          "relevance": 1.0
+        },
+        "retrieval_channels": {},
+        "capacity": {
+          "max_nodes": 100,
+          "used_nodes": 0,
+          "max_depth": 3,
+          "requested_max_depth": null
+        },
+        "eval_pending": []
+      }
+    },
+    "expected_evidence": [
+      "f5613d8d-e82e-5dcf-89d1-357b700d1c25",
+      "25a2722c-c5e8-5b12-9b66-f08e43ace6f3"
+    ],
+    "forbidden_answer_purchase": "PO-43"
+  },
+  "cleanup": "verified"
+}

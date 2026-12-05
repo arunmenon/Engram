@@ -43,6 +43,7 @@ async def main():
         event("hr.employment.recorded", 3, dict(employee_id="EMP-21", employment_status="departed", effective_on="2026-11-03")),
         event("hr.employment.recorded", 4, dict(employee_id="EMP-22", employment_status="active", effective_on="2026-11-04")),
     ]
+    rows.append(event("procure.approval.recorded", 5, dict(approval_id="APR-43", po_id="PO-43", approved_on="2026-11-05", employee_id="EMP-22")))
     result = {"bundle": bundle.identity, "input": rows}
     try:
         async with execution.open(bundle, [source]) as rt:
@@ -78,7 +79,7 @@ async def main():
                 with tenant_snapshot(graph._database, graph._tenant_fence, operation="read") as snap:
                     result["nodes"] = list(snap.execute_sql("SELECT node_id,label FROM GraphNodes WHERE label IN ('Approval','Employee') ORDER BY node_id"))
                     result["edges"] = list(snap.execute_sql("SELECT src_id,dst_id FROM GraphEdges WHERE edge_type='APPROVED_BY'"))
-                assert len(result["edges"]) == 1, result["edges"]
+                assert {tuple(edge) for edge in result["edges"]} == {("Approval:APR-42", "Employee:EMP-21"), ("Approval:APR-43", "Employee:EMP-22")}
                 await record_state(graph, registry, applied="fixture-ingested", extra={"eval_pending": ["hr", "procure"]})
                 reports = await evaluate_graph(rt.settings, graph, registry, [root], record=True)
                 result["evaluations"] = [report.as_dict() for report in reports]
@@ -89,6 +90,11 @@ async def main():
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://fixture") as client:
                     res = await client.post("/v1/query/artifacts", json={"query": "Who approved APR-42 and when did the employee leave?"})
                     result["search"] = {"status": res.status_code, "body": res.json()}
+                    broad_query = "Which purchases were approved by employees who later left the company?"
+                    broad = await client.post("/v1/query/artifacts", json={"query": broad_query})
+                    result["enumeration"] = {"query": broad_query, "status": broad.status_code, "body": broad.json(),
+                        "expected_evidence": [rows[1]["event_id"], rows[2]["event_id"]],
+                        "forbidden_answer_purchase": "PO-43"}
                 assert reports and all(report.passed for report in reports), result["evaluations"]
                 assert not result["pending"] and res.status_code == 200
 
