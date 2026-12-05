@@ -172,3 +172,7 @@ The repeat passed on two hosted databases. Both tenants used all eight business 
 ### Repeated ingestion and direct record reads
 
 The same 15 events were submitted twice through the hosted ingestion API. Two strong Spanner snapshots showed 15 ledger entries, 27 graph nodes and 32 edges before and after the second submission. Node and edge property hashes also matched. One record per business domain then returned its expected source event through an explicit-ID artifact API lookup, including the HR employee. This proves each domain has a queryable seeded record in this fixture. It measures direct lookup, independently of discovery from question wording. [Snapshot timestamps, hashes and eight citations](eight-domain/hosted-repeat-ingestion.json).
+
+### Replacement development proposals
+
+A separate author returned all 18 requested replacements without receiving the held-out question texts. Combined with the two retained development cases, the proposed split contains eight single-domain, eight two-domain, two three-domain and two control cases by author designation. All 40 primary texts are unique across splits. The [revised proposals](eight-domain/challenge-authoring/proposed-dev-v2.json) remain provisional pending semantic re-audit, schema-backed citation checks and independent labeling.
