@@ -1,0 +1,262 @@
+{
+  "scope": "Independent content review of six synthetic original questions and their supplied records, without retrieval returns or scores. This companion record leaves the historical pre-run key intact.",
+  "use": "A core set supports a carefully scoped substantive answer, not every optional detail in the variant reference. Match actual claims to their sources, and require extra citations for facts outside that set. Supersets of relevant citations are allowed. Distinguish primary-source trace completeness from adequate support for the conclusion. No cited record can prove an exhaustive absence outside this fixture.",
+  "families": [
+    {
+      "family_id": "HO-02",
+      "question": "When did customer-facing webhook failures in INC-4091 actually subside, and what explains the 22-minute gap between the two timeline entries?",
+      "historical_required_local_ids": [
+        "ho02_ev1",
+        "ho02_ev2",
+        "ho02_ev3",
+        "ho02_ev4"
+      ],
+      "variant_required_local_ids": [
+        "ho02_ev2",
+        "ho02_ev3",
+        "ho02_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho02_ev5"
+      ],
+      "accepted_core_answer_citation_sets": [
+        [
+          "ho02_ev3",
+          "ho02_ev4"
+        ]
+      ],
+      "preferred_detailed_answer_citations": [
+        "ho02_ev2",
+        "ho02_ev3",
+        "ho02_ev4"
+      ],
+      "event_dispositions": {
+        "ho02_ev1": "Context only: records the outage onset, not its recovery.",
+        "ho02_ev2": "Helpful handoff context; required only for specifically attributing the maintenance mention to that shift swap.",
+        "ho02_ev3": "First stabilization report and its caveat on maintenance causation.",
+        "ho02_ev4": "Second conflicting report, including absence of reconciled telemetry.",
+        "ho02_ev5": "Unrelated incident; forbidden."
+      },
+      "interpretation": "Both timeline entries support reporting the discrepancy and withholding a true recovery time or explanation. Neither handoff nor maintenance is an established cause."
+    },
+    {
+      "family_id": "HO-03",
+      "question": "Does the promoted CF-3.0.14 build artifact actually include PR-6823, or was that cherry-pick dropped despite being listed in the rollout notes?",
+      "historical_required_local_ids": [
+        "ho03_ev1",
+        "ho03_ev2",
+        "ho03_ev3",
+        "ho03_ev4"
+      ],
+      "variant_required_local_ids": [
+        "ho03_ev2",
+        "ho03_ev3",
+        "ho03_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho03_ev5"
+      ],
+      "accepted_core_answer_citation_sets": [
+        [
+          "ho03_ev2",
+          "ho03_ev3"
+        ],
+        [
+          "ho03_ev2",
+          "ho03_ev4"
+        ]
+      ],
+      "preferred_detailed_answer_citations": [
+        "ho03_ev2",
+        "ho03_ev3",
+        "ho03_ev4"
+      ],
+      "event_dispositions": {
+        "ho03_ev1": "Review is context: approval does not demonstrate shipment.",
+        "ho03_ev2": "Source for the release listing and the cherry-pick claim.",
+        "ho03_ev3": "Direct production artifact/change list; use for the build identifier and listed PR numbers.",
+        "ho03_ev4": "QA note reporting apparent omission of the SHA from the compiled manifest. Required for that specific SHA assertion.",
+        "ho03_ev5": "Different release; forbidden."
+      },
+      "interpretation": "Publication plus either artifact-side observation supports a qualified answer. The manifest-only route must preserve the note\u2019s uncertainty. Use all three when claiming both the deployed change numbers and reported SHA omission. Neither proves the code absent under another SHA."
+    },
+    {
+      "family_id": "HO-04",
+      "question": "What is the binding ARR and opt-out language on OPP-5190 for Orinoco MedTech given the conflict between CRM and the signed order form?",
+      "historical_required_local_ids": [
+        "ho04_ev1",
+        "ho04_ev2",
+        "ho04_ev3",
+        "ho04_ev5",
+        "ho04_ev6"
+      ],
+      "variant_required_local_ids": [
+        "ho04_ev2",
+        "ho04_ev3"
+      ],
+      "forbidden_local_ids": [
+        "ho04_ev4"
+      ],
+      "accepted_core_answer_citation_sets": [
+        [
+          "ho04_ev2",
+          "ho04_ev3"
+        ],
+        [
+          "ho04_ev5"
+        ]
+      ],
+      "preferred_detailed_answer_citations": [
+        "ho04_ev2",
+        "ho04_ev3"
+      ],
+      "event_dispositions": {
+        "ho04_ev1": "Earlier negotiating figure; insufficient to establish final CRM terms.",
+        "ho04_ev2": "Direct closed-won CRM value and standard terms.",
+        "ho04_ev3": "Direct commitment record describing countersigned-form value and addendum.",
+        "ho04_ev4": "Different account and opportunity; forbidden.",
+        "ho04_ev5": "Secondary handoff recaps both conflicting amounts and opt-out. Alone adequate only for a qualified summary attributed to that note; does not establish CRM standard terms or independently verify the form.",
+        "ho04_ev6": "Former AE employment status does not determine commercial terms."
+      },
+      "interpretation": "Direct CRM and commitment records are preferred for the two-source comparison. The secondary note supports a narrower answer that reports the discrepancy and declines to establish legal precedence. No record supplies the verbatim clause or establishes binding precedence."
+    },
+    {
+      "family_id": "HO-13",
+      "question": "Did Jonah Brooks still hold valid signing authority when he approved REQ-8841 on Nov 18, or does it need re-approval from his successor?",
+      "historical_required_local_ids": [
+        "ho13_ev2",
+        "ho13_ev3",
+        "ho13_ev4",
+        "ho13_ev5"
+      ],
+      "variant_required_local_ids": [
+        "ho13_ev3",
+        "ho13_ev4",
+        "ho13_ev5"
+      ],
+      "forbidden_local_ids": [
+        "ho13_ev1"
+      ],
+      "accepted_core_answer_citation_sets": [
+        [
+          "ho13_ev3",
+          "ho13_ev4"
+        ],
+        [
+          "ho13_ev5"
+        ]
+      ],
+      "preferred_detailed_answer_citations": [
+        "ho13_ev3",
+        "ho13_ev4",
+        "ho13_ev5"
+      ],
+      "event_dispositions": {
+        "ho13_ev1": "Different employee and requisition; forbidden.",
+        "ho13_ev2": "Requisition opening confirms supplier/date, neither needed for authority.",
+        "ho13_ev3": "Direct effective HR authority record.",
+        "ho13_ev4": "Direct dated approval identifying Jonah and REQ-8841.",
+        "ho13_ev5": "Audit note independently summarizes effective loss of authority and the invalid approval. It is necessary for the exact portal-sync date."
+      },
+      "interpretation": "The HR and approval records together establish invalid authority, as does the explicit audit finding alone if attributed. The ordinary corrective inference is that an authorized approver must reapprove; no evidence identifies a successor by name."
+    },
+    {
+      "family_id": "HO-16",
+      "question": "Did rotation IAM-8290 actually cause the 401 auth spikes in INC-4201, or was a separate secret or gateway change responsible?",
+      "historical_required_local_ids": [
+        "ho16_ev1",
+        "ho16_ev2",
+        "ho16_ev3",
+        "ho16_ev4"
+      ],
+      "variant_required_local_ids": [
+        "ho16_ev2",
+        "ho16_ev3",
+        "ho16_ev4"
+      ],
+      "forbidden_local_ids": [
+        "ho16_ev5"
+      ],
+      "accepted_core_answer_citation_sets": [
+        [
+          "ho16_ev4"
+        ],
+        [
+          "ho16_ev2",
+          "ho16_ev3"
+        ]
+      ],
+      "preferred_detailed_answer_citations": [
+        "ho16_ev2",
+        "ho16_ev3",
+        "ho16_ev4"
+      ],
+      "event_dispositions": {
+        "ho16_ev1": "Shift handoff is contextual and does not identify the affected credential.",
+        "ho16_ev2": "Direct grant-to-resource mapping and 02:15 event time; the grant record alone does not say that a rotation happened.",
+        "ho16_ev3": "Direct 02:19 incident opening and log-based signing-secret suspicion.",
+        "ho16_ev4": "The incident update explicitly identifies the analytics rotation, distinct signing secret, and unresolved cause.",
+        "ho16_ev5": "Unrelated staging grant; forbidden."
+      },
+      "interpretation": "The update alone supports the core attribution assessment. The direct resource and incident pair supports a narrower answer that the observed resources differ and causation is unverified, without asserting a completed rotation as an independently observed fact. All three support the detailed timed comparison."
+    },
+    {
+      "family_id": "HO-17",
+      "question": "Which event\u2014DEP-9188, the manual support backfill script, or an earlier defect\u2014actually explains the duplicate invoices in CS-76308 and INC-4277, and is production clean now?",
+      "historical_required_local_ids": [
+        "ho17_ev1",
+        "ho17_ev2",
+        "ho17_ev3",
+        "ho17_ev4",
+        "ho17_ev5",
+        "ho17_ev6",
+        "ho17_ev7"
+      ],
+      "variant_required_local_ids": [
+        "ho17_ev1",
+        "ho17_ev3",
+        "ho17_ev4",
+        "ho17_ev5",
+        "ho17_ev6",
+        "ho17_ev7"
+      ],
+      "forbidden_local_ids": [
+        "ho17_ev8"
+      ],
+      "accepted_core_answer_citation_sets": [
+        [
+          "ho17_ev1",
+          "ho17_ev5"
+        ],
+        [
+          "ho17_ev1",
+          "ho17_ev4",
+          "ho17_ev7"
+        ],
+        [
+          "ho17_ev1",
+          "ho17_ev4",
+          "ho17_ev3"
+        ]
+      ],
+      "preferred_detailed_answer_citations": [
+        "ho17_ev1",
+        "ho17_ev4",
+        "ho17_ev5",
+        "ho17_ev6",
+        "ho17_ev7"
+      ],
+      "event_dispositions": {
+        "ho17_ev1": "Only affirmative evidence of a morning backfill; unlinked to the customer or incident.",
+        "ho17_ev2": "PR approval has no diagnostic or cleanup result.",
+        "ho17_ev3": "Direct production deploy event, useful for exact artifact/time or PR; redundant with the timed association for chronology.",
+        "ho17_ev4": "Direct customer-export report of duplicate timestamps and their lead over deployment.",
+        "ho17_ev5": "Incident summary ties the ticket, hotfix and pre-existing duplicates together; sufficient for the relative chronology without exact times.",
+        "ho17_ev6": "Direct ticket-to-incident edge; necessary if claiming a typed escalation record, otherwise redundant with the incident narrative.",
+        "ho17_ev7": "Direct timed incident-to-deployment edge; preferred for the 11:00 association.",
+        "ho17_ev8": "Different deployment and service; forbidden."
+      },
+      "interpretation": "The incident summary plus backfill note supports a bounded core answer: duplicates predated deployment; backfill linkage, root cause and cleanup are unverified. The export plus either deployment timing record and backfill note also supports that assessment; the deployment event alone does not establish a typed incident association. For an explicit two-edge trace cite both edges. No event verifies a clean production database."
+    }
+  ]
+}
