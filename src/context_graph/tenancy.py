@@ -162,7 +162,11 @@ class TenantBinding:
 
     def settings(self) -> Settings:
         """A fresh private value, including secrets, never a borrowed mutable object."""
-        return Settings.model_validate_json(self._settings_json)
+        snapshot = json.loads(self._settings_json)
+        # A binding pinned before provider policy existed is local-only. Populate
+        # the missing field before BaseSettings can consult ambient configuration.
+        snapshot.setdefault("query", {}).setdefault("provider_policy", {"operations": []})
+        return Settings.model_validate(snapshot)
 
     def runtime_configuration(
         self, settings: Settings | None = None, bundle: ActiveBundle | None = None
