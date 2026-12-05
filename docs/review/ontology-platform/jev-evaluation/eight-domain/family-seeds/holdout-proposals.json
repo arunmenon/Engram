@@ -1,0 +1,1555 @@
+[
+  {
+    "family_id": "HO-01",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records capture ticket CS-74102, the automated 9-minute acknowledgement note, and Devon Gallagher's handoff mentioning an unconfirmed manual draft, but do not contain Halcyon Freight's contractual SLA tier terms or outbound mail logs confirming whether an automated reply satisfies first-response SLA or whether the manual draft was sent.",
+    "events": [
+      {
+        "local_id": "ho01_ev1",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-10T14:05:00Z",
+        "payload": {
+          "ticket_id": "CS-74102",
+          "account": "Halcyon Freight",
+          "summary": "CairnFlow 3.0 migration intake ticket; customer admin later alleged a first-response SLA breach while queue logs recorded an automated acknowledgement at 9 minutes",
+          "opened_on": "2026-11-10"
+        }
+      },
+      {
+        "local_id": "ho01_ev2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-10T14:14:00Z",
+        "payload": {
+          "scope": "support/halcyon-freight",
+          "note_key": "NOTE-CS74102-ACK",
+          "topic": "first-response-tracking",
+          "author_role": "support-ops",
+          "summary": "Queue summary logged an automated acknowledgement on CS-74102 9 minutes after creation; contract tier policy on whether automated replies satisfy first-response SLA is not stored in the ticket system"
+        }
+      },
+      {
+        "local_id": "ho01_ev3",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-10T15:18:00Z",
+        "payload": {
+          "ticket_id": "CS-74231",
+          "account": "Meridian Freight",
+          "summary": "CairnFlow 3.0 migration permissions inquiry; first human response delivered in 18 minutes within Enterprise SLA",
+          "opened_on": "2026-11-10",
+          "closed_on": "2026-11-11"
+        }
+      },
+      {
+        "local_id": "ho01_ev4",
+        "event_type": "generic.handoff.logged",
+        "occurred_at": "2026-11-11T16:30:00Z",
+        "payload": {
+          "scope": "support/halcyon-freight",
+          "handoff_key": "HO-DG-CS74102",
+          "from_session": "devon-gallagher-na-pod",
+          "to_session": "na-migration-pod",
+          "summary": "Devon Gallagher transferred to the EMEA pod mid-week; handoff mentions a drafted manual reply for CS-74102 with no confirmation that it was ever sent"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho01_ev1",
+      "ho01_ev2",
+      "ho01_ev4"
+    ],
+    "forbidden_local_ids": [
+      "ho01_ev3"
+    ]
+  },
+  {
+    "family_id": "HO-02",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records show INC-4091's two post-incident timeline updates disagreeing by 22 minutes on stabilization time, the on-call shift swap during Kenji Takahashi's leave, and an unverified chat mention of MNT-812; raw webhook error-rate telemetry is absent, so the true stabilization timestamp cannot be confirmed and temporal overlap with MNT-812 does not prove causation.",
+    "events": [
+      {
+        "local_id": "ho02_ev1",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-11T17:10:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4091",
+          "severity": "SEV-1",
+          "region": "us-west",
+          "service": "webhook-dispatcher",
+          "title": "US-West webhook delivery stalls during CairnFlow 3.0 wave 1",
+          "summary": "Customer-facing webhook delivery stalls observed across US-West during CairnFlow 3.0 wave 1"
+        }
+      },
+      {
+        "local_id": "ho02_ev2",
+        "event_type": "generic.handoff.logged",
+        "occurred_at": "2026-11-11T18:05:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "handoff_key": "HO-KT-INC4091",
+          "from_session": "us-west-oncall-shift-a",
+          "to_session": "us-west-oncall-shift-b",
+          "summary": "On-call shift swap during INC-4091 while Kenji Takahashi was out on leave; responder informally mentioned routine certificate maintenance MNT-812 without linked telemetry"
+        }
+      },
+      {
+        "local_id": "ho02_ev3",
+        "event_type": "incops.incident.updated",
+        "occurred_at": "2026-11-11T18:18:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4091",
+          "region": "us-west",
+          "service": "webhook-dispatcher",
+          "update_seq": 1,
+          "status": "mitigating",
+          "message": "First post-incident timeline entry recorded webhook error rates stabilizing at 18:18 UTC",
+          "root_cause_note": "Overlap with MNT-812 noted in chat without telemetry; temporal association does not prove causation"
+        }
+      },
+      {
+        "local_id": "ho02_ev4",
+        "event_type": "incops.incident.updated",
+        "occurred_at": "2026-11-11T18:40:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4091",
+          "region": "us-west",
+          "service": "webhook-dispatcher",
+          "update_seq": 2,
+          "status": "monitoring",
+          "message": "Second post-incident timeline entry recorded webhook error stabilization at 18:40 UTC, 22 minutes later than the earlier entry, with no reconciled telemetry citation"
+        }
+      },
+      {
+        "local_id": "ho02_ev5",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-11T19:05:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4098",
+          "severity": "SEV-2",
+          "region": "eu-central",
+          "service": "webhook-dispatcher",
+          "title": "EU-Central webhook retry backlog",
+          "summary": "Transient webhook retry backlog in EU-Central cleared after worker pool autoscale"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho02_ev1",
+      "ho02_ev2",
+      "ho02_ev3",
+      "ho02_ev4"
+    ],
+    "forbidden_local_ids": [
+      "ho02_ev5"
+    ]
+  },
+  {
+    "family_id": "HO-03",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records confirm PR-6823 was reviewed and listed in the CF-3.0.14 release publication while the deployed CF-3.0.14 artifact change list and compiled build manifest omit PR-6823; direct Git commit-graph or binary artifact inspection is outside Spanner to verify whether PR-6823 was dropped or merged under a different commit SHA.",
+    "events": [
+      {
+        "local_id": "ho03_ev1",
+        "event_type": "pdlc.change.reviewed",
+        "occurred_at": "2026-11-12T10:15:00Z",
+        "payload": {
+          "repo": "cairnflow/ledger-core",
+          "number": 6823,
+          "review_id": "REV-6823-01",
+          "verdict": "approved",
+          "reviewer": "mei-ling-zhou"
+        }
+      },
+      {
+        "local_id": "ho03_ev2",
+        "event_type": "pdlc.release.published",
+        "occurred_at": "2026-11-12T15:00:00Z",
+        "payload": {
+          "repo": "cairnflow/ledger-core",
+          "version": "CF-3.0.14",
+          "has_breaking": false,
+          "entries": [
+            {
+              "pr_number": 6811,
+              "section": "features"
+            },
+            {
+              "pr_number": 6819,
+              "section": "feature-flags"
+            },
+            {
+              "pr_number": 6823,
+              "section": "cherry-picks"
+            }
+          ]
+        }
+      },
+      {
+        "local_id": "ho03_ev3",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-12T16:40:00Z",
+        "payload": {
+          "service": "ledger-core",
+          "environment": "production",
+          "artifact_id": "cf-3.0.14-build-410",
+          "repo": "cairnflow/ledger-core",
+          "change_numbers": [
+            6811,
+            6819
+          ]
+        }
+      },
+      {
+        "local_id": "ho03_ev4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-12T17:10:00Z",
+        "payload": {
+          "scope": "pdlc/cairnflow",
+          "note_key": "NOTE-CF3014-MANIFEST",
+          "topic": "release-verification",
+          "author_role": "qa-lead",
+          "summary": "QA signed off on CF-3.0.14 listing ff_ledger_v3_batch and PR-6823 after Mei-Ling Zhou moved from Core Platform to Billing Infrastructure, but the compiled build manifest appears to omit the commit SHA referenced for PR-6823"
+        }
+      },
+      {
+        "local_id": "ho03_ev5",
+        "event_type": "pdlc.release.published",
+        "occurred_at": "2026-11-13T11:00:00Z",
+        "payload": {
+          "repo": "cairnflow/ledger-core",
+          "version": "CF-3.0.15",
+          "has_breaking": false,
+          "entries": [
+            {
+              "pr_number": 6840,
+              "section": "bugfixes"
+            }
+          ]
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho03_ev1",
+      "ho03_ev2",
+      "ho03_ev3",
+      "ho03_ev4"
+    ],
+    "forbidden_local_ids": [
+      "ho03_ev5"
+    ]
+  },
+  {
+    "family_id": "HO-04",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records capture the CRM Closed-Won figure ($184,000 ARR with standard terms), the recorded commitment citing the countersigned order form ($162,000 ARR with 60-day opt-out addendum), Tomas Herrera's departure, and his postponed Q1 workshop note, but legal verification of the executed PDF order form and governing MSA precedence is outside Spanner.",
+    "events": [
+      {
+        "local_id": "ho04_ev1",
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-10-20T14:00:00Z",
+        "payload": {
+          "scope": "sales/enterprise",
+          "deal_key": "OPP-5190",
+          "account": "Orinoco MedTech",
+          "region": "NA",
+          "territory": "healthcare",
+          "stage": "negotiation",
+          "amount_usd": 184000,
+          "summary": "Orinoco MedTech expansion opportunity for CairnFlow 3.0 early-access package"
+        }
+      },
+      {
+        "local_id": "ho04_ev2",
+        "event_type": "sales.deal.closed",
+        "occurred_at": "2026-11-08T18:20:00Z",
+        "payload": {
+          "scope": "sales/enterprise",
+          "deal_key": "OPP-5190",
+          "account": "Orinoco MedTech",
+          "region": "NA",
+          "territory": "healthcare",
+          "outcome": "closed-won",
+          "final_amount_usd": 184000,
+          "closing_note": "Marked Closed-Won in CRM at $184,000 ARR under standard CairnFlow 3.0 early-access terms"
+        }
+      },
+      {
+        "local_id": "ho04_ev3",
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2026-11-08T19:00:00Z",
+        "payload": {
+          "commitment_id": "COM-5190-OF",
+          "account": "Orinoco MedTech",
+          "promise": "Countersigned order form PDF attached to OPP-5190 specifies $162,000 ARR and includes a 60-day opt-out addendum",
+          "signed_on": "2026-11-08"
+        }
+      },
+      {
+        "local_id": "ho04_ev4",
+        "event_type": "sales.deal.closed",
+        "occurred_at": "2026-11-09T16:10:00Z",
+        "payload": {
+          "scope": "sales/enterprise",
+          "deal_key": "OPP-5204",
+          "account": "Orinoco Diagnostics",
+          "region": "NA",
+          "territory": "healthcare",
+          "outcome": "closed-won",
+          "final_amount_usd": 145000,
+          "closing_note": "Annual CairnFlow 3.0 renewal aligned with countersigned order form and no opt-out clause"
+        }
+      },
+      {
+        "local_id": "ho04_ev5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-10T15:30:00Z",
+        "payload": {
+          "scope": "sales/enterprise",
+          "note_key": "NOTE-OPP5190-HANDOFF",
+          "topic": "account-handoff",
+          "author_role": "account-executive",
+          "summary": "Side note from Tomas Herrera on OPP-5190 referencing a postponed Q1 workshop; does not reconcile the CRM ($184k) vs order form ($162k plus 60-day opt-out) conflict"
+        }
+      },
+      {
+        "local_id": "ho04_ev6",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-10T17:00:00Z",
+        "payload": {
+          "employee_id": "emp-tomas-herrera",
+          "employment_status": "separated",
+          "effective_on": "2026-11-10"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho04_ev1",
+      "ho04_ev2",
+      "ho04_ev3",
+      "ho04_ev5",
+      "ho04_ev6"
+    ],
+    "forbidden_local_ids": [
+      "ho04_ev4"
+    ]
+  },
+  {
+    "family_id": "HO-05",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records confirm both $14,850.00 invoices (INV-99210 and INV-99211 dated four days apart) from Nori Cloud Systems, the unlinked remit-to bank-change email note, and Ronan Byrne's AP-to-Treasury handoff; itemized load-testing usage proofs and out-of-band vendor bank verification records are absent, so duplicate status and bank-change clearance remain unverified.",
+    "events": [
+      {
+        "local_id": "ho05_ev1",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-06T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-99210",
+          "supplier": "Nori Cloud Systems",
+          "currency": "USD",
+          "amount_decimal": "14850.00"
+        }
+      },
+      {
+        "local_id": "ho05_ev2",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-09T11:00:00Z",
+        "payload": {
+          "invoice_id": "INV-99245",
+          "supplier": "Nori Edge Hosting",
+          "currency": "USD",
+          "amount_decimal": "14850.00",
+          "settled_on": "2026-11-12"
+        }
+      },
+      {
+        "local_id": "ho05_ev3",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-10T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-99211",
+          "supplier": "Nori Cloud Systems",
+          "currency": "USD",
+          "amount_decimal": "14850.00"
+        }
+      },
+      {
+        "local_id": "ho05_ev4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-10T16:20:00Z",
+        "payload": {
+          "scope": "finance/ap",
+          "note_key": "NOTE-INV99211-CHECK",
+          "topic": "vendor-bank-verification",
+          "author_role": "ap-analyst",
+          "summary": "INV-99211 matches INV-99210 total ($14,850.00) for CairnFlow 3.0 GA load-testing capacity four days later; forwarded email requested payment to revised remit-to banking instructions with no linked vendor master update ticket"
+        }
+      },
+      {
+        "local_id": "ho05_ev5",
+        "event_type": "generic.handoff.logged",
+        "occurred_at": "2026-11-16T09:30:00Z",
+        "payload": {
+          "scope": "finance/ap",
+          "handoff_key": "HO-RB-AP-TREAS",
+          "from_session": "ronan-byrne-ap",
+          "to_session": "ap-operations",
+          "summary": "Ronan Byrne moved from AP to Treasury; duplicate verification for INV-99210/INV-99211 and vendor bank-change verification for Nori Cloud Systems remain uncompleted"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho05_ev1",
+      "ho05_ev3",
+      "ho05_ev4",
+      "ho05_ev5"
+    ],
+    "forbidden_local_ids": [
+      "ho05_ev2"
+    ]
+  },
+  {
+    "family_id": "HO-06",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records confirm PO-33814 with Spireway Consulting, the updated quote crossing the $50k competitive-bid threshold under SOW-2026-09, Samira Haddad's transfer, and the absence of a sole-source justification; formal procurement policy exception clauses and sourcing committee approval rules are outside Spanner.",
+    "events": [
+      {
+        "local_id": "ho06_ev1",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-10-28T13:00:00Z",
+        "payload": {
+          "po_id": "PO-33814",
+          "supplier": "Spireway Consulting",
+          "issued_on": "2026-10-28"
+        }
+      },
+      {
+        "local_id": "ho06_ev2",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-04T10:20:00Z",
+        "payload": {
+          "po_id": "PO-33890",
+          "supplier": "Spireway Advisory",
+          "issued_on": "2026-11-04"
+        }
+      },
+      {
+        "local_id": "ho06_ev3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-13T14:45:00Z",
+        "payload": {
+          "scope": "procure/sourcing",
+          "note_key": "NOTE-PO33814-SOW202609",
+          "topic": "competitive-bid-threshold",
+          "author_role": "procurement-specialist",
+          "summary": "Updated Spireway Consulting quote under SOW-2026-09 adds two regional CairnFlow 3.0 enablement sessions pushing PO-33814 cumulative spend past the $50,000 competitive-bid threshold; no sole-source justification is recorded in the sourcing folder"
+        }
+      },
+      {
+        "local_id": "ho06_ev4",
+        "event_type": "generic.handoff.logged",
+        "occurred_at": "2026-11-15T17:00:00Z",
+        "payload": {
+          "scope": "procure/sourcing",
+          "handoff_key": "HO-SH-PO33814",
+          "from_session": "samira-haddad-enablement",
+          "to_session": "enablement-operations",
+          "summary": "Requester Samira Haddad moved from Enablement to Product Operations mid-month prior to submitting competitive bids or a sole-source waiver for PO-33814"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho06_ev1",
+      "ho06_ev3",
+      "ho06_ev4"
+    ],
+    "forbidden_local_ids": [
+      "ho06_ev2"
+    ]
+  },
+  {
+    "family_id": "HO-07",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records confirm HRIS lists Claire Okafor's transfer effective 2026-11-16 under CC-410, Henrik Lindholm's team announcement cited 2026-11-09, and the current payroll feed still maps her to CC-305; external payroll ticketing systems are not indexed in Spanner to confirm whether a correction ticket was opened separately.",
+    "events": [
+      {
+        "local_id": "ho07_ev1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-09T15:00:00Z",
+        "payload": {
+          "scope": "hr/reorg",
+          "note_key": "NOTE-HL-COKAFOR-ANN",
+          "topic": "reorg-announcement",
+          "author_role": "implementation-manager",
+          "summary": "Henrik Lindholm team announcement cited 2026-11-09 for Claire Okafor moving from Senior CSM to Implementation Lead"
+        }
+      },
+      {
+        "local_id": "ho07_ev2",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-16T08:00:00Z",
+        "payload": {
+          "employee_id": "emp-claire-okafor",
+          "employment_status": "active_implementation_lead_CC-410",
+          "effective_on": "2026-11-16"
+        }
+      },
+      {
+        "local_id": "ho07_ev3",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-16T08:30:00Z",
+        "payload": {
+          "employee_id": "emp-claire-okoye",
+          "employment_status": "active_senior_csm_CC-305",
+          "effective_on": "2026-11-16"
+        }
+      },
+      {
+        "local_id": "ho07_ev4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-18T11:20:00Z",
+        "payload": {
+          "scope": "hr/payroll",
+          "note_key": "NOTE-COKAFOR-PAYROLL",
+          "topic": "cost-center-reconciliation",
+          "author_role": "hr-operations",
+          "summary": "Current payroll feed still maps Claire Okafor to CC-305 despite HRIS transfer to CC-410 effective 2026-11-16; no payroll correction reference is recorded here"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho07_ev1",
+      "ho07_ev2",
+      "ho07_ev4"
+    ],
+    "forbidden_local_ids": [
+      "ho07_ev3"
+    ]
+  },
+  {
+    "family_id": "HO-08",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records confirm break-glass grant IAM-7814 provisioned prod-db-readonly and feature-flag-admin to ext-vp-09 with no recorded revocation event and note an active SSO session 9 days past the 24-hour TTL; live IdP session-expiry settings and current RBAC directory bindings are outside Spanner to determine why sessions persisted or which roles remain active right now.",
+    "events": [
+      {
+        "local_id": "ho08_ev1",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-11-10T06:00:00Z",
+        "payload": {
+          "grant_id": "IAM-7814",
+          "resource": "prod-db-readonly,feature-flag-admin (cairnflow-eu-cluster)",
+          "granted_on": "2026-11-10"
+        }
+      },
+      {
+        "local_id": "ho08_ev2",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-11-10T06:01:00Z",
+        "payload": {
+          "grant_id": "IAM-7814",
+          "employee_id": "ext-vp-09"
+        }
+      },
+      {
+        "local_id": "ho08_ev3",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-11-14T13:00:00Z",
+        "payload": {
+          "grant_id": "IAM-7901",
+          "resource": "staging-db-readonly (cairnflow-eu-cluster)",
+          "granted_on": "2026-11-14",
+          "revoked_on": "2026-11-15"
+        }
+      },
+      {
+        "local_id": "ho08_ev4",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-11-14T13:01:00Z",
+        "payload": {
+          "grant_id": "IAM-7901",
+          "employee_id": "ext-mk-12"
+        }
+      },
+      {
+        "local_id": "ho08_ev5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-19T09:15:00Z",
+        "payload": {
+          "scope": "security/iam",
+          "note_key": "NOTE-IAM7814-AUDIT",
+          "topic": "break-glass-ttl",
+          "author_role": "security-analyst",
+          "summary": "IAM-7814 carried a stated 24-hour TTL for CairnFlow 3.0 EU cluster cutover, but IdP logs still show an active SSO session for ext-vp-09 9 days later with no recorded revocation; a separate ticket only modified his VPN group for office badge testing"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho08_ev1",
+      "ho08_ev2",
+      "ho08_ev5"
+    ],
+    "forbidden_local_ids": [
+      "ho08_ev3",
+      "ho08_ev4"
+    ]
+  },
+  {
+    "family_id": "HO-09",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records show the recorded escalation link from SUP-88140 to INC-4120 alongside the region and symptom mismatch (US-East tenant with malformed CSV header vs EU queue worker saturation); the recorded escalation association does not prove causation, and full service traces are outside Spanner to definitively exclude any indirect shared dependency.",
+    "events": [
+      {
+        "local_id": "ho09_ev1",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-14T09:14:00Z",
+        "payload": {
+          "ticket_id": "SUP-88140",
+          "account": "Redstone Agro",
+          "summary": "Urgent CairnFlow 3.0 batch export timeouts on US-East tenant; uploaded error bundle cites malformed CSV header",
+          "opened_on": "2026-11-14"
+        }
+      },
+      {
+        "local_id": "ho09_ev2",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-14T09:40:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4120",
+          "severity": "SEV-2",
+          "region": "eu-west",
+          "service": "export-queue-worker",
+          "title": "EU queue worker saturation",
+          "summary": "Queue worker saturation affecting EU CairnFlow 3.0 batch jobs"
+        }
+      },
+      {
+        "local_id": "ho09_ev3",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-14T09:48:00Z",
+        "payload": {
+          "ticket_id": "SUP-88155",
+          "account": "Redstone Logistics",
+          "summary": "EU-West tenant reporting delayed scheduled batch exports during morning queue backlog",
+          "opened_on": "2026-11-14"
+        }
+      },
+      {
+        "local_id": "ho09_ev4",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-14T09:58:00Z",
+        "payload": {
+          "ticket_id": "SUP-88140",
+          "incident_scope": "incops/cairnflow",
+          "incident_key": "INC-4120"
+        }
+      },
+      {
+        "local_id": "ho09_ev5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-14T10:12:00Z",
+        "payload": {
+          "scope": "support/triage",
+          "note_key": "NOTE-SUP88140-LINK",
+          "topic": "escalation-review",
+          "author_role": "tier2-support-lead",
+          "summary": "Nadia Kowalski (covering Priya Natarajan's rotation) linked SUP-88140 to INC-4120 during same-morning triage despite US-East tenant placement and malformed CSV header in the bundle; recorded association does not prove causation"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho09_ev1",
+      "ho09_ev2",
+      "ho09_ev4",
+      "ho09_ev5"
+    ],
+    "forbidden_local_ids": [
+      "ho09_ev3"
+    ]
+  },
+  {
+    "family_id": "HO-10",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records capture the chronology of DEP-9021 (14:03 UTC), the upstream payment gateway TLS notice (14:05 UTC), INC-4155 onset (14:07 UTC), the recorded deployment association, and the 11-minute 502 recovery lag after rollback; deployment association does not prove causation, and raw gateway TLS and application error logs are outside Spanner.",
+    "events": [
+      {
+        "local_id": "ho10_ev1",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-15T13:45:00Z",
+        "payload": {
+          "service": "invoice-pdf-renderer",
+          "environment": "production",
+          "artifact_id": "DEP-9017",
+          "repo": "cairnflow/invoice-renderer",
+          "change_numbers": [
+            6904
+          ]
+        }
+      },
+      {
+        "local_id": "ho10_ev2",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-15T14:03:00Z",
+        "payload": {
+          "service": "billing-sync",
+          "environment": "production",
+          "artifact_id": "DEP-9021",
+          "repo": "cairnflow/billing-sync",
+          "change_numbers": [
+            6912
+          ]
+        }
+      },
+      {
+        "local_id": "ho10_ev3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-15T14:05:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "note_key": "NOTE-GW-TLS-1405",
+          "topic": "upstream-provider",
+          "author_role": "sre-oncall",
+          "summary": "Upstream payment gateway posted a TLS handshake degradation notice at 14:05 UTC"
+        }
+      },
+      {
+        "local_id": "ho10_ev4",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-15T14:07:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4155",
+          "severity": "SEV-2",
+          "region": "global",
+          "service": "billing-sync",
+          "title": "502 errors on CairnFlow 3.0 billing sync",
+          "summary": "502 errors on billing sync began at 14:07 UTC shortly after DEP-9021 (cf-3.0.16-rc2) and upstream payment gateway TLS notice"
+        }
+      },
+      {
+        "local_id": "ho10_ev5",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-15T14:15:00Z",
+        "payload": {
+          "incident_scope": "incops/cairnflow",
+          "incident_key": "INC-4155",
+          "environment": "production",
+          "artifact_id": "DEP-9021",
+          "started_at": "2026-11-15T14:03:00Z"
+        }
+      },
+      {
+        "local_id": "ho10_ev6",
+        "event_type": "incops.incident.updated",
+        "occurred_at": "2026-11-15T14:38:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4155",
+          "region": "global",
+          "service": "billing-sync",
+          "update_seq": 1,
+          "status": "monitoring",
+          "message": "DEP-9021 (cf-3.0.16-rc2, authored by Mateo Silva prior to transferring to Mobile) was rolled back, but 502 errors did not clear until 11 minutes later",
+          "root_cause_note": "Both DEP-9021 and upstream gateway TLS degradation overlap INC-4155; deployment association does not prove causation"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho10_ev2",
+      "ho10_ev3",
+      "ho10_ev4",
+      "ho10_ev5",
+      "ho10_ev6"
+    ],
+    "forbidden_local_ids": [
+      "ho10_ev1"
+    ]
+  },
+  {
+    "family_id": "HO-11",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records confirm the OPP-5342 commitment for Wave 2 SAML group-sync before 2026-12-15 and confirm CF-2409 was pulled from rel-3.0.18 with only an unapproved internal backend flag (no release fulfillment link exists); however, future engineering staffing and GA sign-off feasibility before Dec 15 cannot be determined from historical events alone.",
+    "events": [
+      {
+        "local_id": "ho11_ev1",
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-10-25T10:00:00Z",
+        "payload": {
+          "scope": "sales/enterprise",
+          "deal_key": "OPP-5342",
+          "account": "Fenwick Rail",
+          "region": "EMEA",
+          "territory": "transport",
+          "stage": "negotiation",
+          "amount_usd": 210000,
+          "summary": "Q4 renewal negotiation for CairnFlow 3.0 Wave 2 including SAML group-sync"
+        }
+      },
+      {
+        "local_id": "ho11_ev2",
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2026-11-11T11:00:00Z",
+        "payload": {
+          "commitment_id": "COM-5360-SSO",
+          "account": "Fenwick Freight",
+          "promise": "OIDC single sign-on support shipped in CairnFlow 3.0 Wave 1 release rel-3.0.16",
+          "signed_on": "2026-11-11"
+        }
+      },
+      {
+        "local_id": "ho11_ev3",
+        "event_type": "sales.fulfilled_by_release.recorded",
+        "occurred_at": "2026-11-11T11:05:00Z",
+        "payload": {
+          "commitment_id": "COM-5360-SSO",
+          "repo": "cairnflow/identity-service",
+          "version": "rel-3.0.16"
+        }
+      },
+      {
+        "local_id": "ho11_ev4",
+        "event_type": "sales.salescommitment.recorded",
+        "occurred_at": "2026-11-12T14:30:00Z",
+        "payload": {
+          "commitment_id": "COM-5342-SAML",
+          "account": "Fenwick Rail",
+          "promise": "AE Farah Al-Mansoor email recap on OPP-5342 stated CairnFlow 3.0 SAML group-sync would ship in Wave 2 before 2026-12-15",
+          "signed_on": "2026-11-12"
+        }
+      },
+      {
+        "local_id": "ho11_ev5",
+        "event_type": "pdlc.release.published",
+        "occurred_at": "2026-11-17T16:00:00Z",
+        "payload": {
+          "repo": "cairnflow/identity-service",
+          "version": "rel-3.0.18",
+          "has_breaking": false,
+          "entries": [
+            {
+              "pr_number": 6950,
+              "section": "auth-fixes"
+            }
+          ]
+        }
+      },
+      {
+        "local_id": "ho11_ev6",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-17T16:30:00Z",
+        "payload": {
+          "scope": "pdlc/identity",
+          "note_key": "NOTE-CF2409-STATUS",
+          "topic": "release-scope",
+          "author_role": "engineering-manager",
+          "summary": "Delivery epic CF-2409 (SAML group-sync) was pulled from rel-3.0.18 after tech lead Soren Bergstrom went on leave; only an experimental backend toggle exists behind an internal flag with no GA sign-off"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho11_ev1",
+      "ho11_ev4",
+      "ho11_ev5",
+      "ho11_ev6"
+    ],
+    "forbidden_local_ids": [
+      "ho11_ev2",
+      "ho11_ev3"
+    ]
+  },
+  {
+    "family_id": "HO-12",
+    "evidence_scope": "full",
+    "limitation": "Spanner records fully establish why INV-77409 ($48,200.00 for 120 hours) exceeds linked PO-34102 ($36,000 cap for 80 hours) by $12,200.00 and document both missing payment prerequisites (no goods receipt logged before Tessa Van Der Berg's sabbatical and no formal PO amendment beyond an informal weekend chat excerpt).",
+    "events": [
+      {
+        "local_id": "ho12_ev1",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-10-18T09:00:00Z",
+        "payload": {
+          "po_id": "PO-34055",
+          "supplier": "Bracken Analytics",
+          "issued_on": "2026-10-18"
+        }
+      },
+      {
+        "local_id": "ho12_ev2",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-10-22T10:00:00Z",
+        "payload": {
+          "po_id": "PO-34102",
+          "supplier": "Bracken Data Labs",
+          "issued_on": "2026-10-22"
+        }
+      },
+      {
+        "local_id": "ho12_ev3",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-12T10:00:00Z",
+        "payload": {
+          "invoice_id": "INV-77388",
+          "supplier": "Bracken Analytics",
+          "currency": "USD",
+          "amount_decimal": "36000.00",
+          "settled_on": "2026-11-15"
+        }
+      },
+      {
+        "local_id": "ho12_ev4",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-14T15:00:00Z",
+        "payload": {
+          "invoice_id": "INV-77409",
+          "supplier": "Bracken Data Labs",
+          "currency": "USD",
+          "amount_decimal": "48200.00"
+        }
+      },
+      {
+        "local_id": "ho12_ev5",
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-14T15:05:00Z",
+        "payload": {
+          "invoice_id": "INV-77409",
+          "po_id": "PO-34102"
+        }
+      },
+      {
+        "local_id": "ho12_ev6",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-16T11:30:00Z",
+        "payload": {
+          "scope": "finance/ap",
+          "note_key": "NOTE-INV77409-VAR",
+          "topic": "three-way-match",
+          "author_role": "ap-specialist",
+          "summary": "INV-77409 ($48,200.00 for CairnFlow 3.0 migration connectors and 120 backfill hours) exceeds PO-34102 ($36,000 cap for 80 hours) by $12,200.00; only an informal weekend chat excerpt mentions overtime approval with no formal PO amendment, and buyer Tessa Van Der Berg left on sabbatical before logging any goods receipt"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho12_ev2",
+      "ho12_ev4",
+      "ho12_ev5",
+      "ho12_ev6"
+    ],
+    "forbidden_local_ids": [
+      "ho12_ev1",
+      "ho12_ev3"
+    ]
+  },
+  {
+    "family_id": "HO-13",
+    "evidence_scope": "full",
+    "limitation": "Spanner records definitively establish that Jonah Brooks lost budget sign-off authority effective 2026-11-15 prior to approving REQ-8841 on 2026-11-18 due to a delayed portal sync on 2026-11-21, so REQ-8841 requires successor re-approval; the specific identity of his successor is not stored in these events.",
+    "events": [
+      {
+        "local_id": "ho13_ev1",
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-12T11:00:00Z",
+        "payload": {
+          "approval_id": "APR-8790-FINAL",
+          "po_id": "REQ-8790",
+          "approved_on": "2026-11-12",
+          "employee_id": "emp-jordan-brooks"
+        }
+      },
+      {
+        "local_id": "ho13_ev2",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-14T16:00:00Z",
+        "payload": {
+          "po_id": "REQ-8841",
+          "supplier": "Quayline Security",
+          "issued_on": "2026-11-14"
+        }
+      },
+      {
+        "local_id": "ho13_ev3",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-15T08:00:00Z",
+        "payload": {
+          "employee_id": "emp-jonah-brooks",
+          "employment_status": "active_principal_ic_no_budget_authority",
+          "effective_on": "2026-11-15"
+        }
+      },
+      {
+        "local_id": "ho13_ev4",
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-18T14:22:00Z",
+        "payload": {
+          "approval_id": "APR-8841-FINAL",
+          "po_id": "REQ-8841",
+          "approved_on": "2026-11-18",
+          "employee_id": "emp-jonah-brooks"
+        }
+      },
+      {
+        "local_id": "ho13_ev5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-21T09:00:00Z",
+        "payload": {
+          "scope": "procure/audit",
+          "note_key": "NOTE-REQ8841-SYNC",
+          "topic": "signing-authority",
+          "author_role": "procurement-ops",
+          "summary": "Procurement portal synced Jonah Brooks's move from Director of Engineering to Principal IC on 2026-11-21, six days after HR removed his budget sign-off authority effective 2026-11-15; REQ-8841 ($74,500) approval on 2026-11-18 lacked valid authority"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho13_ev2",
+      "ho13_ev3",
+      "ho13_ev4",
+      "ho13_ev5"
+    ],
+    "forbidden_local_ids": [
+      "ho13_ev1"
+    ]
+  },
+  {
+    "family_id": "HO-14",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records confirm IAM-8043 was originally provisioned to departed support specialist Beatriz Nogueira (separated 2026-11-12 under OFF-619) with no revocation recorded and confirm QA contractor Beatriz Nogueira-Cruz onboarded on 2026-11-14; however, IdP directory handle-reassignment logs are not in Spanner to verify whether the displayed corporate handle was recycled or left unrevoked.",
+    "events": [
+      {
+        "local_id": "ho14_ev1",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-09-15T10:00:00Z",
+        "payload": {
+          "grant_id": "IAM-8043",
+          "resource": "customer-impersonation-console",
+          "granted_on": "2026-09-15"
+        }
+      },
+      {
+        "local_id": "ho14_ev2",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-09-15T10:01:00Z",
+        "payload": {
+          "grant_id": "IAM-8043",
+          "employee_id": "emp-beatriz-nogueira"
+        }
+      },
+      {
+        "local_id": "ho14_ev3",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-12T17:00:00Z",
+        "payload": {
+          "employee_id": "emp-beatriz-nogueira",
+          "employment_status": "separated_offboarding_OFF-619_complete",
+          "effective_on": "2026-11-12"
+        }
+      },
+      {
+        "local_id": "ho14_ev4",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-14T09:00:00Z",
+        "payload": {
+          "employee_id": "ctr-beatriz-nogueira-cruz",
+          "employment_status": "active_qa_contractor",
+          "effective_on": "2026-11-14"
+        }
+      },
+      {
+        "local_id": "ho14_ev5",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-11-14T11:30:00Z",
+        "payload": {
+          "grant_id": "IAM-8099",
+          "resource": "qa-sandbox-impersonation",
+          "granted_on": "2026-11-14",
+          "revoked_on": "2026-11-17"
+        }
+      },
+      {
+        "local_id": "ho14_ev6",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-18T13:15:00Z",
+        "payload": {
+          "scope": "security/access-review",
+          "note_key": "NOTE-IAM8043-REV",
+          "topic": "privileged-access-review",
+          "author_role": "security-reviewer",
+          "summary": "CairnFlow 3.0 access review flagged active grant IAM-8043 still showing Beatriz Nogueira's corporate handle after OFF-619 completion; identity directory lookup is still needed to verify handle non-reuse vs new contractor Beatriz Nogueira-Cruz"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho14_ev1",
+      "ho14_ev2",
+      "ho14_ev3",
+      "ho14_ev4",
+      "ho14_ev6"
+    ],
+    "forbidden_local_ids": [
+      "ho14_ev5"
+    ]
+  },
+  {
+    "family_id": "HO-15",
+    "evidence_scope": "full",
+    "limitation": "Spanner records completely document Kova Marine's formal support history (two closed P2 tickets CS-75011 and CS-75044, one open P3 feature request, and zero unresolved P1s) alongside departing AE Owen Pritchard's handoff noting an unticketed informal chat about slow imports; external chat logs with the CIO are not stored in Spanner.",
+    "events": [
+      {
+        "local_id": "ho15_ev1",
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-10-15T12:00:00Z",
+        "payload": {
+          "scope": "sales/enterprise",
+          "deal_key": "OPP-5518",
+          "account": "Kova Marine",
+          "region": "EMEA",
+          "territory": "maritime",
+          "stage": "negotiation",
+          "amount_usd": 260000,
+          "summary": "CairnFlow 3.0 expansion deal at risk after Kova Marine CIO claimed three unresolved P1s since launch"
+        }
+      },
+      {
+        "local_id": "ho15_ev2",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-02T09:20:00Z",
+        "payload": {
+          "ticket_id": "CS-75011",
+          "account": "Kova Marine",
+          "summary": "P2 CairnFlow 3.0 manifest sync latency resolved and closed",
+          "opened_on": "2026-11-02",
+          "closed_on": "2026-11-04"
+        }
+      },
+      {
+        "local_id": "ho15_ev3",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-06T14:10:00Z",
+        "payload": {
+          "ticket_id": "CS-75044",
+          "account": "Kova Marine",
+          "summary": "P2 CairnFlow 3.0 webhook timeout on vessel updates resolved and closed",
+          "opened_on": "2026-11-06",
+          "closed_on": "2026-11-08"
+        }
+      },
+      {
+        "local_id": "ho15_ev4",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-09T08:00:00Z",
+        "payload": {
+          "ticket_id": "CS-75120",
+          "account": "Kova Shipping Partners",
+          "summary": "P1 production outage on customs gateway connector currently open",
+          "opened_on": "2026-11-09"
+        }
+      },
+      {
+        "local_id": "ho15_ev5",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-11T10:05:00Z",
+        "payload": {
+          "ticket_id": "CS-75089",
+          "account": "Kova Marine",
+          "summary": "Open P3 feature request for customizable bulk export headers",
+          "opened_on": "2026-11-11"
+        }
+      },
+      {
+        "local_id": "ho15_ev6",
+        "event_type": "generic.handoff.logged",
+        "occurred_at": "2026-11-15T16:40:00Z",
+        "payload": {
+          "scope": "sales/enterprise",
+          "handoff_key": "HO-OP-OPP5518",
+          "deal_scope": "sales/enterprise",
+          "deal_key": "OPP-5518",
+          "from_session": "owen-pritchard-ae",
+          "to_session": "emea-maritime-ae",
+          "summary": "Departing AE Owen Pritchard noted an informal customer chat about slow imports that never became a support ticket; formal tracker holds two closed P2s and one open P3, with no unresolved P1s"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho15_ev1",
+      "ho15_ev2",
+      "ho15_ev3",
+      "ho15_ev5",
+      "ho15_ev6"
+    ],
+    "forbidden_local_ids": [
+      "ho15_ev4"
+    ]
+  },
+  {
+    "family_id": "HO-16",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records show IAM-8290 rotated the analytics ingest token at 02:15 UTC while INC-4201 logs point to the mobile webhook signing secret at 02:19 UTC, confirming temporal overlap does not establish causation; however, no separate webhook-signing-secret rotation or API gateway config diff is recorded in Spanner to identify the confirmed root cause.",
+    "events": [
+      {
+        "local_id": "ho16_ev1",
+        "event_type": "generic.handoff.logged",
+        "occurred_at": "2026-11-16T01:30:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "handoff_key": "HO-AD-GW",
+          "from_session": "ananya-deshmukh-gateway",
+          "to_session": "gateway-cutover-oncall",
+          "summary": "SRE Ananya Deshmukh rotated off the gateway squad the same evening as the CairnFlow 3.0 API gateway cutover"
+        }
+      },
+      {
+        "local_id": "ho16_ev2",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-11-16T02:15:00Z",
+        "payload": {
+          "grant_id": "IAM-8290",
+          "resource": "analytics-ingest-token",
+          "granted_on": "2026-11-16"
+        }
+      },
+      {
+        "local_id": "ho16_ev3",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-16T02:19:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4201",
+          "severity": "SEV-2",
+          "region": "global",
+          "service": "mobile-webhooks",
+          "title": "401 auth errors on mobile webhooks",
+          "summary": "401 authentication errors paged during CairnFlow 3.0 API gateway cutover; logs implicate webhook signing secret validation"
+        }
+      },
+      {
+        "local_id": "ho16_ev4",
+        "event_type": "incops.incident.updated",
+        "occurred_at": "2026-11-16T02:45:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4201",
+          "region": "global",
+          "service": "mobile-webhooks",
+          "update_seq": 1,
+          "status": "investigating",
+          "message": "Early war-room comment blamed IAM-8290, but IAM-8290 rotated only the analytics ingest token while INC-4201 logs point to the webhook signing secret",
+          "root_cause_note": "Temporal proximity to IAM-8290 does not prove causation; separate webhook signing secret or gateway cutover change remains unconfirmed"
+        }
+      },
+      {
+        "local_id": "ho16_ev5",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-11-16T03:40:00Z",
+        "payload": {
+          "grant_id": "IAM-8312",
+          "resource": "mobile-push-cert-staging",
+          "granted_on": "2026-11-16",
+          "revoked_on": "2026-11-16"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho16_ev1",
+      "ho16_ev2",
+      "ho16_ev3",
+      "ho16_ev4"
+    ],
+    "forbidden_local_ids": [
+      "ho16_ev5"
+    ]
+  },
+  {
+    "family_id": "HO-17",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records link CS-76308 to INC-4277, record DEP-9188 (PR-7041) as an associated deployment, and preserve an unlinked note about the morning manual backfill script; however, duplicate timestamps began two hours prior to DEP-9188, deployment association does not prove causation, and production database audits are outside Spanner to confirm the exact root cause or verify production cleanliness.",
+    "events": [
+      {
+        "local_id": "ho17_ev1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-17T08:15:00Z",
+        "payload": {
+          "scope": "support/migration",
+          "note_key": "NOTE-BACKFILL-AM",
+          "topic": "migration-backfill",
+          "author_role": "support-engineer",
+          "summary": "Unlinked support comment noting a manual backfill script was executed during the morning CairnFlow 3.0 migration window"
+        }
+      },
+      {
+        "local_id": "ho17_ev2",
+        "event_type": "pdlc.change.reviewed",
+        "occurred_at": "2026-11-17T10:30:00Z",
+        "payload": {
+          "repo": "cairnflow/invoicing-worker",
+          "number": 7041,
+          "review_id": "REV-7041-01",
+          "verdict": "approved",
+          "reviewer": "elena-vargas"
+        }
+      },
+      {
+        "local_id": "ho17_ev3",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-17T11:00:00Z",
+        "payload": {
+          "service": "invoicing-worker",
+          "environment": "production",
+          "artifact_id": "DEP-9188",
+          "repo": "cairnflow/invoicing-worker",
+          "change_numbers": [
+            7041
+          ]
+        }
+      },
+      {
+        "local_id": "ho17_ev4",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-17T11:35:00Z",
+        "payload": {
+          "ticket_id": "CS-76308",
+          "account": "Tallow & Pine Logistics",
+          "summary": "Critical escalation reporting 1,400 duplicate shipment invoices after CairnFlow 3.0 migration; customer export shows duplicate timestamps beginning around 09:00 UTC, two hours before DEP-9188",
+          "opened_on": "2026-11-17"
+        }
+      },
+      {
+        "local_id": "ho17_ev5",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-17T11:40:00Z",
+        "payload": {
+          "scope": "incops/cairnflow",
+          "incident_key": "INC-4277",
+          "severity": "SEV-1",
+          "region": "us-east",
+          "service": "invoicing-worker",
+          "title": "Duplicate shipment invoices on CairnFlow 3.0",
+          "summary": "Raised for CS-76308; on-call noted retry-idempotency hotfix DEP-9188 (PR-7041, authored by Darius Boateng while backfilling departed lead Liam McAllister) shipped 40 minutes earlier, though duplicates started two hours earlier"
+        }
+      },
+      {
+        "local_id": "ho17_ev6",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-17T11:41:00Z",
+        "payload": {
+          "ticket_id": "CS-76308",
+          "incident_scope": "incops/cairnflow",
+          "incident_key": "INC-4277"
+        }
+      },
+      {
+        "local_id": "ho17_ev7",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-17T11:42:00Z",
+        "payload": {
+          "incident_scope": "incops/cairnflow",
+          "incident_key": "INC-4277",
+          "environment": "production",
+          "artifact_id": "DEP-9188",
+          "started_at": "2026-11-17T11:00:00Z"
+        }
+      },
+      {
+        "local_id": "ho17_ev8",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-17T12:20:00Z",
+        "payload": {
+          "service": "shipment-tracker",
+          "environment": "production",
+          "artifact_id": "DEP-9195",
+          "repo": "cairnflow/shipment-tracker",
+          "change_numbers": [
+            7058
+          ]
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho17_ev1",
+      "ho17_ev2",
+      "ho17_ev3",
+      "ho17_ev4",
+      "ho17_ev5",
+      "ho17_ev6",
+      "ho17_ev7"
+    ],
+    "forbidden_local_ids": [
+      "ho17_ev8"
+    ]
+  },
+  {
+    "family_id": "HO-18",
+    "evidence_scope": "partial",
+    "limitation": "Spanner records confirm all three blockers holding INV-80512 ($61,400.00 against PO-34990): Yael Mizrahi's HR acting profile caps signing authority at $25,000, the delivery receipt was signed by an intern whose contract ended, and Camille Laurent moved from Procurement Ops to FP&A; however, the corporate delegation-of-authority matrix naming the exact ratifying executive for a $61,400 PO is outside Spanner.",
+    "events": [
+      {
+        "local_id": "ho18_ev1",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-10-01T08:00:00Z",
+        "payload": {
+          "employee_id": "emp-yael-mizrahi",
+          "employment_status": "active_acting_marketing_director_25k_cap",
+          "effective_on": "2026-10-01"
+        }
+      },
+      {
+        "local_id": "ho18_ev2",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-05T11:00:00Z",
+        "payload": {
+          "po_id": "PO-34990",
+          "supplier": "Albatross Print & Fulfillment",
+          "issued_on": "2026-11-05"
+        }
+      },
+      {
+        "local_id": "ho18_ev3",
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-11-05T14:10:00Z",
+        "payload": {
+          "approval_id": "APR-34990-01",
+          "po_id": "PO-34990",
+          "approved_on": "2026-11-05",
+          "employee_id": "emp-yael-mizrahi"
+        }
+      },
+      {
+        "local_id": "ho18_ev4",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-17T09:00:00Z",
+        "payload": {
+          "invoice_id": "INV-80544",
+          "supplier": "Albatross Packaging Co",
+          "currency": "USD",
+          "amount_decimal": "18900.00",
+          "settled_on": "2026-11-19"
+        }
+      },
+      {
+        "local_id": "ho18_ev5",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-18T10:00:00Z",
+        "payload": {
+          "invoice_id": "INV-80512",
+          "supplier": "Albatross Print & Fulfillment",
+          "currency": "USD",
+          "amount_decimal": "61400.00"
+        }
+      },
+      {
+        "local_id": "ho18_ev6",
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-18T10:05:00Z",
+        "payload": {
+          "invoice_id": "INV-80512",
+          "po_id": "PO-34990"
+        }
+      },
+      {
+        "local_id": "ho18_ev7",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-19T13:30:00Z",
+        "payload": {
+          "scope": "finance/ap",
+          "note_key": "NOTE-INV80512-HOLD",
+          "topic": "three-way-match-hold",
+          "author_role": "ap-manager",
+          "summary": "INV-80512 ($61,400.00) failed three-way match against PO-34990: approver Yael Mizrahi's HR acting profile caps signing authority at $25,000, the delivery receipt was signed by a summer-extension intern whose contract ended the prior Friday, and Camille Laurent transitioned from Procurement Ops to FP&A"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho18_ev1",
+      "ho18_ev2",
+      "ho18_ev3",
+      "ho18_ev5",
+      "ho18_ev6",
+      "ho18_ev7"
+    ],
+    "forbidden_local_ids": [
+      "ho18_ev4"
+    ]
+  },
+  {
+    "family_id": "HO-19",
+    "evidence_scope": "partial",
+    "limitation": "Entity ambiguity (distinct from lack of authority): internal records exist for two Marigold accounts (Marigold BioLabs in EU and Marigold Botanicals in NA) and two employees named Hannah (Hannah Lindqvist in Support Ops and Hannah Chen in Billing Engineering), each with an open rollout billing-adjustment thread and no confirmed credit owed; user disambiguation is required before answering.",
+    "events": [
+      {
+        "local_id": "ho19_ev1",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-16T10:15:00Z",
+        "payload": {
+          "ticket_id": "CS-76810",
+          "account": "Marigold BioLabs",
+          "summary": "EU wave CairnFlow 3.0 rollout issue with an open discussion on a potential billing adjustment; no credit approved yet",
+          "opened_on": "2026-11-16"
+        }
+      },
+      {
+        "local_id": "ho19_ev2",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-16T16:40:00Z",
+        "payload": {
+          "ticket_id": "CS-76824",
+          "account": "Marigold Botanicals",
+          "summary": "North America pilot CairnFlow 3.0 rollout issue with an open discussion on a potential billing adjustment; no credit approved yet",
+          "opened_on": "2026-11-16"
+        }
+      },
+      {
+        "local_id": "ho19_ev3",
+        "event_type": "generic.handoff.logged",
+        "occurred_at": "2026-11-17T14:00:00Z",
+        "payload": {
+          "scope": "support/emea",
+          "handoff_key": "HO-HL-CS76810",
+          "from_session": "hannah-lindqvist-support",
+          "to_session": "hannah-lindqvist-support-ops",
+          "summary": "Hannah Lindqvist moved into Support Ops with Marigold BioLabs rollout thread CS-76810 still open and potential billing adjustment unconfirmed"
+        }
+      },
+      {
+        "local_id": "ho19_ev4",
+        "event_type": "generic.handoff.logged",
+        "occurred_at": "2026-11-18T11:20:00Z",
+        "payload": {
+          "scope": "billing/na",
+          "handoff_key": "HO-HC-CS76824",
+          "from_session": "hannah-chen-platform",
+          "to_session": "hannah-chen-billing-eng",
+          "summary": "Hannah Chen joined Billing Engineering with Marigold Botanicals rollout thread CS-76824 still open and potential billing adjustment unconfirmed"
+        }
+      },
+      {
+        "local_id": "ho19_ev5",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-19T09:00:00Z",
+        "payload": {
+          "ticket_id": "CS-76790",
+          "account": "Marigold Logistics",
+          "summary": "Routine SSO certificate renewal inquiry completed with no billing impact",
+          "opened_on": "2026-11-19",
+          "closed_on": "2026-11-19"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "ho19_ev1",
+      "ho19_ev2",
+      "ho19_ev3",
+      "ho19_ev4"
+    ],
+    "forbidden_local_ids": [
+      "ho19_ev5"
+    ]
+  },
+  {
+    "family_id": "HO-20",
+    "evidence_scope": "routing_only",
+    "limitation": "Lack of authority and out-of-scope (distinct from entity ambiguity): internal records cannot provide personal cross-border capital gains tax advice for an employee's private relocation and have no legitimate access to competitor Stratos Cloud's internal severance bands; no private relocation or competitor data is seeded.",
+    "events": [],
+    "required_local_ids": [],
+    "forbidden_local_ids": []
+  }
+]
