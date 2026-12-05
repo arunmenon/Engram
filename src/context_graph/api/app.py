@@ -116,6 +116,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
         # Retrieval engine: composes the storage ports and owns its own
         # dependencies (ADR-0019 C3)
+        app.state.eval_pending = EvalPending(
+            stores.graph, ontology, settings.ontology.eval_state_ttl_s
+        )
         retrieval = RetrievalEngine(
             stores.graph_reads,
             decay=settings.decay,
@@ -129,6 +132,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             neighbor_limit=settings.query.default_neighbor_limit,
             provenance_source=settings.storage.event_log,
             intents=RegistryIntents.for_events(ontology),
+            pending_packs=None
+            if settings.ontology.serve_unevaluated
+            else app.state.eval_pending.packs,
             bundle=bundle,
             pack_graph=stores.pack_reads if stores.pack_reads is not None else stores.graph,
         )
@@ -158,9 +164,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             app.state.event_quota = EventQuota(
                 settings.ingest.events_per_minute, max_clients=settings.rate_limit.max_clients
             )
-        app.state.eval_pending = EvalPending(
-            stores.graph, ontology, settings.ontology.eval_state_ttl_s
-        )
 
         logger.info(
             "app_started",

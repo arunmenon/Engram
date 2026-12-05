@@ -17,7 +17,11 @@ from fastapi import APIRouter, Request
 from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from context_graph.retrieval.artifacts import ArtifactQuery, UnresolvedSeedsError
+from context_graph.retrieval.artifacts import (
+    ArtifactQuery,
+    PendingIntentError,
+    UnresolvedSeedsError,
+)
 
 if TYPE_CHECKING:
     from context_graph.retrieval.artifacts import ArtifactRetriever
@@ -110,6 +114,8 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
             ),
             timeout=limits.default_timeout_ms / 1000.0,
         )
+    except PendingIntentError as exc:
+        return ORJSONResponse(status_code=409, content={"detail": str(exc)})
     except UnresolvedSeedsError as exc:
         return ORJSONResponse(
             status_code=422,

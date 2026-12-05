@@ -73,3 +73,52 @@ async def test_engine_takes_intents_from_the_registry() -> None:
     )
     assert response.meta.inferred_intents == {"why": 1.0}
     assert response.meta.seed_strategy == "causal_roots"
+
+
+def test_pending_domain_weight_cannot_modify_core_event_intent():
+    registry = load_registry(["pdlc"])
+    events = RegistryIntents.for_events(registry)
+    expected = RegistryIntents.for_events(load_registry([])).edge_weights({"why": 1.0})
+    assert events.edge_weights({"why": 1.0}, frozenset({"pdlc"})) == expected
+    assert events.edge_weights({"why": 1.0})["IMPLEMENTS"] == 4
+
+
+async def test_event_route_filters_contributions_and_reports_unavailable_state(monkeypatch):
+    from unittest.mock import AsyncMock, Mock
+
+    import httpx
+    from fastapi import FastAPI
+
+    from context_graph.api.routes.query import router
+    from context_graph.retrieval.engine import RetrievalEngine
+    from context_graph.settings import DecaySettings
+
+    pending = AsyncMock(side_effect=[frozenset({"pdlc"}), frozenset(), OSError("offline")])
+    graph = AsyncMock()
+    graph.seed_events.return_value = []
+    engine = RetrievalEngine(
+        graph,
+        decay=DecaySettings(),
+        intents=RegistryIntents.for_events(load_registry(["pdlc"])),
+        pending_packs=pending,
+    )
+    inspect = Mock()
+    monkeypatch.setattr(engine, "_apply_ppr", inspect)
+    app = FastAPI()
+    app.include_router(router, prefix="/v1")
+    app.state.retrieval = engine
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as api:
+
+        async def ask():
+            return await api.post(
+                "/v1/query/subgraph", json={"query": "why", "session_id": "s", "agent_id": "a"}
+            )
+
+        assert (await ask()).status_code == 200
+        assert "IMPLEMENTS" not in inspect.call_args.args[2]
+        assert (await ask()).status_code == 200
+        assert inspect.call_args.args[2]["IMPLEMENTS"] == 4
+        assert (await ask()).status_code == 503
+        assert inspect.call_count == 2
