@@ -27,6 +27,7 @@ from context_graph.domain.extraction import (
     validate_source_quote,
 )
 from context_graph.ports.errors import RuntimeFencedError
+from context_graph.tenancy import TenantAuthorizationError
 
 if TYPE_CHECKING:
     from context_graph.domain.models import Event
@@ -509,7 +510,7 @@ class LLMExtractionClient:
             )
             content = response.choices[0].message.content
             return str(content) if content else None
-        except (PermissionError, RuntimeFencedError):
+        except (TenantAuthorizationError, RuntimeFencedError):
             raise
         except Exception:
             log.warning("generate_text_failed")

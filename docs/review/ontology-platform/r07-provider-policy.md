@@ -1,0 +1,7 @@
+# Retrieval provider configuration
+
+For a bound tenant, set query.provider_policy.operations in its pinned settings to permit hyde, intent, or both. The default empty list keeps external classification and expansion disabled, including on installations that previously enabled LLM classification. The request flag use_hyde can request a permitted operation. Unbound deployments serve local retrieval only. Pin model weights in the configured local cache before starting the API. If the cache is unavailable, startup records the reason and the worker serves retrieval without query embeddings.
+
+Only the query string is eligible for external transmission, accompanied by fixed adapter instructions. No records, candidate text, session IDs, user history or graph data are eligible. Server configuration selects the model. max_query_chars, max_calls and timeout_ms bound each request; SDK retries are disabled for both operations. Query embeddings currently run locally. A future remote embedder or Jev adapter requires an explicit policy operation and matching content and budget checks. Simulation is separately tracked in #121.
+
+The bound API requires the api role for subgraph, context, lineage and artifact routes. Only generic subgraph retrieval can call the external classifier or HyDE client. Context and lineage may embed text locally. Artifact retrieval reads the graph. Provider decisions are available in generic subgraph response metadata.

@@ -57,6 +57,10 @@ class SentenceTransformerEmbedder:
             )
         return self._model
 
+    async def prepare(self) -> None:
+        """Load cached weights before declaring the query provider ready."""
+        await asyncio.to_thread(self._ensure_model)
+
     async def embed_text(self, text: str) -> list[float]:
         """Generate a normalized embedding vector for a single text string."""
         loop = asyncio.get_running_loop()
