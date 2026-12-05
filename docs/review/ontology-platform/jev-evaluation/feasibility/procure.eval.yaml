@@ -1,0 +1,8 @@
+pack: procure
+min_f1: 1.0
+questions:
+- id: approval-employee-link
+  query: Who approved APR-42?
+  intent: approval
+  expected: ['Employee:EMP-21']
+  answer: {node_type: Employee}

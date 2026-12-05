@@ -1,0 +1,7 @@
+pack: hr
+min_f1: 1.0
+questions:
+- id: exact-employee
+  query: Find employee EMP-22
+  expected: ['Employee:EMP-22']
+  answer: {node_type: Employee}

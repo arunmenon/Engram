@@ -9,7 +9,9 @@ import httpx
 from fastapi import FastAPI
 from rehearse_workbench_lifecycle import existing_gcloud_credentials
 from context_graph.adapters.spanner.tenant_control import tenant_snapshot
-from context_graph.api.routes import events
+from context_graph.api.routes import artifacts, events
+from context_graph.ontology.__main__ import _retriever, evaluate_graph
+from context_graph.ontology.versioning import EvalPending, record_state
 from context_graph.domain.pack_bundle import resolve_bundle
 from context_graph.workbench.execution import Principal, sandbox_source_id
 from context_graph.workbench.journey_runner import (
@@ -31,7 +33,7 @@ def event(kind, number, payload):
 
 async def main():
     existing_gcloud_credentials(os.environ["GCLOUD_BIN"])
-    registry = OntologyRegistry([*frozen_registry().packs, *[
+    registry = OntologyRegistry([*[p for p in frozen_registry().packs if p.name == "core"], *[
         load_pack_file(root / name) for name in ("hr.pack.yaml", "procure.pack.yaml")]])
     bundle = resolve_bundle(registry)
     execution = configured_execution(Path(os.environ["ENGRAM_POOL_CONFIG"]))
@@ -77,6 +79,19 @@ async def main():
                     result["nodes"] = list(snap.execute_sql("SELECT node_id,label FROM GraphNodes WHERE label IN ('Approval','Employee') ORDER BY node_id"))
                     result["edges"] = list(snap.execute_sql("SELECT src_id,dst_id FROM GraphEdges WHERE edge_type='APPROVED_BY'"))
                 assert len(result["edges"]) == 1, result["edges"]
+                await record_state(graph, registry, applied="fixture-ingested", extra={"eval_pending": ["hr", "procure"]})
+                reports = await evaluate_graph(rt.settings, graph, registry, [root], record=True)
+                result["evaluations"] = [report.as_dict() for report in reports]
+                app.include_router(artifacts.router, prefix="/v1")
+                app.state.artifacts = _retriever(rt.settings, graph, registry)
+                app.state.eval_pending = EvalPending(graph, registry, ttl_s=0)
+                result["pending"] = sorted(await app.state.eval_pending.packs())
+                async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://fixture") as client:
+                    res = await client.post("/v1/query/artifacts", json={"query": "Who approved APR-42 and when did the employee leave?"})
+                    result["search"] = {"status": res.status_code, "body": res.json()}
+                assert reports and all(report.passed for report in reports), result["evaluations"]
+                assert not result["pending"] and res.status_code == 200
+
             finally:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
