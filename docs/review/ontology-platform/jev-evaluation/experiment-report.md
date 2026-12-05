@@ -106,3 +106,7 @@ Two authenticated credentials queried the same hosted tenant through the dispatc
 ### Initial eight-pack definition freeze
 
 The [manifest](eight-domain/manifest.json) pins all nine source hashes (eight business packs plus core), the resolved bundle and reader implementation revision. The composed registry accepts all six intended relationship endpoint pairs, and each has a projection rule. The interface permits open tickets, unpaid invoices and grants that have not been revoked. This is schema-level verification; seeded records, eligible evaluations and hosted traversal receipts for the full bundle are pending. If a fixture definition must change, preserve this first freeze and document any authoring or scoring consequences. Independent hard-case authoring uses separate development/holdout briefs containing business scenarios and no catalogue keywords. The everyday group requires documented provenance.
+
+### Independent review of the reader grant
+
+Fable requested changes on PR 173. The previously published hosted acceptance proves the specific Procurement–HR case on its recorded SHA. The reviewer identified broader questions about principal presence, read filtering before limits and hydration, mixed-owner data, grant semantics and regression tests. Re-review and exact-revision verification are outstanding. [First-round review](feasibility/fable-reader-review.md)
