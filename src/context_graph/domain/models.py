@@ -600,7 +600,10 @@ class QueryMeta(BaseModel):
         default_factory=lambda: {"recency": 1.0, "importance": 1.0, "relevance": 1.0}
     )
     channel_outcomes: dict[str, RetrievalChannelOutcome] = Field(default_factory=dict)
-    partial: bool = False
+    partial: bool = Field(
+        default=False,
+        description="Useful nodes were returned despite a channel failure. Inspect channel_outcomes for failures even when no nodes were returned.",
+    )
     provider_decisions: dict[str, str] = Field(default_factory=dict)
     retrieval_channels: dict[str, int] = Field(default_factory=dict)
     capacity: QueryCapacity | None = None
