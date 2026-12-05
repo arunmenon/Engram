@@ -1,6 +1,6 @@
 # Context Graph — Project Guide
 
-For ontology and Workbench reviews, apply the [cross-pack verification instructions](AGENTS.md#cross-pack-verification).
+For reviews across all eight Engram pillars, apply the [cross-pack verification instructions](AGENTS.md#cross-pack-verification).
 
 ## Overview
 
