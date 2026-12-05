@@ -1,0 +1,65 @@
+{
+  "model": "jev-1.14.0",
+  "context": "question text only; no gold fields or prior turns",
+  "questions": {
+    "domain_software_delivery": {
+      "type": "noul",
+      "instructions": "Does answering the request require information about software changes, pull requests, code reviews, builds, tests and releases? A domain mentioned only as an alternative is insufficient."
+    },
+    "domain_incident_operations": {
+      "type": "noul",
+      "instructions": "Does answering the request require information about service incidents, operational failures, mitigation and on-call response? A domain mentioned only as an alternative is insufficient."
+    },
+    "domain_procurement": {
+      "type": "noul",
+      "instructions": "Does answering the request require information about purchases, orders, vendors and procurement approvals? A domain mentioned only as an alternative is insufficient."
+    },
+    "domain_sales": {
+      "type": "noul",
+      "instructions": "Does answering the request require information about customer accounts, opportunities, deals and commercial commitments? A domain mentioned only as an alternative is insufficient."
+    },
+    "intent_why": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: Causes and reasons behind an event? Judge the requested task itself."
+    },
+    "intent_who_is": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: Who a person, agent or team is? Judge the requested task itself."
+    },
+    "intent_trace": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: Follow a requirement or request through design, code, tests and deployment? Judge the requested task itself."
+    },
+    "intent_completeness": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: Find artifacts missing an expected link (requirement without test, change without review)? Judge the requested task itself."
+    },
+    "intent_status": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: Current, non-superseded state of a decision, spec or design? Judge the requested task itself."
+    },
+    "intent_impact": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: What is affected if this changes? Judge the requested task itself."
+    },
+    "intent_preflight": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: Before acting on an artifact, surface lessons, open incidents, failing tests and constraints? Judge the requested task itself."
+    },
+    "intent_justification": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: justified? Judge the requested task itself."
+    },
+    "intent_dealchange": {
+      "type": "noul",
+      "instructions": "Does the user ask for this specific kind of information: software change? Judge the requested task itself."
+    },
+    "needs_clarification": {
+      "type": "noul",
+      "instructions": "Is the requested domain unclear from this question because the referent is missing or several domains are offered as alternatives?"
+    }
+  },
+  "yes_threshold": 0.7,
+  "uncertain_lower": 0.3,
+  "execution": "single request per case; no retries; development then holdout; no tuning after viewing holdout"
+}
