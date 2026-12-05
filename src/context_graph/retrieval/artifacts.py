@@ -316,6 +316,18 @@ class ArtifactRetriever:
         """A request-local business-record catalogue for an authenticated reader."""
         scoped = copy(self)
         scoped._readable_packs = packs
+        scoped._artifact_edges = {
+            name
+            for name in self._artifact_edges
+            if self._registry.edge_types[name].pack in packs
+            and any(
+                scoped._readable_type(a)
+                and scoped._readable_type(b)
+                and self._registry.allows(name, a, b)
+                for a in self._registry.node_types
+                for b in self._registry.node_types
+            )
+        }
         scoped._configure_catalogue(frozenset())
         return scoped
 
@@ -589,7 +601,7 @@ class ArtifactRetriever:
         if self._readable_packs is not None:
             source, target = row.get("source_label", ""), row.get("target_label", "")
             if row.get("edge_type") == PROVENANCE_EDGE:
-                event = self._registry.event_types.get(row.get("node", {}).get("event_type"))
+                event = self._registry.event_types.get((row.get("node") or {}).get("event_type"))
                 if (
                     not self._readable_type(source)
                     or target != "Event"
@@ -637,6 +649,10 @@ class ArtifactRetriever:
         and one edge type that still fill it are cut, which sets truncated.
         """
         rows: list[dict[str, Any]] = []
+        if self._readable_packs is not None:
+            edge_types = [
+                e for e in edge_types if e == PROVENANCE_EDGE or e in self._artifact_edges
+            ]
         pending: list[tuple[list[NodeRef], list[str]]] = [(refs, edge_types)]
         while pending:
             batch, edges = pending.pop(0)

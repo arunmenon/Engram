@@ -206,6 +206,8 @@ class Principal:
     def __post_init__(self) -> None:
         object.__setattr__(self, "roles", frozenset(self.roles))
         if self.readable_packs is not None:
+            if "admin" in self.roles:
+                raise TenantConfigurationError("A pack reader cannot hold an admin role")
             if not isinstance(self.readable_packs, (set, frozenset)) or not all(
                 _identifier(name) for name in self.readable_packs
             ):

@@ -52,6 +52,8 @@ def _invalid(detail: str) -> ORJSONResponse:
 async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSONResponse:
     retriever: ArtifactRetriever = request.app.state.artifacts
     principal = request.scope.get("engram.principal")
+    if getattr(request.app.state, "tenant_binding", None) is not None and principal is None:
+        return ORJSONResponse(status_code=401, content={"detail": "Tenant credential required"})
     restricted = principal is not None and principal.readable_packs is not None
     if restricted:
         retriever = retriever.for_reader(principal.readable_packs)
