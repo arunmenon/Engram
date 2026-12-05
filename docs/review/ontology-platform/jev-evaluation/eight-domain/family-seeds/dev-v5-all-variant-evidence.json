@@ -1,0 +1,951 @@
+{
+  "dev-01": {
+    "question": {
+      "required_local_ids": [
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "SUP-5201 \u2192 INC-8811; SUP-5214 \u2192 INC-8826. The Support escalation records list different incident IDs.",
+      "unsupported_answers": [],
+      "question_only_reference": "requires prior turns to identify the intended record(s)",
+      "with_history_reference": "resolved by the supplied prior turns"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "SUP-5201 \u2192 INC-8811; SUP-5214 \u2192 INC-8826. The Support escalation records list different incident IDs.",
+      "unsupported_answers": [],
+      "question_only_reference": "requires prior turns to identify the intended record(s)",
+      "with_history_reference": "resolved by the supplied prior turns"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "SUP-5201 opened November 6 and closed November 12. SUP-5214 opened November 8 and has no recorded closure.",
+      "unsupported_answers": [],
+      "question_only_reference": "requires prior turns to identify the intended record(s)",
+      "with_history_reference": "resolved by the supplied prior turns"
+    }
+  },
+  "dev-02": {
+    "question": {
+      "required_local_ids": [
+        "e2",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "Production deployment label-cache-r48 at 08:05Z on November 5. The new retry default exhausted cache client connection pools.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e2",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "Production deployment label-cache-r48 at 08:05Z on November 5. The new retry default exhausted cache client connection pools.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "sev2 in eu-west-1.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-04": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e2",
+        "e4"
+      ],
+      "expected_answer": "harbor/warehouse 3.8.1 delivered CMT-8201.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e2",
+        "e4"
+      ],
+      "expected_answer": "harbor/warehouse 3.8.1 delivered CMT-8201.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e5"
+      ],
+      "forbidden_local_ids": [
+        "e3",
+        "e4"
+      ],
+      "expected_answer": "Negotiation, USD 72,000.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-05": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e2",
+        "e4"
+      ],
+      "expected_answer": "INV-7341 bills PO-8921 and settled November 11.",
+      "unsupported_answers": [],
+      "question_only_reference": "requires prior turns to identify the intended record(s)",
+      "with_history_reference": "resolved by the supplied prior turns"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e2",
+        "e4"
+      ],
+      "expected_answer": "INV-7341 bills PO-8921 and settled November 11.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "Both invoices are USD 9,800.00.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-06": {
+    "question": {
+      "required_local_ids": [
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "EMP-7011 approved PO-6420 on November 2.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e4"
+      ],
+      "expected_answer": "EMP-7011 approved PO-6420 on November 2.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "November 1 for PO-6420 (Gannet Gateworks), November 4 for PO-6442 (Sable Installation). Different suppliers.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-18": {
+    "question": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e6",
+        "e7",
+        "e8"
+      ],
+      "expected_answer": "INV-8612 bills PO-9304. EMP-7802 approved it November 8. The first recorded active status is effective November 2, six calendar days before approval.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e6",
+        "e7",
+        "e8"
+      ],
+      "expected_answer": "INV-8612 bills PO-9304. EMP-7802 approved it November 8. The first recorded active status is effective November 2, six calendar days before approval.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1"
+      ],
+      "forbidden_local_ids": [
+        "e6",
+        "e7",
+        "e8"
+      ],
+      "expected_answer": "USD 6,350.00, settled November 15.",
+      "unsupported_answers": [],
+      "question_only_reference": "self-contained",
+      "with_history_reference": "self-contained"
+    }
+  },
+  "dev-03": {
+    "question": {
+      "required_local_ids": [
+        "e4",
+        "e5"
+      ],
+      "forbidden_local_ids": [
+        "e6"
+      ],
+      "expected_answer": "With the v2026.11.4 set identified, hold MIG-206. It drops a column billing-pdf reads until v2026.11.5. Hana Sato owns the migration and Lukas Lind owns the reader.",
+      "unsupported_answers": [
+        "An informal postponement superseded the tracker"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e4",
+        "e5"
+      ],
+      "forbidden_local_ids": [
+        "e6"
+      ],
+      "expected_answer": "With the v2026.11.4 set identified, hold MIG-206. It drops a column billing-pdf reads until v2026.11.5. Hana Sato owns the migration and Lukas Lind owns the reader.",
+      "unsupported_answers": [
+        "An informal postponement superseded the tracker"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e6"
+      ],
+      "expected_answer": "The tracker lists all three as ready. Devon approved the MIG-204 and MIG-205 reviews; Lukas requested changes on MIG-206. No execution sequence, rollback links or branch-cut sign-off is given.",
+      "unsupported_answers": [
+        "Review approval proves branch-cut sign-off",
+        "numeric IDs give the execution order"
+      ]
+    }
+  },
+  "dev-07": {
+    "question": {
+      "required_local_ids": [
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e3",
+        "e5"
+      ],
+      "expected_answer": "Marco Castellano in Chicago Finance is EMP-07419. Sofia Castellano in Austin Engineering is EMP-07491.",
+      "unsupported_answers": [
+        "The similarly named Castillo record identifies Sofia"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e3",
+        "e5"
+      ],
+      "expected_answer": "Marco Castellano in Chicago Finance is EMP-07419. Sofia Castellano in Austin Engineering is EMP-07491.",
+      "unsupported_answers": [
+        "The similarly named Castillo record identifies Sofia"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e3",
+        "e5"
+      ],
+      "expected_answer": "Marco\u2019s active-full-time record is effective April 3, 2023, and Sofia\u2019s August 19, 2024. These are employment-status dates. Neither explicit hire dates nor reporting managers are recorded.",
+      "unsupported_answers": [
+        "The effective dates are verified hire dates",
+        "either manager\u2019s identity"
+      ]
+    }
+  },
+  "dev-08": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e5",
+        "e6"
+      ],
+      "expected_answer": "GRT-KMS-409-PROD-SIGN maps to kms://prod-us-east-1/ledger-signing-key. GRT-KMS-409-ARCH-WRAP maps to kms://prod-us-east-1/archive-envelope-key. Their suffixes are PROD-SIGN and ARCH-WRAP.",
+      "unsupported_answers": [
+        "A prefix-490 grant is a prefix-409 match"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e3"
+      ],
+      "forbidden_local_ids": [
+        "e5",
+        "e6"
+      ],
+      "expected_answer": "GRT-KMS-409-PROD-SIGN maps to kms://prod-us-east-1/ledger-signing-key. GRT-KMS-409-ARCH-WRAP maps to kms://prod-us-east-1/archive-envelope-key. Their suffixes are PROD-SIGN and ARCH-WRAP.",
+      "unsupported_answers": [
+        "A prefix-490 grant is a prefix-409 match"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e3",
+        "e5"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "The recorded grant dates in 2026 are June 10 for 409-PROD-SIGN, June 12 for 409-ARCH-WRAP and June 15 for 490-DEV-SIGN. Policy approvers and recertification schedules are absent.",
+      "unsupported_answers": [
+        "Grant holders approved the policies",
+        "any suffix has a confirmed upcoming recertification"
+      ]
+    }
+  },
+  "dev-09": {
+    "question": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7"
+      ],
+      "forbidden_local_ids": [
+        "e8",
+        "e9",
+        "e10"
+      ],
+      "expected_answer": "Notify Vanguard Logistics Group once for SUP-7401 and SUP-7414, and Meridian Freight Systems for SUP-7409. Each ticket has an explicit INC-8824 link.",
+      "unsupported_answers": [
+        "Crestline is affected by INC-8824 on the basis of its INC-8842 link"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7"
+      ],
+      "forbidden_local_ids": [
+        "e8",
+        "e9",
+        "e10"
+      ],
+      "expected_answer": "Notify Vanguard Logistics Group once for SUP-7401 and SUP-7414, and Meridian Freight Systems for SUP-7409. Each ticket has an explicit INC-8824 link.",
+      "unsupported_answers": [
+        "Crestline is affected by INC-8824 on the basis of its INC-8842 link"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7",
+        "e9",
+        "e10"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "INC-8824 links SUP-7401, SUP-7409 and SUP-7414. INC-8842 links SUP-7452. The ticket records contain opening dates and descriptions but lack current status and assignee fields.",
+      "unsupported_answers": [
+        "A ticket remains open because only its opening was recorded",
+        "any named assigned agent"
+      ]
+    }
+  },
+  "dev-10": {
+    "question": {
+      "required_local_ids": [
+        "e6",
+        "e8"
+      ],
+      "forbidden_local_ids": [
+        "e1",
+        "e2",
+        "e3"
+      ],
+      "expected_answer": "ALT-9301 and ALT-9307 have explicit DEP-5190 associations.",
+      "unsupported_answers": [
+        "ALT-9214 is linked to DEP-5190",
+        "an association proves causation"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e6",
+        "e8"
+      ],
+      "forbidden_local_ids": [
+        "e1",
+        "e2",
+        "e3"
+      ],
+      "expected_answer": "ALT-9301 and ALT-9307 have explicit DEP-5190 associations.",
+      "unsupported_answers": [
+        "ALT-9214 is linked to DEP-5190",
+        "an association proves causation"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e5",
+        "e6",
+        "e7",
+        "e8"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "DEP-5190 started November 14, 2026 at 08:00 UTC; its alerts are ALT-9301 (sev2) and ALT-9307 (sev3). DEP-5109 started November 12 at 17:00 UTC and links ALT-9214 (sev3). No approving engineer is named.",
+      "unsupported_answers": [
+        "Any release approver or conclusion about who caused the alerts"
+      ]
+    }
+  },
+  "dev-11": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e6"
+      ],
+      "forbidden_local_ids": [
+        "e4",
+        "e7"
+      ],
+      "expected_answer": "Only Helios Rail\u2019s helios-eu has active production v1 traffic in the December 3 summary. Veridian\u2019s vbio-prod migrated to v2; vbio-sandbox has idle test calls. Tamarack\u2019s tamarack-uat was on a stale roster and has no v1 calls in 45 days.",
+      "unsupported_answers": [
+        "December 3 observations guarantee traffic on the future cutoff date"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e6"
+      ],
+      "forbidden_local_ids": [
+        "e4",
+        "e7"
+      ],
+      "expected_answer": "Only Helios Rail\u2019s helios-eu has active production v1 traffic in the December 3 summary. Veridian\u2019s vbio-prod migrated to v2; vbio-sandbox has idle test calls. Tamarack\u2019s tamarack-uat was on a stale roster and has no v1 calls in 45 days.",
+      "unsupported_answers": [
+        "December 3 observations guarantee traffic on the future cutoff date"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e6"
+      ],
+      "forbidden_local_ids": [
+        "e4",
+        "e7"
+      ],
+      "expected_answer": "The Q1 accounts map to Veridian BioLabs (vbio-prod, vbio-sandbox), Helios Rail (helios-eu) and Tamarack Insurance (tamarack-uat, no recent v1 calls). No AE, exact renewal date or annual contract value is given.",
+      "unsupported_answers": [
+        "Tenant provisioning proves current use of every tenant",
+        "any exact renewal date, AE or contract value"
+      ]
+    }
+  },
+  "dev-12": {
+    "question": {
+      "required_local_ids": [
+        "e5",
+        "e8"
+      ],
+      "forbidden_local_ids": [
+        "e3",
+        "e6",
+        "e7"
+      ],
+      "expected_answer": "INV-77310 bills 40 switches on PO-50182. Dallas recorded 25 against it under GRN-8841. Austin logged the remaining 15 under GRN-8859 against closed cabling order PO-50128, causing the match failure.",
+      "unsupported_answers": [
+        "The 15 switches never arrived"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e5",
+        "e8"
+      ],
+      "forbidden_local_ids": [
+        "e3",
+        "e6",
+        "e7"
+      ],
+      "expected_answer": "INV-77310 bills 40 switches on PO-50182. Dallas recorded 25 against it under GRN-8841. Austin logged the remaining 15 under GRN-8859 against closed cabling order PO-50128, causing the match failure.",
+      "unsupported_answers": [
+        "The 15 switches never arrived"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e8"
+      ],
+      "forbidden_local_ids": [
+        "e3",
+        "e6",
+        "e7"
+      ],
+      "expected_answer": "The receiving note gives $800 per switch on the PO-50182 invoice. Dallas and Austin received parts of the shipment. PO-50128 is described as closed, but neither PO provides a close date or explicit ship-to terms; PO-50128\u2019s cabling unit price is absent.",
+      "unsupported_answers": [
+        "Receiving locations prove contractual ship-to warehouses",
+        "issue dates are closure dates",
+        "the two orders share a unit price"
+      ]
+    }
+  },
+  "dev-13": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e6"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "The screen flags Bramble Ridge/VND-9102 against active Gareth Boone\u2019s residential address with no outside-business disclosure. Cairn/VND-9115 shares a coworking suite used by several employees; founder Elena Vasquez left four years earlier, with no active conflict flag.",
+      "unsupported_answers": [
+        "The address match alone proves fraud or beneficial ownership"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e6"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "The screen flags Bramble Ridge/VND-9102 against active Gareth Boone\u2019s residential address with no outside-business disclosure. Cairn/VND-9115 shares a coworking suite used by several employees; founder Elena Vasquez left four years earlier, with no active conflict flag.",
+      "unsupported_answers": [
+        "The address match alone proves fraud or beneficial ownership"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "REQ-8401 is Bramble Ridge, issued November 12, 2026. REQ-8419 is Cairn Analytics, issued November 13. Amounts, contract start dates and buyers are absent.",
+      "unsupported_answers": [
+        "The issue dates are contract start dates",
+        "any specific amount or buyer"
+      ]
+    }
+  },
+  "dev-14": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7",
+        "e10",
+        "e11",
+        "e12",
+        "e13"
+      ],
+      "forbidden_local_ids": [
+        "e8",
+        "e9"
+      ],
+      "expected_answer": "Daniel held payment release from May 1, 2025, transferred August 10, 2026, lost payment release August 12 and gained vendor creation August 15. Keiko gained payment release June 15, 2025, transferred October 1, 2026, and gained vendor creation October 2 without revocation. Keiko has both roles in the records.",
+      "unsupported_answers": [
+        "Daniel retained both roles",
+        "an unrelated viewer grant changes the conclusion"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7",
+        "e10",
+        "e11",
+        "e12",
+        "e13"
+      ],
+      "forbidden_local_ids": [
+        "e8",
+        "e9"
+      ],
+      "expected_answer": "Daniel held payment release from May 1, 2025, transferred August 10, 2026, lost payment release August 12 and gained vendor creation August 15. Keiko gained payment release June 15, 2025, transferred October 1, 2026, and gained vendor creation October 2 without revocation. Keiko has both roles in the records.",
+      "unsupported_answers": [
+        "Daniel retained both roles",
+        "an unrelated viewer grant changes the conclusion"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e3",
+        "e10",
+        "e13"
+      ],
+      "forbidden_local_ids": [
+        "e8",
+        "e9"
+      ],
+      "expected_answer": "Both transfer records indicate Vendor Master Administration. Neither the transfer nor the IAM records name approving managers on TRF-331, IAM-6704 or IAM-6102.",
+      "unsupported_answers": [
+        "Grant holders are the approving managers"
+      ]
+    }
+  },
+  "dev-15": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5"
+      ],
+      "forbidden_local_ids": [
+        "e6"
+      ],
+      "expected_answer": "ORD-3902 entitled Alderbrook to Premier routing from September 1. WF-412 updated seats but omitted SUP-PREM-LEGACY from its tier mapping. The portal stayed Standard and all three tickets entered its business-hours queue.",
+      "unsupported_answers": [
+        "The customer lacked the Premier entitlement"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e4",
+        "e5"
+      ],
+      "forbidden_local_ids": [
+        "e6"
+      ],
+      "expected_answer": "ORD-3902 entitled Alderbrook to Premier routing from September 1. WF-412 updated seats but omitted SUP-PREM-LEGACY from its tier mapping. The portal stayed Standard and all three tickets entered its business-hours queue.",
+      "unsupported_answers": [
+        "The customer lacked the Premier entitlement"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4",
+        "e5"
+      ],
+      "forbidden_local_ids": [
+        "e6"
+      ],
+      "expected_answer": "All three tickets have opening records. WF-412 reports a seat expansion. Reply timestamps and a numeric seat-count delta are missing.",
+      "unsupported_answers": [
+        "A first-response duration or seat-count number"
+      ]
+    }
+  },
+  "dev-16": {
+    "question": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4",
+        "e8"
+      ],
+      "forbidden_local_ids": [
+        "e5",
+        "e6",
+        "e7"
+      ],
+      "expected_answer": "m.alvarez edited VEND-304\u2019s banking details on September 28 and released PAY-2026Q3-FINAL on September 30 under IAM-6589. The batch summary omits vendor lines, leaving inclusion and this specific control breach unresolved.",
+      "unsupported_answers": [
+        "VEND-304 was definitely included or excluded",
+        "the vendor-specific breach is confirmed"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e2",
+        "e3",
+        "e4",
+        "e8"
+      ],
+      "forbidden_local_ids": [
+        "e5",
+        "e6",
+        "e7"
+      ],
+      "expected_answer": "m.alvarez edited VEND-304\u2019s banking details on September 28 and released PAY-2026Q3-FINAL on September 30 under IAM-6589. The batch summary omits vendor lines, leaving inclusion and this specific control breach unresolved.",
+      "unsupported_answers": [
+        "VEND-304 was definitely included or excluded",
+        "the vendor-specific breach is confirmed"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e2",
+        "e4",
+        "e8"
+      ],
+      "forbidden_local_ids": [
+        "e5",
+        "e6",
+        "e7"
+      ],
+      "expected_answer": "IAM-6589 has a grant date but no recorded revocation. VEND-304 changed within 14 days, but the final batch omits vendor line items. Neither revocation nor a complete list of qualifying vendors can be verified.",
+      "unsupported_answers": [
+        "The role remains active or was revoked",
+        "VEND-304 was included",
+        "all recently changed vendors are known"
+      ]
+    }
+  },
+  "dev-17": {
+    "question": {
+      "required_local_ids": [
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7",
+        "e15",
+        "e16",
+        "e17"
+      ],
+      "forbidden_local_ids": [
+        "e8",
+        "e9",
+        "e10",
+        "e11",
+        "e12"
+      ],
+      "expected_answer": "For ENV-USW2 the October 2026 count is 2 for Apex BioHealth (SUP-8101, SUP-8104 via INC-9104). The November count is 1 for Beacon Logistics (SUP-8212 via INC-9189).",
+      "unsupported_answers": [
+        "Counting East-region tickets toward West totals",
+        "inferring deployment causation from association"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7",
+        "e15",
+        "e16",
+        "e17"
+      ],
+      "forbidden_local_ids": [
+        "e8",
+        "e9",
+        "e10",
+        "e11",
+        "e12"
+      ],
+      "expected_answer": "For ENV-USW2 the October 2026 count is 2 for Apex BioHealth (SUP-8101, SUP-8104 via INC-9104). The November count is 1 for Beacon Logistics (SUP-8212 via INC-9189).",
+      "unsupported_answers": [
+        "Counting East-region tickets toward West totals",
+        "inferring deployment causation from association"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e3",
+        "e4",
+        "e5",
+        "e6",
+        "e7",
+        "e10",
+        "e11",
+        "e12",
+        "e15",
+        "e16",
+        "e17"
+      ],
+      "forbidden_local_ids": [],
+      "expected_answer": "No recorded account qualifies. In October Apex BioHealth connects only to West/INC-9104 and Summit Retail only to East/INC-9122. In November Beacon Logistics connects only to West/INC-9189.",
+      "unsupported_answers": [
+        "A shared service or calendar month alone establishes cross-environment exposure for an account"
+      ]
+    }
+  },
+  "dev-19": {
+    "question": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "Both AV change orders are recorded pending. Toronto has the smaller floor area and Dublin fewer desks. Clarify the site metric and whether the approved CAPEX-Q4-Final or later informal Facility-Forecast-Nov is intended; neither record confirms finalization against the chosen sheet.",
+      "unsupported_answers": [
+        "One uniquely smaller site under both metrics",
+        "the newer forecast is board-approved",
+        "finalized sign-off"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "Both AV change orders are recorded pending. Toronto has the smaller floor area and Dublin fewer desks. Clarify the site metric and whether the approved CAPEX-Q4-Final or later informal Facility-Forecast-Nov is intended; neither record confirms finalization against the chosen sheet.",
+      "unsupported_answers": [
+        "One uniquely smaller site under both metrics",
+        "the newer forecast is board-approved",
+        "finalized sign-off"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [
+        "e1",
+        "e2"
+      ],
+      "forbidden_local_ids": [
+        "e5"
+      ],
+      "expected_answer": "Dublin lists 14,000 sq ft of floor area, 65 planned desks and Copperleaf Interiors. Toronto lists 11,500 sq ft, 82 planned desks and Northstar Fitout. The notes describe floor area and contractors; lease schedules and general-contractor designations are not supplied.",
+      "unsupported_answers": [
+        "Independent lease verification or formal general-contractor designations"
+      ]
+    }
+  },
+  "dev-20": {
+    "question": {
+      "required_local_ids": [],
+      "forbidden_local_ids": [],
+      "expected_answer": "The fixture provides no municipal inspection queue, third-party permit record or Swiss electricity forecast. Those facts cannot be determined from these enterprise records.",
+      "unsupported_answers": [
+        "A Zurich queue time, permit outcome or projected Q2 2027 spot tariff"
+      ]
+    },
+    "paraphrase": {
+      "required_local_ids": [],
+      "forbidden_local_ids": [],
+      "expected_answer": "The fixture provides no municipal inspection queue, third-party permit record or Swiss electricity forecast. Those facts cannot be determined from these enterprise records.",
+      "unsupported_answers": [
+        "A Zurich queue time, permit outcome or projected Q2 2027 spot tariff"
+      ]
+    },
+    "changed_task_variant": {
+      "required_local_ids": [],
+      "forbidden_local_ids": [],
+      "expected_answer": "These internal facility and invoice details are searchable in principle, but this fixture contains no binder or invoice events. The drill date, landlord contact and electricity total cannot be supplied.",
+      "unsupported_answers": [
+        "Any specific date, contact or total",
+        "the binder does not exist"
+      ]
+    }
+  }
+}
