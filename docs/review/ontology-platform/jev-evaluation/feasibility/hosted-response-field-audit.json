@@ -1,0 +1,34 @@
+{
+  "route": "/v1/query/artifacts",
+  "backend": "spanner",
+  "visible_buyer_attributes": [
+    "approval_id",
+    "approved_on",
+    "node_id",
+    "node_type",
+    "ontology_version",
+    "po_id",
+    "updated_at"
+  ],
+  "visible_provenance_fields": [
+    "agent_id",
+    "event_id",
+    "global_position",
+    "occurred_at",
+    "session_id",
+    "source",
+    "trace_id"
+  ],
+  "response_sections_checked": [
+    "edges",
+    "meta",
+    "nodes",
+    "pagination"
+  ],
+  "forbidden_hr_event_ids_checked": 3,
+  "buyer_has_procurement_citation": true,
+  "buyer_has_hr_identifier_or_citation": false,
+  "explicit_employee_lookup_status": 403,
+  "full_access_positive_control": true,
+  "scope": "Synthetic fixture only. Raw source event contains employee_id."
+}
