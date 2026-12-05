@@ -122,6 +122,15 @@ async def main():
                             result["credential_reads"].append({"reader":identity,"request":payload,"status":resp.status_code,"body":resp.json()})
                 finally:
                     await gateway._stop()
+                # Controlled storage probe after all normal API requests have completed.
+                from context_graph.ports.pack_graph import EdgeWrite, NodeRef
+                employee = NodeRef("Employee", "Employee:EMP-21")
+                visible = NodeRef("Approval", "Approval:APR-43")
+                await graph.upsert_edges([EdgeWrite("PROBE_LINK", employee, endpoint, {}) for endpoint in (visible, NodeRef("Employee", "Employee:EMP-22"))])
+                baseline = await graph.neighbors([employee], ["PROBE_LINK"], "out", 1)
+                scoped = await graph.neighbors([employee], ["PROBE_LINK"], "out", 1, readable_labels=frozenset({"Employee"}))
+                result["bounded_read"] = {"unrestricted": [r["target_key"] for r in baseline], "hr_only": [r["target_key"] for r in scoped], "limit": 1}
+                assert result["bounded_read"] == {"unrestricted": ["Approval:APR-43"], "hr_only": ["Employee:EMP-22"], "limit": 1}
                 full, limited, denied, again = result["credential_reads"]
                 assert full["status"] == limited["status"] == again["status"] == 200
                 assert denied["status"] == 403

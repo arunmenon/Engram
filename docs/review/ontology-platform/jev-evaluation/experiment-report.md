@@ -114,3 +114,7 @@ Fable requested changes on PR 173. The previously published hosted acceptance pr
 ### Challenging question authoring
 
 Two separate AGY Neon author sessions produced 20 proposed synthetic scenarios each. Each split contains eight single-domain, eight two-domain, two three-domain and two control scenarios. Every scenario includes a question, a paraphrase and a variant that changes the task. A structural check found 40 distinct primary question texts. Independent grading, semantic checks for overlap across splits, and verification against the hosted records remain pending. Author category tags are provisional and must stay out of model inputs. The [authoring receipt](eight-domain/challenge-authoring/receipt.json) identifies the original prompts and responses by content hash.
+
+### Restricted reader with one result slot
+
+On hosted Spanner at runtime revision `406ff8e7`, the same employee had two synthetic links. The unrestricted storage read selected an approval. With the read restricted to employee records, the single result slot returned the other employee. The fixture exercises the storage adapter directly with controlled links. In the same run, four authenticated HTTP checks verified the two principal scopes on normally ingested records. The lease was released and cleanup verified. See the [bounded-read receipt](feasibility/hosted-bounded-read.json).

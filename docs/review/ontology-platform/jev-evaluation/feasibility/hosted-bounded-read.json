@@ -1,0 +1,52 @@
+{
+  "runtime_revision": "406ff8e7",
+  "storage": {
+    "backend": "spanner",
+    "run_id": "wb-15a47a7f-82d9-45b8-8294-651d68a136ce",
+    "phase": "released",
+    "resource": "projects/portiq-mvp/instances/engram-experiment/databases/engram-sandbox-01",
+    "epoch": 114,
+    "pool_id": "engram-workbench",
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  },
+  "bounded_read": {
+    "unrestricted": [
+      "Approval:APR-43"
+    ],
+    "hr_only": [
+      "Employee:EMP-22"
+    ],
+    "limit": 1
+  },
+  "credential_checks": [
+    {
+      "principal": "both",
+      "status": 200,
+      "nodes": [
+        "Approval:APR-42",
+        "Employee:EMP-21"
+      ]
+    },
+    {
+      "principal": "buyer",
+      "status": 200,
+      "nodes": [
+        "Approval:APR-42"
+      ]
+    },
+    {
+      "principal": "buyer",
+      "status": 403,
+      "nodes": []
+    },
+    {
+      "principal": "both",
+      "status": 200,
+      "nodes": [
+        "Approval:APR-42",
+        "Employee:EMP-21"
+      ]
+    }
+  ]
+}
