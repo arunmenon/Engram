@@ -1,0 +1,81 @@
+{
+  "previous_binding": [
+    "tenant-b-20261030",
+    "projects/portiq-mvp/instances/engram-experiment/databases/engram-tenant-b-20261030",
+    "binding-b-20261030",
+    1,
+    "sha256:105329f9dcc3aa3190881af672b1b99817cad046cea93df7ed1bb25de536cf3b",
+    "active"
+  ],
+  "new_binding": [
+    "tenant-b-20261030",
+    "projects/portiq-mvp/instances/engram-experiment/databases/engram-tenant-b-20261030",
+    "binding-b-20261030",
+    2,
+    "sha256:b410eb7576b72b378ecc08a0f79da90c21f370240aa53a0dbf1c5bbb413ddd78",
+    "active"
+  ],
+  "engine_revision": "sha256:998dbefc0f4edb45b533f3d134eaeef441870bab2392c4d1dbf1398b556e019e",
+  "packs": [
+    "core",
+    "incops",
+    "pdlc",
+    "procure",
+    "sales"
+  ],
+  "tenant_a": "wb-engram-workbench",
+  "reads": [
+    {
+      "tenant": "wb-engram-workbench",
+      "key": "INC-8102",
+      "cited": [
+        "00000000-0000-0000-0003-8f504e10a0c8"
+      ],
+      "foreign_hint_status": 401
+    },
+    {
+      "tenant": "wb-engram-workbench",
+      "key": "PO-8102",
+      "cited": [
+        "00000000-0000-0000-0003-8e67796b90c8"
+      ],
+      "foreign_hint_status": 401
+    },
+    {
+      "tenant": "tenant-b-20261030",
+      "key": "INC-8102",
+      "cited": [
+        "00000000-0000-0000-0007-1ccef2d720c8"
+      ],
+      "foreign_hint_status": 401
+    },
+    {
+      "tenant": "tenant-b-20261030",
+      "key": "PO-8102",
+      "cited": [
+        "00000000-0000-0000-0007-1be61e3210c8"
+      ],
+      "foreign_hint_status": 401
+    }
+  ],
+  "removed": {
+    "Events": 2,
+    "GraphNodes": 5,
+    "GraphEdges": 2,
+    "ConsumerGroups": 1,
+    "ConsumerDeliveries": 0,
+    "ConsumerCursors": 16,
+    "ConsumerDeadLetters": 0
+  },
+  "b_cleanup": "verified",
+  "a_cleanup": {
+    "backend": "spanner",
+    "run_id": "wb-e667da71-4ae3-4559-884f-3cfdfc9541b7",
+    "phase": "released",
+    "resource": "projects/portiq-mvp/instances/engram-experiment/databases/engram-sandbox-01",
+    "epoch": 104,
+    "pool_id": "engram-workbench",
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  }
+}

@@ -11,4 +11,4 @@ On each final candidate, all 40 artifact and 28 generic answers matched the pinn
 
 Five Fable calls cost USD 12.151793. Codex ran the tests, and Fable performed source review. Mid-request permission-to-HTTP mapping, operator diagnostic detail and reverse-channel failure coverage remain follow-ups from the final R08 review. The evidence branch has been pushed, both implementation PRs are drafts, and deployment is outside this delivery.
 
-**Open acceptance items:** an available second distinct hosted tenant with overlapping IDs. The two isolated lease runs used one physical tenant and each released it successfully.
+**Two-tenant acceptance.** Verified on acc3f789 with two simultaneous authenticated Spanner tenants. Each retrieved only its own source for the same incident and purchase order keys. All four conflicting tenant hints returned 401. Cleanup verified on both databases. A first natural-language request on tenant B exceeded the five-second deadline. The completed isolation control used exact seeds. [Run evidence](two-tenant-result.json). Tenant B remains active at epoch 2 with the verification bundle.

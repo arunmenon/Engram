@@ -31,3 +31,7 @@ The first instrumented hosted run completed 72 calls across both packs. The [res
 The recommended first fix is #170. Make an answer claiming “latest” either use the newest eligible source event or disclose that the read limit prevented that conclusion. Historical citation selection is separately observable even below the limit. Issue #168 owns the text-entry measurements, including time spent following candidates after seed discovery. These fixtures establish single-request behavior; production throughput and simultaneous workloads remain under #161.
 
 The [second lease](probe-b/hosted-results.md) used the same business keys and new event IDs. The six newest-event misses and 24 earlier-citation misses reproduced exactly. Text search timed out on zero of 24 requests on the repeat, versus 16 of 24 initially. All 48 text requests together establish a repeatable increase in calls compared with exact-key lookup, while observed latency varied enough to cross the configured deadline on only one run. Both leases passed cleanup. The separate tenant isolation control still requires two tenant identities.
+
+## Final distinct-tenant control
+
+Verified on acc3f789 with two simultaneous authenticated Spanner tenants. Each retrieved only its own source for the same incident and purchase order keys. All four conflicting tenant hints returned 401. Cleanup verified on both databases. A first natural-language request on tenant B exceeded the five-second deadline. The completed isolation control used exact seeds. [Result](two-tenant-result.json).

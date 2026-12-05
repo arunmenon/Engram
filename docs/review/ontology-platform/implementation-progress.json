@@ -737,7 +737,6 @@
       169,
       170
     ],
-    "remaining_isolation": "One configured sandbox tenant. Distinct-tenant hosted isolation requires a second authorized target.",
     "measurements": {
       "revision": "434d0501",
       "hosted_fixture_events_per_lease": 34,
@@ -760,6 +759,11 @@
       ]
     },
     "fable_calls": 5,
-    "fable_total_usd": 12.151793
+    "fable_total_usd": 12.151793,
+    "tenant_isolation": {
+      "status": "verified",
+      "result": "Verified on acc3f789 with two simultaneous authenticated Spanner tenants. Each retrieved only its own source for the same incident and purchase order keys. All four conflicting tenant hints returned 401. Cleanup verified on both databases. A first natural-language request on tenant B exceeded the five-second deadline. The completed isolation control used exact seeds.",
+      "evidence": "retrieval-r07-r08/two-tenant-result.json"
+    }
   }
 }
