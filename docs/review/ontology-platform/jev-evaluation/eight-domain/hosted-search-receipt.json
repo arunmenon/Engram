@@ -1,0 +1,365 @@
+{
+  "bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+  "queries": [
+    {
+      "pack": "procure",
+      "status": 200,
+      "nodes": [
+        "Approval:APR-42",
+        "Employee:EMP-21"
+      ],
+      "citations": [
+        "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+        "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+      ],
+      "edges": [
+        {
+          "source": "Approval:APR-42",
+          "target": "Employee:EMP-21",
+          "edge_type": "APPROVED_BY",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "finance",
+      "status": 200,
+      "nodes": [
+        "PurchaseOrder:PO-42",
+        "VendorInvoice:INV-42"
+      ],
+      "citations": [
+        "f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+        "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db"
+      ],
+      "edges": [
+        {
+          "source": "VendorInvoice:INV-42",
+          "target": "PurchaseOrder:PO-42",
+          "edge_type": "BILLED_AGAINST",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "security",
+      "status": 200,
+      "nodes": [
+        "AccessGrant:GRT-42",
+        "Employee:EMP-21"
+      ],
+      "citations": [
+        "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+        "ef17f7f5-8427-5f4b-8ff3-0e522680d96d"
+      ],
+      "edges": [
+        {
+          "source": "AccessGrant:GRT-42",
+          "target": "Employee:EMP-21",
+          "edge_type": "GRANTED_TO",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "sales",
+      "status": 200,
+      "nodes": [
+        "Release:example/payments|1.2.0",
+        "SalesCommitment:CMT-42"
+      ],
+      "citations": [
+        "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+        "e626d3da-166b-5378-92ff-421c55632479"
+      ],
+      "edges": [
+        {
+          "source": "SalesCommitment:CMT-42",
+          "target": "Release:example/payments|1.2.0",
+          "edge_type": "FULFILLED_BY_RELEASE",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "incops",
+      "status": 200,
+      "nodes": [
+        "Deployment:preview|build-42|2026-11-01T10:11:00+00:00",
+        "R01Incident:example|INC-42"
+      ],
+      "citations": [
+        "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa"
+      ],
+      "edges": [
+        {
+          "source": "R01Incident:example|INC-42",
+          "target": "Deployment:preview|build-42|2026-11-01T10:11:00+00:00",
+          "edge_type": "ASSOCIATED_DEPLOYMENT",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "support",
+      "status": 200,
+      "nodes": [
+        "R01Incident:example|INC-42",
+        "SupportTicket:TKT-42"
+      ],
+      "citations": [
+        "3f4d4e44-6535-5349-8463-dc348b08d629",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa"
+      ],
+      "edges": [
+        {
+          "source": "SupportTicket:TKT-42",
+          "target": "R01Incident:example|INC-42",
+          "edge_type": "ESCALATED_TO",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    }
+  ],
+  "pending": [],
+  "evaluations": [
+    {
+      "pack": "pdlc",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "bf2c2febab4a0a10044bca8c073409d23ab4f57c5056ebbe704ca830d7996d6d",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-pdlc",
+          "f1": 1.0,
+          "found": [
+            "Release:example/payments|1.2.0"
+          ],
+          "expected": [
+            "Release:example/payments|1.2.0"
+          ],
+          "error": null,
+          "source_events": [
+            "e626d3da-166b-5378-92ff-421c55632479"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "incops",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "07ae714511ba17548873f5a06d301d005e1e27508d2b5e0a39bb41fdca89e75a",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-incops",
+          "f1": 1.0,
+          "found": [
+            "Deployment:preview|build-42|2026-11-01T10:11:00+00:00"
+          ],
+          "expected": [
+            "Deployment:preview|build-42|2026-11-01T10:11:00+00:00"
+          ],
+          "error": null,
+          "source_events": [
+            "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+            "92768d66-a39d-57c5-be93-348bbf0c40aa"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "procure",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "15c3a5f50cf4ef823297bb48af8e0f6132db8da966a697c87fbfc093ae071fb6",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-procure",
+          "f1": 1.0,
+          "found": [
+            "Employee:EMP-21"
+          ],
+          "expected": [
+            "Employee:EMP-21"
+          ],
+          "error": null,
+          "source_events": [
+            "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+            "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "finance",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "a52e6b7ae118120f508e2d6514b6bbe5d03f1dbfe17bbf4b7d23f712b3df80f7",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-finance",
+          "f1": 1.0,
+          "found": [
+            "PurchaseOrder:PO-42"
+          ],
+          "expected": [
+            "PurchaseOrder:PO-42"
+          ],
+          "error": null,
+          "source_events": [
+            "f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+            "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "sales",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "e0f062223378584df4e63c01adc643d8684806ca409290d6d27a07bbfdafa657",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-sales",
+          "f1": 1.0,
+          "found": [
+            "Release:example/payments|1.2.0"
+          ],
+          "expected": [
+            "Release:example/payments|1.2.0"
+          ],
+          "error": null,
+          "source_events": [
+            "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+            "e626d3da-166b-5378-92ff-421c55632479"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "security",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "81b706a8f2964e680868a42b28900e1cb85547cd91a78141b933a18f8e5b16a8",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-security",
+          "f1": 1.0,
+          "found": [
+            "Employee:EMP-21"
+          ],
+          "expected": [
+            "Employee:EMP-21"
+          ],
+          "error": null,
+          "source_events": [
+            "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+            "ef17f7f5-8427-5f4b-8ff3-0e522680d96d"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "support",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "e957130804cc8c8bcb8cfac24a13e098f381e88c630a8d3dc02fbfb07a079d4c",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-support",
+          "f1": 1.0,
+          "found": [
+            "R01Incident:example|INC-42"
+          ],
+          "expected": [
+            "R01Incident:example|INC-42"
+          ],
+          "error": null,
+          "source_events": [
+            "3f4d4e44-6535-5349-8463-dc348b08d629",
+            "92768d66-a39d-57c5-be93-348bbf0c40aa"
+          ]
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "backend": "spanner",
+    "run_id": "wb-c16627cd-b101-4f73-8b97-9d7a17e18d96",
+    "phase": "released",
+    "resource": "projects/portiq-mvp/instances/engram-experiment/databases/engram-sandbox-01",
+    "epoch": 116,
+    "pool_id": "engram-workbench",
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  },
+  "control_revision": "49d570b1",
+  "runtime_revision": "1506f17b"
+}

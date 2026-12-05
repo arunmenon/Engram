@@ -136,3 +136,7 @@ The eight business packs and their core dependency ran together in one leased Sp
 ### Decision request parity preflight
 
 The [experiment payload builder](eight-domain/decision_payloads.py) uses the same question, permitted prior turns and eligible predicate instructions for Jev and OpenAI Decisions. For Jev it emits the previously exercised `state` and named `noul` questions. For OpenAI Decisions it emits `input` and named predicate questions. A local check compared the resulting texts, predicate names and instructions for all 40 challenging questions in both history modes (80 matching request pairs). No provider calls or model scores were involved. The code receives the authorized catalogue from its caller; authorization of that catalogue remains a separate check.
+
+### Cross-pack search through the artifact API
+
+On the eight-domain hosted Spanner fixture, all six ordinary API queries found the expected linked record, returned the expected relationship and included both pinned endpoint source-event citations. Each query included a business ID. The requests supplied no intent or seed override. These are lookup controls, separate from the blind natural-question comparison. Seven pack evaluation reports passed and the runtime reported zero pending packs. HR records were retrieved by two of the controls, but no separate HR evaluation report was emitted. Cleanup was verified. The [search receipt](eight-domain/hosted-search-receipt.json) includes per-question citations and returned edges.
