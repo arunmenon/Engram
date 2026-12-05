@@ -17,6 +17,8 @@ import structlog
 
 from context_graph.domain.intent import classify_intent
 from context_graph.domain.models import IntentType
+from context_graph.ports.errors import RuntimeFencedError
+from context_graph.tenancy import TenantAuthorizationError
 
 logger = structlog.get_logger(__name__)
 
@@ -83,10 +85,12 @@ class LLMIntentClassifier:
         model_id: str = "gpt-5.2-2025-12-11",
         timeout_seconds: int = 5,
         fallback_on_error: bool = True,
+        report_failure: bool = False,
     ) -> None:
         self._model_id = model_id
         self._timeout_seconds = timeout_seconds
         self._fallback_on_error = fallback_on_error
+        self._report_failure = report_failure
 
     async def classify(self, query: str) -> dict[str, float]:
         """Classify query intent using LLM with keyword fallback."""
@@ -98,7 +102,11 @@ class LLMIntentClassifier:
                 self._classify_with_llm(query),
                 timeout=self._timeout_seconds,
             )
+        except (TenantAuthorizationError, RuntimeFencedError):
+            raise
         except TimeoutError:
+            if self._report_failure:
+                raise
             logger.warning(
                 "llm_intent_timeout",
                 query_length=len(query),
@@ -107,8 +115,12 @@ class LLMIntentClassifier:
             if self._fallback_on_error:
                 return classify_intent(query)
             return {IntentType.GENERAL: 0.5}
-        except Exception:
-            logger.warning("llm_intent_error", query_length=len(query), exc_info=True)
+        except Exception as exc:
+            if self._report_failure:
+                raise
+            logger.warning(
+                "llm_intent_error", error_type=type(exc).__name__, query_length=len(query)
+            )
             if self._fallback_on_error:
                 return classify_intent(query)
             return {IntentType.GENERAL: 0.5}
@@ -126,10 +138,13 @@ class LLMIntentClassifier:
             temperature=0.0,
             max_tokens=256,
             timeout=self._timeout_seconds,
+            num_retries=0,
         )
 
         raw_text = response.choices[0].message.content
         if not raw_text:
+            if self._report_failure:
+                raise ValueError("No usable provider classification")
             return classify_intent(query)
 
         return self._parse_response(raw_text, query)
@@ -138,7 +153,9 @@ class LLMIntentClassifier:
         """Parse and validate the LLM JSON response."""
         parsed: Any = orjson.loads(raw_text)
         if not isinstance(parsed, dict):
-            logger.warning("llm_intent_not_dict", raw=raw_text[:200])
+            if self._report_failure:
+                raise ValueError("No usable provider classification")
+            logger.warning("llm_intent_not_dict", response_length=len(raw_text))
             if self._fallback_on_error:
                 return classify_intent(query)
             return {IntentType.GENERAL: 0.5}
@@ -150,6 +167,8 @@ class LLMIntentClassifier:
                 result[key] = float(value)
 
         if not result:
+            if self._report_failure:
+                raise ValueError("No usable provider classification")
             return classify_intent(query)
 
         # Normalize so max confidence = 1.0

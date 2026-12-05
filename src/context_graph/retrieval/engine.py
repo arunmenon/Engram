@@ -41,13 +41,13 @@ from context_graph.domain.models import (
 from context_graph.domain.pack_intents import EligibilityUnavailableError, UnsupportedIntentError
 from context_graph.domain.pagination import decode_cursor, encode_cursor
 from context_graph.domain.ppr import approximate_ppr
-from context_graph.domain.query_expansion import build_hyde_prompt, expand_query
 from context_graph.domain.reranking import reciprocal_rank_fusion
 from context_graph.domain.scoring import score_entity_node, score_node
 from context_graph.metrics import GRAPH_QUERY_DURATION
 from context_graph.ports.errors import RuntimeFencedError
 from context_graph.retrieval.atlas import build_adjacency, build_atlas_node
-from context_graph.settings import INTENT_WEIGHTS
+from context_graph.settings import INTENT_WEIGHTS, RetrievalProviderPolicy
+from context_graph.tenancy import TenantAuthorizationError
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -103,6 +103,8 @@ class RetrievalEngine:
         query_timeout_s: float = 5.0,
         neighbor_limit: int = 50,
         hyde_hot_path_timeout: float = 2.0,
+        provider_policy: RetrievalProviderPolicy | None = None,
+        provider_tenant: str | None = None,
         provenance_source: str = "redis",
         intents: RegistryIntents | None = None,
         pending_packs: Callable[[], Awaitable[frozenset[str]]] | None = None,
@@ -113,13 +115,14 @@ class RetrievalEngine:
         self._keyword_index = keyword_index
         self._vector_index = vector_index
         self._embedding_service = embedding_service
-        self._intent_classifier = intent_classifier
-        self._llm_client = llm_client
         self._decay = decay
         self._ppr_settings = ppr_settings
         self._query_timeout_s = query_timeout_s
         self._neighbor_limit = neighbor_limit
-        self._hyde_hot_path_timeout = hyde_hot_path_timeout
+        # Legacy options remain readable. They can only affect status reporting.
+        self._external_intent_requested = intent_classifier is not None or (
+            provider_policy is not None and "intent" in provider_policy.operations
+        )
         self._provenance_source = provenance_source
         # The active packs' intents (ADR-0018); without them, today's fixed tables
         self._pending_packs = pending_packs
@@ -149,51 +152,27 @@ class RetrievalEngine:
             )
         try:
             excluded = await self._pending_packs() if self._pending_packs else frozenset()
-        except RuntimeFencedError:
+        except (TenantAuthorizationError, RuntimeFencedError):
             raise
         except Exception as exc:
             raise EligibilityUnavailableError("Pack evaluation status is unavailable") from exc
         start_ms = time.monotonic_ns()
 
-        # HyDE query expansion (L6) — with configurable timeout
-        hot_path_timeout = self._hyde_hot_path_timeout
-        query_text_for_embedding = query.query
-        if query.use_hyde and self._llm_client is not None:
-            try:
-                hyde_prompt = build_hyde_prompt(query.query)
-                hyde_response = await asyncio.wait_for(
-                    self._llm_client.generate_text(hyde_prompt),
-                    timeout=hot_path_timeout,
-                )
-                if hyde_response:
-                    query_text_for_embedding = expand_query(query.query, hyde_response)
-            except TimeoutError:
-                logger.warning("hyde_timeout", query_length=len(query.query))
-            except Exception:
-                logger.warning("hyde_expansion_failed", query_length=len(query.query))
+        provider_status = {}
+        if query.use_hyde:
+            provider_status["hyde"] = "disabled"
+        if self._external_intent_requested:
+            provider_status["intent"] = "disabled"
 
-        # Embed query text for relevance scoring
-        query_embedding = await self._embed_query(query_text_for_embedding)
-
-        # Classify intent from the query text — with configurable timeout
-        if self._intent_classifier is not None:
-            try:
-                inferred_intents = await asyncio.wait_for(
-                    self._intent_classifier.classify(query.query),
-                    timeout=hot_path_timeout,
-                )
-            except TimeoutError:
-                logger.warning("intent_classification_timeout", query_length=len(query.query))
-                inferred_intents = self._classify(query.query)
-        else:
-            inferred_intents = self._classify(query.query)
+        inferred_intents = self._classify(query.query)
+        query_embedding = await self._embed_query(query.query)
 
         # If explicit intent override, use that
         if query.intent is not None:
             inferred_intents = {str(query.intent): 1.0}
 
         if self._intents is not None:
-            # An external classifier or explicit override cannot activate an
+            # An explicit override cannot activate an
             # intent absent from the selected packs.
             inferred_intents = {
                 name: confidence
@@ -339,6 +318,7 @@ class RetrievalEngine:
             seed_strategy=seed_strategy,
             proactive_nodes_count=proactive_count,
             retrieval_channels=retrieval_channels,
+            provider_decisions=provider_status,
             capacity=QueryCapacity(
                 max_nodes=query.max_nodes,
                 used_nodes=len(nodes),
@@ -697,6 +677,8 @@ class RetrievalEngine:
             return None
         try:
             return await self._embedding_service.embed_text(query_text)
+        except (TenantAuthorizationError, RuntimeFencedError):
+            raise
         except Exception:
             logger.warning("query_embedding_failed", query_length=len(query_text))
             return None

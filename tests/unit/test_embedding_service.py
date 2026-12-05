@@ -60,7 +60,7 @@ class TestSentenceTransformerEmbedder:
 
         assert result is mock_model_instance
         assert embedder._model is mock_model_instance
-        mock_st_class.assert_called_once_with("test-model", device="cpu")
+        mock_st_class.assert_called_once_with("test-model", device="cpu", local_files_only=False)
 
         # Second call should not re-instantiate
         mock_st_class.reset_mock()
