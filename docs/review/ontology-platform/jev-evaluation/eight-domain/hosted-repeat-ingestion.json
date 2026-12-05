@@ -1,0 +1,92 @@
+{
+  "bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+  "before_repeat_ingest": {
+    "snapshot_time": "2026-12-05 18:22:22.731368+00:00",
+    "node_count": 27,
+    "edge_count": 32,
+    "event_count": 15,
+    "all_node_properties_sha256": "92da1f6b5bb50f84b38d0fd2b0a59bdbe6d8d463a6abb50e501e157936c36ed1",
+    "all_edge_properties_sha256": "2a22d1cee9e1f3b353e3615c011cc0941f0009ff09231213a2ff60f26f1180bf",
+    "event_id_type_time_sha256": "2e5c75d632e02d603ddb7136a139914efa5fd6b3793746594ef7ac3e8f60ed9f",
+    "declared_business_records_sha256": "4b1c55660ee3d0afd0fe85214856fb94239708acea48faf8242430f135f0d174",
+    "business_links_sha256": "c508d306668142b4c3f4fcaba8a6dc1195e2407d9d74795e9f83c654b4db6309",
+    "business_record_count": 11,
+    "business_link_count": 7
+  },
+  "after_repeat_ingest": {
+    "snapshot_time": "2026-12-05 18:22:23.179467+00:00",
+    "node_count": 27,
+    "edge_count": 32,
+    "event_count": 15,
+    "all_node_properties_sha256": "92da1f6b5bb50f84b38d0fd2b0a59bdbe6d8d463a6abb50e501e157936c36ed1",
+    "all_edge_properties_sha256": "2a22d1cee9e1f3b353e3615c011cc0941f0009ff09231213a2ff60f26f1180bf",
+    "event_id_type_time_sha256": "2e5c75d632e02d603ddb7136a139914efa5fd6b3793746594ef7ac3e8f60ed9f",
+    "declared_business_records_sha256": "4b1c55660ee3d0afd0fe85214856fb94239708acea48faf8242430f135f0d174",
+    "business_links_sha256": "c508d306668142b4c3f4fcaba8a6dc1195e2407d9d74795e9f83c654b4db6309",
+    "business_record_count": 11,
+    "business_link_count": 7
+  },
+  "independent_record_reads": [
+    {
+      "domain": "hr",
+      "target": "Employee:EMP-21",
+      "status": 200,
+      "source_event_id": "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+    },
+    {
+      "domain": "procure",
+      "target": "Approval:APR-42",
+      "status": 200,
+      "source_event_id": "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+    },
+    {
+      "domain": "finance",
+      "target": "VendorInvoice:INV-42",
+      "status": 200,
+      "source_event_id": "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db"
+    },
+    {
+      "domain": "sales",
+      "target": "SalesCommitment:CMT-42",
+      "status": 200,
+      "source_event_id": "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c"
+    },
+    {
+      "domain": "security",
+      "target": "AccessGrant:GRT-42",
+      "status": 200,
+      "source_event_id": "ef17f7f5-8427-5f4b-8ff3-0e522680d96d"
+    },
+    {
+      "domain": "support",
+      "target": "SupportTicket:TKT-42",
+      "status": 200,
+      "source_event_id": "3f4d4e44-6535-5349-8463-dc348b08d629"
+    },
+    {
+      "domain": "incops",
+      "target": "R01Incident:example|INC-42",
+      "status": 200,
+      "source_event_id": "92768d66-a39d-57c5-be93-348bbf0c40aa"
+    },
+    {
+      "domain": "pdlc",
+      "target": "Release:example/payments|1.2.0",
+      "status": 200,
+      "source_event_id": "e626d3da-166b-5378-92ff-421c55632479"
+    }
+  ],
+  "storage": {
+    "backend": "spanner",
+    "run_id": "wb-c9a628e2-456e-45c2-83a2-e3cd02003017",
+    "phase": "released",
+    "resource": "projects/portiq-mvp/instances/engram-experiment/databases/engram-sandbox-01",
+    "epoch": 120,
+    "pool_id": "engram-workbench",
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  },
+  "repeat_status_counts": {
+    "duplicate": 15
+  }
+}

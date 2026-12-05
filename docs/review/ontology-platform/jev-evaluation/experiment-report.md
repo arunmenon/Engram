@@ -168,3 +168,7 @@ The [comparison schedule](eight-domain/comparison_schedule.py) gives each accept
 ### Equal-bundle isolation, repeat result
 
 The repeat passed on two hosted databases. Both tenants used all eight business packs and the same approval and employee IDs. With normal discovery, the authenticated question “Who approved APR-42?” returned HTTP 200 for both. Tenant A saw its employee as departed and Tenant B saw its employee as active. Each response contained its own two expected event citations. Neither included any event from the other tenant. Both databases completed verified cleanup. This establishes isolation for the observed case. The earlier timeout remains a separate availability observation. [Both reads and cleanup](eight-domain/hosted-equal-bundle-isolation.json).
+
+### Repeated ingestion and direct record reads
+
+The same 15 events were submitted twice through the hosted ingestion API. Two strong Spanner snapshots showed 15 ledger entries, 27 graph nodes and 32 edges before and after the second submission. Node and edge property hashes also matched. One record per business domain then returned its expected source event through an explicit-ID artifact API lookup, including the HR employee. This proves each domain has a queryable seeded record in this fixture. It measures direct lookup, independently of discovery from question wording. [Snapshot timestamps, hashes and eight citations](eight-domain/hosted-repeat-ingestion.json).
