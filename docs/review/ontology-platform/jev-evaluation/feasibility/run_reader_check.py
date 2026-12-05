@@ -112,6 +112,23 @@ async def main():
                 try:
                     result["credential_reads"] = []
                     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=gateway), base_url="http://fixture") as api:
+                        result["availability_control"] = {
+                            "business_packs": sorted(p.name for p in registry.packs if p.name != "core"),
+                            "bundle": bundle.identity, "reads": [],
+                        }
+                        for question in ["Who approved APR-42?", "Which invoice was billed against INV-42?"]:
+                            response = await api.post("/v1/query/artifacts", json={"query": question},
+                                headers={"Authorization":"Bearer "+tokens["both"]})
+                            body = response.json()
+                            result["availability_control"]["reads"].append({
+                                "query": question, "status": response.status_code,
+                                "nodes": sorted(body.get("nodes", {})),
+                                "inferred_intents": body.get("meta", {}).get("inferred_intents", {}),
+                            })
+                        positive, absent = result["availability_control"]["reads"]
+                        assert positive["status"] == absent["status"] == 200
+                        assert "Approval:APR-42" in positive["nodes"] and not absent["nodes"]
+                        assert "invoice_order" not in absent["inferred_intents"]
                         for identity, payload in [
                             ("both", {"query": "Who approved APR-42?"}),
                             ("buyer", {"query": "Who approved APR-42?"}),

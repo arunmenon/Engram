@@ -1,0 +1,36 @@
+{
+  "business_packs": [
+    "hr",
+    "procure"
+  ],
+  "bundle": "sha256:e39a5e1aa84333f8a2221ec21969c70c89925d13517f878675f300879e194d89",
+  "reads": [
+    {
+      "query": "Who approved APR-42?",
+      "status": 200,
+      "nodes": [
+        "Approval:APR-42",
+        "Employee:EMP-21"
+      ],
+      "inferred_intents": {
+        "approval": 1.0
+      }
+    },
+    {
+      "query": "Which invoice was billed against INV-42?",
+      "status": 200,
+      "nodes": [],
+      "inferred_intents": {}
+    }
+  ],
+  "storage": {
+    "backend": "spanner",
+    "run_id": "wb-f132bb33-5b77-4363-a0dc-4271156d0cb2",
+    "phase": "released",
+    "resource": "projects/portiq-mvp/instances/engram-experiment/databases/engram-sandbox-01",
+    "epoch": 117,
+    "pool_id": "engram-workbench",
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  }
+}
