@@ -49,6 +49,7 @@ from context_graph.metrics import GRAPH_QUERY_DURATION
 from context_graph.ports.errors import RuntimeFencedError
 from context_graph.retrieval.atlas import build_adjacency, build_atlas_node
 from context_graph.settings import INTENT_WEIGHTS, RetrievalProviderPolicy
+from context_graph.tenancy import TenantAuthorizationError
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -154,7 +155,7 @@ class RetrievalEngine:
             )
         try:
             excluded = await self._pending_packs() if self._pending_packs else frozenset()
-        except RuntimeFencedError:
+        except (TenantAuthorizationError, RuntimeFencedError):
             raise
         except Exception as exc:
             raise EligibilityUnavailableError("Pack evaluation status is unavailable") from exc
@@ -171,11 +172,9 @@ class RetrievalEngine:
             remaining = min(self._hyde_hot_path_timeout, deadline - time.monotonic())
             if self._provider_tenant is None or operation not in policy.operations:
                 status = "disabled"
-            elif (
-                len(query.query) > policy.max_query_chars
-                or attempts >= policy.max_calls
-                or remaining <= 0
-            ):
+            elif len(query.query) > policy.max_query_chars:
+                status = "query_too_long"
+            elif attempts >= policy.max_calls or remaining <= 0:
                 status = "budget_exhausted"
             else:
                 status = "allowed"
@@ -200,7 +199,7 @@ class RetrievalEngine:
                 provider_status["hyde"] = "success" if hyde_response else "unavailable"
                 if hyde_response:
                     query_text_for_embedding = expand_query(query.query, hyde_response)
-            except (PermissionError, RuntimeFencedError):
+            except (TenantAuthorizationError, RuntimeFencedError):
                 raise
             except TimeoutError:
                 provider_status["hyde"] = "timeout"
@@ -209,9 +208,6 @@ class RetrievalEngine:
                 provider_status["hyde"] = "unavailable"
                 logger.warning("hyde_expansion_failed", query_length=len(query.query))
 
-        # Embed query text for relevance scoring
-        query_embedding = await self._embed_query(query_text_for_embedding)
-
         # Classify intent from the query text — with configurable timeout
         if self._intent_classifier is not None and (timeout := authorize("intent")):
             try:
@@ -219,12 +215,22 @@ class RetrievalEngine:
                     self._intent_classifier.classify(query.query),
                     timeout=timeout,
                 )
+                provider_status["intent"] = "success"
             except TimeoutError:
                 provider_status["intent"] = "timeout"
                 logger.warning("intent_classification_timeout", query_length=len(query.query))
                 inferred_intents = self._classify(query.query)
+            except (TenantAuthorizationError, RuntimeFencedError):
+                raise
+            except Exception as exc:
+                provider_status["intent"] = "unavailable"
+                logger.warning("intent_classification_failed", error_type=type(exc).__name__)
+                inferred_intents = self._classify(query.query)
         else:
             inferred_intents = self._classify(query.query)
+
+        # Local inference must not consume the outbound provider budget.
+        query_embedding = await self._embed_query(query_text_for_embedding)
 
         # If explicit intent override, use that
         if query.intent is not None:
@@ -737,7 +743,7 @@ class RetrievalEngine:
             return None
         try:
             return await self._embedding_service.embed_text(query_text)
-        except (PermissionError, RuntimeFencedError):
+        except (TenantAuthorizationError, RuntimeFencedError):
             raise
         except Exception:
             logger.warning("query_embedding_failed", query_length=len(query_text))

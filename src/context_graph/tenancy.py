@@ -106,7 +106,7 @@ class TenantBinding:
         # Preserve the historical binding fingerprint for local-only retrieval.
         # Enabling a provider changes the binding just like other runtime policy.
         if not settings.query.provider_policy.operations:
-            policy["query"].pop("provider_policy", None)
+            policy.get("query", {}).pop("provider_policy", None)
         for backend in ("redis", "neo4j"):
             for credential in ("username", "password"):
                 policy[backend].pop(credential, None)

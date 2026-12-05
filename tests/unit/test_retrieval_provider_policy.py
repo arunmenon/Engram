@@ -139,3 +139,34 @@ def test_local_only_preserves_existing_tenant_binding():
     settings["query"]["provider_policy"] = {"operations": ["intent"]}
     enabled = replace(current, _settings_json=json.dumps(settings))
     assert enabled.bundle_digest != current.bundle_digest
+
+
+async def test_real_retrieval_adapters_disable_sdk_retries(monkeypatch):
+    import sys
+
+    from context_graph.adapters.llm.client import LLMExtractionClient
+    from context_graph.adapters.llm.intent_classifier import LLMIntentClassifier
+
+    completion = AsyncMock(
+        return_value=SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content='{"why": 1}'))]
+        )
+    )
+    monkeypatch.setitem(sys.modules, "litellm", SimpleNamespace(acompletion=completion))
+    await LLMExtractionClient(max_retries=0).generate_text("bounded text")
+    await LLMIntentClassifier(report_failure=True).classify("why?")
+    assert len(completion.await_args_list) == 2
+    for call in completion.await_args_list:
+        assert call.kwargs["num_retries"] == 0
+
+
+async def test_local_cache_os_error_disables_embedding_but_tenant_denial_propagates():
+    from context_graph.tenancy import TenantAuthorizationError
+
+    encoder = AsyncMock()
+    engine = RetrievalEngine(AsyncMock(), decay=DecaySettings(), embedding_service=encoder)
+    encoder.embed_text.side_effect = PermissionError("cache lock is unreadable")
+    assert await engine._embed_query("invoice") is None
+    encoder.embed_text.side_effect = TenantAuthorizationError("expired authority")
+    with pytest.raises(TenantAuthorizationError):
+        await engine._embed_query("invoice")

@@ -74,12 +74,22 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             device=settings.embedding.device,
             local_files_only=True,
         )
+        await embedding_service.prepare()
         logger.info(
             "embedding_service_initialized",
             model=settings.embedding.model_name,
         )
-    except ImportError:
-        logger.info("embedding_service_unavailable", hint="relevance_score will default to 0.5")
+    except (ImportError, OSError, TypeError) as exc:
+        embedding_service = None
+        logger.warning("embedding_service_unavailable", error_type=type(exc).__name__)
+
+    operations = settings.query.provider_policy.operations
+    if operations and tenant_binding is None:
+        logger.warning("retrieval_provider_requires_tenant_binding")
+    if "hyde" not in operations:
+        logger.info("retrieval_hyde_disabled_by_policy")
+    if settings.intent.use_llm and "intent" not in operations:
+        logger.warning("retrieval_intent_provider_disabled_by_policy")
 
     # Optional: LLM intent classifier
     intent_classifier = None
@@ -90,6 +100,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             model_id=settings.llm.model_id,
             timeout_seconds=settings.intent.timeout_seconds,
             fallback_on_error=settings.intent.fallback_on_error,
+            report_failure=True,
         )
         logger.info("llm_intent_classifier_initialized")
 

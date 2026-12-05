@@ -33,7 +33,7 @@ def providers(monkeypatch):
     monkeypatch.setattr(llm, "LLMExtractionClient", MagicMock())
     import context_graph.adapters.embedding.service as embedding
 
-    monkeypatch.setattr(embedding, "SentenceTransformerEmbedder", lambda **kwargs: None)
+    monkeypatch.setattr(embedding, "SentenceTransformerEmbedder", lambda **kwargs: AsyncMock())
 
 
 @pytest.mark.asyncio
