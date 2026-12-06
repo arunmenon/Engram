@@ -232,6 +232,11 @@ async def main():
                             "forbidden_hits": sorted(set(expected["forbidden"]) & set(citations)),
                             "truncated": body.get("meta", {}).get("truncated"),
                         })
+                    if os.environ.get("ENGRAM_ROUTING_LEDGER"):
+                        from hosted_route_replay import replay
+                        result["routed_replay"] = await replay(
+                            client, probe, cases, expected_by_family, os.environ["ENGRAM_ROUTING_LEDGER"]
+                        )
             finally:
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
