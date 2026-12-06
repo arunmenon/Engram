@@ -1,0 +1,31 @@
+{
+  "R01_fixture_checksums_verified": [
+    "output/review/retrieval-r01-samples-neon/generated/events_all.jsonl",
+    "output/review/retrieval-r01-samples-neon/generated/queries.jsonl",
+    "output/review/retrieval-r01-samples-neon/generated/oracle.jsonl",
+    "output/review/retrieval-r01-samples-neon/generated/sessions.jsonl",
+    "output/review/retrieval-r01-samples-neon/full-run/input.jsonl",
+    "output/review/retrieval-r01-samples-neon/full-run/incops.pack.yaml",
+    "output/review/retrieval-r01-samples-neon/full-run/pdlc.eval.yaml",
+    "output/review/retrieval-r01-samples-neon/full-run/procure.eval.yaml",
+    "output/review/retrieval-r01-samples-neon/full-run/procure.pack.yaml",
+    "output/review/retrieval-r01-samples-neon/full-run/sales.eval.yaml",
+    "output/review/retrieval-r01-samples-neon/full-run/sales.pack.yaml",
+    "output/review/retrieval-r01-samples-neon/full-run/preflight.py",
+    "output/review/retrieval-r01-samples-neon/full-run/prepare.py",
+    "output/review/retrieval-r01-samples-neon/full-run/run.py",
+    "output/review/retrieval-r01-samples-neon/full-run/summarize.py",
+    "output/review/retrieval-r01-samples-neon/full-run/result.json",
+    "output/review/retrieval-r01-samples-neon/full-run/summary.json",
+    "output/review/retrieval-r01-samples-neon/full-run/per-question.json"
+  ],
+  "frozen_routing_pilot_checksums_verified": [
+    "reviewed-routing-key.jsonl",
+    "decision-contract.json",
+    "eligible-intents.json",
+    "scoring-contract.md"
+  ],
+  "reader_revision": "1506f17b",
+  "command": "PYTHONPATH=src python -m pytest -q tests/unit/test_resolved_artifact_seeds.py tests/unit/test_artifact_seed_mode.py",
+  "pytest_summary": "41 passed in 4.47s"
+}
