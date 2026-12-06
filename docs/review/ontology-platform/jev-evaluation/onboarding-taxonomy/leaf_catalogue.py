@@ -53,6 +53,15 @@ def assemble():
         assert all(route in routes for route in row["partial_routes"])
         row["review_decisions"] = [decision["id"] for decision in amendments["dispositions"]
                                    if key in decision["target_ids"] or row.get("parent") in decision["target_ids"]]
+        if key in {"HR-EMP-06", "HR-EMP-09a", "HR-EMP-10"}:
+            row["restricted_evidence"] = {
+                "HR-EMP-06": "Exclude the cause or private details of involuntary termination.",
+                "HR-EMP-09a": "Exclude medical reasons for leave.",
+                "HR-EMP-10": "Exclude sensitive work-authorization documents.",
+            }[key]
+        if key == "SEC-ACC-13":
+            row["cross_domain_dependency"] = "Requires authorized, precise HR termination time and linked grant revocation; a date alone cannot establish a sub-day SLA."
+        row["provenance"] = "Synthetic domain discovery and review"
         row["owner_validation"] = "pending"
         result.append(row)
     assert len(result) == 128
