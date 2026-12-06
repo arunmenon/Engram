@@ -1,0 +1,768 @@
+{
+  "procure:approval": {
+    "jobs": [
+      "PRC-PO-11a",
+      "PRC-PO-13"
+    ],
+    "role": "partial",
+    "source": "Approval",
+    "edge": "APPROVED_BY",
+    "endpoint": "hr:Employee",
+    "time": "approved_on records the approval date; current employee status cannot establish historical authority",
+    "required": "approval and approving employee sources",
+    "forbidden": "order creator or subsequent approver for another order",
+    "pack_version": "1.0.0",
+    "pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "approval_id"
+    ],
+    "source_writers": [
+      "procure.approval.recorded"
+    ],
+    "edge_writers": [
+      {
+        "event": "procure.approval.recorded",
+        "condition": null,
+        "edge": {
+          "type": "APPROVED_BY",
+          "from": {
+            "type": "Approval",
+            "key": {
+              "approval_id": "$.approval_id"
+            }
+          },
+          "to": {
+            "type": "hr:Employee",
+            "key": {
+              "employee_id": "$.employee_id"
+            }
+          }
+        }
+      }
+    ],
+    "target_key": [
+      "employee_id"
+    ],
+    "target_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+    "discovery_jobs": [
+      "PRC-PO-02",
+      "PRC-PO-11"
+    ],
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read Approval within the bound tenant.",
+      "relationship": "Disclosure of APPROVED_BY requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold hr:Employee identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
+  },
+  "finance:invoice_order": {
+    "jobs": [
+      "FIN-AP-04",
+      "FIN-AP-05"
+    ],
+    "role": "partial",
+    "source": "VendorInvoice",
+    "edge": "BILLED_AGAINST",
+    "endpoint": "procure:PurchaseOrder",
+    "time": "current projected invoice/order linkage",
+    "required": "invoice and billed order sources",
+    "forbidden": "another order for the same supplier or a receipt inferred from the invoice",
+    "pack_version": "1.0.0",
+    "pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "invoice_id"
+    ],
+    "source_writers": [
+      "finance.vendorinvoice.recorded"
+    ],
+    "edge_writers": [
+      {
+        "event": "finance.billed_against.recorded",
+        "condition": null,
+        "edge": {
+          "type": "BILLED_AGAINST",
+          "from": {
+            "type": "VendorInvoice",
+            "key": {
+              "invoice_id": "$.invoice_id"
+            }
+          },
+          "to": {
+            "type": "procure:PurchaseOrder",
+            "key": {
+              "po_id": "$.po_id"
+            }
+          }
+        }
+      }
+    ],
+    "target_key": [
+      "po_id"
+    ],
+    "target_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+    "discovery_jobs": [
+      "FIN-AP-04",
+      "FIN-AP-05"
+    ],
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read VendorInvoice within the bound tenant.",
+      "relationship": "Disclosure of BILLED_AGAINST requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold procure:PurchaseOrder identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
+  },
+  "security:access_holder": {
+    "jobs": [],
+    "role": "partial",
+    "source": "AccessGrant",
+    "edge": "GRANTED_TO",
+    "endpoint": "hr:Employee",
+    "time": "granted_on and revoked_on apply to this grant",
+    "required": "grant and holder sources",
+    "forbidden": "grant for another employee sharing the resource; inference of effective inherited access",
+    "pack_version": "1.0.0",
+    "pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "grant_id"
+    ],
+    "source_writers": [
+      "security.accessgrant.recorded"
+    ],
+    "edge_writers": [
+      {
+        "event": "security.granted_to.recorded",
+        "condition": null,
+        "edge": {
+          "type": "GRANTED_TO",
+          "from": {
+            "type": "AccessGrant",
+            "key": {
+              "grant_id": "$.grant_id"
+            }
+          },
+          "to": {
+            "type": "hr:Employee",
+            "key": {
+              "employee_id": "$.employee_id"
+            }
+          }
+        }
+      }
+    ],
+    "target_key": [
+      "employee_id"
+    ],
+    "target_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+    "discovery_jobs": [
+      "SEC-ACC-01",
+      "SEC-ACC-02"
+    ],
+    "job_binding_status": "declared route with no bound business task",
+    "visibility_contract": {
+      "seed": "Requires permission to read AccessGrant within the bound tenant.",
+      "relationship": "Disclosure of GRANTED_TO requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold hr:Employee identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
+  },
+  "support:escalation": {
+    "jobs": [
+      "SUP-TKT-06a"
+    ],
+    "role": "partial",
+    "source": "SupportTicket",
+    "edge": "ESCALATED_TO",
+    "endpoint": "incops:R01Incident",
+    "time": "current linked incident; use resolution evidence for a resolution assertion",
+    "required": "ticket and matching scoped incident sources",
+    "forbidden": "different incident with the same unscoped incident key",
+    "pack_version": "1.0.0",
+    "pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "ticket_id"
+    ],
+    "source_writers": [
+      "support.supportticket.recorded"
+    ],
+    "edge_writers": [
+      {
+        "event": "support.escalated_to.recorded",
+        "condition": null,
+        "edge": {
+          "type": "ESCALATED_TO",
+          "from": {
+            "type": "SupportTicket",
+            "key": {
+              "ticket_id": "$.ticket_id"
+            }
+          },
+          "to": {
+            "type": "incops:R01Incident",
+            "key": {
+              "scope": "$.incident_scope",
+              "incident_key": "$.incident_key"
+            }
+          }
+        }
+      }
+    ],
+    "target_key": [
+      "scope",
+      "incident_key"
+    ],
+    "target_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+    "discovery_jobs": [
+      "SUP-TKT-04",
+      "SUP-TKT-06"
+    ],
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read SupportTicket within the bound tenant.",
+      "relationship": "Disclosure of ESCALATED_TO requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold incops:R01Incident identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
+  },
+  "incops:deployment_history": {
+    "jobs": [
+      "INC-OPS-02"
+    ],
+    "role": "partial",
+    "source": "R01Incident",
+    "edge": "ASSOCIATED_DEPLOYMENT",
+    "endpoint": "pdlc:Deployment",
+    "time": "verify deployment started_at resolves to the actual deployment key",
+    "required": "incident and associated deployment sources",
+    "forbidden": "unlinked rollout close in time or causal conclusion based on association",
+    "pack_version": "1.0.0",
+    "pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "scope",
+      "incident_key"
+    ],
+    "source_writers": [
+      "incops.incident.opened",
+      "incops.incident.resolved",
+      "incops.incident.updated"
+    ],
+    "edge_writers": [
+      {
+        "event": "incops.associated_deployment.recorded",
+        "condition": null,
+        "edge": {
+          "type": "ASSOCIATED_DEPLOYMENT",
+          "from": {
+            "type": "R01Incident",
+            "key": {
+              "scope": "$.incident_scope",
+              "incident_key": "$.incident_key"
+            }
+          },
+          "to": {
+            "type": "pdlc:Deployment",
+            "key": {
+              "environment": "$.environment",
+              "artifact_id": "$.artifact_id",
+              "started_at": "$.started_at"
+            }
+          }
+        }
+      }
+    ],
+    "target_key": [
+      "environment",
+      "artifact_id",
+      "started_at"
+    ],
+    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "discovery_jobs": [
+      "INC-OPS-02",
+      "INC-OPS-12"
+    ],
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read R01Incident within the bound tenant.",
+      "relationship": "Disclosure of ASSOCIATED_DEPLOYMENT requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold pdlc:Deployment identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
+  },
+  "sales:dealchange": {
+    "jobs": [
+      "SLS-DL-06"
+    ],
+    "role": "partial",
+    "source": "R01Deal",
+    "edge": "LINKED_CHANGE",
+    "endpoint": "pdlc:Change",
+    "time": "handoff must carry deal scope and matching change identity",
+    "required": "scoped deal handoff and target change",
+    "forbidden": "change with the same PR number in a different repository",
+    "pack_version": "1.0.0",
+    "pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "scope",
+      "deal_key"
+    ],
+    "source_writers": [
+      "sales.deal.closed",
+      "sales.deal.created",
+      "sales.deal.updated"
+    ],
+    "edge_writers": [
+      {
+        "event": "generic.handoff.logged",
+        "condition": null,
+        "edge": {
+          "type": "LINKED_CHANGE",
+          "from": {
+            "type": "R01Deal",
+            "key": {
+              "scope": "$.deal_scope",
+              "deal_key": "$.deal_key"
+            }
+          },
+          "to": {
+            "type": "pdlc:Change",
+            "key": {
+              "repo": "$.repo",
+              "number": "$.number"
+            }
+          },
+          "when": "$.deal_scope"
+        }
+      }
+    ],
+    "target_key": [
+      "repo",
+      "number"
+    ],
+    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "discovery_jobs": [
+      "SLS-DL-06"
+    ],
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read R01Deal within the bound tenant.",
+      "relationship": "Disclosure of LINKED_CHANGE requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold pdlc:Change identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
+  },
+  "sales:commitment_delivery": {
+    "jobs": [
+      "SLS-DL-09a"
+    ],
+    "role": "partial",
+    "source": "SalesCommitment",
+    "edge": "FULFILLED_BY_RELEASE",
+    "endpoint": "pdlc:Release",
+    "time": "a linked release does not prove customer acceptance or contractual timeliness",
+    "required": "commitment and fulfilling release sources",
+    "forbidden": "unlinked release with the same version in a different repository",
+    "pack_version": "1.0.0",
+    "pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "commitment_id"
+    ],
+    "source_writers": [
+      "sales.salescommitment.recorded"
+    ],
+    "edge_writers": [
+      {
+        "event": "sales.fulfilled_by_release.recorded",
+        "condition": null,
+        "edge": {
+          "type": "FULFILLED_BY_RELEASE",
+          "from": {
+            "type": "SalesCommitment",
+            "key": {
+              "commitment_id": "$.commitment_id"
+            }
+          },
+          "to": {
+            "type": "pdlc:Release",
+            "key": {
+              "repo": "$.repo",
+              "version": "$.version"
+            }
+          }
+        }
+      }
+    ],
+    "target_key": [
+      "repo",
+      "version"
+    ],
+    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "discovery_jobs": [
+      "SLS-DL-04",
+      "SLS-DL-09"
+    ],
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read SalesCommitment within the bound tenant.",
+      "relationship": "Disclosure of FULFILLED_BY_RELEASE requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold pdlc:Release identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
+  },
+  "pdlc:trace": {
+    "jobs": [
+      "SWD-REL-01"
+    ],
+    "role": "partial",
+    "source": "Requirement",
+    "required": "requirement-specific implementation/test/deployment chain for stages claimed",
+    "forbidden": "adjacent requirement or proposed link presented as confirmed",
+    "pack_version": "2.1.0",
+    "pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "spec_id",
+      "spec_version",
+      "local_id"
+    ],
+    "source_writers": [
+      "pdlc.requirement.changed"
+    ],
+    "weighted_edges": {
+      "REVIEWS": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.change.reviewed"
+        ]
+      },
+      "EXECUTES": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.testcaserun.finished"
+        ]
+      },
+      "RAN_AGAINST": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.testcaserun.finished"
+        ]
+      },
+      "APPROVES": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.design.approval_recorded"
+        ]
+      },
+      "SUPERSEDES": {
+        "weight": 4,
+        "projection_events": []
+      },
+      "REFINES": {
+        "weight": 5,
+        "projection_events": [
+          "pdlc.requirement.changed",
+          "pdlc.design.section_changed",
+          "pdlc.design.section_changed",
+          "pdlc.spec.approved"
+        ]
+      },
+      "IMPLEMENTS": {
+        "weight": 5,
+        "projection_events": [
+          "pdlc.change.created",
+          "pdlc.change.merged",
+          "pdlc.change.committed",
+          "pdlc.ticket.updated",
+          "pdlc.ticket.updated",
+          "pdlc.ticket.created",
+          "pdlc.ticket.created",
+          "pdlc.change.updated"
+        ]
+      },
+      "VERIFIES": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.testcaserun.finished"
+        ]
+      },
+      "DEPLOYS": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.change.merged",
+          "pdlc.service.deployed",
+          "pdlc.service.deployed"
+        ]
+      },
+      "DEPLOYED_TO": {
+        "weight": 3,
+        "projection_events": [
+          "pdlc.service.deployed"
+        ]
+      },
+      "DECOMPOSES_INTO": {
+        "weight": 3,
+        "projection_events": [
+          "pdlc.ticket.updated",
+          "pdlc.ticket.created"
+        ]
+      },
+      "INCLUDES": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.release.published"
+        ]
+      }
+    },
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-01"
+    ],
+    "job_binding_status": "candidate partial route"
+  },
+  "pdlc:completeness": {
+    "jobs": [
+      "SWD-REL-03",
+      "SWD-REL-04",
+      "SWD-REL-05b"
+    ],
+    "role": "partial",
+    "plugin": "missing_links",
+    "required": "evaluated population, expected edge type, and complete plugin result for supported missing-link case",
+    "forbidden": "absence inferred from a truncated traversal",
+    "pack_version": "2.1.0",
+    "pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "weighted_edges": {
+      "VERIFIES": {
+        "weight": 5,
+        "projection_events": [
+          "pdlc.testcaserun.finished"
+        ]
+      },
+      "IMPLEMENTS": {
+        "weight": 5,
+        "projection_events": [
+          "pdlc.change.created",
+          "pdlc.change.merged",
+          "pdlc.change.committed",
+          "pdlc.ticket.updated",
+          "pdlc.ticket.updated",
+          "pdlc.ticket.created",
+          "pdlc.ticket.created",
+          "pdlc.change.updated"
+        ]
+      },
+      "REVIEWS": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.change.reviewed"
+        ]
+      },
+      "REFINES": {
+        "weight": 3,
+        "projection_events": [
+          "pdlc.requirement.changed",
+          "pdlc.design.section_changed",
+          "pdlc.design.section_changed",
+          "pdlc.spec.approved"
+        ]
+      }
+    },
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-03",
+      "SWD-REL-05"
+    ],
+    "job_binding_status": "candidate partial route"
+  },
+  "pdlc:status": {
+    "jobs": [
+      "SWD-REL-01"
+    ],
+    "role": "partial",
+    "source": "Spec",
+    "required": "current non-superseded version and sources of supersession when relevant",
+    "forbidden": "draft or superseded spec treated as authoritative deployed state",
+    "pack_version": "2.1.0",
+    "pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "seed_key": [
+      "doc_id",
+      "version"
+    ],
+    "source_writers": [
+      "pdlc.spec.changed",
+      "pdlc.spec.approved"
+    ],
+    "weighted_edges": {
+      "REFINES": {
+        "weight": 3,
+        "projection_events": [
+          "pdlc.requirement.changed",
+          "pdlc.design.section_changed",
+          "pdlc.design.section_changed",
+          "pdlc.spec.approved"
+        ]
+      },
+      "APPROVES": {
+        "weight": 5,
+        "projection_events": [
+          "pdlc.design.approval_recorded"
+        ]
+      },
+      "SUPERSEDES": {
+        "weight": 5,
+        "projection_events": []
+      },
+      "AMENDS": {
+        "weight": 4,
+        "projection_events": []
+      },
+      "CONTRADICTS": {
+        "weight": 4,
+        "projection_events": []
+      },
+      "DECIDED_BY": {
+        "weight": 2,
+        "projection_events": []
+      },
+      "APPLIES_TO": {
+        "weight": 3,
+        "projection_events": [
+          "pdlc.decision.recorded"
+        ]
+      },
+      "CITES": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.spec.approved"
+        ]
+      }
+    },
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-01",
+      "SWD-REL-10"
+    ],
+    "job_binding_status": "candidate partial route"
+  },
+  "pdlc:impact": {
+    "jobs": [],
+    "role": "partial",
+    "direction": "inbound",
+    "required": "actual projected dependency between the records",
+    "forbidden": "zero links interpreted as zero impact when relation has no writer",
+    "pack_version": "2.1.0",
+    "pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "weighted_edges": {
+      "DEPENDS_ON": {
+        "weight": 5,
+        "projection_events": []
+      },
+      "CONSTRAINS": {
+        "weight": 4,
+        "projection_events": []
+      },
+      "AFFECTS": {
+        "weight": 3,
+        "projection_events": [
+          "pdlc.incident.detected"
+        ]
+      },
+      "OWNED_BY": {
+        "weight": 2,
+        "projection_events": []
+      }
+    },
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-04"
+    ],
+    "job_binding_status": "declared route with no bound business task"
+  },
+  "pdlc:preflight": {
+    "jobs": [
+      "SWD-REL-05b",
+      "SWD-REL-07"
+    ],
+    "role": "partial",
+    "required": "cited projected incident, constraint, test or lesson relevant to the exact change",
+    "forbidden": "claim that all checks passed when a required signal is unavailable",
+    "pack_version": "2.1.0",
+    "pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "permission": "Limit candidate tasks to eligible packs for this principal. Enforce allowed record types at each read. Withhold evidence from any inaccessible domain.",
+    "weighted_edges": {
+      "LEARNED_FROM": {
+        "weight": 5,
+        "projection_events": []
+      },
+      "AFFECTS": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.incident.detected"
+        ]
+      },
+      "CONSTRAINS": {
+        "weight": 5,
+        "projection_events": []
+      },
+      "RAN_AGAINST": {
+        "weight": 3,
+        "projection_events": [
+          "pdlc.testcaserun.finished"
+        ]
+      },
+      "ATTRIBUTED_TO": {
+        "weight": 3,
+        "projection_events": []
+      },
+      "TOUCHES": {
+        "weight": 5,
+        "projection_events": [
+          "pdlc.change.merged"
+        ]
+      },
+      "APPLIES_TO": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.decision.recorded"
+        ]
+      },
+      "REVERTS": {
+        "weight": 4,
+        "projection_events": [
+          "pdlc.change.merged",
+          "pdlc.change.merged"
+        ]
+      }
+    },
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-05",
+      "SWD-REL-07"
+    ],
+    "job_binding_status": "candidate partial route"
+  }
+}

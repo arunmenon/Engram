@@ -1,0 +1,38 @@
+id	coverage	available_or_required_difference	forbidden_evidence
+FIN-AP-12a	gap	VendorInvoice has one amount and settlement date. Historical balances need dated postings, due dates, allocations and reversals.	Current settled_on as an as-of balance.
+FIN-AP-12b	gap	No payment-disbursement approval record or linkage. Procurement Approval describes orders.	Order approver as payment authorizer.
+FIN-AP-12c	gap	No AP close marker or adjustment ledger tied to accounting period.	Event arrival time as accounting close.
+FIN-AP-13a	gap	Requires payment authority, policy versions and approval amount.	Invoice amount as authorization.
+FIN-AP-13b	gap	Requires complete disbursements, vendor identities and applicable thresholds.	Two similar invoices as proof of evasion.
+PRC-PO-02a	gap	Approval and APPROVED_BY describe an observed approval. The required approval matrix and policy dates are absent.	Actual approver as proof of required approver.
+PRC-PO-02b	partial	Approval.approval_id → APPROVED_BY → hr:Employee gives employee and present employment_status. Job role and delegated authority are absent.	Current active status as historical eligibility or authority.
+PRC-PO-11a	partial	Approval.po_id and approved_on identify a single approval. Vendor-wide historical spend and complete approvals require additional linkage and amounts.	One employee or one approval as a complete vendor history.
+PRC-PO-11b	handoff	Procurement needs a contract owner's version history with effective dates. The pack records purchase orders.	Reissued purchase order as an amended contract.
+PRC-PO-11c	gap	PurchaseOrder.po_id, supplier and issued_on exist; effective-dated order lines and unit prices are absent.	Finance invoice total as the PO unit rate.
+HR-EMP-02a	gap	Employee.employee_id identifies the worker. No manager edge or reporting hierarchy is declared.	Approval recipient as the worker's manager.
+HR-EMP-02b	handoff	Requires Finance budget policy plus ownership of cost centers; HR has no budget authority source.	Manager title as budget approval power.
+HR-EMP-09a	gap	Requires authorized leave status and expected return date. Employee only has employment_status and effective_on.	Medical reason or assumed return date.
+HR-EMP-09b	handoff	Requires delegated approver, effective interval and authorized scope from the approvals system.	Medical reason or line manager as automatic delegate.
+SEC-ACC-04a	gap	AccessGrant identifies grant, resource and dates but has no emergency use, session or expiry record.	Grant issuance as proof of actual emergency use.
+SEC-ACC-04b	handoff	Requires an explicit link between emergency elevation and an Incident Operations incident.	Matching timestamps as authorization.
+SEC-ACC-09a	gap	Requires classified account population, expected ownership and current owners. GRANTED_TO relates a grant to an employee.	An absent grant edge as an ownerless account.
+SEC-ACC-09b	gap	Requires last-use logs for accounts and tokens plus inactivity policy.	Old granted_on date as last use.
+SEC-ACC-09c	gap	Requires credential rotation events and key-specific rotation policy.	Grant revocation as a key rotation.
+SEC-ACC-11a	gap	Requires campaign schedule, roster and review status. An individual grant record cannot establish campaign coverage.	An old grant as an overdue certification.
+SEC-ACC-11b	gap	AccessGrant.revoked_on can describe one grant; needs certification decision, target and execution linkage.	Any revocation after the campaign as execution of that decision.
+SUP-TKT-06a	partial	SupportTicket.ticket_id → ESCALATED_TO → incops:R01Incident supports a single ticket-to-incident lookup. Enumerating all tickets from the incident needs separately verified inbound scope.	A similar incident_key from a different scope.
+SUP-TKT-06b	gap	Requires message deliveries or acknowledgements per affected customer.	An incident update as proof that every customer received it.
+INC-OPS-05a	gap	Requires alert identity, severity, routing deadline and acknowledgement. R01Incident captures declared incidents.	Incident creation time as alert acknowledgement.
+INC-OPS-05b	handoff	Needs customer-impact telemetry plus a complete incident-declaration window.	Missing incident as proof an undeclared outage occurred.
+INC-OPS-06a	handoff	Needs the contract's uptime definition and an independently supported impairment timeline.	Incident status alone as an SLA breach.
+INC-OPS-06b	gap	Incident updates contain message and update_seq; require actual outbound communications timestamps and cadence policy.	Internal incident updates as customer notifications.
+SLS-DL-09a	partial	SalesCommitment.commitment_id → FULFILLED_BY_RELEASE → pdlc:Release can verify a single promise-release link. Renewal date, contractual deadline and customer's acceptance need other sources.	Release with same version in a different repo.
+SLS-DL-09b	handoff	Needs account-specific impact intervals and authorized Incident Operations sources.	Region-wide incident as evidence every customer was impacted.
+SLS-DL-09c	handoff	Requires complete authorized account tickets/escalations and their open state from Support.	Single recent ticket as full renewal risk.
+SLS-DL-12a	partial	R01Deal has closing_note and outcome for a scoped deal. Cross-deal reason analysis needs a defined population, consistent reasons and evidence for omissions.	One loss note as a trend.
+SLS-DL-12b	gap	Requires late/missed commitments, renewal outcomes and attributable churn causes.	Temporal correlation as proof of churn cause.
+SWD-REL-05a	partial	Release identity and graph relationships can support published scope; verify candidate membership and expected change list for the release in question.	All changes in a repo as release contents.
+SWD-REL-05b	partial	Trace exact Change, TestRun, Review and DesignApproval where projected. Need checks tied to the candidate commit, gating policy and completeness.	Passing tests on a different commit or source assertion as cryptographic proof.
+SWD-REL-05c	handoff	Requires release-specific stakeholders and delivery of briefings.	Change ownership as proof of stakeholder notification.
+SWD-REL-12a	gap	Requires reliable release-to-hotfix/rollback identity, selected time interval and denominator.	A later release as proof of rollback.
+SWD-REL-12b	gap	Requires joined stage timestamps and full eligible population with consistently measured wait time.	One long-running change as the system bottleneck.

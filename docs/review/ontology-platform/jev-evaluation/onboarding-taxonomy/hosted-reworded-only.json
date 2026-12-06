@@ -1,0 +1,184 @@
+{
+  "bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+  "input_count": 15,
+  "ingest": [
+    {
+      "accepted": 15,
+      "rejected": 0
+    }
+  ],
+  "cleanup": "verified",
+  "run_id": "wb-8a72a62f-8de1-493e-8908-a5cd7f787fc1",
+  "forbidden_event_ids": [],
+  "explicit_reads": [
+    {
+      "domain": "hr",
+      "target": "Employee:EMP-21",
+      "status": 200,
+      "source_event_id": "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+    },
+    {
+      "domain": "procure",
+      "target": "Approval:APR-42",
+      "status": 200,
+      "source_event_id": "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+    },
+    {
+      "domain": "finance",
+      "target": "VendorInvoice:INV-42",
+      "status": 200,
+      "source_event_id": "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db"
+    },
+    {
+      "domain": "sales",
+      "target": "SalesCommitment:CMT-42",
+      "status": 200,
+      "source_event_id": "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c"
+    },
+    {
+      "domain": "security",
+      "target": "AccessGrant:GRT-42",
+      "status": 200,
+      "source_event_id": "ef17f7f5-8427-5f4b-8ff3-0e522680d96d"
+    },
+    {
+      "domain": "support",
+      "target": "SupportTicket:TKT-42",
+      "status": 200,
+      "source_event_id": "3f4d4e44-6535-5349-8463-dc348b08d629"
+    },
+    {
+      "domain": "incops",
+      "target": "R01Incident:example|INC-42",
+      "status": 200,
+      "source_event_id": "92768d66-a39d-57c5-be93-348bbf0c40aa"
+    },
+    {
+      "domain": "pdlc",
+      "target": "Release:example/payments|1.2.0",
+      "status": 200,
+      "source_event_id": "e626d3da-166b-5378-92ff-421c55632479"
+    }
+  ],
+  "results": [
+    {
+      "pack": "procure",
+      "required": [
+        "f6f74247-c71e-5d16-ade4-b811afd5aa21",
+        "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+      ],
+      "cited": [
+        "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+      ],
+      "expected_target": "Employee:EMP-21",
+      "found": false,
+      "expected_edge": "APPROVED_BY",
+      "found_edge": false,
+      "missing": [
+        "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+      ],
+      "forbidden_hits": [],
+      "truncated": false,
+      "passed": false
+    },
+    {
+      "pack": "finance",
+      "required": [
+        "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db",
+        "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+      ],
+      "cited": [
+        "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db"
+      ],
+      "expected_target": "PurchaseOrder:PO-42",
+      "found": false,
+      "expected_edge": "BILLED_AGAINST",
+      "found_edge": false,
+      "missing": [
+        "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+      ],
+      "forbidden_hits": [],
+      "truncated": false,
+      "passed": false
+    },
+    {
+      "pack": "security",
+      "required": [
+        "ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+        "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+      ],
+      "cited": [
+        "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+        "ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+        "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+      ],
+      "expected_target": "Employee:EMP-21",
+      "found": true,
+      "expected_edge": "GRANTED_TO",
+      "found_edge": true,
+      "missing": [],
+      "forbidden_hits": [],
+      "truncated": false,
+      "passed": true
+    },
+    {
+      "pack": "sales",
+      "required": [
+        "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+        "e626d3da-166b-5378-92ff-421c55632479"
+      ],
+      "cited": [
+        "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+        "e626d3da-166b-5378-92ff-421c55632479"
+      ],
+      "expected_target": "Release:example/payments|1.2.0",
+      "found": true,
+      "expected_edge": "FULFILLED_BY_RELEASE",
+      "found_edge": true,
+      "missing": [],
+      "forbidden_hits": [],
+      "truncated": false,
+      "passed": true
+    },
+    {
+      "pack": "incops",
+      "required": [
+        "92768d66-a39d-57c5-be93-348bbf0c40aa",
+        "6263eac1-d694-597b-bc8c-dbcca471cdeb"
+      ],
+      "cited": [
+        "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa"
+      ],
+      "expected_target": "Deployment:preview|build-42|2026-11-01T10:11:00+00:00",
+      "found": true,
+      "expected_edge": "ASSOCIATED_DEPLOYMENT",
+      "found_edge": true,
+      "missing": [],
+      "forbidden_hits": [],
+      "truncated": false,
+      "passed": true
+    },
+    {
+      "pack": "support",
+      "required": [
+        "3f4d4e44-6535-5349-8463-dc348b08d629",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa"
+      ],
+      "cited": [
+        "3f4d4e44-6535-5349-8463-dc348b08d629",
+        "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa"
+      ],
+      "expected_target": "R01Incident:example|INC-42",
+      "found": true,
+      "expected_edge": "ESCALATED_TO",
+      "found_edge": true,
+      "missing": [],
+      "forbidden_hits": [],
+      "truncated": false,
+      "passed": true
+    }
+  ],
+  "raw_receipt_sha256": "68475079bd48a0a86c30620bdfac6be0d84c6ae0258242a3292e5dd6cf2b180e"
+}

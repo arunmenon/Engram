@@ -1,0 +1,1010 @@
+{
+  "status": "Draft / Unvalidated",
+  "provenance": "synthetic scenario (99 original jobs + 8 proposed additions; no owner sign-off; no live correctness claimed)",
+  "counts": {
+    "domains": 8,
+    "original_jobs": 99,
+    "additions": 8,
+    "candidates_before_splits": 107,
+    "explicit_split_parents": 16,
+    "split_children": 37,
+    "fable_reported_splits": 19,
+    "split_count_note": "Fable summary states 19; per-domain bullets name 16 explicit splits plus 3 structural changes (HR-EMP-12 trim, INC-OPS-04 rewrite/move, SUP-TKT-07/SLS-DL-09 boundary)",
+    "bindings_validated": 0,
+    "retrieval_tested": 0
+  },
+  "domain_verdicts": {
+    "FIN-AP": "accept_with_corrections (Draft / Unvalidated)",
+    "PRC-PO": "revise_before_binding (Draft / Unvalidated)",
+    "HR-EMP": "accept_with_corrections (Draft / Unvalidated)",
+    "SEC-ACC": "accept_with_corrections (Draft / Unvalidated)",
+    "SUP-TKT": "accept_with_corrections (Draft / Unvalidated)",
+    "INC-OPS": "revise_before_binding (Draft / Unvalidated)",
+    "SLS-DL": "accept_with_corrections (Draft / Unvalidated)",
+    "SWD-REL": "accept_with_corrections (Draft / Unvalidated)"
+  },
+  "additions": [
+    {
+      "id": "FIN-AP-14",
+      "domain": "FIN-AP",
+      "title": "Current open payables & aging view",
+      "parent_capability": "C1. Invoice Intake, Coding & Lookup",
+      "route_variants": ["vendor", "due-date bucket", "cost center"],
+      "question": "What do we owe vendor X today, which invoices are open, and which are past due?",
+      "exclusions": [
+        "as-of-date reconstruction (FIN-AP-12)",
+        "payment-batch selection (FIN-AP-07)",
+        "cash forecasting (Treasury)",
+        "card and T&E charges pending ambiguity ruling"
+      ],
+      "required_evidence": [
+        "open AP invoice subledger",
+        "unpaid balances and due dates",
+        "vendor and cost-center attributes",
+        "received-date aging rule (unresolved)"
+      ],
+      "missing_pack_capability": "Live pack support unknown (0 bindings validated); inventory lacked current AP aging view and received-date definition"
+    },
+    {
+      "id": "PRC-PO-13",
+      "domain": "PRC-PO",
+      "title": "Single PO approval provenance",
+      "parent_capability": "C2. PO Issuance, Amendments & Commitments",
+      "route_variants": ["PO ID", "approval ID"],
+      "question": "Who approved PO-42, when, and at what approved amount?",
+      "exclusions": [
+        "who should approve (PRC-PO-02)",
+        "amendment re-approval (PRC-PO-05)",
+        "vendor-wide multi-period audit (PRC-PO-11)",
+        "approver eligibility at time of approval"
+      ],
+      "required_evidence": [
+        "PO approval record",
+        "approver identity",
+        "approval timestamp",
+        "approved PO amount"
+      ],
+      "missing_pack_capability": "Live pack support unknown (0 bindings validated); inventory lacked single-PO approval provenance lookup"
+    },
+    {
+      "id": "HR-EMP-14",
+      "domain": "HR-EMP",
+      "title": "Current headcount & roster by org dimension",
+      "parent_capability": "C1. Worker Lookup & Current Org State",
+      "route_variants": ["department", "legal entity", "location", "worker type"],
+      "question": "How many active workers are in Engineering today, by legal entity and worker type, and who are they?",
+      "exclusions": [
+        "compensation",
+        "open requisitions and hiring plan (Talent Acquisition, FP&A)",
+        "as-of-date rosters (HR-EMP-11)",
+        "single manager reporting tree (HR-EMP-02)"
+      ],
+      "required_evidence": [
+        "active worker records",
+        "department, legal entity, and location attributes",
+        "worker type classification (contractor system of record unresolved)"
+      ],
+      "missing_pack_capability": "Live pack support unknown (0 bindings validated); inventory lacked current org-dimension headcount and roster view"
+    },
+    {
+      "id": "SEC-ACC-14",
+      "domain": "SEC-ACC",
+      "title": "Pending access request status",
+      "parent_capability": "C1. Access Inventory & Provenance Lookup",
+      "route_variants": ["requester", "request ID", "target system"],
+      "question": "Where is my request for read access to the prod analytics DB, and whose approval is it waiting on?",
+      "exclusions": [
+        "provenance of already-granted access (SEC-ACC-03)",
+        "standard helpdesk SaaS requests pending IT/IAM boundary ruling",
+        "emergency elevation (SEC-ACC-04)"
+      ],
+      "required_evidence": [
+        "pre-grant access request record",
+        "target system and workflow status",
+        "pending approver assignment"
+      ],
+      "missing_pack_capability": "Live pack support unknown (0 bindings validated); inventory had zero pre-grant intake jobs despite lifecycle starting at Requested"
+    },
+    {
+      "id": "SUP-TKT-13",
+      "domain": "SUP-TKT",
+      "title": "Known-issue & prior-resolution match",
+      "parent_capability": "C3. Resolution Quality & Overlooked Channels",
+      "route_variants": ["error text", "product area", "ticket ID"],
+      "question": "Has this SSO login error been reported before, and what resolved it last time?",
+      "exclusions": [
+        "live multi-customer incident detection (SUP-TKT-05)",
+        "quarterly defect trends (SUP-TKT-12)",
+        "knowledge-base authoring",
+        "engineering root cause"
+      ],
+      "required_evidence": [
+        "historical resolved tickets",
+        "symptom/error text and product area",
+        "recorded resolution or workaround notes"
+      ],
+      "missing_pack_capability": "Live pack support unknown (0 bindings validated); inventory lacked troubleshooting and prior-resolution match capability"
+    },
+    {
+      "id": "INC-OPS-13",
+      "domain": "INC-OPS",
+      "title": "On-call & service-owner lookup",
+      "parent_capability": "C1. Detection, Declaration & Active Command",
+      "route_variants": ["service", "team", "alert"],
+      "question": "Who is on call for the billing API right now, and who is the escalation contact?",
+      "exclusions": [
+        "who was actually paged during an incident (INC-OPS-03, INC-OPS-10)",
+        "corporate IT on-call",
+        "HR reporting lines",
+        "historical rota audits"
+      ],
+      "required_evidence": [
+        "active on-call rota/schedule",
+        "service-to-team ownership mapping",
+        "escalation policy contacts"
+      ],
+      "missing_pack_capability": "Live pack support unknown (0 bindings validated); inventory lacked current on-call and service-owner lookup"
+    },
+    {
+      "id": "SLS-DL-13",
+      "domain": "SLS-DL",
+      "title": "Upcoming renewal pipeline",
+      "parent_capability": "C3. Renewals & Overlooked Promises",
+      "route_variants": ["quarter", "AE", "account", "ARR tier"],
+      "question": "Which customer renewals are due in the next 90 days, at what ARR, and who owns each?",
+      "exclusions": [
+        "per-account promise and trust check (SLS-DL-09)",
+        "vendor-side renewals (PRC-PO-09)",
+        "invoicing and collections (Finance AR)",
+        "churn prediction"
+      ],
+      "required_evidence": [
+        "renewal opportunity/contract dates",
+        "ARR amounts",
+        "account/renewal owner (AE vs CSM ownership unresolved)"
+      ],
+      "missing_pack_capability": "Live pack support unknown (0 bindings validated); inventory lacked standard upcoming renewal pipeline view"
+    },
+    {
+      "id": "SWD-REL-13",
+      "domain": "SWD-REL",
+      "title": "Standard deployment history by service",
+      "parent_capability": "C3. Change Control, Deployment & Runtime Rollout",
+      "route_variants": ["service", "release tag", "date range"],
+      "question": "What was deployed to the checkout service in the last 7 days, in which release, and who deployed it?",
+      "exclusions": [
+        "flag, config and migration changes outside a release (SWD-REL-08)",
+        "full state reconstruction on a date (SWD-REL-10)",
+        "incident causation judgement (INC-OPS-02)",
+        "pre-release candidate contents (SWD-REL-05)"
+      ],
+      "required_evidence": [
+        "deployment logs by service",
+        "release tag/version link",
+        "deployer identity and timestamp"
+      ],
+      "missing_pack_capability": "Live pack support unknown (0 bindings validated); inventory only had exception/point-in-time deployment jobs"
+    }
+  ],
+  "splits": [
+    {
+      "parent_id": "FIN-AP-12",
+      "domain": "FIN-AP",
+      "reason": "Combines three distinct evidence sets: point-in-time aging, disbursement approver audit, and post-close changes",
+      "children": [
+        {
+          "id": "FIN-AP-12a",
+          "title": "Point-in-time AP aging reconstruction",
+          "proof": "As-of-date AP subledger snapshot and open balances per vendor",
+          "missing_or_partial_evidence": "Unvalidated live binding; received-date definition and historical snapshot support unknown"
+        },
+        {
+          "id": "FIN-AP-12b",
+          "title": "Disbursement approver audit",
+          "proof": "Payment approval records linked to settled disbursements",
+          "missing_or_partial_evidence": "Unvalidated live binding; approval-history retention unknown"
+        },
+        {
+          "id": "FIN-AP-12c",
+          "title": "Post-close AP changes audit",
+          "proof": "Audit log of AP ledger edits/reversals recorded after period close",
+          "missing_or_partial_evidence": "Unvalidated live binding; period-close cutoff timestamps and audit-trail availability unknown"
+        }
+      ]
+    },
+    {
+      "parent_id": "FIN-AP-13",
+      "domain": "FIN-AP",
+      "reason": "Missing authority is per-payment policy verification; split-payment is cross-payment pattern detection",
+      "children": [
+        {
+          "id": "FIN-AP-13a",
+          "title": "Unauthorized payment authority check",
+          "proof": "Payment records compared against required approval-policy thresholds",
+          "missing_or_partial_evidence": "Unvalidated live binding; historical approval policy rules and eligibility unknown"
+        },
+        {
+          "id": "FIN-AP-13b",
+          "title": "Split-payment threshold evasion check",
+          "proof": "Multi-payment aggregation by vendor, time window, and amount vs threshold",
+          "missing_or_partial_evidence": "Unvalidated live binding; cross-reference with PRC-PO-06 required; evasion window rules undefined"
+        }
+      ]
+    },
+    {
+      "parent_id": "PRC-PO-02",
+      "domain": "PRC-PO",
+      "reason": "Approval matrix is policy; active approver check is HR state and does not prove historical eligibility",
+      "children": [
+        {
+          "id": "PRC-PO-02a",
+          "title": "Required PO approval matrix lookup",
+          "proof": "Approval policy table keyed by amount, category, and cost center",
+          "missing_or_partial_evidence": "Unvalidated live binding; policy-matrix source unknown"
+        },
+        {
+          "id": "PRC-PO-02b",
+          "title": "Approver current active-role verification",
+          "proof": "Current HR employment and role status for listed approvers",
+          "missing_or_partial_evidence": "Cross-domain HR dependency (HR-EMP-01); current status does not prove historical eligibility; unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "PRC-PO-11",
+      "domain": "PRC-PO",
+      "reason": "Approvers, contract versions, and unit rates are three distinct evidence sets; contracts likely Legal-owned",
+      "children": [
+        {
+          "id": "PRC-PO-11a",
+          "title": "Historical vendor spend approver audit",
+          "proof": "Multi-period PO/requisition approval logs for a vendor",
+          "missing_or_partial_evidence": "Unvalidated live binding; historical approver eligibility not proven by current HR state"
+        },
+        {
+          "id": "PRC-PO-11b",
+          "title": "Historical vendor contract version lineage",
+          "proof": "Executed contract versions and amendment dates for vendor",
+          "missing_or_partial_evidence": "Likely Legal-owned outside PRC-PO; owner unresolved; unvalidated live binding"
+        },
+        {
+          "id": "PRC-PO-11c",
+          "title": "Historical PO unit-rate pricing audit",
+          "proof": "PO line-item unit prices and quantities across periods",
+          "missing_or_partial_evidence": "Unvalidated live binding; line-level unit-rate granularity unknown"
+        }
+      ]
+    },
+    {
+      "parent_id": "HR-EMP-02",
+      "domain": "HR-EMP",
+      "reason": "Reporting tree is HR evidence; cost-center budget authority is likely Finance-owned",
+      "children": [
+        {
+          "id": "HR-EMP-02a",
+          "title": "Manager reporting-tree lookup",
+          "proof": "Current HR manager-to-direct/indirect report hierarchy",
+          "missing_or_partial_evidence": "Unvalidated live binding; contractor inclusion in HRIS unresolved"
+        },
+        {
+          "id": "HR-EMP-02b",
+          "title": "Cost-center budget authority lookup",
+          "proof": "Authoritative cost-center owner and budget-signoff registry",
+          "missing_or_partial_evidence": "Likely Finance-owned outside HR-EMP; authoritative owner unconfirmed; unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "HR-EMP-09",
+      "domain": "HR-EMP",
+      "reason": "Leave state is HR evidence; approval delegate lives in approval systems; medical leave reason is forbidden",
+      "children": [
+        {
+          "id": "HR-EMP-09a",
+          "title": "Leave of absence (LOA) state & return date",
+          "proof": "HR LOA status flag and expected return date (excluding medical reason)",
+          "missing_or_partial_evidence": "Medical leave reason is forbidden evidence; Active-vs-suspended policy unresolved; unvalidated live binding"
+        },
+        {
+          "id": "HR-EMP-09b",
+          "title": "Active approval-delegate lookup",
+          "proof": "Configured delegation rules in downstream approval workflows",
+          "missing_or_partial_evidence": "Lives outside HR in approval systems (Procurement/AP/Security); unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "SEC-ACC-04",
+      "domain": "SEC-ACC",
+      "reason": "Elevation usage and expiry are Security evidence; valid-incident linkage needs Incident Ops records",
+      "children": [
+        {
+          "id": "SEC-ACC-04a",
+          "title": "Break-glass & JIT elevation usage and expiry check",
+          "proof": "IAM elevation grant logs, usage timestamps, and auto-expiry events",
+          "missing_or_partial_evidence": "Unvalidated live binding; post-hoc manager approval policy unresolved"
+        },
+        {
+          "id": "SEC-ACC-04b",
+          "title": "Break-glass elevation incident-linkage check",
+          "proof": "Cross-check of elevation justification/ticket IDs against valid Incident Ops records",
+          "missing_or_partial_evidence": "Requires Incident Ops records (handoff); unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "SEC-ACC-09",
+      "domain": "SEC-ACC",
+      "reason": "Ownerless, dormant, and unrotated non-human/shared accounts are three populations with distinct proofs",
+      "children": [
+        {
+          "id": "SEC-ACC-09a",
+          "title": "Ownerless service/shared account check",
+          "proof": "Account ownership metadata joined against active HR worker status",
+          "missing_or_partial_evidence": "Requires HR active-worker status; ownership inheritance rule unresolved; unvalidated live binding"
+        },
+        {
+          "id": "SEC-ACC-09b",
+          "title": "Dormant account & token usage check",
+          "proof": "Last-used authentication/activity timestamps vs inactivity threshold",
+          "missing_or_partial_evidence": "Non-human token telemetry scope ambiguous; unvalidated live binding"
+        },
+        {
+          "id": "SEC-ACC-09c",
+          "title": "Unrotated credential & key policy check",
+          "proof": "Secret/key creation or last-rotation timestamps vs rotation policy",
+          "missing_or_partial_evidence": "Key rotation metadata and policy thresholds unknown; unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "SEC-ACC-11",
+      "domain": "SEC-ACC",
+      "reason": "Overdue recertification campaigns and execution of revoke decisions require separate proofs",
+      "children": [
+        {
+          "id": "SEC-ACC-11a",
+          "title": "Overdue access recertification campaign status",
+          "proof": "Recertification campaign schedules, due dates, and reviewer completion state",
+          "missing_or_partial_evidence": "Unvalidated live binding"
+        },
+        {
+          "id": "SEC-ACC-11b",
+          "title": "Recertification revoke-decision execution check",
+          "proof": "Reviewer 'revoke' decisions reconciled against target-system deprovisioning state",
+          "missing_or_partial_evidence": "In-app vs IdP entitlement granularity unresolved; unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "SUP-TKT-06",
+      "domain": "SUP-TKT",
+      "reason": "Ticket-to-incident linkage and customer update delivery are separate proofs",
+      "children": [
+        {
+          "id": "SUP-TKT-06a",
+          "title": "Active-incident ticket linkage lookup",
+          "proof": "Open tickets linked to active incident ID",
+          "missing_or_partial_evidence": "Cross-domain Incident Ops reference; unvalidated live binding"
+        },
+        {
+          "id": "SUP-TKT-06b",
+          "title": "Impacted-customer incident update delivery check",
+          "proof": "Outbound customer message logs compared against latest incident update timestamp",
+          "missing_or_partial_evidence": "Comms/status-page delivery telemetry may sit outside ticket system; unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "INC-OPS-05",
+      "domain": "INC-OPS",
+      "reason": "Unacknowledged alerts are recorded; undeclared outages require telemetry outside incident records",
+      "children": [
+        {
+          "id": "INC-OPS-05a",
+          "title": "Unacknowledged critical alert check",
+          "proof": "Alerting/paging records lacking acknowledgment within threshold",
+          "missing_or_partial_evidence": "Unvalidated live binding"
+        },
+        {
+          "id": "INC-OPS-05b",
+          "title": "Undeclared customer-visible outage check",
+          "proof": "External APM/error-rate/synthetic telemetry correlated with absence of incident record",
+          "missing_or_partial_evidence": "Unrecorded in incident system of record; requires external telemetry; expect unsupported or clarification at binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "INC-OPS-06",
+      "domain": "INC-OPS",
+      "reason": "Uptime SLA exposure depends on unowned contract terms; status-update cadence is operational incident comms",
+      "children": [
+        {
+          "id": "INC-OPS-06a",
+          "title": "Enterprise uptime SLA exposure check",
+          "proof": "Incident customer-impact duration compared against contractual uptime SLA",
+          "missing_or_partial_evidence": "Contractual SLA terms have no confirmed owner (Sales/Legal/Finance AR); unvalidated live binding"
+        },
+        {
+          "id": "INC-OPS-06b",
+          "title": "Incident status-update cadence check",
+          "proof": "Timestamps of published status updates vs severity comms cadence policy",
+          "missing_or_partial_evidence": "Unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "SLS-DL-09",
+      "domain": "SLS-DL",
+      "reason": "Joins three distinct domain datasets by renewal date: promises (Sales/Delivery), outages (Incident Ops), escalations (Support)",
+      "children": [
+        {
+          "id": "SLS-DL-09a",
+          "title": "Pre-renewal delivery-promise fulfillment check",
+          "proof": "Closed-deal commitments reconciled with Software Delivery completion status",
+          "missing_or_partial_evidence": "Cross-domain Software Delivery status; commitment threshold unresolved; unvalidated live binding"
+        },
+        {
+          "id": "SLS-DL-09b",
+          "title": "Pre-renewal customer outage impact summary",
+          "proof": "Incident Ops historical outage impact records for renewing account",
+          "missing_or_partial_evidence": "Cross-domain Incident Ops evidence; per-account blast-radius mapping unknown; unvalidated live binding"
+        },
+        {
+          "id": "SLS-DL-09c",
+          "title": "Pre-renewal open escalation impact check",
+          "proof": "Customer Support high-severity escalation list consumed for renewal judgement",
+          "missing_or_partial_evidence": "Cross-domain Support evidence (SUP-TKT-07 owns escalation list); unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "SLS-DL-12",
+      "domain": "SLS-DL",
+      "reason": "Win/loss reasons and missed-commitment churn come from different datasets",
+      "children": [
+        {
+          "id": "SLS-DL-12a",
+          "title": "Closed-lost win/loss reason analysis",
+          "proof": "CRM closed-lost reason codes citing missing roadmap items",
+          "missing_or_partial_evidence": "Unvalidated live binding; structured loss-reason completeness unknown"
+        },
+        {
+          "id": "SLS-DL-12b",
+          "title": "Missed-commitment churn pattern analysis",
+          "proof": "Churned accounts linked to missed delivery commitments and churn reasons",
+          "missing_or_partial_evidence": "Requires linked commitment register and churn dataset; unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "SWD-REL-05",
+      "domain": "SWD-REL",
+      "reason": "Release contents, gate status, and briefing need are three distinct tasks; briefing is a handoff",
+      "children": [
+        {
+          "id": "SWD-REL-05a",
+          "title": "Release candidate scope & change-set lookup",
+          "proof": "Commits, PRs, and linked issues included in release candidate R",
+          "missing_or_partial_evidence": "Unvalidated live binding"
+        },
+        {
+          "id": "SWD-REL-05b",
+          "title": "Release test & approval gate readiness check",
+          "proof": "CI test pass status and required release/change approvals",
+          "missing_or_partial_evidence": "SOC 2 per-PR vs per-release approval rule unresolved; unvalidated live binding"
+        },
+        {
+          "id": "SWD-REL-05c",
+          "title": "Release stakeholder briefing handoff check",
+          "proof": "Customer-facing change flags and Support/Sales briefing readiness",
+          "missing_or_partial_evidence": "Cross-domain handoff to Support/Sales; briefing criteria undefined; unvalidated live binding"
+        }
+      ]
+    },
+    {
+      "parent_id": "SWD-REL-12",
+      "domain": "SWD-REL",
+      "reason": "Rework/rollback trend and lead-time bottlenecks require different evidence",
+      "children": [
+        {
+          "id": "SWD-REL-12a",
+          "title": "Release hotfix & rollback rework trend",
+          "proof": "Historical release records linked to subsequent hotfixes or rollbacks",
+          "missing_or_partial_evidence": "Unvalidated live binding"
+        },
+        {
+          "id": "SWD-REL-12b",
+          "title": "Delivery lead-time bottleneck analysis",
+          "proof": "Stage timestamps across dev, review, test, and deploy showing queue delays",
+          "missing_or_partial_evidence": "Stage-duration telemetry availability unknown; unvalidated live binding"
+        }
+      ]
+    }
+  ],
+  "regroup": [
+    {
+      "id": "FIN-AP-12a",
+      "parent_id": "FIN-AP-12",
+      "domain": "FIN-AP",
+      "from_capability": "C4. Period Close, Accruals & Audit History",
+      "business_capability": "C1. Invoice Intake, Coding & Lookup",
+      "note": "Point-in-time aging grouped with current aging (FIN-AP-14)"
+    },
+    {
+      "id": "FIN-AP-12b",
+      "parent_id": "FIN-AP-12",
+      "domain": "FIN-AP",
+      "from_capability": "C4. Period Close, Accruals & Audit History",
+      "business_capability": "C3. Payment Execution, Credits & Fraud Control",
+      "note": "Disbursement approver audit grouped with payment execution"
+    },
+    {
+      "id": "FIN-AP-12c",
+      "parent_id": "FIN-AP-12",
+      "domain": "FIN-AP",
+      "from_capability": "C4. Period Close, Accruals & Audit History",
+      "business_capability": "C4. Period Close & Accruals",
+      "note": "Retains genuine period-close capability after removing Audit History bucket"
+    },
+    {
+      "id": "FIN-AP-13a",
+      "parent_id": "FIN-AP-13",
+      "domain": "FIN-AP",
+      "from_capability": "C4. Period Close, Accruals & Audit History",
+      "business_capability": "C3. Payment Execution, Credits & Fraud Control",
+      "note": "Payment authority check belongs with payment/fraud control"
+    },
+    {
+      "id": "FIN-AP-13b",
+      "parent_id": "FIN-AP-13",
+      "domain": "FIN-AP",
+      "from_capability": "C4. Period Close, Accruals & Audit History",
+      "business_capability": "C3. Payment Execution, Credits & Fraud Control",
+      "note": "Split-payment fraud detection belongs with payment/fraud control"
+    },
+    {
+      "id": "PRC-PO-05",
+      "parent_id": "PRC-PO-05",
+      "domain": "PRC-PO",
+      "from_capability": "C2. PO Issuance, Amendments & Commitments",
+      "business_capability": "C2. PO Issuance, Amendments & Commitments",
+      "note": "Already in ordinary business capability; retain"
+    },
+    {
+      "id": "PRC-PO-11a",
+      "parent_id": "PRC-PO-11",
+      "domain": "PRC-PO",
+      "from_capability": "C4. Vendor Spend History & Governance",
+      "business_capability": "C2. PO Issuance, Amendments & Commitments",
+      "note": "Historical spend approvers grouped with single-PO approval provenance (PRC-PO-13)"
+    },
+    {
+      "id": "PRC-PO-11b",
+      "parent_id": "PRC-PO-11",
+      "domain": "PRC-PO",
+      "from_capability": "C4. Vendor Spend History & Governance",
+      "business_capability": "C2. PO Issuance, Amendments & Commitments",
+      "note": "Provisional placement; likely Legal-owned handoff"
+    },
+    {
+      "id": "PRC-PO-11c",
+      "parent_id": "PRC-PO-11",
+      "domain": "PRC-PO",
+      "from_capability": "C4. Vendor Spend History & Governance",
+      "business_capability": "C2. PO Issuance, Amendments & Commitments",
+      "note": "Historical unit-rate pricing grouped with PO commitments"
+    },
+    {
+      "id": "HR-EMP-11",
+      "parent_id": "HR-EMP-11",
+      "domain": "HR-EMP",
+      "from_capability": "C4. Effective-Dated History & Audit Reconstruction",
+      "business_capability": "C1. Worker Lookup & Current Org State",
+      "note": "As-of-date org roster grouped with current worker/roster lookup (HR-EMP-14)"
+    },
+    {
+      "id": "HR-EMP-12",
+      "parent_id": "HR-EMP-12",
+      "domain": "HR-EMP",
+      "from_capability": "C4. Effective-Dated History & Audit Reconstruction",
+      "business_capability": "C2. Joiner, Mover & Leaver (JML) Transitions",
+      "note": "Trimmed HR late-entry audit grouped with JML transitions"
+    },
+    {
+      "id": "HR-EMP-13",
+      "parent_id": "HR-EMP-13",
+      "domain": "HR-EMP",
+      "from_capability": "C4. Effective-Dated History & Audit Reconstruction",
+      "business_capability": "C2. Joiner, Mover & Leaver (JML) Transitions",
+      "note": "Rehire and contractor-to-FTE linkage belongs with JML transitions"
+    },
+    {
+      "id": "SEC-ACC-12",
+      "parent_id": "SEC-ACC-12",
+      "domain": "SEC-ACC",
+      "from_capability": "C4. Recertification & Historical Audit",
+      "business_capability": "C1. Access Inventory & Provenance Lookup",
+      "note": "Point-in-time access grouped with current access inventory"
+    },
+    {
+      "id": "SEC-ACC-13",
+      "parent_id": "SEC-ACC-13",
+      "domain": "SEC-ACC",
+      "from_capability": "C4. Recertification & Historical Audit",
+      "business_capability": "C3. Revocation, Lifecycle Hygiene & Non-Human Access",
+      "note": "Revocation SLA history grouped with revocation control"
+    },
+    {
+      "id": "SUP-TKT-11",
+      "parent_id": "SUP-TKT-11",
+      "domain": "SUP-TKT",
+      "from_capability": "C4. Account History & Defect Feedback",
+      "business_capability": "C1. Queue Triage, Routing & SLA Control",
+      "note": "Historical SLA attainment grouped with SLA control"
+    },
+    {
+      "id": "SUP-TKT-12",
+      "parent_id": "SUP-TKT-12",
+      "domain": "SUP-TKT",
+      "from_capability": "C4. Account History & Defect Feedback",
+      "business_capability": "C2. Cross-Domain Escalation & Handoff",
+      "note": "Repeat defect/escalation trend grouped with defect escalation"
+    },
+    {
+      "id": "INC-OPS-10",
+      "parent_id": "INC-OPS-10",
+      "domain": "INC-OPS",
+      "from_capability": "C4. Reliability History & Recurrence",
+      "business_capability": "C1. Detection, Declaration & Active Command",
+      "note": "Historical incident timeline grouped with incident command and impact view"
+    },
+    {
+      "id": "INC-OPS-11",
+      "parent_id": "INC-OPS-11",
+      "domain": "INC-OPS",
+      "from_capability": "C4. Reliability History & Recurrence",
+      "business_capability": "C3. Postmortems & Action-Item Accountability",
+      "note": "Repeat systemic causes and unfinished actions grouped with postmortems"
+    },
+    {
+      "id": "INC-OPS-12",
+      "parent_id": "INC-OPS-12",
+      "domain": "INC-OPS",
+      "from_capability": "C4. Reliability History & Recurrence",
+      "business_capability": "C3. Postmortems & Action-Item Accountability",
+      "note": "Cause classification split depends on postmortem classification records"
+    },
+    {
+      "id": "SLS-DL-11",
+      "parent_id": "SLS-DL-11",
+      "domain": "SLS-DL",
+      "from_capability": "C4. Deal History & Post-Mortem Learning",
+      "business_capability": "C2. Delivery Commitment Governance & Handoff",
+      "note": "Contract/commitment lineage grouped with commitment register"
+    },
+    {
+      "id": "SLS-DL-12a",
+      "parent_id": "SLS-DL-12",
+      "domain": "SLS-DL",
+      "from_capability": "C4. Deal History & Post-Mortem Learning",
+      "business_capability": "C1. Deal Pipeline, Terms & Commercial Approvals",
+      "note": "Closed-lost win/loss analysis grouped with deal pipeline"
+    },
+    {
+      "id": "SLS-DL-12b",
+      "parent_id": "SLS-DL-12",
+      "domain": "SLS-DL",
+      "from_capability": "C4. Deal History & Post-Mortem Learning",
+      "business_capability": "C3. Renewals & Overlooked Promises",
+      "note": "Missed-commitment churn grouped with renewals"
+    },
+    {
+      "id": "SWD-REL-10",
+      "parent_id": "SWD-REL-10",
+      "domain": "SWD-REL",
+      "from_capability": "C4. Historical Provenance & Delivery Flow",
+      "business_capability": "C3. Change Control, Deployment & Runtime Rollout",
+      "note": "Point-in-time production state grouped with deployment/runtime rollout"
+    },
+    {
+      "id": "SWD-REL-11",
+      "parent_id": "SWD-REL-11",
+      "domain": "SWD-REL",
+      "from_capability": "C4. Historical Provenance & Delivery Flow",
+      "business_capability": "C1. Requirement Intake & End-to-End Traceability",
+      "note": "Silent deferral/scope-drop grouped with requirement and commitment alignment"
+    },
+    {
+      "id": "SWD-REL-12a",
+      "parent_id": "SWD-REL-12",
+      "domain": "SWD-REL",
+      "from_capability": "C4. Historical Provenance & Delivery Flow",
+      "business_capability": "C3. Change Control, Deployment & Runtime Rollout",
+      "note": "Hotfix/rollback rework trend grouped with deployment/rollback control"
+    },
+    {
+      "id": "SWD-REL-12b",
+      "parent_id": "SWD-REL-12",
+      "domain": "SWD-REL",
+      "from_capability": "C4. Historical Provenance & Delivery Flow",
+      "business_capability": "C2. Delivery Execution & Release Readiness",
+      "note": "Lead-time bottlenecks grouped with delivery execution"
+    }
+  ],
+  "handoffs": [
+    {
+      "seam": "Non-PO spend",
+      "jobs": ["FIN-AP-05", "PRC-PO-08"],
+      "owner_split": "FIN-AP owns detection (FIN-AP-05); PRC-PO owns disposition (PRC-PO-08)",
+      "status": "recommended"
+    },
+    {
+      "seam": "Split-to-evade",
+      "jobs": ["FIN-AP-13b", "PRC-PO-06"],
+      "parent_jobs": ["FIN-AP-13", "PRC-PO-06"],
+      "owner_split": "Keep both (different objects: payments vs requisitions); cross-reference",
+      "status": "recommended"
+    },
+    {
+      "seam": "Separation of duties",
+      "jobs": ["SEC-ACC-05", "SWD-REL-06"],
+      "owner_split": "SEC-ACC owns entitlement combinations; SWD-REL owns per-change evidence",
+      "status": "recommended"
+    },
+    {
+      "seam": "Change correlation",
+      "jobs": ["INC-OPS-02", "SWD-REL-08", "SWD-REL-10", "SWD-REL-13"],
+      "owner_split": "SWD-REL owns change evidence; INC-OPS consumes",
+      "status": "recommended"
+    },
+    {
+      "seam": "Commitment slip",
+      "jobs": ["SLS-DL-07", "SWD-REL-02", "SWD-REL-11"],
+      "owner_split": "SLS-DL owns commitment; SWD-REL owns delivery status",
+      "status": "recommended"
+    },
+    {
+      "seam": "Cost-center validity & budget authority",
+      "jobs": ["FIN-AP-02", "HR-EMP-02b"],
+      "parent_jobs": ["FIN-AP-02", "HR-EMP-02"],
+      "owner_split": "Replace vague FIN-AP-02 tag with cost-center validity handoff to HR-EMP-02b (likely Finance-owned)",
+      "status": "owner_unconfirmed"
+    },
+    {
+      "seam": "Vendor bank-detail change verification",
+      "jobs": ["FIN-AP-10"],
+      "owner_split": "Hold as handoff candidate until vendor-master owner (AP, Treasury, or Procurement) is confirmed",
+      "status": "owner_unconfirmed"
+    },
+    {
+      "seam": "Approver active status",
+      "jobs": ["PRC-PO-02b", "HR-EMP-01"],
+      "parent_jobs": ["PRC-PO-02", "HR-EMP-01"],
+      "owner_split": "PRC-PO consumes HR-EMP active status; current status does not prove historical eligibility",
+      "status": "recommended"
+    },
+    {
+      "seam": "Vendor contract renewals",
+      "jobs": ["PRC-PO-09"],
+      "owner_split": "Operates on contracts, not POs; owner unresolved (Procurement vs IT vs FP&A vs Legal)",
+      "status": "owner_unconfirmed"
+    },
+    {
+      "seam": "Historical vendor contract versions",
+      "jobs": ["PRC-PO-11b"],
+      "parent_jobs": ["PRC-PO-11"],
+      "owner_split": "Likely Legal-owned; PRC-PO consumes",
+      "status": "owner_unconfirmed"
+    },
+    {
+      "seam": "LOA approval delegation",
+      "jobs": ["HR-EMP-09b"],
+      "parent_jobs": ["HR-EMP-09"],
+      "owner_split": "Approval systems (PRC-PO/FIN-AP/SEC-ACC) own delegate state; HR-EMP owns leave state only",
+      "status": "recommended"
+    },
+    {
+      "seam": "Downstream sync lag on late HR entries",
+      "jobs": ["HR-EMP-12"],
+      "owner_split": "HR-EMP owns late-entry audit only; downstream lag handed off to consuming systems (SEC-ACC/IT/Payroll)",
+      "status": "recommended"
+    },
+    {
+      "seam": "Break-glass elevation & incident linkage",
+      "jobs": ["SEC-ACC-04a", "SEC-ACC-04b", "INC-OPS-04"],
+      "parent_jobs": ["SEC-ACC-04", "INC-OPS-04"],
+      "owner_split": "SEC-ACC owns elevation authorization/use/expiry; INC-OPS supplies valid incident records",
+      "status": "recommended"
+    },
+    {
+      "seam": "Revocation SLA termination timestamps",
+      "jobs": ["SEC-ACC-13", "HR-EMP-06"],
+      "owner_split": "HR-EMP supplies termination effective timestamps; SEC-ACC computes revocation SLA",
+      "status": "recommended"
+    },
+    {
+      "seam": "Defect fix release target",
+      "jobs": ["SUP-TKT-04", "SWD-REL-01", "SWD-REL-02"],
+      "owner_split": "SWD-REL owns release target evidence; SUP-TKT consumes",
+      "status": "recommended"
+    },
+    {
+      "seam": "Countersigned contract & bespoke SLA terms",
+      "jobs": ["SUP-TKT-02", "INC-OPS-06a", "SLS-DL-02"],
+      "parent_jobs": ["SUP-TKT-02", "INC-OPS-06", "SLS-DL-02"],
+      "owner_split": "No owning job exists; owners must place countersigned contract terms in SLS-DL or Legal/Finance AR",
+      "status": "owner_unconfirmed"
+    },
+    {
+      "seam": "Renewal-risk escalations",
+      "jobs": ["SUP-TKT-07", "SLS-DL-09c"],
+      "parent_jobs": ["SUP-TKT-07", "SLS-DL-09"],
+      "owner_split": "SUP-TKT owns open escalation list; SLS-DL owns renewal judgement",
+      "status": "recommended"
+    },
+    {
+      "seam": "Renewal trust inputs (promises & outages)",
+      "jobs": ["SLS-DL-09a", "SLS-DL-09b", "SWD-REL-01", "INC-OPS-10"],
+      "parent_jobs": ["SLS-DL-09", "SWD-REL-01", "INC-OPS-10"],
+      "owner_split": "SLS-DL joins renewal date with SWD-REL delivery status and INC-OPS outage impact",
+      "status": "recommended"
+    },
+    {
+      "seam": "Release stakeholder briefings",
+      "jobs": ["SWD-REL-05c"],
+      "parent_jobs": ["SWD-REL-05"],
+      "owner_split": "SWD-REL flags customer-impacting changes; hands off briefing execution to SUP-TKT and SLS-DL",
+      "status": "recommended"
+    }
+  ],
+  "dispositions": [
+    {
+      "id": "DISP-01",
+      "recommendation": "Dissolve History/Audit as C4 across all 8 domains",
+      "target_ids": ["all-8-domains"],
+      "disposition": "accept",
+      "action": "Regroup historical jobs into ordinary capabilities (see regroup); retain FIN-AP-11/12c under Period Close & Accruals and SEC-ACC-11a/b under Access Recertification"
+    },
+    {
+      "id": "DISP-02",
+      "recommendation": "Add 8 missing ordinary current-state jobs",
+      "target_ids": ["FIN-AP-14", "PRC-PO-13", "HR-EMP-14", "SEC-ACC-14", "SUP-TKT-13", "INC-OPS-13", "SLS-DL-13", "SWD-REL-13"],
+      "disposition": "accept",
+      "action": "Added in additions array; alt-start entries kept as route variants, not separate jobs"
+    },
+    {
+      "id": "DISP-03",
+      "recommendation": "Flag unrecorded-evidence jobs for expected unsupported/clarification at binding",
+      "target_ids": ["SUP-TKT-09", "SLS-DL-08", "INC-OPS-09", "INC-OPS-05b"],
+      "disposition": "accept_with_flag",
+      "action": "Keep visible in inventory; annotate as absent from system of record and expect unsupported or clarification at binding"
+    },
+    {
+      "id": "DISP-04",
+      "recommendation": "Resolve 5 cross-domain double-ownership seams",
+      "target_ids": ["FIN-AP-05", "PRC-PO-08", "FIN-AP-13", "PRC-PO-06", "SEC-ACC-05", "SWD-REL-06", "INC-OPS-02", "SWD-REL-08", "SWD-REL-10", "SLS-DL-07", "SWD-REL-02", "SWD-REL-11"],
+      "disposition": "accept",
+      "action": "Codified all 5 owner splits in handoffs array"
+    },
+    {
+      "id": "DISP-05",
+      "recommendation": "Record provenance on all 99 jobs as synthetic scenario",
+      "target_ids": ["all-99-jobs", "all-8-additions"],
+      "disposition": "accept",
+      "action": "Marked entire inventory as synthetic scenario, Draft / Unvalidated, bindings_validated=0, retrieval_tested=0"
+    },
+    {
+      "id": "DISP-06",
+      "recommendation": "FIN-AP missing pending-approval view alongside current aging",
+      "target_ids": ["FIN-AP-14", "FIN-AP-01"],
+      "disposition": "defer_gap_to_owner",
+      "action": "FIN-AP-14 fills current aging; keep pending-approval view as explicit unresolved gap (candidate route variant on FIN-AP-01 or future job pending owner review)"
+    },
+    {
+      "id": "DISP-07",
+      "recommendation": "Clarify FIN-AP-02 vague handoff tag",
+      "target_ids": ["FIN-AP-02"],
+      "disposition": "accept",
+      "action": "Replaced vague HR/Finance tag with cost-center validity handoff to HR-EMP-02b (likely Finance-owned)"
+    },
+    {
+      "id": "DISP-08",
+      "recommendation": "Hold FIN-AP-10 pending vendor-master owner confirmation",
+      "target_ids": ["FIN-AP-10"],
+      "disposition": "hold_pending_owner",
+      "action": "Retain as handoff candidate until owner (AP, Treasury, or Procurement) is confirmed"
+    },
+    {
+      "id": "DISP-09",
+      "recommendation": "Mark PRC-PO-12 unjustified scope pending owner",
+      "target_ids": ["PRC-PO-12"],
+      "disposition": "hold_unjustified_scope",
+      "action": "Requires vendor/capability catalogue outside remit; exclude from binding unless owner expands remit"
+    },
+    {
+      "id": "DISP-10",
+      "recommendation": "Keep PRC-PO-09 with unresolved owner",
+      "target_ids": ["PRC-PO-09"],
+      "disposition": "keep_owner_unresolved",
+      "action": "Retain contract-renewal job with explicit unresolved owner flag"
+    },
+    {
+      "id": "DISP-11",
+      "recommendation": "Extend PRC-PO-01 to issued-PO state as route variant",
+      "target_ids": ["PRC-PO-01"],
+      "disposition": "extend_route_variant",
+      "action": "Add issued-PO state as route variant on PRC-PO-01 rather than creating a new job"
+    },
+    {
+      "id": "DISP-12",
+      "recommendation": "Trim HR-EMP-12 to HR late-entry audit and hand off downstream lag",
+      "target_ids": ["HR-EMP-12"],
+      "disposition": "trim_and_handoff",
+      "action": "Keep retroactive-entry audit in HR-EMP C2; remove downstream system lag check and log handoff"
+    },
+    {
+      "id": "DISP-13",
+      "recommendation": "Add forbidden-evidence notes to HR-EMP-06, HR-EMP-09a, HR-EMP-10",
+      "target_ids": ["HR-EMP-06", "HR-EMP-09a", "HR-EMP-10"],
+      "disposition": "add_forbidden_evidence_constraint",
+      "action": "Block binding until restricted fields are excluded: involuntary termination cause/details (HR-EMP-06), medical leave reason (HR-EMP-09a), and sensitive work-authorization documents (HR-EMP-10)"
+    },
+    {
+      "id": "DISP-14",
+      "recommendation": "State explicit HR termination timestamp dependency on SEC-ACC-13",
+      "target_ids": ["SEC-ACC-13", "HR-EMP-06"],
+      "disposition": "add_dependency",
+      "action": "Document hard dependency on HR-EMP-06 termination timestamps; uncomputable without them"
+    },
+    {
+      "id": "DISP-15",
+      "recommendation": "Resolve SUP-TKT-07 and SLS-DL-09 overlap",
+      "target_ids": ["SUP-TKT-07", "SLS-DL-09"],
+      "disposition": "separate_responsibilities",
+      "action": "Do not collapse into one job; SUP-TKT-07 owns escalation list and SLS-DL-09c consumes it for renewal judgement"
+    },
+    {
+      "id": "DISP-16",
+      "recommendation": "Rewrite INC-OPS-04 from decision to retrievable options/actions and move break-glass auth",
+      "target_ids": ["INC-OPS-04", "SEC-ACC-04"],
+      "disposition": "rewrite_and_reassign",
+      "action": "Reframe INC-OPS-04 as 'what mitigation options exist and what was done'; move break-glass authorization check to SEC-ACC-04"
+    },
+    {
+      "id": "DISP-17",
+      "recommendation": "Require recorded cause classification for INC-OPS-12",
+      "target_ids": ["INC-OPS-12"],
+      "disposition": "add_dependency_or_unsupported",
+      "action": "Mark dependent on recorded postmortem cause classification; expect unsupported at binding if absent"
+    },
+    {
+      "id": "DISP-18",
+      "recommendation": "Gate SLS-DL-04 on commitment-threshold ruling",
+      "target_ids": ["SLS-DL-04"],
+      "disposition": "block_binding_pending_ruling",
+      "action": "Hold binding until owner resolves contractual vs RFP vs verbal commitment threshold"
+    },
+    {
+      "id": "DISP-19",
+      "recommendation": "Assign ownership for countersigned contract terms",
+      "target_ids": ["SLS-DL", "SUP-TKT-02", "INC-OPS-06a"],
+      "disposition": "escalate_ownership_gap",
+      "action": "Flag missing owning job for countersigned contract/SLA terms; owner must decide SLS-DL vs Legal/Finance AR"
+    },
+    {
+      "id": "DISP-20",
+      "recommendation": "Keep SWD-REL-01 as one job returning separated state facts",
+      "target_ids": ["SWD-REL-01"],
+      "disposition": "keep_with_fact_separation",
+      "action": "Retain single job ID but require separate output facts for implemented, deployed, and enabled while 'shipped' definition is unresolved"
+    },
+    {
+      "id": "DISP-21",
+      "recommendation": "Reconcile Fable's reported 19 splits vs 16 explicit split bullets",
+      "target_ids": ["HR-EMP-12", "INC-OPS-04", "SUP-TKT-07", "SLS-DL-09"],
+      "disposition": "record_reconciliation",
+      "action": "Encoded all 16 explicitly cited splits with suffixed IDs in splits array; handled the 3 remaining structural changes in dispositions and handoffs without fabricating extra splits"
+    }
+  ]
+}

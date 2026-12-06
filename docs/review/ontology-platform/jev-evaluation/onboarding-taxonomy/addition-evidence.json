@@ -1,0 +1,10 @@
+{
+ "FIN-AP-14": ["VendorInvoice(invoice_id): supplier, amount_decimal, currency, settled_on", "Missing due date, open balance and applied payments across a verified vendor population.", "A missing settled_on value alone as proof an invoice is overdue."],
+ "PRC-PO-13": ["Approval(approval_id): po_id, approved_on; APPROVED_BY → hr:Employee(employee_id)", "No approved order amount; no declared PO-to-Approval edge. Separately verify a lookup by po_id.", "PurchaseOrder.issued_on as approval time; invoice amount as approved PO amount."],
+ "HR-EMP-14": ["Employee(employee_id): employment_status, effective_on", "No legal entity, department or worker type; complete authorized roster not established.", "One Employee record or a partial search as department-wide headcount."],
+ "SEC-ACC-14": ["AccessGrant(grant_id): granted_on, revoked_on; GRANTED_TO → hr:Employee(employee_id)", "No access-request state, approval queue or corresponding request ID.", "An existing grant as evidence of an outstanding request."],
+ "SUP-TKT-13": ["SupportTicket(ticket_id): summary; ESCALATED_TO → incops:R01Incident(scope, incident_key): resolution_summary", "No verified symptom-matching route or linkage from earlier fix to current case.", "Similar title alone as evidence a prior remedy resolved the present fault."],
+ "INC-OPS-13": ["R01Incident(scope, incident_key): service", "No authoritative on-call assignment, rotation interval or escalation contact.", "The responder on a past incident as current on-call contact."],
+ "SLS-DL-13": ["R01Deal(scope, deal_key): account, stage, amount_usd", "No renewal date, recurring value or owning seller sufficient for this population.", "Booked deal amount as recurring revenue."],
+ "SWD-REL-13": ["Deployment(environment, artifact_id, started_at); pdlc.service.deployed", "Deployer identity and complete service history must be verified per event.", "A change author as proof of who deployed it."]
+}
