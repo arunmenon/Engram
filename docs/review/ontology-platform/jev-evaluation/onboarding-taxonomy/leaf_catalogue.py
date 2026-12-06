@@ -39,7 +39,10 @@ def assemble():
     result = []
     for key, leaf in sorted(leaves.items()):
         row = dict(leaf)
-        if key in splits:
+        final_addition = key not in ground and key not in additions and key not in splits
+        if final_addition:
+            assert row["required_evidence"] and row["pack_assessment"]
+        elif key in splits:
             patch = splits[key]
             row.update(coverage=patch["coverage"], required_evidence=leaf["evidence_needed"],
                        pack_assessment=patch["available_or_required_difference"],
@@ -61,12 +64,16 @@ def assemble():
         pack = row["pack"]
         row["pack_version"] = manifest["pack_versions"][pack]
         row["pack_sha256"] = manifest["file_sha256"][pack + ".pack.yaml"]
-        row["partial_routes"] = reviewed_links.get(key, [] if key in splits or key in additions
+        row["partial_routes"] = reviewed_links.get(key, [] if final_addition or key in splits or key in additions
                                                    else ground[key]["declared_subtasks"])
         assert all(route in routes for route in row["partial_routes"])
         if row["coverage"] == "declared subtask; whole job unverified" and not row["partial_routes"]:
             row["coverage"] = "partial record evidence; no validated task binding"
         row["route_receipts"] = {route: observed[route] for route in row["partial_routes"]}
+        if key == "HR-EMP-01":
+            row.update(required_evidence="An authoritative classification for the exact employee and effective date.",
+                       pack_assessment="The Employee record has employment status and effective date; worker classification is missing.",
+                       forbidden_evidence="Treating active status as proof of full-time or contractor classification.")
         if key == "INC-OPS-04":
             row.update(starting_record="R01Incident(scope, incident_key)",
                        required_evidence="A source for each mitigation option and the recorded action taken.",
@@ -87,7 +94,7 @@ def assemble():
         row["provenance"] = "Synthetic domain discovery and review"
         row["owner_validation"] = "pending"
         result.append(row)
-    assert len(result) == 128
+    assert len(result) == 132
     return result
 
 

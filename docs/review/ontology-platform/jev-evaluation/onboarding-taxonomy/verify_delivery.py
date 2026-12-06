@@ -23,7 +23,7 @@ def main():
         assert all(route in routes and row["route_receipts"][route] for route in row["partial_routes"]), row["id"]
     for route, binding in routes.items():
         assert set(binding["jobs"]) == {r["id"] for r in published if route in r["partial_routes"]}, route
-    assert len(seen) == 128
+    assert len(seen) == 132
     print(dict(Counter(row["pack"] for row in published)))
     print("Verified reviewed catalogue reproduction, evidence fields and narrower route references.")
 

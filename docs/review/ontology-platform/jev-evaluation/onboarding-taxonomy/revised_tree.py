@@ -37,6 +37,13 @@ def revised_jobs():
                               question="Which mitigation options were recorded, and which action was taken?")
     rows["HR-EMP-12"].update(title="Audit late entries against HR effective dates",
                              question="Which HR changes were entered after their effective dates?")
+    for correction in json.loads((ROOT / "final-review-jobs.json").read_text()):
+        assert correction["id"] not in rows
+        rows[correction["id"]] = correction
+    for row in rows.values():
+        row["capability"] = re.sub(r"^C\d+\. ", "", row["capability"])
+    rows["HR-EMP-01"].update(title="Worker classification lookup",
+                             question="What worker classification is recorded for this employee?")
     return rows
 
 

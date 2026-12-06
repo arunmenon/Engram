@@ -1,6 +1,6 @@
 # Eight-domain onboarding taxonomy
 
-Start with the [domain trees](trees.md). Each leaf is a business job. Some leaves describe work the business needs even though the experiment pack cannot answer it. The current draft has 128 leaves: 99 original jobs plus eight review additions, with 16 compound jobs replaced by 37 more specific tasks. The eight experiment packs declare 12 retrieval intent IDs. Many different jobs can use the same narrow graph lookup as one step.
+Start with the [domain trees](trees.md). Each leaf is a business job. Some leaves describe work the business needs even though the experiment pack cannot answer it. The current draft has 132 leaves: 99 original jobs plus eight review additions, with 16 compound jobs replaced by 37 more specific tasks, followed by four tasks from the final audit. The eight experiment packs declare 12 retrieval intent IDs. Many different jobs can use the same narrow graph lookup as one step.
 
 ## Walk through the eight domains
 
@@ -26,4 +26,4 @@ The [authoring contract](authoring-contract.md) specifies how an onboarding agen
 
 The [generic question facets](task-facets.json) explain how the same declared business task can require a different field, relationship or source when someone asks who, when or why. These are proposed mappings for the onboarding agent.
 
-For an individual task, open the [question and evidence walkthrough](walkthrough.md) or the [machine-readable catalogue](catalogue.json). Run `python3 -B verify_delivery.py` from this directory to reproduce the 128 rows, pinned-pack checks and published route references. Each whole business job still requires its own end-to-end evidence before activation.
+For an individual task, open the [question and evidence walkthrough](walkthrough.md) or the [machine-readable catalogue](catalogue.json). Run `python3 -B verify_delivery.py` from this directory to reproduce the 132 rows, pinned-pack checks and published route references. Each whole business job still requires its own end-to-end evidence before activation.

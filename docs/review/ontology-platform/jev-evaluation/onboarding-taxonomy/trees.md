@@ -41,6 +41,7 @@ These are candidate jobs for the synthetic tenant. Read each tree from domain to
   - PRC-PO-11b · Historical vendor contract version lineage
   - PRC-PO-11c · Historical PO unit-rate pricing audit
   - PRC-PO-13 · Single PO approval provenance
+  - PRC-PO-14 · Historical approval authority
 - **Receipting, Renewals & Spend Exceptions**
   - PRC-PO-07 · Goods/service receipt confirmation
   - PRC-PO-08 · Retroactive / shadow-IT maverick spend triage
@@ -52,12 +53,13 @@ These are candidate jobs for the synthetic tenant. Read each tree from domain to
 ## Human Resources
 
 - **Worker Lookup & Current Org State**
-  - HR-EMP-01 · Current employment status & profile lookup
+  - HR-EMP-01 · Worker classification lookup
   - HR-EMP-02a · Manager reporting-tree lookup
   - HR-EMP-02b · Cost-center budget authority lookup
   - HR-EMP-03 · Managerless or unallocated worker check
   - HR-EMP-11 · Point-in-time employment & org reconstruction
   - HR-EMP-14 · Current headcount & roster by org dimension
+  - HR-EMP-15 · Recorded employment status
 - **Joiner, Mover & Leaver (JML) Transitions**
   - HR-EMP-04 · Upcoming start-date & onboarding readiness
   - HR-EMP-05 · Role, team, or classification transfer tracking
@@ -103,6 +105,7 @@ These are candidate jobs for the synthetic tenant. Read each tree from domain to
   - SUP-TKT-02 · SLA breach & at-risk triage
   - SUP-TKT-03 · Unassigned, bouncing, or stalled-ticket check
   - SUP-TKT-11 · Historical account support & SLA attainment
+  - SUP-TKT-14 · Applicable customer service terms
 - **Cross-Domain Escalation & Handoff**
   - SUP-TKT-04 · Defect escalation tracking
   - SUP-TKT-05 · Multi-account symptom clustering & incident trigger
@@ -130,6 +133,7 @@ These are candidate jobs for the synthetic tenant. Read each tree from domain to
   - INC-OPS-05b · Undeclared customer-visible outage check
   - INC-OPS-06a · Enterprise uptime SLA exposure check
   - INC-OPS-06b · Incident status-update cadence check
+  - INC-OPS-14 · Recorded root cause for one incident
 - **Postmortems & Action-Item Accountability**
   - INC-OPS-07 · Postmortem completion & timeliness check
   - INC-OPS-08 · Postmortem action-item rot check

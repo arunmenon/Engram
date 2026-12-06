@@ -4,82 +4,6 @@ Read a question, then check which source would establish the answer and what can
 
 ## finance
 
-### C1. Invoice Intake, Coding & Lookup
-
-**FIN-AP-12a · Point-in-time AP aging reconstruction**
-
-> How much did we owe this vendor at the end of March, by aging bucket?
-
-Required evidence — As-of-date AP subledger snapshot and open balances per vendor
-
-Misleading evidence — Current settled_on as an as-of balance.
-
-Pack coverage — VendorInvoice has one amount and settlement date. Historical balances need dated postings, due dates, allocations and reversals.
-
-**FIN-AP-14 · Current open payables & aging view**
-
-> What do we owe vendor X today, which invoices are open, and which are past due?
-
-Required evidence — open AP invoice subledger unpaid balances and due dates vendor and cost-center attributes received-date aging rule (unresolved)
-
-Misleading evidence — A missing settled_on value alone as proof an invoice is overdue.
-
-Pack coverage — Missing due date, open balance and applied payments across a verified vendor population.
-
-### C3. Payment Execution, Credits & Fraud Control
-
-**FIN-AP-12b · Disbursement approver audit**
-
-> Who approved this disbursement before the money was released?
-
-Required evidence — Payment approval records linked to settled disbursements
-
-Misleading evidence — Order approver as payment authorizer.
-
-Pack coverage — No payment-disbursement approval record or linkage. Procurement Approval describes orders.
-
-**FIN-AP-13a · Unauthorized payment authority check**
-
-> Did the person approving this payment have authority for that amount on that date?
-
-Required evidence — Payment records compared against required approval-policy thresholds
-
-Misleading evidence — Invoice amount as authorization.
-
-Pack coverage — Requires payment authority, policy versions and approval amount.
-
-**FIN-AP-13b · Split-payment threshold evasion check**
-
-> Were related payments divided into smaller amounts below the approval threshold?
-
-Required evidence — Multi-payment aggregation by vendor, time window, and amount vs threshold
-
-Misleading evidence — Two similar invoices as proof of evasion.
-
-Pack coverage — Requires complete disbursements, vendor identities and applicable thresholds.
-
-### C4. Period Close & Accruals
-
-**FIN-AP-11 · Unbilled period-end accrual estimation**
-
-> Which services were consumed this month under active POs or recurring contracts where no invoice arrived yet?
-
-Required evidence — No service-consumption/receipt, active PO status/balance, recurring contract, or unbilled-accrual event/node/plugin exists in finance or procure; existing symbols are limited to procure.purchaseorder.recorded (PurchaseOrder.po_id, supplier, issued_on) and finance.billed_against.recorded (BILLED_AGAINST: VendorInvoice -> procure:PurchaseOrder).
-
-Misleading evidence — procure:PurchaseOrder.issued_on alone or absence of an observed finance:BILLED_AGAINST edge as proof of active PO status, recurring contract obligation, or consumed unbilled services.
-
-Pack coverage — Primary question is unsupported across finance and handoff pack procure: missing writers for recurring contracts, PO active status/amounts, and service consumption/receipts; BILLED_AGAINST is outbound from VendorInvoice with no inbound PO-to-invoice missing_links plugin or period-scoped accrual query.
-
-**FIN-AP-12c · Post-close AP changes audit**
-
-> Which adjustments changed March payables after we closed the books?
-
-Required evidence — Audit log of AP ledger edits/reversals recorded after period close
-
-Misleading evidence — Event arrival time as accounting close.
-
-Pack coverage — No AP close marker or adjustment ledger tied to accounting period.
-
 ### Invoice Intake, Coding & Lookup
 
 **FIN-AP-01 · Invoice status & routing lookup**
@@ -111,6 +35,26 @@ Required evidence — No event, edge, field, or plugin in finance supports vendo
 Misleading evidence — Exact finance:VendorInvoice.invoice_id non-match or supplier string inequality as proof of non-duplication; missing VendorInvoice.settled_on as proof an invoice was not received or scheduled; pdlc SAME_AS (scoped only to WorkItem and Component).
 
 Pack coverage — Primary question is unsupported: missing vendor master/alias equivalence, missing received-date and payment-schedule writers, no text_fields/embed_fields on VendorInvoice, and no duplicate-detection or cross-invoice aggregation plugin in finance.
+
+**FIN-AP-12a · Point-in-time AP aging reconstruction**
+
+> How much did we owe this vendor at the end of March, by aging bucket?
+
+Required evidence — As-of-date AP subledger snapshot and open balances per vendor
+
+Misleading evidence — Current settled_on as an as-of balance.
+
+Pack coverage — VendorInvoice has one amount and settlement date. Historical balances need dated postings, due dates, allocations and reversals.
+
+**FIN-AP-14 · Current open payables & aging view**
+
+> What do we owe vendor X today, which invoices are open, and which are past due?
+
+Required evidence — open AP invoice subledger unpaid balances and due dates vendor and cost-center attributes received-date aging rule (unresolved)
+
+Misleading evidence — A missing settled_on value alone as proof an invoice is overdue.
+
+Pack coverage — Missing due date, open balance and applied payments across a verified vendor population.
 
 ### Matching, Verification & Exception Resolution
 
@@ -186,51 +130,59 @@ Misleading evidence — security:AccessGrant, security:GRANTED_TO, or access_hol
 
 Pack coverage — Primary question is completely unsupported across finance and handoff packs procure/security: missing vendor remittance-account change writers, out-of-band verification timestamps/attesters, and payment release timestamps to verify temporal order, plus unresolved domain-owner ambiguity over whether AP, Treasury, or Procurement owns verification.
 
+**FIN-AP-12b · Disbursement approver audit**
+
+> Who approved this disbursement before the money was released?
+
+Required evidence — Payment approval records linked to settled disbursements
+
+Misleading evidence — Order approver as payment authorizer.
+
+Pack coverage — No payment-disbursement approval record or linkage. Procurement Approval describes orders.
+
+**FIN-AP-13a · Unauthorized payment authority check**
+
+> Did the person approving this payment have authority for that amount on that date?
+
+Required evidence — Payment records compared against required approval-policy thresholds
+
+Misleading evidence — Invoice amount as authorization.
+
+Pack coverage — Requires payment authority, policy versions and approval amount.
+
+**FIN-AP-13b · Split-payment threshold evasion check**
+
+> Were related payments divided into smaller amounts below the approval threshold?
+
+Required evidence — Multi-payment aggregation by vendor, time window, and amount vs threshold
+
+Misleading evidence — Two similar invoices as proof of evasion.
+
+Pack coverage — Requires complete disbursements, vendor identities and applicable thresholds.
+
+### Period Close & Accruals
+
+**FIN-AP-11 · Unbilled period-end accrual estimation**
+
+> Which services were consumed this month under active POs or recurring contracts where no invoice arrived yet?
+
+Required evidence — No service-consumption/receipt, active PO status/balance, recurring contract, or unbilled-accrual event/node/plugin exists in finance or procure; existing symbols are limited to procure.purchaseorder.recorded (PurchaseOrder.po_id, supplier, issued_on) and finance.billed_against.recorded (BILLED_AGAINST: VendorInvoice -> procure:PurchaseOrder).
+
+Misleading evidence — procure:PurchaseOrder.issued_on alone or absence of an observed finance:BILLED_AGAINST edge as proof of active PO status, recurring contract obligation, or consumed unbilled services.
+
+Pack coverage — Primary question is unsupported across finance and handoff pack procure: missing writers for recurring contracts, PO active status/amounts, and service consumption/receipts; BILLED_AGAINST is outbound from VendorInvoice with no inbound PO-to-invoice missing_links plugin or period-scoped accrual query.
+
+**FIN-AP-12c · Post-close AP changes audit**
+
+> Which adjustments changed March payables after we closed the books?
+
+Required evidence — Audit log of AP ledger edits/reversals recorded after period close
+
+Misleading evidence — Event arrival time as accounting close.
+
+Pack coverage — No AP close marker or adjustment ledger tied to accounting period.
+
 ## hr
-
-### C1. Worker Lookup & Current Org State
-
-**HR-EMP-11 · Point-in-time employment & org reconstruction**
-
-> Who was employed in team X and reporting to manager Y on date D (e.g., during an audit or incident window)?
-
-Required evidence — Absent in hr: hr.employment.recorded upserts hr:Employee(employee_id,employment_status,effective_on) in place with no team membership, no manager reporting edge, no valid_from/valid_to history, and no point-in-time query.
-
-Misleading evidence — pdlc:Team or pdlc:OWNED_BY (engineering component/work-item ownership, not HR employee membership); current overwritten hr:Employee.employment_status/effective_on as historical state on date D; incops:R01Incident as HR org evidence.
-
-Pack coverage — Unsupported: missing HR team membership and manager edges, missing effective-dated temporal intervals/versioned employment history (upsert overwrites prior state), missing team/manager seed types, and missing point-in-time/as-of retrieval capability.
-
-**HR-EMP-14 · Current headcount & roster by org dimension**
-
-> How many active workers are in Engineering today, by legal entity and worker type, and who are they?
-
-Required evidence — active worker records department, legal entity, and location attributes worker type classification (contractor system of record unresolved)
-
-Misleading evidence — One Employee record or a partial search as department-wide headcount.
-
-Pack coverage — No legal entity, department or worker type; complete authorized roster not established.
-
-### C2. Joiner, Mover & Leaver (JML) Transitions
-
-**HR-EMP-12 · Audit late entries against HR effective dates**
-
-> Which HR changes were entered after their effective dates?
-
-Required evidence — Absent across hr and downstream packs: hr.employment.recorded only projects hr:Employee(employee_id,employment_status,effective_on) via overwriting upsert without projecting entry/recorded timestamp, without transfer events, and without a drift or downstream-lag audit query.
-
-Misleading evidence — hr:Employee.effective_on alone as entry-time or transfer evidence; security:AccessGrant.revoked_on or procure:Approval.approved_on treated as a general downstream-system lag audit without HR entry timestamps, transfer events, or cohort comparison.
-
-Pack coverage — Unsupported: hr collapses lifecycle updates into one overwriting hr.employment.recorded upsert, does not project event entry timestamp onto Employee, lacks transfer events and historical versions, lacks a recorded-after-effective-date drift plugin, and lacks downstream system sync-lag modeling across packs.
-
-**HR-EMP-13 · Rehire & contractor-to-FTE identity linkage**
-
-> Is this incoming FTE a former employee or converted contractor, and are prior and current records cleanly linked?
-
-Required evidence — Absent in hr: hr:Employee only has key employee_id and properties employment_status and effective_on; hr does not declare worker type, rehire/conversion events, person-identity matching fields, or extends_core_edges SAME_AS for Employee.
-
-Misleading evidence — pdlc extends_core_edges SAME_AS (restricted to WorkItem and Component, not hr:Employee); hr:Employee(employee_id) reuse assumed without identity-linkage schema.
-
-Pack coverage — Unsupported (plus domain ambiguity): unresolved whether contractor-to-FTE conversion preserves or replaces employee_id, and hr lacks worker type, rehire/conversion events, prior-history preservation, person-level identity keys, and an Employee SAME_AS/lineage edge and writer.
 
 ### Joiner, Mover & Leaver (JML) Transitions
 
@@ -273,6 +225,26 @@ Required evidence — Absent in hr and security: hr.employment.recorded overwrit
 Misleading evidence — hr:Employee.effective_on overwrite as proof of start-date slip or offer rescission; security:AccessGrant.revoked_on without an HR rescission/halt trigger or pre-hire provisioning workflow.
 
 Pack coverage — Unsupported: missing pre-hire and rescinded/no-show states, missing start-date change history (upsert overwrites prior effective_on), missing provisioning-kickoff and downstream halt/reversal event writers, and no hr retrieval intent.
+
+**HR-EMP-12 · Audit late entries against HR effective dates**
+
+> Which HR changes were entered after their effective dates?
+
+Required evidence — Absent across hr and downstream packs: hr.employment.recorded only projects hr:Employee(employee_id,employment_status,effective_on) via overwriting upsert without projecting entry/recorded timestamp, without transfer events, and without a drift or downstream-lag audit query.
+
+Misleading evidence — hr:Employee.effective_on alone as entry-time or transfer evidence; security:AccessGrant.revoked_on or procure:Approval.approved_on treated as a general downstream-system lag audit without HR entry timestamps, transfer events, or cohort comparison.
+
+Pack coverage — Unsupported: hr collapses lifecycle updates into one overwriting hr.employment.recorded upsert, does not project event entry timestamp onto Employee, lacks transfer events and historical versions, lacks a recorded-after-effective-date drift plugin, and lacks downstream system sync-lag modeling across packs.
+
+**HR-EMP-13 · Rehire & contractor-to-FTE identity linkage**
+
+> Is this incoming FTE a former employee or converted contractor, and are prior and current records cleanly linked?
+
+Required evidence — Absent in hr: hr:Employee only has key employee_id and properties employment_status and effective_on; hr does not declare worker type, rehire/conversion events, person-identity matching fields, or extends_core_edges SAME_AS for Employee.
+
+Misleading evidence — pdlc extends_core_edges SAME_AS (restricted to WorkItem and Component, not hr:Employee); hr:Employee(employee_id) reuse assumed without identity-linkage schema.
+
+Pack coverage — Unsupported (plus domain ambiguity): unresolved whether contractor-to-FTE conversion preserves or replaces employee_id, and hr lacks worker type, rehire/conversion events, prior-history preservation, person-level identity keys, and an Employee SAME_AS/lineage edge and writer.
 
 ### Non-Standard Workers, Leave & Compliance
 
@@ -318,15 +290,15 @@ Pack coverage — Unsupported: missing compliance/onboarding document nodes, sig
 
 ### Worker Lookup & Current Org State
 
-**HR-EMP-01 · Current employment status & profile lookup**
+**HR-EMP-01 · Worker classification lookup**
 
-> Is this person active, on leave, or terminated, what is their worker type, and who is their manager?
+> What worker classification is recorded for this employee?
 
-Required evidence — Partial only: hr.employment.recorded upserts hr:Employee(employee_id,employment_status,effective_on) with key_patterns EMP-[0-9]+; no worker type, manager, alt-start fields, or hr retrieval intents exist.
+Required evidence — An authoritative classification for the exact employee and effective date.
 
-Misleading evidence — hr:Employee.employment_status alone treated as full job support; pdlc:Team or pdlc:OWNED_BY as HR manager/org hierarchy; procure:APPROVED_BY or security:GRANTED_TO as worker profile or manager data.
+Misleading evidence — Treating active status as proof of full-time or contractor classification.
 
-Pack coverage — Partially unsupported: only employment_status for an exact employee_id (EMP-[0-9]+) is projected. Missing worker type, manager/reporting edge, alt-start lookup keys (name, email, manager, Slack handle), hr retrieval intent, and constrained status semantics for whether LOA stays Active or shifts to suspended.
+Pack coverage — The Employee record has employment status and effective date; worker classification is missing.
 
 **HR-EMP-02a · Manager reporting-tree lookup**
 
@@ -358,51 +330,37 @@ Misleading evidence — pdlc intent completeness (plugin missing_links, scoped o
 
 Pack coverage — Unsupported: missing manager edge/field, missing cost-center attribute and validity reference, unconstrained employment_status string (no active/on-leave/departed enum), and no cohort scan or exception plugin in hr.
 
+**HR-EMP-11 · Point-in-time employment & org reconstruction**
+
+> Who was employed in team X and reporting to manager Y on date D (e.g., during an audit or incident window)?
+
+Required evidence — Absent in hr: hr.employment.recorded upserts hr:Employee(employee_id,employment_status,effective_on) in place with no team membership, no manager reporting edge, no valid_from/valid_to history, and no point-in-time query.
+
+Misleading evidence — pdlc:Team or pdlc:OWNED_BY (engineering component/work-item ownership, not HR employee membership); current overwritten hr:Employee.employment_status/effective_on as historical state on date D; incops:R01Incident as HR org evidence.
+
+Pack coverage — Unsupported: missing HR team membership and manager edges, missing effective-dated temporal intervals/versioned employment history (upsert overwrites prior state), missing team/manager seed types, and missing point-in-time/as-of retrieval capability.
+
+**HR-EMP-14 · Current headcount & roster by org dimension**
+
+> How many active workers are in Engineering today, by legal entity and worker type, and who are they?
+
+Required evidence — active worker records department, legal entity, and location attributes worker type classification (contractor system of record unresolved)
+
+Misleading evidence — One Employee record or a partial search as department-wide headcount.
+
+Pack coverage — No legal entity, department or worker type; complete authorized roster not established.
+
+**HR-EMP-15 · Recorded employment status**
+
+> What employment status is recorded for this employee and what effective date accompanies it?
+
+Required evidence — The scoped employee record, employment_status and effective_on with the source event.
+
+Misleading evidence — Inferring a manager, medical reason or current legal status from a stored employment status.
+
+Pack coverage — The employee projection writes both fields as strings. The record alone does not establish complete history or whether a newer change is missing.
+
 ## incops
-
-### C1. Detection, Declaration & Active Command
-
-**INC-OPS-10 · Exact incident timeline & impact audit**
-
-> What happened minute-by-minute in INC-X—detection, declaration, mitigation, and exact customer-impact window?
-
-Required evidence — incops.incident.opened/updated/resolved -> incops:R01Incident(scope,incident_key,status,message,root_cause_note,resolution_summary,update_seq); pdlc.incident.detected/resolved -> pdlc:Incident(incident_id,lifecycle:detected|resolved); declared pdlc.incident.reported (no projection) and lifecycle state mitigated (no writer)
-
-Misleading evidence — incops:R01Incident.message/update_seq as a minute-by-minute history (incops.incident.updated overwrites fields in-place on a single node); incops:deployment_history as an incident timeline intent; pdlc.incident.reported as projected (no projection rule)
-
-Pack coverage — Partially unsupported: INC-X matches R01Incident key_pattern INC-\d+ but requires composite key (scope, incident_key); incops.incident.updated overwrites status/message/root_cause_note/update_seq in-place with no per-update timeline nodes, stored timestamps, or timeline-replay intent/plugin; no detection-vs-declaration split, no mitigation writer in incops or pdlc, no customer-impact window, and no SAME_AS link between R01Incident and pdlc:Incident; domain-owner questions unresolved on pre-alert detection timestamps and security command-transfer timeline continuity.
-
-**INC-OPS-13 · On-call & service-owner lookup**
-
-> Who is on call for the billing API right now, and who is the escalation contact?
-
-Required evidence — active on-call rota/schedule service-to-team ownership mapping escalation policy contacts
-
-Misleading evidence — The responder on a past incident as current on-call contact.
-
-Pack coverage — No authoritative on-call assignment, rotation interval or escalation contact.
-
-### C3. Postmortems & Action-Item Accountability
-
-**INC-OPS-11 · Repeat-incident & systemic-cause trend**
-
-> Which services, failure modes, or unfinished action items caused repeat incidents over the last two quarters?
-
-Required evidence — incops:R01Incident(service,confirmed_root_cause,root_cause_note); pdlc.incident.detected -> pdlc:Incident -[AFFECTS]-> pdlc:Component(catalog_name); declared pdlc:ATTRIBUTED_TO (Incident->Change|WorkItem, no writer) & pdlc:LEARNED_FROM (Lesson->Incident|Change, no writer); pdlc:WorkItem(lifecycle)
-
-Misleading evidence — pdlc:ATTRIBUTED_TO, pdlc:LEARNED_FROM, or core_intent_weights.why as populated causality (no projection or extraction writers); incops:R01Incident.confirmed_root_cause as a structured failure-mode taxonomy or recurrence link; pdlc:WorkItem status as linked to repeat incident causation
-
-Pack coverage — Partially unsupported: handoff across incops and pdlc lacks a structured failure-mode taxonomy, lacks any repeat-incident/recurrence edge or unfinished-action-item causality link, lacks projection writers for pdlc:ATTRIBUTED_TO and pdlc:LEARNED_FROM (direction Lesson->Incident), lacks timestamps on R01Incident and any two-quarter aggregation/trend query plugin, and leaves incops:R01Incident unlinked to pdlc:Incident and pdlc:Component.
-
-**INC-OPS-12 · Change-triggered vs external outage split**
-
-> What share of recent incidents were caused by our own releases/config changes vs third-party dependencies?
-
-Required evidence — incops.associated_deployment.recorded -> incops:R01Incident -[ASSOCIATED_DEPLOYMENT]-> pdlc:Deployment (incops:deployment_history) & incops:R01Incident.confirmed_root_cause; pdlc.incident.detected -> pdlc:Incident -[OCCURRED_ON]-> pdlc:Deployment; pdlc.service.deployed -> pdlc:Deployment -[DEPLOYS]-> pdlc:Change; pdlc.release.published -> pdlc:Release -[INCLUDES]-> pdlc:Change; declared pdlc:ATTRIBUTED_TO (no writer)
-
-Misleading evidence — incops:ASSOCIATED_DEPLOYMENT or pdlc:OCCURRED_ON as causal proof of release-triggered incidents (records co-occurrence/association, not confirmed cause); pdlc:Component/DEPENDS_ON as third-party dependency outages (no external-vendor kind and DEPENDS_ON has no projection writer); incops:deployment_history as a portfolio share/ratio query
-
-Pack coverage — Partially unsupported: handoff to pdlc only associates incidents with deployments/code changes (DEPLOYS->Release and ATTRIBUTED_TO have no projection writers); no config-change entity/event, no third-party/vendor dependency outage classification in any pack, no timestamp on R01Incident for defining recent, and no ratio/aggregation query plugin; ambiguity unresolved on whether third-party outages count in internal reliability metrics.
 
 ### Detection, Declaration & Active Command
 
@@ -435,6 +393,26 @@ Required evidence — declared pdlc:OWNED_BY (Component|Incident -> pdlc:Team|co
 Misleading evidence — support:ESCALATED_TO/escalation as external messaging sync (only links customer ticket to R01Incident in direction SupportTicket->R01Incident); pdlc:OWNED_BY/who_is as populated or indicating on-call engagement (no projection writer for Team or OWNED_BY); security:AccessGrant/GRANTED_TO as security-incident join criteria
 
 Pack coverage — Unsupported across handoff packs (pdlc, support, security): no projection writer for pdlc:Team or pdlc:OWNED_BY and no paging/on-call/engagement tracking; incops:R01Incident.service is a plain string unlinked to pdlc:Component; support has no external messaging or comms-sync schema; security has no security-incident indicators, escalation rules, or links to incops/pdlc; domain-owner question unresolved on incident-to-security command transfer.
+
+**INC-OPS-10 · Exact incident timeline & impact audit**
+
+> What happened minute-by-minute in INC-X—detection, declaration, mitigation, and exact customer-impact window?
+
+Required evidence — incops.incident.opened/updated/resolved -> incops:R01Incident(scope,incident_key,status,message,root_cause_note,resolution_summary,update_seq); pdlc.incident.detected/resolved -> pdlc:Incident(incident_id,lifecycle:detected|resolved); declared pdlc.incident.reported (no projection) and lifecycle state mitigated (no writer)
+
+Misleading evidence — incops:R01Incident.message/update_seq as a minute-by-minute history (incops.incident.updated overwrites fields in-place on a single node); incops:deployment_history as an incident timeline intent; pdlc.incident.reported as projected (no projection rule)
+
+Pack coverage — Partially unsupported: INC-X matches R01Incident key_pattern INC-\d+ but requires composite key (scope, incident_key); incops.incident.updated overwrites status/message/root_cause_note/update_seq in-place with no per-update timeline nodes, stored timestamps, or timeline-replay intent/plugin; no detection-vs-declaration split, no mitigation writer in incops or pdlc, no customer-impact window, and no SAME_AS link between R01Incident and pdlc:Incident; domain-owner questions unresolved on pre-alert detection timestamps and security command-transfer timeline continuity.
+
+**INC-OPS-13 · On-call & service-owner lookup**
+
+> Who is on call for the billing API right now, and who is the escalation contact?
+
+Required evidence — active on-call rota/schedule service-to-team ownership mapping escalation policy contacts
+
+Misleading evidence — The responder on a past incident as current on-call contact.
+
+Pack coverage — No authoritative on-call assignment, rotation interval or escalation contact.
 
 ### Mitigation, Exposure & Silent-Failure Checks
 
@@ -488,6 +466,16 @@ Misleading evidence — Internal incident updates as customer notifications.
 
 Pack coverage — Incident updates contain message and update_seq; require actual outbound communications timestamps and cadence policy.
 
+**INC-OPS-14 · Recorded root cause for one incident**
+
+> What cause did the investigation confirm for this incident?
+
+Required evidence — A permitted matching incident and its confirmed_root_cause with the source resolution event. If absent, report no recorded confirmed cause.
+
+Misleading evidence — An associated release, a mitigation, or a hypothesis treated as a confirmed cause.
+
+Pack coverage — The resolution projection writes confirmed_root_cause and resolution_summary. A separate end-to-end question and citation check is pending.
+
 ### Postmortems & Action-Item Accountability
 
 **INC-OPS-07 · Postmortem completion & timeliness check**
@@ -520,63 +508,27 @@ Misleading evidence — incops:R01Incident or pdlc:Incident as near-misses/self-
 
 Pack coverage — Unsupported: no near-miss or self-healed degradation entity, event, severity class, or follow-up fix tracking exists in incops, pdlc, or any other pack.
 
+**INC-OPS-11 · Repeat-incident & systemic-cause trend**
+
+> Which services, failure modes, or unfinished action items caused repeat incidents over the last two quarters?
+
+Required evidence — incops:R01Incident(service,confirmed_root_cause,root_cause_note); pdlc.incident.detected -> pdlc:Incident -[AFFECTS]-> pdlc:Component(catalog_name); declared pdlc:ATTRIBUTED_TO (Incident->Change|WorkItem, no writer) & pdlc:LEARNED_FROM (Lesson->Incident|Change, no writer); pdlc:WorkItem(lifecycle)
+
+Misleading evidence — pdlc:ATTRIBUTED_TO, pdlc:LEARNED_FROM, or core_intent_weights.why as populated causality (no projection or extraction writers); incops:R01Incident.confirmed_root_cause as a structured failure-mode taxonomy or recurrence link; pdlc:WorkItem status as linked to repeat incident causation
+
+Pack coverage — Partially unsupported: handoff across incops and pdlc lacks a structured failure-mode taxonomy, lacks any repeat-incident/recurrence edge or unfinished-action-item causality link, lacks projection writers for pdlc:ATTRIBUTED_TO and pdlc:LEARNED_FROM (direction Lesson->Incident), lacks timestamps on R01Incident and any two-quarter aggregation/trend query plugin, and leaves incops:R01Incident unlinked to pdlc:Incident and pdlc:Component.
+
+**INC-OPS-12 · Change-triggered vs external outage split**
+
+> What share of recent incidents were caused by our own releases/config changes vs third-party dependencies?
+
+Required evidence — incops.associated_deployment.recorded -> incops:R01Incident -[ASSOCIATED_DEPLOYMENT]-> pdlc:Deployment (incops:deployment_history) & incops:R01Incident.confirmed_root_cause; pdlc.incident.detected -> pdlc:Incident -[OCCURRED_ON]-> pdlc:Deployment; pdlc.service.deployed -> pdlc:Deployment -[DEPLOYS]-> pdlc:Change; pdlc.release.published -> pdlc:Release -[INCLUDES]-> pdlc:Change; declared pdlc:ATTRIBUTED_TO (no writer)
+
+Misleading evidence — incops:ASSOCIATED_DEPLOYMENT or pdlc:OCCURRED_ON as causal proof of release-triggered incidents (records co-occurrence/association, not confirmed cause); pdlc:Component/DEPENDS_ON as third-party dependency outages (no external-vendor kind and DEPENDS_ON has no projection writer); incops:deployment_history as a portfolio share/ratio query
+
+Pack coverage — Partially unsupported: handoff to pdlc only associates incidents with deployments/code changes (DEPLOYS->Release and ATTRIBUTED_TO have no projection writers); no config-change entity/event, no third-party/vendor dependency outage classification in any pack, no timestamp on R01Incident for defining recent, and no ratio/aggregation query plugin; ambiguity unresolved on whether third-party outages count in internal reliability metrics.
+
 ## pdlc
-
-### C1. Requirement Intake & End-to-End Traceability
-
-**SWD-REL-11 · Silent deferral & scope-drop check**
-
-> Which committed items were silently de-scoped or pushed across releases without notifying Sales or Support?
-
-Required evidence — None for scope-drop history or stakeholder notifications; partial schemas only: sales.salescommitment.recorded (SalesCommitment), sales.fulfilled_by_release.recorded (FULFILLED_BY_RELEASE SalesCommitment->pdlc:Release), pdlc.ticket.closed (WorkItem.resolution, lifecycle=cancelled), pdlc.release.published (Release INCLUDES Change)
-
-Misleading evidence — Inferring cross-release deferral from WorkItem.milestone (declared property with no writer), WorkItem lifecycle=cancelled, missing FULFILLED_BY_RELEASE links, or absence of sales:R01Handoff/R01Note entries as proof of unnotified scope drops
-
-Pack coverage — Unsupported: WorkItem.milestone has no event payload field or projection writer and no historical milestone-change log; Release only records published PRs at pdlc.release.published (no planned vs actual release scope); SalesCommitment links only post-hoc to pdlc:Release (not planned WorkItems/Requirements); Requirement.retired has no projection writer; no Sales/Support notification events, edges, or delivery receipts exist in pdlc, sales, or support.
-
-### C2. Delivery Execution & Release Readiness
-
-**SWD-REL-12b · Delivery lead-time bottleneck analysis**
-
-> At which delivery stage did work wait longest across this quarter's releases?
-
-Required evidence — Stage timestamps across dev, review, test, and deploy showing queue delays
-
-Misleading evidence — One long-running change as the system bottleneck.
-
-Pack coverage — Requires joined stage timestamps and full eligible population with consistently measured wait time.
-
-### C3. Change Control, Deployment & Runtime Rollout
-
-**SWD-REL-10 · Point-in-time production state & change audit**
-
-> What exact build, config, and feature-flag state ran for service X on date D, and who authored, reviewed, and deployed each change?
-
-Required evidence — Partial build/reviewer fields only: pdlc.service.deployed (Component(catalog_name), Deployment(environment, artifact_id, started_at), DEPLOYED_TO, DEPLOYS Deployment->Change); pdlc.change.reviewed (Review.reviewer, Review.verdict, REVIEWS Review->Change); no config, feature-flag, Change author, Deployment deployer, or point-in-time query intent in pdlc, security, or incops
-
-Misleading evidence — Inferring Change author or Deployment deployer from Review.reviewer, security:AccessGrant, or pdlc:Component ownership; assuming latest Deployment.started_at<=D reflects active state when pdlc.service.rolledback and pdlc.service.upgraded have no projection writers; treating pdlc.change.committed as populating Review.reviewer or REVIEWS
-
-Pack coverage — Unsupported for primary historical audit: no config or feature-flag state schema in any pack; Change has no author/committer property; Deployment has no deployer/actor property; pdlc.service.rolledback and pdlc.service.upgraded lack projection writers so active build on date D cannot be reconstructed reliably; no point-in-time/as-of-date retrieval intent exists; pdlc.change.committed omits Review.reviewer and REVIEWS edge; security pack lacks code/deploy audit logs.
-
-**SWD-REL-12a · Release hotfix & rollback rework trend**
-
-> How often did releases require a hotfix or rollback last quarter?
-
-Required evidence — Historical release records linked to subsequent hotfixes or rollbacks
-
-Misleading evidence — A later release as proof of rollback.
-
-Pack coverage — Requires reliable release-to-hotfix/rollback identity, selected time interval and denominator.
-
-**SWD-REL-13 · Standard deployment history by service**
-
-> What was deployed to the checkout service in the last 7 days, in which release, and who deployed it?
-
-Required evidence — deployment logs by service release tag/version link deployer identity and timestamp
-
-Misleading evidence — A change author as proof of who deployed it.
-
-Pack coverage — Deployer identity and complete service history must be verified per event.
 
 ### Change Control, Deployment & Runtime Rollout
 
@@ -620,6 +572,36 @@ Misleading evidence — Treating code-level Change REVERTS edges as runtime prod
 
 Pack coverage — Unsupported: pdlc.service.rolledback and pdlc.service.upgraded have payload contracts in pdlc events but no projection rules (Deployment never transitions to rolled_back); Deployment->Release DEPLOYS has no projection writer; Deployment and Component have no region, tenant, customer, migration-state, or fleet-health properties in any pack; Deployment is not in pdlc.retrieval.seed_types.
 
+**SWD-REL-10 · Point-in-time production state & change audit**
+
+> What exact build, config, and feature-flag state ran for service X on date D, and who authored, reviewed, and deployed each change?
+
+Required evidence — Partial build/reviewer fields only: pdlc.service.deployed (Component(catalog_name), Deployment(environment, artifact_id, started_at), DEPLOYED_TO, DEPLOYS Deployment->Change); pdlc.change.reviewed (Review.reviewer, Review.verdict, REVIEWS Review->Change); no config, feature-flag, Change author, Deployment deployer, or point-in-time query intent in pdlc, security, or incops
+
+Misleading evidence — Inferring Change author or Deployment deployer from Review.reviewer, security:AccessGrant, or pdlc:Component ownership; assuming latest Deployment.started_at<=D reflects active state when pdlc.service.rolledback and pdlc.service.upgraded have no projection writers; treating pdlc.change.committed as populating Review.reviewer or REVIEWS
+
+Pack coverage — Unsupported for primary historical audit: no config or feature-flag state schema in any pack; Change has no author/committer property; Deployment has no deployer/actor property; pdlc.service.rolledback and pdlc.service.upgraded lack projection writers so active build on date D cannot be reconstructed reliably; no point-in-time/as-of-date retrieval intent exists; pdlc.change.committed omits Review.reviewer and REVIEWS edge; security pack lacks code/deploy audit logs.
+
+**SWD-REL-12a · Release hotfix & rollback rework trend**
+
+> How often did releases require a hotfix or rollback last quarter?
+
+Required evidence — Historical release records linked to subsequent hotfixes or rollbacks
+
+Misleading evidence — A later release as proof of rollback.
+
+Pack coverage — Requires reliable release-to-hotfix/rollback identity, selected time interval and denominator.
+
+**SWD-REL-13 · Standard deployment history by service**
+
+> What was deployed to the checkout service in the last 7 days, in which release, and who deployed it?
+
+Required evidence — deployment logs by service release tag/version link deployer identity and timestamp
+
+Misleading evidence — A change author as proof of who deployed it.
+
+Pack coverage — Deployer identity and complete service history must be verified per event.
+
 ### Delivery Execution & Release Readiness
 
 **SWD-REL-04 · Blocked work & cross-team dependency triage**
@@ -662,6 +644,16 @@ Misleading evidence — Change ownership as proof of stakeholder notification.
 
 Pack coverage — Requires release-specific stakeholders and delivery of briefings.
 
+**SWD-REL-12b · Delivery lead-time bottleneck analysis**
+
+> At which delivery stage did work wait longest across this quarter's releases?
+
+Required evidence — Stage timestamps across dev, review, test, and deploy showing queue delays
+
+Misleading evidence — One long-running change as the system bottleneck.
+
+Pack coverage — Requires joined stage timestamps and full eligible population with consistently measured wait time.
+
 ### Requirement Intake & End-to-End Traceability
 
 **SWD-REL-01 · Requirement-to-production status lookup**
@@ -694,9 +686,29 @@ Misleading evidence — Counting extraction-proposed Change->Requirement IMPLEME
 
 Pack coverage — Partially unsupported: Change->Incident REMEDIATES is declared in pdlc types.edges but has no projection writer (and incops:R01Incident has no edge to pdlc:Change); direct Change->Requirement IMPLEMENTS has no deterministic writer (extraction proposed-only), so confirmed requirement justification requires a 2-hop Change->WorkItem->Requirement check beyond 1-hop missing_links; Change.ticket_exempt is only written by git-only pdlc.change.committed (not change.created/merged); change.merged regex only parses jira keys matching fixes/closes/resolves.
 
+**SWD-REL-11 · Silent deferral & scope-drop check**
+
+> Which committed items were silently de-scoped or pushed across releases without notifying Sales or Support?
+
+Required evidence — None for scope-drop history or stakeholder notifications; partial schemas only: sales.salescommitment.recorded (SalesCommitment), sales.fulfilled_by_release.recorded (FULFILLED_BY_RELEASE SalesCommitment->pdlc:Release), pdlc.ticket.closed (WorkItem.resolution, lifecycle=cancelled), pdlc.release.published (Release INCLUDES Change)
+
+Misleading evidence — Inferring cross-release deferral from WorkItem.milestone (declared property with no writer), WorkItem lifecycle=cancelled, missing FULFILLED_BY_RELEASE links, or absence of sales:R01Handoff/R01Note entries as proof of unnotified scope drops
+
+Pack coverage — Unsupported: WorkItem.milestone has no event payload field or projection writer and no historical milestone-change log; Release only records published PRs at pdlc.release.published (no planned vs actual release scope); SalesCommitment links only post-hoc to pdlc:Release (not planned WorkItems/Requirements); Requirement.retired has no projection writer; no Sales/Support notification events, edges, or delivery receipts exist in pdlc, sales, or support.
+
 ## procure
 
-### C2. PO Issuance, Amendments & Commitments
+### PO Issuance, Amendments & Commitments
+
+**PRC-PO-04 · Open PO commitment & burn-down view**
+
+> How much budget remains on our blanket PO with vendor X, and will current burn exhaust it before quarter-end?
+
+Required evidence — Partial billing evidence only: procure.purchaseorder.recorded projects PurchaseOrder(po_id, supplier, issued_on) (pattern PO-\d+), and finance.vendorinvoice.recorded/finance.billed_against.recorded project VendorInvoice(invoice_id, supplier, settled_on, currency, amount_decimal)-[BILLED_AGAINST]->procure:PurchaseOrder (intent finance:invoice_order).
+
+Misleading evidence — finance:VendorInvoice.amount_decimal alone as remaining budget (invoices show billed amounts, not PO budget cap or remaining balance); finance:VendorInvoice.settled_on as burn period (optional settlement date only); finance:invoice_order as PO burn query (seeds on VendorInvoice INV-\d+ outbound to PurchaseOrder, not inbound aggregation from PO).
+
+Pack coverage — Primary question partially unsupported: PurchaseOrder lacks total budget/cap amount, blanket-PO indicator, term/quarter-end dates, and cost center; BILLED_AGAINST direction is VendorInvoice->PurchaseOrder with no inbound summation/currency-normalization or burn-forecasting plugin; alt-start vendor and cost center lack seed types; variable usage-based commitment tracking against PO caps is unresolved.
 
 **PRC-PO-05 · PO change order & amendment lineage**
 
@@ -707,6 +719,16 @@ Required evidence — Partial static record only: procure.purchaseorder.recorded
 Misleading evidence — pdlc:SUPERSEDES and pdlc:AMENDS (declared only for pdlc Decision/Spec/DesignElement, not procure:PurchaseOrder); procure:PurchaseOrder.issued_on (single overwritten string, not term/amendment dates); procure:Approval.approved_on without delta linkage (cannot distinguish original approval from amendment re-approval).
 
 Pack coverage — Primary question partially unsupported: PurchaseOrder lacks value/amount, scope, term dates, versioned history, and change-order/amendment events (upsert overwrites properties); no edge connects PurchaseOrder to Approval (only string property Approval.po_id); no delta tracking or re-approval verification exists; unresolved whether renewals are amendments or net-new POs.
+
+**PRC-PO-06 · Split-requisition threshold bypass check**
+
+> Were multiple smaller requisitions to the same vendor submitted close together to avoid executive or security review?
+
+Required evidence — No requisition entity, submission date, requisition/PO amount, or review threshold rule exists; procure.purchaseorder.recorded only records PurchaseOrder(po_id, supplier, issued_on), and finance.vendorinvoice.recorded records post-billing VendorInvoice(invoice_id, supplier, settled_on, currency, amount_decimal).
+
+Misleading evidence — procure:PurchaseOrder.issued_on alone (post-issuance date without amounts, requisition history, or thresholds); finance:VendorInvoice.amount_decimal/settled_on (post-delivery invoicing, not submitted requisitions); pdlc:completeness missing_links plugin (PDLC-only).
+
+Pack coverage — Primary question unsupported: missing requisition entity/events (requestor, supplier, amount, submitted timestamp), missing spend/security/executive review threshold definitions (also an open domain ambiguity), no vendor/supplier seed type, and no temporal clustering/aggregation query plugin to detect split requisitions.
 
 **PRC-PO-11a · Historical vendor spend approver audit**
 
@@ -748,27 +770,15 @@ Misleading evidence — PurchaseOrder.issued_on as approval time; invoice amount
 
 Pack coverage — No approved order amount; no declared PO-to-Approval edge. Separately verify a lookup by po_id.
 
-### PO Issuance, Amendments & Commitments
+**PRC-PO-14 · Historical approval authority**
 
-**PRC-PO-04 · Open PO commitment & burn-down view**
+> Was the person who approved this order authorized for that amount on the approval date?
 
-> How much budget remains on our blanket PO with vendor X, and will current burn exhaust it before quarter-end?
+Required evidence — The dated approval, amount and currency, applicable policy revision and delegation in force at that instant.
 
-Required evidence — Partial billing evidence only: procure.purchaseorder.recorded projects PurchaseOrder(po_id, supplier, issued_on) (pattern PO-\d+), and finance.vendorinvoice.recorded/finance.billed_against.recorded project VendorInvoice(invoice_id, supplier, settled_on, currency, amount_decimal)-[BILLED_AGAINST]->procure:PurchaseOrder (intent finance:invoice_order).
+Misleading evidence — Present employment or an approval signature used to infer historic authority.
 
-Misleading evidence — finance:VendorInvoice.amount_decimal alone as remaining budget (invoices show billed amounts, not PO budget cap or remaining balance); finance:VendorInvoice.settled_on as burn period (optional settlement date only); finance:invoice_order as PO burn query (seeds on VendorInvoice INV-\d+ outbound to PurchaseOrder, not inbound aggregation from PO).
-
-Pack coverage — Primary question partially unsupported: PurchaseOrder lacks total budget/cap amount, blanket-PO indicator, term/quarter-end dates, and cost center; BILLED_AGAINST direction is VendorInvoice->PurchaseOrder with no inbound summation/currency-normalization or burn-forecasting plugin; alt-start vendor and cost center lack seed types; variable usage-based commitment tracking against PO caps is unresolved.
-
-**PRC-PO-06 · Split-requisition threshold bypass check**
-
-> Were multiple smaller requisitions to the same vendor submitted close together to avoid executive or security review?
-
-Required evidence — No requisition entity, submission date, requisition/PO amount, or review threshold rule exists; procure.purchaseorder.recorded only records PurchaseOrder(po_id, supplier, issued_on), and finance.vendorinvoice.recorded records post-billing VendorInvoice(invoice_id, supplier, settled_on, currency, amount_decimal).
-
-Misleading evidence — procure:PurchaseOrder.issued_on alone (post-issuance date without amounts, requisition history, or thresholds); finance:VendorInvoice.amount_decimal/settled_on (post-delivery invoicing, not submitted requisitions); pdlc:completeness missing_links plugin (PDLC-only).
-
-Pack coverage — Primary question unsupported: missing requisition entity/events (requestor, supplier, amount, submitted timestamp), missing spend/security/executive review threshold definitions (also an open domain ambiguity), no vendor/supplier seed type, and no temporal clustering/aggregation query plugin to detect split requisitions.
+Pack coverage — The approval-to-employee link supplies an ID. The pinned pack lacks the historical authority policy and delegation evidence.
 
 ### Receipting, Renewals & Spend Exceptions
 
@@ -868,52 +878,6 @@ Pack coverage — Primary question unsupported: missing vendor master/approved-v
 
 ## sales
 
-### C1. Deal Pipeline, Terms & Commercial Approvals
-
-**SLS-DL-12a · Closed-lost win/loss reason analysis**
-
-> What reasons did sellers record for losses this quarter?
-
-Required evidence — CRM closed-lost reason codes citing missing roadmap items
-
-Misleading evidence — One loss note as a trend.
-
-Pack coverage — R01Deal has closing_note and outcome for a scoped deal. Cross-deal reason analysis needs a defined population, consistent reasons and evidence for omissions.
-
-### C2. Delivery Commitment Governance & Handoff
-
-**SLS-DL-11 · Historical contract & commitment lineage**
-
-> What was promised at initial sale vs added in amendments/renewals for account X, and who approved each exception?
-
-Required evidence — sales.salescommitment.recorded -> SalesCommitment(commitment_id){account, promise, signed_on} and sales.deal.created/updated/closed -> R01Deal(scope, deal_key){account, outcome, closing_note}; core:SUPERSEDES is extended only to pdlc Decision/Spec/DesignElement (not sales types); no amendment/renewal lineage or exception-approval schema exists in sales
-
-Misleading evidence — procure:Approval or procure:APPROVED_BY (PurchaseOrder approvals, not deal exception approvals); pdlc:DesignApproval/APPROVES (design approvals); pdlc:AMENDS or pdlc:SUPERSEDES (scoped to Decision/Spec/DesignElement, not deals or commitments); treating SalesCommitment.signed_on timestamps as initial-vs-amendment lineage
-
-Pack coverage — Primary question unsupported: no Account/Customer seed (SalesCommitment seeds only by CMT-\d+, R01Deal only by scope and DEAL-\d+), no edge linking R01Deal to SalesCommitment, no contract/order-form/amendment/renewal entity or deal type, no supersession/amendment lineage edge on sales types, no exception-approver entity or edge, and unresolved ambiguity over authoritative source when CRM fields conflict with countersigned PDF order form/MSA.
-
-### C3. Renewals & Overlooked Promises
-
-**SLS-DL-12b · Missed-commitment churn pattern analysis**
-
-> Which renewals were lost because a delivery commitment was missed?
-
-Required evidence — Churned accounts linked to missed delivery commitments and churn reasons
-
-Misleading evidence — Temporal correlation as proof of churn cause.
-
-Pack coverage — Requires late/missed commitments, renewal outcomes and attributable churn causes.
-
-**SLS-DL-13 · Upcoming renewal pipeline**
-
-> Which customer renewals are due in the next 90 days, at what ARR, and who owns each?
-
-Required evidence — renewal opportunity/contract dates ARR amounts account/renewal owner (AE vs CSM ownership unresolved)
-
-Misleading evidence — Booked deal amount as recurring revenue.
-
-Pack coverage — No renewal date, recurring value or owning seller sufficient for this population.
-
 ### Deal Pipeline, Terms & Commercial Approvals
 
 **SLS-DL-01 · Active deal state & close-blocker lookup**
@@ -945,6 +909,16 @@ Required evidence — sales.deal.updated upserts R01Deal(scope, deal_key){stage,
 Misleading evidence — R01Deal.update_seq as a close-date push count; pdlc:DesignApproval/APPROVES or procure:Approval/APPROVED_BY as technical/buyer deal sign-off; pdlc:completeness plugin missing_links applied to sales deals
 
 Pack coverage — Primary question unsupported: no portfolio/quarter scan seed, no commit forecast category, no close date or close-date push history (sales.deal.updated overwrites fields and projects no timestamps), no technical/buyer sign-off entity or edge, and no missing-link completeness plugin in sales.
+
+**SLS-DL-12a · Closed-lost win/loss reason analysis**
+
+> What reasons did sellers record for losses this quarter?
+
+Required evidence — CRM closed-lost reason codes citing missing roadmap items
+
+Misleading evidence — One loss note as a trend.
+
+Pack coverage — R01Deal has closing_note and outcome for a scoped deal. Cross-deal reason analysis needs a defined population, consistent reasons and evidence for omissions.
 
 ### Delivery Commitment Governance & Handoff
 
@@ -987,6 +961,16 @@ Required evidence — sales:FULFILLED_BY_RELEASE (SalesCommitment -> pdlc:Releas
 Misleading evidence — finance:VendorInvoice (AP vendor invoices, not customer acceptance payments); pdlc:WorkItem.milestone or pdlc:DEPENDS_ON (declared in pdlc types without any projection writer); pdlc:Release.released_at (post-release timestamp, not a pre-delivery slip signal); using forward sales:commitment_delivery as a reverse engineering-delay impact query
 
 Pack coverage — Primary question unsupported across sales, pdlc, and finance: no engineering schedule/due-date/delay fields, missing projection writers for pdlc:WorkItem.milestone and DEPENDS_ON, direction gap with no reverse traversal from delayed engineering work to SalesCommitment or R01Deal (and FULFILLED_BY_RELEASE is post-release only), and no contractual milestone, customer acceptance-payment (Finance AR absent), or renewal-date/churn-risk schema.
+
+**SLS-DL-11 · Historical contract & commitment lineage**
+
+> What was promised at initial sale vs added in amendments/renewals for account X, and who approved each exception?
+
+Required evidence — sales.salescommitment.recorded -> SalesCommitment(commitment_id){account, promise, signed_on} and sales.deal.created/updated/closed -> R01Deal(scope, deal_key){account, outcome, closing_note}; core:SUPERSEDES is extended only to pdlc Decision/Spec/DesignElement (not sales types); no amendment/renewal lineage or exception-approval schema exists in sales
+
+Misleading evidence — procure:Approval or procure:APPROVED_BY (PurchaseOrder approvals, not deal exception approvals); pdlc:DesignApproval/APPROVES (design approvals); pdlc:AMENDS or pdlc:SUPERSEDES (scoped to Decision/Spec/DesignElement, not deals or commitments); treating SalesCommitment.signed_on timestamps as initial-vs-amendment lineage
+
+Pack coverage — Primary question unsupported: no Account/Customer seed (SalesCommitment seeds only by CMT-\d+, R01Deal only by scope and DEAL-\d+), no edge linking R01Deal to SalesCommitment, no contract/order-form/amendment/renewal entity or deal type, no supersession/amendment lineage edge on sales types, no exception-approver entity or edge, and unresolved ambiguity over authoritative source when CRM fields conflict with countersigned PDF order form/MSA.
 
 ### Renewals & Overlooked Promises
 
@@ -1040,6 +1024,26 @@ Misleading evidence — finance:VendorInvoice or finance:BILLED_AGAINST (Account
 
 Pack coverage — Primary question unsupported: no closed-deal portfolio/filter seed, no go-live/feature-acceptance condition or opt-out clause fields/entities, no edge linking R01Deal to SalesCommitment or customer billing schedules, and finance pack models AP (VendorInvoice) rather than customer AR or contingent billing.
 
+**SLS-DL-12b · Missed-commitment churn pattern analysis**
+
+> Which renewals were lost because a delivery commitment was missed?
+
+Required evidence — Churned accounts linked to missed delivery commitments and churn reasons
+
+Misleading evidence — Temporal correlation as proof of churn cause.
+
+Pack coverage — Requires late/missed commitments, renewal outcomes and attributable churn causes.
+
+**SLS-DL-13 · Upcoming renewal pipeline**
+
+> Which customer renewals are due in the next 90 days, at what ARR, and who owns each?
+
+Required evidence — renewal opportunity/contract dates ARR amounts account/renewal owner (AE vs CSM ownership unresolved)
+
+Misleading evidence — Booked deal amount as recurring revenue.
+
+Pack coverage — No renewal date, recurring value or owning seller sufficient for this population.
+
 ## security
 
 ### Access Inventory & Provenance Lookup
@@ -1074,6 +1078,26 @@ Misleading evidence — procure:Approval or procure:APPROVED_BY (scoped to procu
 
 Pack coverage — Unsupported: although security:AccessGrant(grant_id) is a declared seed (GRT-\d+), direct evidence for every part of the primary question is absent—no requester, approver, approval event/edge, business justification, linked request ticket, or scheduled expiration date/writer exists in security. Also depends on unclarified policy for whether birthright role grants are exempt from individual approvals.
 
+**SEC-ACC-12 · Point-in-time access reconstruction**
+
+> Who had access to customer production store X during window T1–T2, and who authorized it?
+
+Required evidence — security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)
+
+Misleading evidence — procure:Approval or procure:APPROVED_BY (PO approvals only); pdlc:DesignApproval or pdlc:APPROVES (design revisions only); pdlc:Component or pdlc:Deployment (unlinked to AccessGrant); assuming AccessGrant upsert preserves prior re-grant intervals
+
+Pack coverage — Partially unsupported: AccessGrant(resource, granted_on, revoked_on) plus GRANTED_TO -> hr:Employee can partially test interval overlap with [T1, T2] for a matching resource string, but 'who authorized it' is completely unsupported (no approver/authorizer entity, event, or edge in security). Also missing a Resource/Store seed type (must scan AccessGrant.resource), customer/production-store classification, typed datetime fields, and historical version retention because security.accessgrant.recorded upserts AccessGrant in place.
+
+**SEC-ACC-14 · Pending access request status**
+
+> Where is my request for read access to the prod analytics DB, and whose approval is it waiting on?
+
+Required evidence — pre-grant access request record target system and workflow status pending approver assignment
+
+Misleading evidence — An existing grant as evidence of an outstanding request.
+
+Pack coverage — No access-request state, approval queue or corresponding request ID.
+
 ### Access recertification
 
 **SEC-ACC-11a · Overdue access recertification campaign status**
@@ -1095,40 +1119,6 @@ Required evidence — Reviewer 'revoke' decisions reconciled against target-syst
 Misleading evidence — Any revocation after the campaign as execution of that decision.
 
 Pack coverage — AccessGrant.revoked_on can describe one grant; needs certification decision, target and execution linkage.
-
-### C1. Access Inventory & Provenance Lookup
-
-**SEC-ACC-12 · Point-in-time access reconstruction**
-
-> Who had access to customer production store X during window T1–T2, and who authorized it?
-
-Required evidence — security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)
-
-Misleading evidence — procure:Approval or procure:APPROVED_BY (PO approvals only); pdlc:DesignApproval or pdlc:APPROVES (design revisions only); pdlc:Component or pdlc:Deployment (unlinked to AccessGrant); assuming AccessGrant upsert preserves prior re-grant intervals
-
-Pack coverage — Partially unsupported: AccessGrant(resource, granted_on, revoked_on) plus GRANTED_TO -> hr:Employee can partially test interval overlap with [T1, T2] for a matching resource string, but 'who authorized it' is completely unsupported (no approver/authorizer entity, event, or edge in security). Also missing a Resource/Store seed type (must scan AccessGrant.resource), customer/production-store classification, typed datetime fields, and historical version retention because security.accessgrant.recorded upserts AccessGrant in place.
-
-**SEC-ACC-14 · Pending access request status**
-
-> Where is my request for read access to the prod analytics DB, and whose approval is it waiting on?
-
-Required evidence — pre-grant access request record target system and workflow status pending approver assignment
-
-Misleading evidence — An existing grant as evidence of an outstanding request.
-
-Pack coverage — No access-request state, approval queue or corresponding request ID.
-
-### C3. Revocation, Lifecycle Hygiene & Non-Human Access
-
-**SEC-ACC-13 · Revocation SLA compliance history**
-
-> Across the audit period, what share of terminations and denied recertifications met our revocation SLA?
-
-Required evidence — hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, granted_on, revoked_on); security:GRANTED_TO(AccessGrant->hr:Employee)
-
-Misleading evidence — pdlc:Review or pdlc:Decision (not access recertifications); computing an audit-period SLA rate solely from current-state Employee upsert without historical termination log, denied-recertification records, or SLA policy
-
-Pack coverage — Unsupported (partially observable for single-snapshot termination vs revocation dates only): denied recertifications have no schema in security; revocation SLA rules (voluntary vs involuntary exits, SLA duration, and clock start—HR termination timestamp vs ticket creation) are absent from schema and unclarified; hr.employment.recorded overwrites Employee in place (losing historical terminations over an audit period); string dates lack sub-day precision; and no aggregation/compliance-rate query plugin exists.
 
 ### Elevated Access, SoD & Drift Control
 
@@ -1234,43 +1224,17 @@ Misleading evidence — Treating AccessGrant.revoked_on as temporary suspension 
 
 Pack coverage — Unsupported: hr:Employee has no defined leave-of-absence enum, leave start/end/duration, or extended-leave classification; security:AccessGrant has no privilege tier, no suspended lifecycle state distinct from revoked_on, and no restoration-tracking record or workflow writer.
 
+**SEC-ACC-13 · Revocation SLA compliance history**
+
+> Across the audit period, what share of terminations and denied recertifications met our revocation SLA?
+
+Required evidence — hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, granted_on, revoked_on); security:GRANTED_TO(AccessGrant->hr:Employee)
+
+Misleading evidence — pdlc:Review or pdlc:Decision (not access recertifications); computing an audit-period SLA rate solely from current-state Employee upsert without historical termination log, denied-recertification records, or SLA policy
+
+Pack coverage — Unsupported (partially observable for single-snapshot termination vs revocation dates only): denied recertifications have no schema in security; revocation SLA rules (voluntary vs involuntary exits, SLA duration, and clock start—HR termination timestamp vs ticket creation) are absent from schema and unclarified; hr.employment.recorded overwrites Employee in place (losing historical terminations over an audit period); string dates lack sub-day precision; and no aggregation/compliance-rate query plugin exists.
+
 ## support
-
-### C1. Queue Triage, Routing & SLA Control
-
-**SUP-TKT-11 · Historical account support & SLA attainment**
-
-> Over the past 12 months, how many high-severity tickets did customer X file, what was actual SLA attainment, and what hurt most?
-
-Required evidence — support.supportticket.recorded -> support:SupportTicket(ticket_id,account,summary,opened_on,closed_on); support:ESCALATED_TO -> incops:R01Incident(severity,resolution_summary,confirmed_root_cause)
-
-Misleading evidence — Do not use incops:R01Incident.severity as a substitute for SupportTicket severity across all customer tickets; do not approximate SLA attainment from opened_on and closed_on alone without SLA targets and pause rules
-
-Pack coverage — Partially unsupported cross-pack handoff (support->sales): SupportTicket has account, summary, opened_on, closed_on, but lacks severity, SLA targets/clock pauses/attainment, impact/root-cause categorization, Customer/Account seed, time-windowed aggregation plugin, and any link to sales; bespoke SLA storage and duplicate/Slack counting rules are also unresolved.
-
-### C2. Cross-Domain Escalation & Handoff
-
-**SUP-TKT-12 · Repeat-defect & escalation-driver trend**
-
-> Which product modules or lingering bugs drove the most escalations and engineering interrupts last quarter?
-
-Required evidence — support:SupportTicket -> support:ESCALATED_TO -> incops:R01Incident(service) -> incops:ASSOCIATED_DEPLOYMENT -> pdlc:Deployment -> pdlc:DEPLOYED_TO/DEPLOYS -> pdlc:Component(kind)/Change -> pdlc:IMPLEMENTS -> pdlc:WorkItem(work_type=bug)
-
-Misleading evidence — Do not assume the indirect incident-deployment chain(ESCALATED_TO->ASSOCIATED_DEPLOYMENT->DEPLOYS->IMPLEMENTS) covers non-deployment bug escalations or all product modules; do not equate incops:R01Incident with pdlc:Incident(AFFECTS->Component,ATTRIBUTED_TO->WorkItem)
-
-Pack coverage — Partially unsupported cross-pack handoff (support->pdlc): no direct edge links support:SupportTicket to pdlc:Component or pdlc:WorkItem(bug), and incops:R01Incident has no edge to pdlc:Incident, pdlc:Component, or pdlc:WorkItem (only to pdlc:Deployment via ASSOCIATED_DEPLOYMENT); no engineering-interrupt tracking or quarterly aggregation/ranking plugin exists.
-
-### C3. Resolution Quality & Overlooked Channels
-
-**SUP-TKT-13 · Known-issue & prior-resolution match**
-
-> Has this SSO login error been reported before, and what resolved it last time?
-
-Required evidence — historical resolved tickets symptom/error text and product area recorded resolution or workaround notes
-
-Misleading evidence — Similar title alone as evidence a prior remedy resolved the present fault.
-
-Pack coverage — No verified symptom-matching route or linkage from earlier fix to current case.
 
 ### Cross-Domain Escalation & Handoff
 
@@ -1324,6 +1288,16 @@ Misleading evidence — Do not assume string equality on SupportTicket.account a
 
 Pack coverage — Partially unsupported cross-pack handoff (support->sales): no edge links support:SupportTicket or incops:R01Incident to sales:R01Deal; sales:R01Deal lacks renewal_date, strategic/VIP tier, and CSM owner; support:SupportTicket lacks severity and escalation status outside incops:R01Incident; no account-level scan or cross-pack alert intent/plugin exists.
 
+**SUP-TKT-12 · Repeat-defect & escalation-driver trend**
+
+> Which product modules or lingering bugs drove the most escalations and engineering interrupts last quarter?
+
+Required evidence — support:SupportTicket -> support:ESCALATED_TO -> incops:R01Incident(service) -> incops:ASSOCIATED_DEPLOYMENT -> pdlc:Deployment -> pdlc:DEPLOYED_TO/DEPLOYS -> pdlc:Component(kind)/Change -> pdlc:IMPLEMENTS -> pdlc:WorkItem(work_type=bug)
+
+Misleading evidence — Do not assume the indirect incident-deployment chain(ESCALATED_TO->ASSOCIATED_DEPLOYMENT->DEPLOYS->IMPLEMENTS) covers non-deployment bug escalations or all product modules; do not equate incops:R01Incident with pdlc:Incident(AFFECTS->Component,ATTRIBUTED_TO->WorkItem)
+
+Pack coverage — Partially unsupported cross-pack handoff (support->pdlc): no direct edge links support:SupportTicket to pdlc:Component or pdlc:WorkItem(bug), and incops:R01Incident has no edge to pdlc:Incident, pdlc:Component, or pdlc:WorkItem (only to pdlc:Deployment via ASSOCIATED_DEPLOYMENT); no engineering-interrupt tracking or quarterly aggregation/ranking plugin exists.
+
 ### Queue Triage, Routing & SLA Control
 
 **SUP-TKT-01 · Account & ticket operational lookup**
@@ -1356,6 +1330,26 @@ Misleading evidence — Do not use pdlc:completeness(plugin=missing_links), pdlc
 
 Pack coverage — Unsupported: support:SupportTicket lacks owner/assignee, queue/routing history or bounce events, workflow status ('waiting on engineering'), last-updated timestamp, and any staleness/unassigned-queue query plugin.
 
+**SUP-TKT-11 · Historical account support & SLA attainment**
+
+> Over the past 12 months, how many high-severity tickets did customer X file, what was actual SLA attainment, and what hurt most?
+
+Required evidence — support.supportticket.recorded -> support:SupportTicket(ticket_id,account,summary,opened_on,closed_on); support:ESCALATED_TO -> incops:R01Incident(severity,resolution_summary,confirmed_root_cause)
+
+Misleading evidence — Do not use incops:R01Incident.severity as a substitute for SupportTicket severity across all customer tickets; do not approximate SLA attainment from opened_on and closed_on alone without SLA targets and pause rules
+
+Pack coverage — Partially unsupported cross-pack handoff (support->sales): SupportTicket has account, summary, opened_on, closed_on, but lacks severity, SLA targets/clock pauses/attainment, impact/root-cause categorization, Customer/Account seed, time-windowed aggregation plugin, and any link to sales; bespoke SLA storage and duplicate/Slack counting rules are also unresolved.
+
+**SUP-TKT-14 · Applicable customer service terms**
+
+> Which contractual response deadline applied to this customer when the ticket was opened?
+
+Required evidence — The applicable signed agreement or amendment, account, covered service, effective period and deadline definition.
+
+Misleading evidence — Ticket priority, a target for the internal team or a current agreement used for a past ticket.
+
+Pack coverage — Support consumes this information for ticket triage. This synthetic bundle lacks a contract revision and a validated source owner. Sales and Incident Operations can need the same evidence.
+
 ### Resolution Quality & Overlooked Channels
 
 **SUP-TKT-08 · Reopened & premature-closure review**
@@ -1387,3 +1381,13 @@ Required evidence — support.supportticket.recorded -> support:SupportTicket(ti
 Misleading evidence — Do not use sales:SalesCommitment(commitment_id,account,promise,signed_on), sales:FULFILLED_BY_RELEASE, or sales intent commitment_delivery (those model signed commercial sales commitments fulfilled by pdlc:Release, not support temporary limit overrides, check-ins, or fix notifications); do not use security:AccessGrant(hr:Employee grants) for customer limit overrides
 
 Pack coverage — Unsupported: support has no workaround, temporary limit override, check-in, follow-up, or customer fix-notification entity/fields/events, and SupportTicket lacks text_fields/embed_fields; ownership of fix-shipped customer notifications (Support vs CSM vs Product) is also an open domain-owner question.
+
+**SUP-TKT-13 · Known-issue & prior-resolution match**
+
+> Has this SSO login error been reported before, and what resolved it last time?
+
+Required evidence — historical resolved tickets symptom/error text and product area recorded resolution or workaround notes
+
+Misleading evidence — Similar title alone as evidence a prior remedy resolved the present fault.
+
+Pack coverage — No verified symptom-matching route or linkage from earlier fix to current case.

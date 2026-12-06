@@ -5,11 +5,11 @@ The discovery draft describes a hypothetical mid-size software company. Its role
 | Scope of provisional inventory | Discovery capabilities | Original jobs | Revised tasks for review | Owner decision |
 |---|---:|---:|---:|---|
 | Accounts payable | 4 | 13 | 17 | Pending |
-| Purchase orders and approval | 4 | 12 | 16 | Pending |
-| Employment records | 4 | 13 | 16 | Pending |
+| Purchase orders and approval | 4 | 12 | 17 | Pending |
+| Employment records | 4 | 13 | 17 | Pending |
 | Access grants | 4 | 13 | 18 | Pending |
-| Tickets and escalations | 4 | 12 | 14 | Pending |
-| Production incidents | 4 | 12 | 15 | Pending |
+| Tickets and escalations | 4 | 12 | 15 | Pending |
+| Production incidents | 4 | 12 | 16 | Pending |
 | Deals and delivery commitments | 4 | 12 | 16 | Pending |
 | Requirements through production | 4 | 12 | 16 | Pending |
 
@@ -17,4 +17,4 @@ For each sign-off, record reviewer, domain, dated inventory revision, scope chan
 
 [Full trees, roles, exclusions, lifecycle and owner questions](reviews/neon-domain-inventory.md)
 
-Review the [revised 128-task trees](trees.md). The original 99-job inventory is preserved so owners can see which jobs were split and which were added during review.
+Review the [revised 132-task trees](trees.md). The original 99-job inventory is preserved so owners can see which jobs were split and which were added during review.

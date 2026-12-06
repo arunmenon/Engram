@@ -296,7 +296,7 @@
   {
     "id": "FIN-AP-11",
     "pack": "finance",
-    "capability": "C4. Period Close & Accruals",
+    "capability": "Period Close & Accruals",
     "title": "Unbilled period-end accrual estimation",
     "question": "Which services were consumed this month under active POs or recurring contracts where no invoice arrived yet?",
     "source": "Neon discovery",
@@ -318,7 +318,7 @@
   {
     "id": "FIN-AP-12a",
     "pack": "finance",
-    "capability": "C1. Invoice Intake, Coding & Lookup",
+    "capability": "Invoice Intake, Coding & Lookup",
     "title": "Point-in-time AP aging reconstruction",
     "question": "How much did we owe this vendor at the end of March, by aging bucket?",
     "source": "Fable review; Neon reconciliation",
@@ -341,7 +341,7 @@
   {
     "id": "FIN-AP-12b",
     "pack": "finance",
-    "capability": "C3. Payment Execution, Credits & Fraud Control",
+    "capability": "Payment Execution, Credits & Fraud Control",
     "title": "Disbursement approver audit",
     "question": "Who approved this disbursement before the money was released?",
     "source": "Fable review; Neon reconciliation",
@@ -364,7 +364,7 @@
   {
     "id": "FIN-AP-12c",
     "pack": "finance",
-    "capability": "C4. Period Close & Accruals",
+    "capability": "Period Close & Accruals",
     "title": "Post-close AP changes audit",
     "question": "Which adjustments changed March payables after we closed the books?",
     "source": "Fable review; Neon reconciliation",
@@ -387,7 +387,7 @@
   {
     "id": "FIN-AP-13a",
     "pack": "finance",
-    "capability": "C3. Payment Execution, Credits & Fraud Control",
+    "capability": "Payment Execution, Credits & Fraud Control",
     "title": "Unauthorized payment authority check",
     "question": "Did the person approving this payment have authority for that amount on that date?",
     "source": "Fable review; Neon reconciliation",
@@ -412,7 +412,7 @@
   {
     "id": "FIN-AP-13b",
     "pack": "finance",
-    "capability": "C3. Payment Execution, Credits & Fraud Control",
+    "capability": "Payment Execution, Credits & Fraud Control",
     "title": "Split-payment threshold evasion check",
     "question": "Were related payments divided into smaller amounts below the approval threshold?",
     "source": "Fable review; Neon reconciliation",
@@ -437,7 +437,7 @@
   {
     "id": "FIN-AP-14",
     "pack": "finance",
-    "capability": "C1. Invoice Intake, Coding & Lookup",
+    "capability": "Invoice Intake, Coding & Lookup",
     "title": "Current open payables & aging view",
     "question": "What do we owe vendor X today, which invoices are open, and which are past due?",
     "source": "Fable review; Neon reconciliation",
@@ -474,14 +474,14 @@
     "id": "HR-EMP-01",
     "pack": "hr",
     "capability": "Worker Lookup & Current Org State",
-    "title": "Current employment status & profile lookup",
-    "question": "Is this person active, on leave, or terminated, what is their worker type, and who is their manager?",
+    "title": "Worker classification lookup",
+    "question": "What worker classification is recorded for this employee?",
     "source": "Neon discovery",
     "coverage": "unsupported",
-    "required_evidence": "Partial only: hr.employment.recorded upserts hr:Employee(employee_id,employment_status,effective_on) with key_patterns EMP-[0-9]+; no worker type, manager, alt-start fields, or hr retrieval intents exist.",
+    "required_evidence": "An authoritative classification for the exact employee and effective date.",
     "starting_record": "hr:Employee(employee_id)",
-    "pack_assessment": "Partially unsupported: only employment_status for an exact employee_id (EMP-[0-9]+) is projected. Missing worker type, manager/reporting edge, alt-start lookup keys (name, email, manager, Slack handle), hr retrieval intent, and constrained status semantics for whether LOA stays Active or shifts to suspended.",
-    "forbidden_evidence": "hr:Employee.employment_status alone treated as full job support; pdlc:Team or pdlc:OWNED_BY as HR manager/org hierarchy; procure:APPROVED_BY or security:GRANTED_TO as worker profile or manager data.",
+    "pack_assessment": "The Employee record has employment status and effective date; worker classification is missing.",
+    "forbidden_evidence": "Treating active status as proof of full-time or contractor classification.",
     "pack_version": "1.0.0",
     "pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
     "partial_routes": [],
@@ -751,7 +751,7 @@
   {
     "id": "HR-EMP-11",
     "pack": "hr",
-    "capability": "C1. Worker Lookup & Current Org State",
+    "capability": "Worker Lookup & Current Org State",
     "title": "Point-in-time employment & org reconstruction",
     "question": "Who was employed in team X and reporting to manager Y on date D (e.g., during an audit or incident window)?",
     "source": "Neon discovery",
@@ -773,7 +773,7 @@
   {
     "id": "HR-EMP-12",
     "pack": "hr",
-    "capability": "C2. Joiner, Mover & Leaver (JML) Transitions",
+    "capability": "Joiner, Mover & Leaver (JML) Transitions",
     "title": "Audit late entries against HR effective dates",
     "question": "Which HR changes were entered after their effective dates?",
     "source": "Neon discovery",
@@ -798,7 +798,7 @@
   {
     "id": "HR-EMP-13",
     "pack": "hr",
-    "capability": "C2. Joiner, Mover & Leaver (JML) Transitions",
+    "capability": "Joiner, Mover & Leaver (JML) Transitions",
     "title": "Rehire & contractor-to-FTE identity linkage",
     "question": "Is this incoming FTE a former employee or converted contractor, and are prior and current records cleanly linked?",
     "source": "Neon discovery",
@@ -820,7 +820,7 @@
   {
     "id": "HR-EMP-14",
     "pack": "hr",
-    "capability": "C1. Worker Lookup & Current Org State",
+    "capability": "Worker Lookup & Current Org State",
     "title": "Current headcount & roster by org dimension",
     "question": "How many active workers are in Engineering today, by legal entity and worker type, and who are they?",
     "source": "Fable review; Neon reconciliation",
@@ -848,6 +848,28 @@
     "review_decisions": [
       "DISP-02"
     ],
+    "provenance": "Synthetic domain discovery and review",
+    "owner_validation": "pending"
+  },
+  {
+    "id": "HR-EMP-15",
+    "pack": "hr",
+    "capability": "Worker Lookup & Current Org State",
+    "title": "Recorded employment status",
+    "question": "What employment status is recorded for this employee and what effective date accompanies it?",
+    "coverage": "direct",
+    "starting_record": "Employee(employee_id)",
+    "required_evidence": "The scoped employee record, employment_status and effective_on with the source event.",
+    "pack_assessment": "The employee projection writes both fields as strings. The record alone does not establish complete history or whether a newer change is missing.",
+    "forbidden_evidence": "Inferring a manager, medical reason or current legal status from a stored employment status.",
+    "source": "Fable final challenge; Codex pack-source check",
+    "pack_version": "1.0.0",
+    "pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+    "partial_routes": [],
+    "route_receipts": {},
+    "whole_job_hosted_verification": "unverified",
+    "runtime_default": "discovery only; no automatic route activation",
+    "review_decisions": [],
     "provenance": "Synthetic domain discovery and review",
     "owner_validation": "pending"
   },
@@ -1140,7 +1162,7 @@
   {
     "id": "INC-OPS-10",
     "pack": "incops",
-    "capability": "C1. Detection, Declaration & Active Command",
+    "capability": "Detection, Declaration & Active Command",
     "title": "Exact incident timeline & impact audit",
     "question": "What happened minute-by-minute in INC-X—detection, declaration, mitigation, and exact customer-impact window?",
     "source": "Neon discovery",
@@ -1162,7 +1184,7 @@
   {
     "id": "INC-OPS-11",
     "pack": "incops",
-    "capability": "C3. Postmortems & Action-Item Accountability",
+    "capability": "Postmortems & Action-Item Accountability",
     "title": "Repeat-incident & systemic-cause trend",
     "question": "Which services, failure modes, or unfinished action items caused repeat incidents over the last two quarters?",
     "source": "Neon discovery",
@@ -1184,7 +1206,7 @@
   {
     "id": "INC-OPS-12",
     "pack": "incops",
-    "capability": "C3. Postmortems & Action-Item Accountability",
+    "capability": "Postmortems & Action-Item Accountability",
     "title": "Change-triggered vs external outage split",
     "question": "What share of recent incidents were caused by our own releases/config changes vs third-party dependencies?",
     "source": "Neon discovery",
@@ -1208,7 +1230,7 @@
   {
     "id": "INC-OPS-13",
     "pack": "incops",
-    "capability": "C1. Detection, Declaration & Active Command",
+    "capability": "Detection, Declaration & Active Command",
     "title": "On-call & service-owner lookup",
     "question": "Who is on call for the billing API right now, and who is the escalation contact?",
     "source": "Fable review; Neon reconciliation",
@@ -1236,6 +1258,28 @@
     "review_decisions": [
       "DISP-02"
     ],
+    "provenance": "Synthetic domain discovery and review",
+    "owner_validation": "pending"
+  },
+  {
+    "id": "INC-OPS-14",
+    "pack": "incops",
+    "capability": "Mitigation, Exposure & Silent-Failure Checks",
+    "title": "Recorded root cause for one incident",
+    "question": "What cause did the investigation confirm for this incident?",
+    "coverage": "direct",
+    "starting_record": "R01Incident(scope, incident_key)",
+    "required_evidence": "A permitted matching incident and its confirmed_root_cause with the source resolution event. If absent, report no recorded confirmed cause.",
+    "pack_assessment": "The resolution projection writes confirmed_root_cause and resolution_summary. A separate end-to-end question and citation check is pending.",
+    "forbidden_evidence": "An associated release, a mitigation, or a hypothesis treated as a confirmed cause.",
+    "source": "Fable final challenge; Codex pack-source check",
+    "pack_version": "1.0.0",
+    "pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+    "partial_routes": [],
+    "route_receipts": {},
+    "whole_job_hosted_verification": "unverified",
+    "runtime_default": "discovery only; no automatic route activation",
+    "review_decisions": [],
     "provenance": "Synthetic domain discovery and review",
     "owner_validation": "pending"
   },
@@ -1356,7 +1400,7 @@
   {
     "id": "PRC-PO-05",
     "pack": "procure",
-    "capability": "C2. PO Issuance, Amendments & Commitments",
+    "capability": "PO Issuance, Amendments & Commitments",
     "title": "PO change order & amendment lineage",
     "question": "How did this PO's value, scope, or dates change since original approval, and was the delta re-approved?",
     "source": "Neon discovery",
@@ -1494,7 +1538,7 @@
   {
     "id": "PRC-PO-11a",
     "pack": "procure",
-    "capability": "C2. PO Issuance, Amendments & Commitments",
+    "capability": "PO Issuance, Amendments & Commitments",
     "title": "Historical vendor spend approver audit",
     "question": "Who approved our purchases from this vendor during the quarter?",
     "source": "Fable review; Neon reconciliation",
@@ -1550,7 +1594,7 @@
   {
     "id": "PRC-PO-11b",
     "pack": "procure",
-    "capability": "C2. PO Issuance, Amendments & Commitments",
+    "capability": "PO Issuance, Amendments & Commitments",
     "title": "Historical vendor contract version lineage",
     "question": "Which version of the vendor contract applied when this order was placed?",
     "source": "Fable review; Neon reconciliation",
@@ -1573,7 +1617,7 @@
   {
     "id": "PRC-PO-11c",
     "pack": "procure",
-    "capability": "C2. PO Issuance, Amendments & Commitments",
+    "capability": "PO Issuance, Amendments & Commitments",
     "title": "Historical PO unit-rate pricing audit",
     "question": "What unit price was approved for this order line at the time?",
     "source": "Fable review; Neon reconciliation",
@@ -1620,7 +1664,7 @@
   {
     "id": "PRC-PO-13",
     "pack": "procure",
-    "capability": "C2. PO Issuance, Amendments & Commitments",
+    "capability": "PO Issuance, Amendments & Commitments",
     "title": "Single PO approval provenance",
     "question": "Who approved PO-42, when, and at what approved amount?",
     "source": "Fable review; Neon reconciliation",
@@ -1682,6 +1726,28 @@
     "review_decisions": [
       "DISP-02"
     ],
+    "provenance": "Synthetic domain discovery and review",
+    "owner_validation": "pending"
+  },
+  {
+    "id": "PRC-PO-14",
+    "pack": "procure",
+    "capability": "PO Issuance, Amendments & Commitments",
+    "title": "Historical approval authority",
+    "question": "Was the person who approved this order authorized for that amount on the approval date?",
+    "coverage": "unsupported",
+    "starting_record": null,
+    "required_evidence": "The dated approval, amount and currency, applicable policy revision and delegation in force at that instant.",
+    "pack_assessment": "The approval-to-employee link supplies an ID. The pinned pack lacks the historical authority policy and delegation evidence.",
+    "forbidden_evidence": "Present employment or an approval signature used to infer historic authority.",
+    "source": "Fable final challenge; Codex pack-source check",
+    "pack_version": "1.0.0",
+    "pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+    "partial_routes": [],
+    "route_receipts": {},
+    "whole_job_hosted_verification": "unverified",
+    "runtime_default": "discovery only; no automatic route activation",
+    "review_decisions": [],
     "provenance": "Synthetic domain discovery and review",
     "owner_validation": "pending"
   },
@@ -2031,7 +2097,7 @@
   {
     "id": "SEC-ACC-12",
     "pack": "security",
-    "capability": "C1. Access Inventory & Provenance Lookup",
+    "capability": "Access Inventory & Provenance Lookup",
     "title": "Point-in-time access reconstruction",
     "question": "Who had access to customer production store X during window T1–T2, and who authorized it?",
     "source": "Neon discovery",
@@ -2053,7 +2119,7 @@
   {
     "id": "SEC-ACC-13",
     "pack": "security",
-    "capability": "C3. Revocation, Lifecycle Hygiene & Non-Human Access",
+    "capability": "Revocation, Lifecycle Hygiene & Non-Human Access",
     "title": "Revocation SLA compliance history",
     "question": "Across the audit period, what share of terminations and denied recertifications met our revocation SLA?",
     "source": "Neon discovery",
@@ -2078,7 +2144,7 @@
   {
     "id": "SEC-ACC-14",
     "pack": "security",
-    "capability": "C1. Access Inventory & Provenance Lookup",
+    "capability": "Access Inventory & Provenance Lookup",
     "title": "Pending access request status",
     "question": "Where is my request for read access to the prod analytics DB, and whose approval is it waiting on?",
     "source": "Fable review; Neon reconciliation",
@@ -2433,7 +2499,7 @@
   {
     "id": "SLS-DL-11",
     "pack": "sales",
-    "capability": "C2. Delivery Commitment Governance & Handoff",
+    "capability": "Delivery Commitment Governance & Handoff",
     "title": "Historical contract & commitment lineage",
     "question": "What was promised at initial sale vs added in amendments/renewals for account X, and who approved each exception?",
     "source": "Neon discovery",
@@ -2455,7 +2521,7 @@
   {
     "id": "SLS-DL-12a",
     "pack": "sales",
-    "capability": "C1. Deal Pipeline, Terms & Commercial Approvals",
+    "capability": "Deal Pipeline, Terms & Commercial Approvals",
     "title": "Closed-lost win/loss reason analysis",
     "question": "What reasons did sellers record for losses this quarter?",
     "source": "Fable review; Neon reconciliation",
@@ -2478,7 +2544,7 @@
   {
     "id": "SLS-DL-12b",
     "pack": "sales",
-    "capability": "C3. Renewals & Overlooked Promises",
+    "capability": "Renewals & Overlooked Promises",
     "title": "Missed-commitment churn pattern analysis",
     "question": "Which renewals were lost because a delivery commitment was missed?",
     "source": "Fable review; Neon reconciliation",
@@ -2501,7 +2567,7 @@
   {
     "id": "SLS-DL-13",
     "pack": "sales",
-    "capability": "C3. Renewals & Overlooked Promises",
+    "capability": "Renewals & Overlooked Promises",
     "title": "Upcoming renewal pipeline",
     "question": "Which customer renewals are due in the next 90 days, at what ARR, and who owns each?",
     "source": "Fable review; Neon reconciliation",
@@ -2815,7 +2881,7 @@
   {
     "id": "SUP-TKT-11",
     "pack": "support",
-    "capability": "C1. Queue Triage, Routing & SLA Control",
+    "capability": "Queue Triage, Routing & SLA Control",
     "title": "Historical account support & SLA attainment",
     "question": "Over the past 12 months, how many high-severity tickets did customer X file, what was actual SLA attainment, and what hurt most?",
     "source": "Neon discovery",
@@ -2837,7 +2903,7 @@
   {
     "id": "SUP-TKT-12",
     "pack": "support",
-    "capability": "C2. Cross-Domain Escalation & Handoff",
+    "capability": "Cross-Domain Escalation & Handoff",
     "title": "Repeat-defect & escalation-driver trend",
     "question": "Which product modules or lingering bugs drove the most escalations and engineering interrupts last quarter?",
     "source": "Neon discovery",
@@ -2859,7 +2925,7 @@
   {
     "id": "SUP-TKT-13",
     "pack": "support",
-    "capability": "C3. Resolution Quality & Overlooked Channels",
+    "capability": "Resolution Quality & Overlooked Channels",
     "title": "Known-issue & prior-resolution match",
     "question": "Has this SSO login error been reported before, and what resolved it last time?",
     "source": "Fable review; Neon reconciliation",
@@ -2887,6 +2953,28 @@
     "review_decisions": [
       "DISP-02"
     ],
+    "provenance": "Synthetic domain discovery and review",
+    "owner_validation": "pending"
+  },
+  {
+    "id": "SUP-TKT-14",
+    "pack": "support",
+    "capability": "Queue Triage, Routing & SLA Control",
+    "title": "Applicable customer service terms",
+    "question": "Which contractual response deadline applied to this customer when the ticket was opened?",
+    "coverage": "unsupported",
+    "starting_record": null,
+    "required_evidence": "The applicable signed agreement or amendment, account, covered service, effective period and deadline definition.",
+    "pack_assessment": "Support consumes this information for ticket triage. This synthetic bundle lacks a contract revision and a validated source owner. Sales and Incident Operations can need the same evidence.",
+    "forbidden_evidence": "Ticket priority, a target for the internal team or a current agreement used for a past ticket.",
+    "source": "Fable final challenge; Codex pack-source check",
+    "pack_version": "1.0.0",
+    "pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+    "partial_routes": [],
+    "route_receipts": {},
+    "whole_job_hosted_verification": "unverified",
+    "runtime_default": "discovery only; no automatic route activation",
+    "review_decisions": [],
     "provenance": "Synthetic domain discovery and review",
     "owner_validation": "pending"
   },
@@ -3224,7 +3312,7 @@
   {
     "id": "SWD-REL-10",
     "pack": "pdlc",
-    "capability": "C3. Change Control, Deployment & Runtime Rollout",
+    "capability": "Change Control, Deployment & Runtime Rollout",
     "title": "Point-in-time production state & change audit",
     "question": "What exact build, config, and feature-flag state ran for service X on date D, and who authored, reviewed, and deployed each change?",
     "source": "Neon discovery",
@@ -3248,7 +3336,7 @@
   {
     "id": "SWD-REL-11",
     "pack": "pdlc",
-    "capability": "C1. Requirement Intake & End-to-End Traceability",
+    "capability": "Requirement Intake & End-to-End Traceability",
     "title": "Silent deferral & scope-drop check",
     "question": "Which committed items were silently de-scoped or pushed across releases without notifying Sales or Support?",
     "source": "Neon discovery",
@@ -3272,7 +3360,7 @@
   {
     "id": "SWD-REL-12a",
     "pack": "pdlc",
-    "capability": "C3. Change Control, Deployment & Runtime Rollout",
+    "capability": "Change Control, Deployment & Runtime Rollout",
     "title": "Release hotfix & rollback rework trend",
     "question": "How often did releases require a hotfix or rollback last quarter?",
     "source": "Fable review; Neon reconciliation",
@@ -3295,7 +3383,7 @@
   {
     "id": "SWD-REL-12b",
     "pack": "pdlc",
-    "capability": "C2. Delivery Execution & Release Readiness",
+    "capability": "Delivery Execution & Release Readiness",
     "title": "Delivery lead-time bottleneck analysis",
     "question": "At which delivery stage did work wait longest across this quarter's releases?",
     "source": "Fable review; Neon reconciliation",
@@ -3318,7 +3406,7 @@
   {
     "id": "SWD-REL-13",
     "pack": "pdlc",
-    "capability": "C3. Change Control, Deployment & Runtime Rollout",
+    "capability": "Change Control, Deployment & Runtime Rollout",
     "title": "Standard deployment history by service",
     "question": "What was deployed to the checkout service in the last 7 days, in which release, and who deployed it?",
     "source": "Fable review; Neon reconciliation",

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "PRC-PO-14",
+    "pack": "procure",
+    "capability": "PO Issuance, Amendments & Commitments",
+    "title": "Historical approval authority",
+    "question": "Was the person who approved this order authorized for that amount on the approval date?",
+    "coverage": "unsupported",
+    "starting_record": null,
+    "required_evidence": "The dated approval, amount and currency, applicable policy revision and delegation in force at that instant.",
+    "pack_assessment": "The approval-to-employee link supplies an ID. The pinned pack lacks the historical authority policy and delegation evidence.",
+    "forbidden_evidence": "Present employment or an approval signature used to infer historic authority.",
+    "source": "Fable final challenge; Codex pack-source check"
+  },
+  {
+    "id": "INC-OPS-14",
+    "pack": "incops",
+    "capability": "Mitigation, Exposure & Silent-Failure Checks",
+    "title": "Recorded root cause for one incident",
+    "question": "What cause did the investigation confirm for this incident?",
+    "coverage": "direct",
+    "starting_record": "R01Incident(scope, incident_key)",
+    "required_evidence": "A permitted matching incident and its confirmed_root_cause with the source resolution event. If absent, report no recorded confirmed cause.",
+    "pack_assessment": "The resolution projection writes confirmed_root_cause and resolution_summary. A separate end-to-end question and citation check is pending.",
+    "forbidden_evidence": "An associated release, a mitigation, or a hypothesis treated as a confirmed cause.",
+    "source": "Fable final challenge; Codex pack-source check"
+  },
+  {
+    "id": "SUP-TKT-14",
+    "pack": "support",
+    "capability": "Queue Triage, Routing & SLA Control",
+    "title": "Applicable customer service terms",
+    "question": "Which contractual response deadline applied to this customer when the ticket was opened?",
+    "coverage": "unsupported",
+    "starting_record": null,
+    "required_evidence": "The applicable signed agreement or amendment, account, covered service, effective period and deadline definition.",
+    "pack_assessment": "Support consumes this information for ticket triage. This synthetic bundle lacks a contract revision and a validated source owner. Sales and Incident Operations can need the same evidence.",
+    "forbidden_evidence": "Ticket priority, a target for the internal team or a current agreement used for a past ticket.",
+    "source": "Fable final challenge; Codex pack-source check"
+  },
+  {
+    "id": "HR-EMP-15",
+    "pack": "hr",
+    "capability": "Worker Lookup & Current Org State",
+    "title": "Recorded employment status",
+    "question": "What employment status is recorded for this employee and what effective date accompanies it?",
+    "coverage": "direct",
+    "starting_record": "Employee(employee_id)",
+    "required_evidence": "The scoped employee record, employment_status and effective_on with the source event.",
+    "pack_assessment": "The employee projection writes both fields as strings. The record alone does not establish complete history or whether a newer change is missing.",
+    "forbidden_evidence": "Inferring a manager, medical reason or current legal status from a stored employment status.",
+    "source": "Fable final challenge; Codex pack-source check"
+  }
+]
