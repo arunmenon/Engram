@@ -73,3 +73,30 @@ for domain,areas in tree.items():
     (out/(domain.lower().replace(" ","-")+".md")).write_text("\n".join(lines)+"\n")
 print(len(tree),"domains;",sum(len(v) for v in tree.values()),"sub-domains;",
       sum(len(c) for v in tree.values() for c in v.values()),"capabilities;",len(groups),"candidate jobs")
+
+# Persist the reconciled graph so consumers need not scrape Markdown.
+catalogue = []
+source_ids = []
+legacy_ids = []
+for domain, areas in tree.items():
+    for sub, capabilities in areas.items():
+        for cap_id, jobs in capabilities.items():
+            cap = by_id[cap_id]
+            for task, variants in jobs:
+                discovered = [v for v in variants if "task" in v]
+                old = [v for v in variants if "task" not in v]
+                ids = [v["id"] for v in discovered]
+                source_ids.extend(ids)
+                legacy_ids.extend(v["id"] for v in old)
+                label = (old[0]["title"] if old else
+                         re.split(r'\s*\[|\s*\(\*Facts', discovered[0]["task"])[0].strip())
+                catalogue.append(dict(task_id=task,domain=domain,subdomain=sub,capability_id=cap_id,
+                                      capability=cap["capability"],title=label,source_ids=ids,
+                                      legacy_ids=[v["id"] for v in old],proposed_records=cap["ontology"],
+                                      evidence_variants=[v["task"] for v in discovered],
+                                      legacy_evidence=[v["required_evidence"] for v in old],
+                                      owner_status="candidate",pack_binding_status="proposed; verify in Wave 2"))
+assert len(catalogue) == len({r["task_id"] for r in catalogue})
+assert sorted(source_ids) == sorted(by_id)
+assert sorted(legacy_ids) == sorted(legacy_placements)
+(ROOT/"catalogue.json").write_text(json.dumps(catalogue,indent=2,ensure_ascii=False)+"\n")
