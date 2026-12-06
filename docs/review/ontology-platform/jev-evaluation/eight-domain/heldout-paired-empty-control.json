@@ -1,0 +1,62 @@
+[
+  {
+    "stratum": "everyday",
+    "provider": "jev",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.95,
+    "candidate_exact": 0.7333333333333333,
+    "paired_difference": -0.21666666666666667,
+    "percentile_95_interval": [
+      -0.37222222222222223,
+      -0.05555555555555556
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "everyday",
+    "provider": "openai",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.95,
+    "candidate_exact": 0.11666666666666665,
+    "paired_difference": -0.8333333333333334,
+    "percentile_95_interval": [
+      -0.9333333333333333,
+      -0.7166666666666667
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "challenging",
+    "provider": "jev",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.65,
+    "candidate_exact": 0.7,
+    "paired_difference": 0.04999999999999998,
+    "percentile_95_interval": [
+      -0.08333333333333336,
+      0.18333333333333332
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "challenging",
+    "provider": "openai",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.65,
+    "candidate_exact": 0.13333333333333333,
+    "paired_difference": -0.5166666666666667,
+    "percentile_95_interval": [
+      -0.7,
+      -0.35
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  }
+]
