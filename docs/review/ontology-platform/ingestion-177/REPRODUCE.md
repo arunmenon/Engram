@@ -37,4 +37,4 @@ The event key, fields, business links and source citations are graded separately
 
 The generation and routing timings are per model call. They include local service queueing during concurrent runs. They cannot establish production capacity or end-to-end latency. The hosted reads are authoritative for this fixture at the captured snapshots. Records get cleaned up after capture; future retrieval experiments must re-ingest before querying.
 
-The comparison inputs, runtime code fingerprint and raw main-arm receipts are committed at `05c6d42e2a376e0d91d80d7917032cc23eac5ce9`. Use the reviewed PR tip for the corrected reporting scripts. Run `python "$d/verify_receipts.py"` after regenerating the grades.
+The comparison inputs, runtime code fingerprint and raw main-arm receipts are committed at `05c6d42e2a376e0d91d80d7917032cc23eac5ce9`. The corrected comparison and grading scripts are pinned at `185d99d7f907f77dcc0625534aa37248be2a9b42`. Run `python "$d/verify_receipts.py"` after regenerating the grades.

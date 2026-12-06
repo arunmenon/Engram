@@ -40,3 +40,5 @@ There was one generation run per arm. Each unassisted arm made sixteen local gen
 Tenant B’s application notification produced an approval that lacked its purchase order number. This accounts for the additional incomplete record in Tenant B. The missing signer persisted after the employee arrived, but the worker also missed signers who were already present. This probe cannot isolate lateness as the cause.
 
 The source ledger contains synthetic data. The published database aliases and database resource names correspond to the experiment environment already identified in the Wave Two baseline. Credentials, live tokens and cloud SDK logs are excluded. Per-run lease identifiers in the final handoff are represented by fingerprints. [Final direct database cleanup check](hosted-final-state.json)
+
+Fable accepted the experiment handoff after two reviews. The second review found no outstanding blocker. Tenant A returned to the frozen state used by its Workbench sandbox pool; Tenant B returned to its original active binding. Both had zero experiment rows at close. [Review verdict](reviews/fable-round-2.json)

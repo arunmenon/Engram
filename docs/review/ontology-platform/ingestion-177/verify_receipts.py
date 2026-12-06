@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from comparison import summarize
+from grade_snapshot import grade as grade_snapshot
 from recovery_result import result
 
 ROOT = Path(__file__).resolve().parent
@@ -45,6 +46,17 @@ def verify():
                 for decision in receipt["routing"].values():
                     assert len(decision["receipt"]["scores"]) == 8
             checks.append(f"{tenant}/{arm}")
+    for tenant in ["A","B"]:
+        receipt = load(f"hosted-{tenant}-as-is-workers.json")
+        assert receipt["bundle"] == pins["configs"]["as_is"]["bundle"]
+        assert receipt["lease"]["cleanup"] == "verified"
+        assert json.loads(json.dumps(grade_snapshot(receipt, tenant))) == load(f"grade-{tenant}-as-is.json")
+    final = load("hosted-final-state.json")["databases"]
+    assert set(final) == set(databases)
+    for name, initial in databases.items():
+        assert all(value == 0 for value in final[name]["table_counts"].values())
+        assert final[name]["owner"]["tenant_id"] == initial["owner"]["tenant_id"]
+        assert final[name]["owner"]["serving_state"] == initial["owner"]["serving_state"]
     assert resources["A"] != resources["B"]
     assert result(load("hosted-A-recovery.json")) == load("recovery-result.json")
     return checks
