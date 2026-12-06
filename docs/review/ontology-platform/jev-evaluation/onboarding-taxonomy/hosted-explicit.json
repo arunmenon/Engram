@@ -1,0 +1,386 @@
+{
+  "run_id": "wb-8eb4ff70-e2c7-48b6-8ac0-ef50782fb766",
+  "bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+  "cleanup": "verified",
+  "cases": [
+    {
+      "expected": {
+        "intent": "impact",
+        "q": "What incident affects the billing component?",
+        "seeds": [
+          "Component:billing"
+        ],
+        "target": "Incident:issue-billing",
+        "edge": "AFFECTS",
+        "req": [
+          "0cd3eef4-79a7-5e46-ad98-2df5c9b3b822"
+        ],
+        "neg": [
+          "1fba2253-b9e3-5a27-8c58-195c0fc6ec13"
+        ]
+      },
+      "request": {
+        "query": "What incident affects the billing component?",
+        "intent": "impact",
+        "seed_mode": "explicit",
+        "seed_node_ids": [
+          "Component:billing"
+        ]
+      },
+      "status": 200,
+      "response": {
+        "nodes": {
+          "Component:billing": {
+            "node_id": "Component:billing",
+            "node_type": "Component",
+            "attributes": {
+              "catalog_name": "billing",
+              "node_id": "Component:billing",
+              "node_type": "Component",
+              "ontology_version": "sha256:bf60e5f7023840cf",
+              "source_trust": "trusted",
+              "status": "production",
+              "status_changed_at": "2026-11-01T10:01:00+00:00",
+              "updated_at": "2026-11-01T10:01:00+00:00"
+            },
+            "provenance": {
+              "event_id": "0cd3eef4-79a7-5e46-ad98-2df5c9b3b822",
+              "global_position": "2026-12-06T09:59:05.652831000Z/000020/0cd3eef4-79a7-5e46-ad98-2df5c9b3b822",
+              "source": "spanner",
+              "occurred_at": "2026-11-01T10:01:00Z",
+              "session_id": "topology-control",
+              "agent_id": "decision-fixture",
+              "trace_id": "topology-1"
+            },
+            "scores": {
+              "decay_score": 0.0,
+              "relevance_score": 1.0,
+              "importance_score": 0,
+              "ppr_score": 0.0
+            },
+            "retrieval_reason": "direct",
+            "proactive_signal": null
+          },
+          "Incident:issue-billing": {
+            "node_id": "Incident:issue-billing",
+            "node_type": "Incident",
+            "attributes": {
+              "incident_id": "issue-billing",
+              "node_id": "Incident:issue-billing",
+              "node_type": "Incident",
+              "ontology_version": "sha256:bf60e5f7023840cf",
+              "severity": "high",
+              "source_trust": "trusted",
+              "status": "detected",
+              "status_changed_at": "2026-11-01T10:01:00+00:00",
+              "title": "billing outage",
+              "updated_at": "2026-11-01T10:01:00+00:00"
+            },
+            "provenance": {
+              "event_id": "0cd3eef4-79a7-5e46-ad98-2df5c9b3b822",
+              "global_position": "2026-12-06T09:59:05.652831000Z/000020/0cd3eef4-79a7-5e46-ad98-2df5c9b3b822",
+              "source": "spanner",
+              "occurred_at": "2026-11-01T10:01:00Z",
+              "session_id": "topology-control",
+              "agent_id": "decision-fixture",
+              "trace_id": "topology-1"
+            },
+            "scores": {
+              "decay_score": 0.0,
+              "relevance_score": 0.6,
+              "importance_score": 0,
+              "ppr_score": 0.0
+            },
+            "retrieval_reason": "proactive",
+            "proactive_signal": null
+          }
+        },
+        "edges": [
+          {
+            "source": "Incident:issue-billing",
+            "target": "Component:billing",
+            "edge_type": "AFFECTS",
+            "properties": {
+              "confidence": 1.0,
+              "link_status": "confirmed",
+              "method": "declared",
+              "source_trust": "trusted"
+            }
+          }
+        ],
+        "pagination": {
+          "cursor": null,
+          "has_more": false
+        },
+        "meta": {
+          "query_ms": 931,
+          "nodes_returned": 2,
+          "truncated": false,
+          "inferred_intents": {
+            "impact": 1.0
+          },
+          "intent_override": "impact",
+          "seed_nodes": [
+            "Component:billing"
+          ],
+          "seed_strategy": "explicit_seeds",
+          "proactive_nodes_count": 0,
+          "scoring_weights": {
+            "recency": 1.0,
+            "importance": 1.0,
+            "relevance": 1.0
+          },
+          "retrieval_channels": {},
+          "capacity": {
+            "max_nodes": 100,
+            "used_nodes": 2,
+            "max_depth": 3,
+            "requested_max_depth": null
+          },
+          "eval_pending": []
+        }
+      }
+    },
+    {
+      "expected": {
+        "intent": "preflight",
+        "q": "Before editing this change, which test run failed?",
+        "seeds": [
+          "Change:g03/workbench-baseline-v1/payments|7"
+        ],
+        "target": "TestRun:g03/workbench-baseline-v1-failure",
+        "edge": "RAN_AGAINST",
+        "req": [
+          "3922cb15-8af1-5c0f-8990-f0e7f9cab0d9"
+        ],
+        "neg": [
+          "075b41ec-a375-5658-8d89-42964f7a1c30"
+        ]
+      },
+      "request": {
+        "query": "Before editing this change, which test run failed?",
+        "intent": "preflight",
+        "seed_mode": "explicit",
+        "seed_node_ids": [
+          "Change:g03/workbench-baseline-v1/payments|7"
+        ]
+      },
+      "status": 200,
+      "response": {
+        "nodes": {
+          "Change:g03/workbench-baseline-v1/payments|7": {
+            "node_id": "Change:g03/workbench-baseline-v1/payments|7",
+            "node_type": "Change",
+            "attributes": {
+              "head_sha": "abc123",
+              "node_id": "Change:g03/workbench-baseline-v1/payments|7",
+              "node_type": "Change",
+              "number": 7,
+              "ontology_version": "sha256:bf60e5f7023840cf",
+              "repo": "g03/workbench-baseline-v1/payments",
+              "source_trust": "trusted",
+              "status": "reviewed",
+              "status_changed_at": "2026-10-08T00:00:07+00:00",
+              "title": "Reject expired password-reset tokens",
+              "updated_at": "2026-10-08T00:00:05+00:00"
+            },
+            "provenance": {
+              "event_id": "dee61562-8409-5a57-a07e-700e472c6dac",
+              "global_position": "2026-12-06T09:59:05.652831000Z/000015/dee61562-8409-5a57-a07e-700e472c6dac",
+              "source": "spanner",
+              "occurred_at": "2026-10-08T00:00:05Z",
+              "session_id": "implementation:g03/workbench-baseline-v1",
+              "agent_id": "decision-fixture",
+              "trace_id": "workbench-baseline-v1"
+            },
+            "scores": {
+              "decay_score": 0.0,
+              "relevance_score": 1.0,
+              "importance_score": 0,
+              "ppr_score": 0.0
+            },
+            "retrieval_reason": "direct",
+            "proactive_signal": null
+          },
+          "TestRun:g03/workbench-baseline-v1-failure": {
+            "node_id": "TestRun:g03/workbench-baseline-v1-failure",
+            "node_type": "TestRun",
+            "attributes": {
+              "commit_sha": "abc123",
+              "finished_at": "2026-10-08T00:00:08+00:00",
+              "node_id": "TestRun:g03/workbench-baseline-v1-failure",
+              "node_type": "TestRun",
+              "ontology_version": "sha256:bf60e5f7023840cf",
+              "outcome": "failure",
+              "run_id": "g03/workbench-baseline-v1-failure",
+              "source_trust": "trusted",
+              "updated_at": "2026-10-08T00:00:08+00:00"
+            },
+            "provenance": {
+              "event_id": "3922cb15-8af1-5c0f-8990-f0e7f9cab0d9",
+              "global_position": "2026-12-06T09:59:05.652831000Z/000017/3922cb15-8af1-5c0f-8990-f0e7f9cab0d9",
+              "source": "spanner",
+              "occurred_at": "2026-10-08T00:00:08Z",
+              "session_id": "implementation:g03/workbench-baseline-v1",
+              "agent_id": "decision-fixture",
+              "trace_id": "workbench-baseline-v1"
+            },
+            "scores": {
+              "decay_score": 0.0,
+              "relevance_score": 0.6,
+              "importance_score": 0,
+              "ppr_score": 0.0
+            },
+            "retrieval_reason": "proactive",
+            "proactive_signal": null
+          }
+        },
+        "edges": [
+          {
+            "source": "TestRun:g03/workbench-baseline-v1-failure",
+            "target": "Change:g03/workbench-baseline-v1/payments|7",
+            "edge_type": "RAN_AGAINST",
+            "properties": {
+              "commit_sha": "abc123",
+              "source_trust": "trusted"
+            }
+          }
+        ],
+        "pagination": {
+          "cursor": null,
+          "has_more": false
+        },
+        "meta": {
+          "query_ms": 1312,
+          "nodes_returned": 2,
+          "truncated": false,
+          "inferred_intents": {
+            "preflight": 1.0
+          },
+          "intent_override": "preflight",
+          "seed_nodes": [
+            "Change:g03/workbench-baseline-v1/payments|7"
+          ],
+          "seed_strategy": "explicit_seeds",
+          "proactive_nodes_count": 0,
+          "scoring_weights": {
+            "recency": 1.0,
+            "importance": 1.0,
+            "relevance": 1.0
+          },
+          "retrieval_channels": {},
+          "capacity": {
+            "max_nodes": 100,
+            "used_nodes": 2,
+            "max_depth": 3,
+            "requested_max_depth": null
+          },
+          "eval_pending": []
+        }
+      }
+    },
+    {
+      "expected": {
+        "intent": "completeness",
+        "q": "Which changes have no reviews?",
+        "seeds": [
+          "Change:g03/workbench-baseline-v1/payments|7",
+          "Change:g03/workbench-baseline-v1/payments|8"
+        ],
+        "target": "Change:g03/workbench-baseline-v1/payments|8",
+        "edge": null,
+        "req": [
+          "5989a501-e280-5800-9b50-d6d8b00c81d5"
+        ],
+        "neg": [
+          "dee61562-8409-5a57-a07e-700e472c6dac",
+          "075b41ec-a375-5658-8d89-42964f7a1c30"
+        ]
+      },
+      "request": {
+        "query": "Which changes have no reviews?",
+        "intent": "completeness",
+        "seed_mode": "explicit",
+        "seed_node_ids": [
+          "Change:g03/workbench-baseline-v1/payments|7",
+          "Change:g03/workbench-baseline-v1/payments|8"
+        ]
+      },
+      "status": 200,
+      "response": {
+        "nodes": {
+          "Change:g03/workbench-baseline-v1/payments|8": {
+            "node_id": "Change:g03/workbench-baseline-v1/payments|8",
+            "node_type": "Change",
+            "attributes": {
+              "node_id": "Change:g03/workbench-baseline-v1/payments|8",
+              "node_type": "Change",
+              "number": 8,
+              "ontology_version": "sha256:bf60e5f7023840cf",
+              "repo": "g03/workbench-baseline-v1/payments",
+              "source_trust": "trusted",
+              "status": "open",
+              "status_changed_at": "2026-10-08T00:00:15+00:00",
+              "title": "Unlinked maintenance",
+              "updated_at": "2026-10-08T00:00:15+00:00"
+            },
+            "provenance": {
+              "event_id": "5989a501-e280-5800-9b50-d6d8b00c81d5",
+              "global_position": "2026-12-06T09:59:05.652831000Z/000019/5989a501-e280-5800-9b50-d6d8b00c81d5",
+              "source": "spanner",
+              "occurred_at": "2026-10-08T00:00:15Z",
+              "session_id": "implementation:g03/workbench-baseline-v1",
+              "agent_id": "decision-fixture",
+              "trace_id": "workbench-baseline-v1"
+            },
+            "scores": {
+              "decay_score": 0.0,
+              "relevance_score": 1.0,
+              "importance_score": 0,
+              "ppr_score": 0.0
+            },
+            "retrieval_reason": "no_link",
+            "proactive_signal": null
+          }
+        },
+        "edges": [],
+        "pagination": {
+          "cursor": null,
+          "has_more": false
+        },
+        "meta": {
+          "query_ms": 869,
+          "nodes_returned": 1,
+          "truncated": false,
+          "inferred_intents": {
+            "completeness": 1.0
+          },
+          "intent_override": "completeness",
+          "seed_nodes": [
+            "Change:g03/workbench-baseline-v1/payments|7",
+            "Change:g03/workbench-baseline-v1/payments|8"
+          ],
+          "seed_strategy": "explicit_seeds",
+          "proactive_nodes_count": 0,
+          "scoring_weights": {
+            "recency": 1.0,
+            "importance": 1.0,
+            "relevance": 1.0
+          },
+          "retrieval_channels": {
+            "completeness.REVIEWS.no_link": 1,
+            "completeness.REVIEWS.proposed_only": 0,
+            "completeness.REVIEWS.confirmed": 1
+          },
+          "capacity": {
+            "max_nodes": 100,
+            "used_nodes": 1,
+            "max_depth": 3,
+            "requested_max_depth": null
+          },
+          "eval_pending": []
+        }
+      }
+    }
+  ]
+}

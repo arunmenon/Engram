@@ -36,6 +36,28 @@ def route_observations():
                   and not obs["forbidden_hits"] and not row["truncated"])
         outputs[route][extra] = dict(passed=passed, missing=row["missing_citations"],
                                       forbidden_hits=obs["forbidden_hits"], truncated=row["truncated"])
+    explicit = "hosted-explicit.json"
+    run = json.loads((ROOT / explicit).read_text())
+    assert run["cleanup"] == "verified" and len(run["cases"]) == 3
+    for case in run["cases"]:
+        spec, response = case["expected"], case["response"]
+        route = "pdlc:" + spec["intent"]
+        nodes, meta = response["nodes"], response["meta"]
+        citations = {(n.get("provenance") or {}).get("event_id") for n in nodes.values()}
+        missing = sorted(set(spec["req"]) - citations)
+        forbidden = sorted(set(spec["neg"]) & citations)
+        target = spec["target"]
+        if spec["edge"] is None:
+            counts = meta["retrieval_channels"]
+            valid = (set(nodes) == {target} and counts.get("completeness.REVIEWS.no_link") == 1
+                     and counts.get("completeness.REVIEWS.confirmed") == 1)
+        else:
+            valid = any(e["edge_type"] == spec["edge"] and target in (e["source"], e["target"])
+                        for e in response["edges"])
+        passed = (case["status"] == 200 and meta["intent_override"] == spec["intent"] and valid
+                  and target in nodes and not missing and not forbidden and not meta["truncated"])
+        outputs[route][explicit] = dict(passed=passed, missing=missing, forbidden_hits=forbidden,
+                                         truncated=meta["truncated"], mode="explicit seeds and intent")
     return outputs
 
 

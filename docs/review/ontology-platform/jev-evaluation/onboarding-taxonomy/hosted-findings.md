@@ -36,3 +36,9 @@ A fifth leased Spanner run exercised three fresh business questions through the 
 - Software Delivery traced the password-reset requirement to its specification and returned the two related design versions for a replacement question. Events from the separate newsletter fixture were forbidden. The assertions cover the specified source events; they do not certify that every returned node was necessary.
 
 This brings the tested narrow business behaviors to nine of the twelve declared intents. These API checks observe the returned evidence and do not instrument which internal classifier branch produced it. PDLC impact, preflight and completeness have no dedicated hosted case in these receipts. [Questions and fixtures](hosted_additional_paths.py) · [Results](hosted-additional.json).
+
+## Later explicit-route controls
+
+A sixth Spanner lease supplied the known task and starting records directly to the ordinary retrieval endpoint. Impact returned the incident affecting the billing component and excluded the shipping incident. Preflight returned the failed test run for the correct change. Completeness received one reviewed change and one unreviewed change, reported one confirmed review and one missing link, and returned only the unreviewed change. Each passed the predeclared citation and truncation checks; cleanup was verified.
+
+All twelve declared tasks now have at least one narrow hosted behavior check. Nine were tested with natural-language discovery, and the three above used explicit task and seed selection. A passing narrow lookup does not certify all related business jobs. [Grading key](explicit-evidence-key.md) · [API requests and responses](hosted-explicit.json) · [Per-route results](route-observations.json).
