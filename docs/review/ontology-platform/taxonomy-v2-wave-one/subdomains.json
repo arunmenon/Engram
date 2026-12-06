@@ -1,0 +1,690 @@
+[
+  {
+    "domain": "Finance",
+    "area": "General Ledger and Close",
+    "owners": [
+      "AP Lead & Accounting Manager",
+      "Controller"
+    ],
+    "sources": [
+      "Role/system: Controller; ERP general ledger. Lifecycle: period open → journal → reconcile → review → close → lock → reopen (exception).",
+      "Role / Source System: AP Lead & Accounting Manager / AP Automation + ERP | Lifecycle: Accrued/Invoiced -> Matched -> Approved -> Disbursed -> Reconciled"
+    ],
+    "in_scope": "Journal posting, Account reconciliation, Period close and lock, Prior-period adjustment (exceptional), Payroll, Commission & Equity Expense Accruals, Internal-Use Software Capitalization (ASC 350-40)",
+    "boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
+    "capabilities": [
+      "F1.1.1",
+      "F1.1.2",
+      "F1.1.3",
+      "F1.1.4",
+      "N1.4.2",
+      "N1.4.3"
+    ]
+  },
+  {
+    "domain": "Finance",
+    "area": "Order-to-Cash",
+    "owners": [
+      "Billing operations and revenue accountant",
+      "Cash application lead"
+    ],
+    "sources": [
+      "Role/system: Billing operations and revenue accountant; billing system plus ERP receivables. Lifecycle: contract → invoice → payment → recognition → renewal, credit or write-off.",
+      "Cash application lead; AR subledger and remittance feed; receive → match → allocate → reconcile"
+    ],
+    "in_scope": "Invoicing, Revenue recognition, Collections and dunning, Credits, refunds and write-offs (exceptional; shared with Support), Cash application",
+    "boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
+    "capabilities": [
+      "F1.2.1",
+      "F1.2.2",
+      "F1.2.3",
+      "F1.2.4",
+      "C01"
+    ]
+  },
+  {
+    "domain": "Finance",
+    "area": "Accounts Payable and Expenses",
+    "owners": [
+      "AP lead",
+      "Accounts payable lead"
+    ],
+    "sources": [
+      "Role/system: AP lead; ERP payables and expense tool. Lifecycle: invoice received → matched → approved → scheduled → paid → voided or disputed.",
+      "Accounts payable lead; AP subledger and settlements; post → age → settle → snapshot"
+    ],
+    "in_scope": "Invoice matching (shared with Procurement), Payment run, Expense reimbursement, Payables ledger and aging",
+    "boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
+    "capabilities": [
+      "F1.3.1",
+      "F1.3.2",
+      "F1.3.3",
+      "C02"
+    ]
+  },
+  {
+    "domain": "Finance",
+    "area": "Planning and Metrics",
+    "owners": [
+      "FP&A"
+    ],
+    "sources": [
+      "Role/system: FP&A; planning tool fed by ERP, CRM and HR system. Lifecycle: budget → forecast → actuals → variance → reforecast."
+    ],
+    "in_scope": "Budget and headcount plan (shared with HR), Variance analysis, Recurring-revenue metrics (shared with Sales)",
+    "boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
+    "capabilities": [
+      "F1.4.1",
+      "F1.4.2",
+      "F1.4.3"
+    ]
+  },
+  {
+    "domain": "Finance",
+    "area": "Treasury, Tax and Audit",
+    "owners": [
+      "Tax lead",
+      "Treasurer or tax lead"
+    ],
+    "sources": [
+      "Role/system: Treasurer or tax lead; bank portals, tax engine, control repository. Lifecycle: position → file or attest → evidence → remediate.",
+      "Tax lead; Tax filing register; identify obligation → prepare → submit → acknowledge"
+    ],
+    "in_scope": "Cash positioning, Indirect tax determination, Audit evidence, Statutory tax filing",
+    "boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
+    "capabilities": [
+      "F1.5.1",
+      "F1.5.2",
+      "F1.5.3",
+      "C03"
+    ]
+  },
+  {
+    "domain": "Procurement",
+    "area": "Intake and Sourcing",
+    "owners": [
+      "Procurement approvals owner",
+      "requester and buyer"
+    ],
+    "sources": [
+      "Role/system: requester and buyer; intake or procure-to-pay tool. Lifecycle: request → triage → sourcing → selection → approval.",
+      "Procurement approvals owner; Approval policy and delegation register; delegate → approve → expire → audit"
+    ],
+    "in_scope": "Purchase request intake, Vendor selection, Emergency purchase (exceptional), Approval authority and delegation",
+    "boundary": "Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.",
+    "capabilities": [
+      "F2.1.1",
+      "F2.1.2",
+      "F2.1.3",
+      "C04"
+    ]
+  },
+  {
+    "domain": "Procurement",
+    "area": "Vendor Management",
+    "owners": [
+      "vendor manager"
+    ],
+    "sources": [
+      "Role/system: vendor manager; vendor master in ERP plus risk register. Lifecycle: onboard → assess → active → review → offboard."
+    ],
+    "in_scope": "Vendor onboarding, Vendor risk assessment (shared with Security), Vendor performance and offboarding",
+    "boundary": "Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.",
+    "capabilities": [
+      "F2.2.1",
+      "F2.2.2",
+      "F2.2.3"
+    ]
+  },
+  {
+    "domain": "Procurement",
+    "area": "Contracts and Renewals",
+    "owners": [
+      "contract manager"
+    ],
+    "sources": [
+      "Role/system: contract manager; contract repository. Lifecycle: draft → negotiate → sign → active → amend → renew or terminate."
+    ],
+    "in_scope": "Contract record management, Renewal management, Licence and subscription tracking (shared with IT/Security)",
+    "boundary": "Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.",
+    "capabilities": [
+      "F2.3.1",
+      "F2.3.2",
+      "F2.3.3"
+    ]
+  },
+  {
+    "domain": "Procurement",
+    "area": "Purchase Orders and Receiving",
+    "owners": [
+      "buyer"
+    ],
+    "sources": [
+      "Role/system: buyer; ERP purchasing. Lifecycle: PO created → approved → sent → received → invoiced → closed."
+    ],
+    "in_scope": "PO issuance and change, Receipt confirmation",
+    "boundary": "Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.",
+    "capabilities": [
+      "F2.4.1",
+      "F2.4.2"
+    ]
+  },
+  {
+    "domain": "Human Resources",
+    "area": "Talent Acquisition",
+    "owners": [
+      "recruiter and hiring manager"
+    ],
+    "sources": [
+      "Role/system: recruiter and hiring manager; applicant tracking system. Lifecycle: requisition → sourcing → interview → offer → accept → hire or close."
+    ],
+    "in_scope": "Requisition management, Candidate pipeline, Offer management",
+    "boundary": "Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.",
+    "capabilities": [
+      "F3.1.1",
+      "F3.1.2",
+      "F3.1.3"
+    ]
+  },
+  {
+    "domain": "Human Resources",
+    "area": "Employee Records and Lifecycle",
+    "owners": [
+      "HR operations",
+      "HR operations lead"
+    ],
+    "sources": [
+      "Role/system: HR operations; HR information system (authoritative for worker identity). Lifecycle: pre-hire → onboard → active → change → leave → terminate → rehire.",
+      "HR operations lead; HR identity and assignment history; link person → open interval → transition → validate prior service"
+    ],
+    "in_scope": "Onboarding (shared with Security and IT), Job and organisation change, Offboarding (shared with Security, Finance, IT), Contractor and contingent workers (shared with Procurement), Worker identity and service continuity",
+    "boundary": "Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.",
+    "capabilities": [
+      "F3.2.1",
+      "F3.2.2",
+      "F3.2.3",
+      "F3.2.4",
+      "C05"
+    ]
+  },
+  {
+    "domain": "Human Resources",
+    "area": "Compensation, Payroll and Benefits",
+    "owners": [
+      "Compensation lead",
+      "HR benefits lead",
+      "compensation and payroll specialists"
+    ],
+    "sources": [
+      "Role/system: compensation and payroll specialists; payroll system and benefits provider. Lifecycle: plan → change → calculate → approve → pay → correct.",
+      "Compensation lead; Equity administration system; authorize award → grant → vest → exercise or cancel",
+      "HR benefits lead; Restricted accommodations register; request → approve → implement → review"
+    ],
+    "in_scope": "Payroll processing (shared with Finance), Compensation review cycle, Retroactive pay correction (exceptional), Benefits and leave, Equity award administration, Workplace accommodations",
+    "boundary": "Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.",
+    "capabilities": [
+      "F3.3.1",
+      "F3.3.2",
+      "F3.3.3",
+      "F3.3.4",
+      "C06",
+      "C15"
+    ]
+  },
+  {
+    "domain": "Human Resources",
+    "area": "Performance, Learning and Employee Relations",
+    "owners": [
+      "Employee relations lead",
+      "HR business partner"
+    ],
+    "sources": [
+      "Role/system: HR business partner; performance tool, learning system, restricted case file. Lifecycle: goal → review → calibrate → outcome; case open → investigate → resolve.",
+      "Employee relations lead; Restricted case and hold register; issue hold → notify → acknowledge → release"
+    ],
+    "in_scope": "Performance cycle, Mandatory training (shared with Security), Employee relations case (exceptional, restricted), Investigation preservation and legal holds",
+    "boundary": "Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.",
+    "capabilities": [
+      "F3.4.1",
+      "F3.4.2",
+      "F3.4.3",
+      "C07"
+    ]
+  },
+  {
+    "domain": "Security",
+    "area": "Identity and Access",
+    "owners": [
+      "Endpoint security lead",
+      "IAM & CorpSec Lead",
+      "Identity security lead",
+      "identity team"
+    ],
+    "sources": [
+      "Role/system: identity team; identity provider and access-request workflow. Lifecycle: request → approve → provision → review → revoke.",
+      "Role / Source System: IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | Lifecycle: Requested -> Approved -> Provisioned -> Reviewed -> Revoked",
+      "Identity security lead; Identity and secrets inventory; assign owner → issue → rotate → expire",
+      "Endpoint security lead; Device inventory and endpoint management; enroll → observe posture → contain → recover"
+    ],
+    "in_scope": "Access provisioning, Access review, Joiner, mover, leaver enforcement (shared with HR), Emergency access (exceptional), Compromised Identity Containment & Emergency Offboarding, Service identity and credential lifecycle, Endpoint and device management",
+    "boundary": "Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.",
+    "capabilities": [
+      "F4.1.1",
+      "F4.1.2",
+      "F4.1.3",
+      "F4.1.4",
+      "N4.1.3",
+      "C09",
+      "C08"
+    ]
+  },
+  {
+    "domain": "Security",
+    "area": "Detection and Security Incident Response",
+    "owners": [
+      "SecOps Lead",
+      "security operations analyst"
+    ],
+    "sources": [
+      "Role/system: security operations analyst; log analytics and case tool. Lifecycle: alert → triage → investigate → contain → eradicate → recover → lessons.",
+      "Role / Source System: SecOps Lead / SIEM/SOAR + EDR + IR Case Manager | Lifecycle: Detected -> Triaged -> Contained -> Eradicated -> Recovered -> Post-Incident"
+    ],
+    "in_scope": "Alert triage, Security incident handling (shared with Incident Operations), Breach notification decision (exceptional; shared with Legal and Support), Historical Log Retention & Threat Retro-Hunting",
+    "boundary": "Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.",
+    "capabilities": [
+      "F4.2.1",
+      "F4.2.2",
+      "F4.2.3",
+      "N4.3.3"
+    ]
+  },
+  {
+    "domain": "Security",
+    "area": "Vulnerability and Asset Management",
+    "owners": [
+      "AppSec & CloudSec Lead",
+      "vulnerability manager"
+    ],
+    "sources": [
+      "Role/system: vulnerability manager; scanners and asset inventory. Lifecycle: discover → assess → assign → remediate → verify → accept (exception).",
+      "Role / Source System: AppSec & CloudSec Lead / CNAPP + SAST/DAST/SCA + Vuln Tracker | Lifecycle: Detected -> Triaged -> Assigned -> Remediated/Accepted -> Verified"
+    ],
+    "in_scope": "Asset inventory, Vulnerability remediation (shared with Software Delivery), Risk acceptance (exceptional), Threat Modeling, Architecture Review & Penetration Testing",
+    "boundary": "Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.",
+    "capabilities": [
+      "F4.3.1",
+      "F4.3.2",
+      "F4.3.3",
+      "N4.2.2"
+    ]
+  },
+  {
+    "domain": "Security",
+    "area": "Governance, Risk and Compliance",
+    "owners": [
+      "Third-party security lead",
+      "compliance lead"
+    ],
+    "sources": [
+      "Role/system: compliance lead; policy and control repository. Lifecycle: policy → control → test → evidence → audit → remediate.",
+      "Third-party security lead; Supplier assurance register; assess → document findings → accept or remediate → reassess"
+    ],
+    "in_scope": "Policy management, Control testing and audit, Customer security assurance (shared with Sales), Privacy and data-subject requests (shared with Legal and Support), Supplier security assurance",
+    "boundary": "Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.",
+    "capabilities": [
+      "F4.4.1",
+      "F4.4.2",
+      "F4.4.3",
+      "F4.4.4",
+      "C10"
+    ]
+  },
+  {
+    "domain": "Customer Support",
+    "area": "Case Management",
+    "owners": [
+      "Knowledge Manager & Support QA Lead",
+      "support agent"
+    ],
+    "sources": [
+      "Role/system: support agent; ticketing system. Lifecycle: new → triaged → in progress → waiting → solved → closed → reopened.",
+      "Role / Source System: Knowledge Manager & Support QA Lead / Help Center CMS + QA/WFM Tool | Lifecycle: Drafted -> Reviewed -> Published -> Refreshed -> Archived"
+    ],
+    "in_scope": "Intake and triage, Case resolution, Reopen and repeat contact (historical), Support Data Hygiene & Sensitive Payload Redaction",
+    "boundary": "Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.",
+    "capabilities": [
+      "F5.1.1",
+      "F5.1.2",
+      "F5.1.3",
+      "N5.3.3"
+    ]
+  },
+  {
+    "domain": "Customer Support",
+    "area": "Entitlements and Service Levels",
+    "owners": [
+      "support operations"
+    ],
+    "sources": [
+      "Role/system: support operations; ticketing plus contract data from CRM. Lifecycle: entitlement defined → clock running → paused → met or breached."
+    ],
+    "in_scope": "Entitlement verification (shared with Sales), Service-level tracking, Service-level reporting and credits (shared with Finance)",
+    "boundary": "Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.",
+    "capabilities": [
+      "F5.2.1",
+      "F5.2.2",
+      "F5.2.3"
+    ]
+  },
+  {
+    "domain": "Customer Support",
+    "area": "Escalation",
+    "owners": [
+      "escalation manager and senior engineers"
+    ],
+    "sources": [
+      "Role/system: escalation manager and senior engineers; ticketing linked to issue tracker. Lifecycle: escalated → accepted → investigated → fix or workaround → de-escalated."
+    ],
+    "in_scope": "Engineering escalation (shared with Software Delivery), Customer escalation (exceptional; shared with Sales), Incident-linked case handling (shared with Incident Operations)",
+    "boundary": "Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.",
+    "capabilities": [
+      "F5.3.1",
+      "F5.3.2",
+      "F5.3.3"
+    ]
+  },
+  {
+    "domain": "Customer Support",
+    "area": "Knowledge and Customer Voice",
+    "owners": [
+      "Tier-3 Support & Escalation Manager",
+      "knowledge manager"
+    ],
+    "sources": [
+      "Role/system: knowledge manager; knowledge base and survey tool. Lifecycle: draft → review → publish → revise → retire.",
+      "Role / Source System: Tier-3 Support & Escalation Manager / Ticketing + Issue Tracker (Jira) + Status Page | Lifecycle: Reproduced -> Linked -> Eng Assigned -> Patched -> Verified -> Communicated"
+    ],
+    "in_scope": "Knowledge maintenance, Satisfaction and feedback, Product feedback routing (shared with product management), Recurring Contact-Driver & Deflection Trend Analysis",
+    "boundary": "Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.",
+    "capabilities": [
+      "F5.4.1",
+      "F5.4.2",
+      "F5.4.3",
+      "N5.2.3"
+    ]
+  },
+  {
+    "domain": "Customer Support",
+    "area": "Support Operations and Quality",
+    "owners": [
+      "Support quality lead",
+      "Support workforce lead"
+    ],
+    "sources": [
+      "Support workforce lead; Contact forecast and staffing roster; forecast → schedule → observe → rebalance",
+      "Support quality lead; Support quality system; sample → evaluate → calibrate → coach"
+    ],
+    "in_scope": "Support workforce planning, Support quality assurance",
+    "boundary": "Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.",
+    "capabilities": [
+      "C11",
+      "C12"
+    ]
+  },
+  {
+    "domain": "Incident Operations",
+    "area": "Detection and On-Call",
+    "owners": [
+      "SRE",
+      "on-call engineer"
+    ],
+    "sources": [
+      "Role/system: on-call engineer; monitoring and paging system. Lifecycle: signal → alert → page → acknowledge → resolve or escalate.",
+      "Role / Source System: SRE / On-Call Engineer / Observability Stack (Datadog/Prometheus) + Paging (PagerDuty) | Lifecycle: Instrumented -> Alerting -> Paged -> Acknowledged -> Resolved/Tuned"
+    ],
+    "in_scope": "Monitoring and alerting, On-call scheduling, Paging and escalation, Alert Storm Suppression & Telemetry Blind-Spot Recovery",
+    "boundary": "Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.",
+    "capabilities": [
+      "F6.1.1",
+      "F6.1.2",
+      "F6.1.3",
+      "N6.1.3"
+    ]
+  },
+  {
+    "domain": "Incident Operations",
+    "area": "Incident Response",
+    "owners": [
+      "Incident Commander (IC) & Comms Lead",
+      "incident commander"
+    ],
+    "sources": [
+      "Role/system: incident commander; incident management tool and chat channel. Lifecycle: declared → triaged → mitigating → mitigated → resolved → closed.",
+      "Role / Source System: Incident Commander (IC) & Comms Lead / Incident Platform (incident.io) + Status Page | Lifecycle: Declared -> Mobilized -> Mitigated -> Resolved -> Closed"
+    ],
+    "in_scope": "Declaration and severity, Coordination and mitigation, Major incident and disaster recovery (exceptional), Third-party outage (exceptional; shared with Procurement), Dual-Track Security/Availability Escalation",
+    "boundary": "Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.",
+    "capabilities": [
+      "F6.2.1",
+      "F6.2.2",
+      "F6.2.3",
+      "F6.2.4",
+      "N6.2.3"
+    ]
+  },
+  {
+    "domain": "Incident Operations",
+    "area": "Stakeholder Communication",
+    "owners": [
+      "Reliability Lead & Engineering Managers",
+      "communications lead"
+    ],
+    "sources": [
+      "Role/system: communications lead; status page and support tooling. Lifecycle: draft → approve → publish → update → final.",
+      "Role / Source System: Reliability Lead & Engineering Managers / Postmortem Repo + Issue Tracker + Service Catalog | Lifecycle: Drafted -> Reviewed -> Actions Tracked -> Verified -> Archived"
+    ],
+    "in_scope": "Status page and customer notices (shared with Support), Impact assessment (shared with Sales, Support, Finance), Contractual SLA Uptime Accounting & Breach Verification",
+    "boundary": "Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.",
+    "capabilities": [
+      "F6.3.1",
+      "F6.3.2",
+      "N6.3.2"
+    ]
+  },
+  {
+    "domain": "Incident Operations",
+    "area": "Learning and Reliability",
+    "owners": [
+      "Reliability lead",
+      "reliability engineer"
+    ],
+    "sources": [
+      "Role/system: reliability engineer; review documents, issue tracker, service catalogue. Lifecycle: review drafted → reviewed → actions tracked → verified.",
+      "Reliability lead; Service objective and change records; measure → burn budget → review → freeze or release"
+    ],
+    "in_scope": "Post-incident review, Corrective action tracking (shared with Software Delivery), Service objectives and trend analysis (historical), Service catalogue and runbooks, Live error-budget governance",
+    "boundary": "Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.",
+    "capabilities": [
+      "F6.4.1",
+      "F6.4.2",
+      "F6.4.3",
+      "F6.4.4",
+      "C16"
+    ]
+  },
+  {
+    "domain": "Incident Operations",
+    "area": "Operational Resilience and Continuity",
+    "owners": [
+      "Resilience lead"
+    ],
+    "sources": [
+      "Resilience lead; Continuity plans and drill records; plan → exercise → measure → remediate"
+    ],
+    "in_scope": "Recovery exercises and continuity",
+    "boundary": "Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.",
+    "capabilities": [
+      "C13"
+    ]
+  },
+  {
+    "domain": "Sales",
+    "area": "Lead and Account Management",
+    "owners": [
+      "sales development and account executives"
+    ],
+    "sources": [
+      "Role/system: sales development and account executives; CRM. Lifecycle: lead → qualified → converted or disqualified; account prospect → customer → former customer."
+    ],
+    "in_scope": "Lead qualification, Account and contact data, Territory and assignment",
+    "boundary": "Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.",
+    "capabilities": [
+      "F7.1.1",
+      "F7.1.2",
+      "F7.1.3"
+    ]
+  },
+  {
+    "domain": "Sales",
+    "area": "Opportunity and Forecast",
+    "owners": [
+      "account executive and sales manager"
+    ],
+    "sources": [
+      "Role/system: account executive and sales manager; CRM. Lifecycle: open → stages → commit → closed won or lost."
+    ],
+    "in_scope": "Opportunity management, Forecasting, Win and loss analysis (historical)",
+    "boundary": "Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.",
+    "capabilities": [
+      "F7.2.1",
+      "F7.2.2",
+      "F7.2.3"
+    ]
+  },
+  {
+    "domain": "Sales",
+    "area": "Quote to Contract",
+    "owners": [
+      "deal desk"
+    ],
+    "sources": [
+      "Role/system: deal desk; quoting tool and contract repository. Lifecycle: quote → approval → negotiation → signature → booking → handoff."
+    ],
+    "in_scope": "Quoting and pricing, Discount and non-standard approval (exceptional; shared with Finance and Legal), Contract execution and booking (shared with Finance), Sales-to-delivery handoff (shared with Support and Customer Success)",
+    "boundary": "Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.",
+    "capabilities": [
+      "F7.3.1",
+      "F7.3.2",
+      "F7.3.3",
+      "F7.3.4"
+    ]
+  },
+  {
+    "domain": "Sales",
+    "area": "Renewals, Expansion and Compensation",
+    "owners": [
+      "account manager and sales operations"
+    ],
+    "sources": [
+      "Role/system: account manager and sales operations; CRM and commission tool. Lifecycle: renewal opened → risk assessed → negotiated → renewed, changed or churned."
+    ],
+    "in_scope": "Renewal management, Expansion and amendment, Churn and downgrade (exceptional), Quota and commission (shared with Finance)",
+    "boundary": "Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.",
+    "capabilities": [
+      "F7.4.1",
+      "F7.4.2",
+      "F7.4.3",
+      "F7.4.4"
+    ]
+  },
+  {
+    "domain": "Sales",
+    "area": "Customer Onboarding Handoff",
+    "owners": [
+      "Sales handoff lead"
+    ],
+    "sources": [
+      "Sales handoff lead; CRM and onboarding workspace; sign → assign owner → agree milestones → accept handoff"
+    ],
+    "in_scope": "Customer-success handoff and onboarding",
+    "boundary": "Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.",
+    "capabilities": [
+      "C14"
+    ]
+  },
+  {
+    "domain": "Software Delivery",
+    "area": "Planning and Backlog",
+    "owners": [
+      "Product Manager & Staff Engineer",
+      "product manager and engineering manager"
+    ],
+    "sources": [
+      "Role/system: product manager and engineering manager; issue tracker and roadmap tool. Lifecycle: idea → refined → committed → in progress → done → released.",
+      "Role / Source System: Product Manager & Staff Engineer / Roadmap Tool + Issue Tracker (Jira/Linear) + RFC Repo | Lifecycle: Proposed -> Scoped -> Prioritized -> Committed -> Delivered/Deferred"
+    ],
+    "in_scope": "Roadmap and prioritisation, Work item management, Defect management (shared with Support), Technical Design Reviews (RFCs), API Versioning & Deprecation, Unplanned Sev-1 / Security Roadmap Interrupts",
+    "boundary": "Owns change and deployment evidence. Sales owns customer commitments; Incident Operations determines incident impact.",
+    "capabilities": [
+      "F8.1.1",
+      "F8.1.2",
+      "F8.1.3",
+      "N8.1.2",
+      "N8.1.3"
+    ]
+  },
+  {
+    "domain": "Software Delivery",
+    "area": "Build and Review",
+    "owners": [
+      "engineers"
+    ],
+    "sources": [
+      "Role/system: engineers; source control and continuous integration. Lifecycle: branch → commit → review → merge → build → artefact."
+    ],
+    "in_scope": "Code review, Build and test, Dependency and secret hygiene (shared with Security)",
+    "boundary": "Owns change and deployment evidence. Sales owns customer commitments; Incident Operations determines incident impact.",
+    "capabilities": [
+      "F8.2.1",
+      "F8.2.2",
+      "F8.2.3"
+    ]
+  },
+  {
+    "domain": "Software Delivery",
+    "area": "Release and Change",
+    "owners": [
+      "release manager or owning team"
+    ],
+    "sources": [
+      "Role/system: release manager or owning team; deployment pipeline, feature-flag service, change record. Lifecycle: proposed → approved → deployed → verified → rolled back (exception)."
+    ],
+    "in_scope": "Deployment, Change approval (shared with Incident Operations and Security), Rollback and hotfix (exceptional), Feature flags and customer rollout (shared with Support and Sales), Release communication",
+    "boundary": "Owns change and deployment evidence. Sales owns customer commitments; Incident Operations determines incident impact.",
+    "capabilities": [
+      "F8.3.1",
+      "F8.3.2",
+      "F8.3.3",
+      "F8.3.4",
+      "F8.3.5"
+    ]
+  },
+  {
+    "domain": "Software Delivery",
+    "area": "Platform, Environments and Engineering Health",
+    "owners": [
+      "platform team"
+    ],
+    "sources": [
+      "Role/system: platform team; cloud accounts, infrastructure definitions, cost tool, metrics. Lifecycle: provision → configure → operate → scale → decommission."
+    ],
+    "in_scope": "Environment and infrastructure management, Cloud cost management (shared with Finance), Technical debt and end-of-life (historical), Delivery metrics",
+    "boundary": "Owns change and deployment evidence. Sales owns customer commitments; Incident Operations determines incident impact.",
+    "capabilities": [
+      "F8.4.1",
+      "F8.4.2",
+      "F8.4.3",
+      "F8.4.4"
+    ]
+  }
+]

@@ -1,0 +1,178 @@
+{
+  "C01": {
+    "id": "C01",
+    "domain": "Finance",
+    "subdomain": "Order-to-Cash",
+    "capability": "Cash application",
+    "ontology": "Customer receipt → bank transaction → allocation → customer invoice; unapplied amount and currency",
+    "task": "Which incoming payments remain unapplied as of the reconciliation date?",
+    "source_system": "Cash application lead; AR subledger and remittance feed; receive → match → allocate → reconcile",
+    "owner": "Cash application lead",
+    "ref": "N1.1.2"
+  },
+  "C02": {
+    "id": "C02",
+    "domain": "Finance",
+    "subdomain": "Accounts Payable and Expenses",
+    "capability": "Payables ledger and aging",
+    "ontology": "Vendor bill and due date → outstanding payable → settlement history and aging snapshot",
+    "task": "Which bills were outstanding at period close?",
+    "source_system": "Accounts payable lead; AP subledger and settlements; post → age → settle → snapshot",
+    "owner": "Accounts payable lead",
+    "ref": "F1.3.1"
+  },
+  "C03": {
+    "id": "C03",
+    "domain": "Finance",
+    "subdomain": "Treasury, Tax and Audit",
+    "capability": "Statutory tax filing",
+    "ontology": "Tax entity → jurisdiction → return period → liability → filing and acknowledgement",
+    "task": "Which entity filings lack an acknowledgement for this tax period?",
+    "source_system": "Tax lead; Tax filing register; identify obligation → prepare → submit → acknowledge",
+    "owner": "Tax lead",
+    "ref": "N1.3.3"
+  },
+  "C04": {
+    "id": "C04",
+    "domain": "Procurement",
+    "subdomain": "Intake and Sourcing",
+    "capability": "Approval authority and delegation",
+    "ontology": "PO or contract amendment → approval → signer → effective delegation, scope, spend limit and currency",
+    "task": "Who held signing authority for this amendment on its effective date?",
+    "source_system": "Procurement approvals owner; Approval policy and delegation register; delegate → approve → expire → audit",
+    "owner": "Procurement approvals owner",
+    "ref": "F2.1.1"
+  },
+  "C05": {
+    "id": "C05",
+    "domain": "Human Resources",
+    "subdomain": "Employee Records and Lifecycle",
+    "capability": "Worker identity and service continuity",
+    "ontology": "Person → employment or contract intervals → identity transition → effective eligibility policy",
+    "task": "Which earlier service intervals count for this returning worker?",
+    "source_system": "HR operations lead; HR identity and assignment history; link person → open interval → transition → validate prior service",
+    "owner": "HR operations lead",
+    "ref": "F3.2.2"
+  },
+  "C06": {
+    "id": "C06",
+    "domain": "Human Resources",
+    "subdomain": "Compensation, Payroll and Benefits",
+    "capability": "Equity award administration",
+    "ontology": "Person → award approval → vesting schedule → cancellation/exercise; finance books expense",
+    "task": "Which grant version governed vesting on the transfer date?",
+    "source_system": "Compensation lead; Equity administration system; authorize award → grant → vest → exercise or cancel",
+    "owner": "Compensation lead",
+    "ref": "N3.3.2"
+  },
+  "C07": {
+    "id": "C07",
+    "domain": "Human Resources",
+    "subdomain": "Performance, Learning and Employee Relations",
+    "capability": "Investigation preservation and legal holds",
+    "ontology": "Restricted case → hold instruction → custodian → acknowledgement and release",
+    "task": "Which custodians acknowledged the hold for the case?",
+    "source_system": "Employee relations lead; Restricted case and hold register; issue hold → notify → acknowledge → release",
+    "owner": "Employee relations lead",
+    "ref": "N3.4.2"
+  },
+  "C08": {
+    "id": "C08",
+    "domain": "Security",
+    "subdomain": "Identity and Access",
+    "capability": "Endpoint and device management",
+    "ontology": "Assigned device → inventory → posture, containment action and remediation evidence",
+    "task": "Which managed device still needs containment confirmation?",
+    "source_system": "Endpoint security lead; Device inventory and endpoint management; enroll → observe posture → contain → recover",
+    "owner": "Endpoint security lead",
+    "ref": "N4.1.3"
+  },
+  "C09": {
+    "id": "C09",
+    "domain": "Security",
+    "subdomain": "Identity and Access",
+    "capability": "Service identity and credential lifecycle",
+    "ontology": "Non-human identity → owner → credential, expiry, rotation and last use",
+    "task": "Which service credentials lack a current owner or rotation receipt?",
+    "source_system": "Identity security lead; Identity and secrets inventory; assign owner → issue → rotate → expire",
+    "owner": "Identity security lead",
+    "ref": "F4.1.2"
+  },
+  "C10": {
+    "id": "C10",
+    "domain": "Security",
+    "subdomain": "Governance, Risk and Compliance",
+    "capability": "Supplier security assurance",
+    "ontology": "Supplier → data exposure → assessment → findings and risk decision",
+    "task": "Which supplier issue needs a security decision before renewal?",
+    "source_system": "Third-party security lead; Supplier assurance register; assess → document findings → accept or remediate → reassess",
+    "owner": "Third-party security lead",
+    "ref": "N4.4.3"
+  },
+  "C11": {
+    "id": "C11",
+    "domain": "Customer Support",
+    "subdomain": "Support Operations and Quality",
+    "capability": "Support workforce planning",
+    "ontology": "Support queue → demand interval → staffing plan → actual manned hours",
+    "task": "Which shifts lack enough coverage for forecast demand?",
+    "source_system": "Support workforce lead; Contact forecast and staffing roster; forecast → schedule → observe → rebalance",
+    "owner": "Support workforce lead",
+    "ref": "N5.3.2"
+  },
+  "C12": {
+    "id": "C12",
+    "domain": "Customer Support",
+    "subdomain": "Support Operations and Quality",
+    "capability": "Support quality assurance",
+    "ontology": "Interaction sample → rubric version → reviewer and calibration result",
+    "task": "Which responses require coaching under the agreed rubric?",
+    "source_system": "Support quality lead; Support quality system; sample → evaluate → calibrate → coach",
+    "owner": "Support quality lead",
+    "ref": "N5.3.2"
+  },
+  "C13": {
+    "id": "C13",
+    "domain": "Incident Operations",
+    "subdomain": "Operational Resilience and Continuity",
+    "capability": "Recovery exercises and continuity",
+    "ontology": "Recovery plan → drill → restore evidence, recovery time and corrective action",
+    "task": "Did the latest restore drill meet its recovery objectives?",
+    "source_system": "Resilience lead; Continuity plans and drill records; plan → exercise → measure → remediate",
+    "owner": "Resilience lead",
+    "ref": "N6.3.3"
+  },
+  "C14": {
+    "id": "C14",
+    "domain": "Sales",
+    "subdomain": "Customer Onboarding Handoff",
+    "capability": "Customer-success handoff and onboarding",
+    "ontology": "Signed account commitment → onboarding owner → success milestone → acceptance",
+    "task": "Who accepted the customer handoff and which milestones remain open?",
+    "source_system": "Sales handoff lead; CRM and onboarding workspace; sign → assign owner → agree milestones → accept handoff",
+    "owner": "Sales handoff lead",
+    "ref": "N7.2.3"
+  },
+  "C15": {
+    "id": "C15",
+    "domain": "Human Resources",
+    "subdomain": "Compensation, Payroll and Benefits",
+    "capability": "Workplace accommodations",
+    "ontology": "Restricted request → approved adjustment → effective interval and reviewer",
+    "task": "Which approved adjustment is due for confidential review?",
+    "source_system": "HR benefits lead; Restricted accommodations register; request → approve → implement → review",
+    "owner": "HR benefits lead",
+    "ref": "N3.3.3"
+  },
+  "C16": {
+    "id": "C16",
+    "domain": "Incident Operations",
+    "subdomain": "Learning and Reliability",
+    "capability": "Live error-budget governance",
+    "ontology": "Service → objective → rolling observation window → burn rate → freeze decision",
+    "task": "Which services are currently over their agreed burn threshold?",
+    "source_system": "Reliability lead; Service objective and change records; measure → burn budget → review → freeze or release",
+    "owner": "Reliability lead",
+    "ref": "N6.1.1"
+  }
+}
