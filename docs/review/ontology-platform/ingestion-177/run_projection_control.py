@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = "decision-fixture"
 
 
-async def run(configured: bool, extract_pair: bool, route: bool, full: bool, tenant: str):
+async def run(configured: bool, extract_pair: bool, route: bool, full: bool, tenant: str, recover: bool):
     existing_gcloud_credentials(os.environ["GCLOUD_BIN"])
     registry = experiment_registry(configured=configured)
     bundle = resolve_bundle(registry)
@@ -84,6 +84,11 @@ async def run(configured: bool, extract_pair: bool, route: bool, full: bool, ten
             task = asyncio.create_task(ProjectionConsumer(sub, rt.stores.event_log, graph, rt.settings, projector).run())
             try:
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://fixture") as client:
+                    if recover:
+                        from recovery_probe import recovery
+                        output = "hosted-A-recovery.json"
+                        await recovery(client, rt, registry, projector, sub, task, inputs, receipt)
+                        return
                     for phase in ["initial", "replay"]:
                         response = await client.post("/v1/events/batch", json={"events": inputs})
                         response.raise_for_status()
@@ -132,5 +137,6 @@ if __name__ == "__main__":
     parser.add_argument("--route", action="store_true")
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--tenant", choices=["A", "B"], default="A")
+    parser.add_argument("--recovery", action="store_true")
     args = parser.parse_args()
-    asyncio.run(run(args.configured or args.extract_pair or args.route or args.full, args.extract_pair, args.route, args.full, args.tenant))
+    asyncio.run(run(args.configured or args.extract_pair or args.route or args.full or args.recovery, args.extract_pair, args.route, args.full, args.tenant, args.recovery))
