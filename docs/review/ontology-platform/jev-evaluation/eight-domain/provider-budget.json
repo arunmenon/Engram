@@ -1,0 +1,13 @@
+{
+  "currency": "USD",
+  "combined_cap_microdollars": 5000000,
+  "shared_across": ["jev", "openai"],
+  "scope": "resumed eight-domain experiment, all paid observations across development, holdout, repetitions and supplemental profiles",
+  "jev_input_usd_per_million": 0.042,
+  "openai_decisions_standard_uncached_input_usd_per_million": 0.10,
+  "openai_decisions_cached_input_usd_per_million": 0.01,
+  "openai_decisions_cache_write_input_usd_per_million": 0.125,
+  "output_usd_per_million": 0,
+  "sources": ["https://help.typesafe.ai/articles/5187202169-how-much-does-jev-cost", "https://developers.openai.com/api/docs/guides/decisions", "https://developers.openai.com/api/docs/models/gpt-6-luna"],
+  "latency_reporting": "Report p50, p95, timeouts and errors per candidate and input mode. No production latency ceiling was supplied."
+}
