@@ -7,3 +7,5 @@ Start with the [L1–L3 overview](top-down.md) to inspect proposed sources, reco
 The [originals and shared brief](discovery/) preserve the independent starting point. The [capability decisions](discovery-capability-decisions.json) group overlapping outcomes; different proofs remain visible as different jobs. [The legacy crosswalk](legacy-capability-decisions.json) places all 132 previous IDs. The [coverage challenges](challenge-questions.md) and [owner questions](owner-decisions.md) capture boundaries for review. Financial thresholds, retention windows and example timelines in source proposals are illustrative; business owners must establish actual policy.
 
 Run `python3 -B build_views.py` here to regenerate the trees. These are synthetic candidate business needs. Wave 2 separately checks actual pack, field, access, writer and path support.
+
+[Verification counts and limits](verification.md) · [Canonical catalogue](catalogue.json) · [Unified source and legacy ledger](reconciliation.json) · [First review and corrections](reviews/dispositions.md)
