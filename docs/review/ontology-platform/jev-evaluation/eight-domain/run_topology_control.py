@@ -48,7 +48,7 @@ async def main():
     cases = []
     expected_by_family = {}
     probe = os.environ.get("ENGRAM_PROBE_SPLIT", "holdout" if os.environ.get("ENGRAM_HOLDOUT_PROBE") == "1" else "")
-    if probe == "dev":
+    if probe in {"dev", "everyday_dev", "everyday_holdout"}:
         execution.pool = SandboxPool(tuple(
             DevelopmentExperimentSlot(s.database, resource=s.resource, pool_id=s.pool_id)
             for s in execution.pool.slots
@@ -58,6 +58,11 @@ async def main():
         if probe == "dev":
             proposals = json.loads((root / "family-seeds/dev-v5-proposals.json").read_text())
             cases = json.loads((root / "challenge-authoring/proposed-dev-v5.json").read_text())
+        elif probe in {"everyday_dev", "everyday_holdout"}:
+            split = probe.removeprefix("everyday_")
+            folder = root / "everyday-authoring"
+            proposals = json.loads((folder / f"{split}-final-seeds.json").read_text())
+            cases = json.loads((folder / f"{split}-final.json").read_text())
         elif probe == "holdout":
             proposals = json.loads((root / "family-seeds/holdout-proposals.json").read_text())
             authored = (root / "challenge-authoring/holdout-response.txt").read_text()
