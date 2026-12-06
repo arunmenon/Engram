@@ -21,25 +21,39 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = "decision-fixture"
 
 
-async def run(configured: bool, extract_pair: bool, route: bool):
+async def run(configured: bool, extract_pair: bool, route: bool, full: bool, tenant: str):
     existing_gcloud_credentials(os.environ["GCLOUD_BIN"])
     registry = experiment_registry(configured=configured)
     bundle = resolve_bundle(registry)
-    execution = configured_execution(Path(os.environ["ENGRAM_POOL_CONFIG"]))
-    inputs = [r["event"] for r in json.loads((ROOT / "input-traces.json").read_text()) if r["tenant_alias"] == "A"]
+    from tenant_b_execution import TenantBExecution
+    execution = TenantBExecution() if tenant == "B" else configured_execution(Path(os.environ["ENGRAM_POOL_CONFIG"]))
+    if full and tenant == "A":
+        from context_graph.workbench.spanner_pool import DedicatedSlot, SandboxPool
+
+        class ExperimentSlot(DedicatedSlot):
+            def claim(self, *, run_id, bundle_digest, lease_seconds=1200):
+                return super().claim(run_id=run_id, bundle_digest=bundle_digest, lease_seconds=lease_seconds)
+
+        execution.pool = SandboxPool(tuple(
+            ExperimentSlot(s.database, resource=s.resource, pool_id=s.pool_id) for s in execution.pool.slots
+        ))
+    inputs = [r["event"] for r in json.loads((ROOT / "input-traces.json").read_text()) if r["tenant_alias"] == tenant]
     receipt = {"bundle": bundle.identity, "workers": ["projection"], "batches": []}
     output = "hosted-A-configured-projection.json" if configured else "hosted-A-projection-control.json"
     if route:
         from jev_routing import score
         output = "hosted-A-routing.json"
         receipt["routing"] = {}
-    if extract_pair:
+    if extract_pair or full:
         from local_extraction_model import LocalExtractionModel
         from context_graph.domain.pack_extraction import extraction_profiles
         from context_graph.worker.pack_extraction import PackExtractionConsumer
 
         output = "hosted-A-extraction-pair.json"
-        inputs = inputs[:3]  # Employee setup, assertion, then same-vocabulary question.
+        if full:
+            output = "hosted-A-assisted.json" if route else "hosted-A-unassisted.json"
+        else:
+            inputs = inputs[:3]  # Employee setup, assertion, then same-vocabulary question.
         model = LocalExtractionModel()
         await model.pin()
         receipt["workers"].append("pack extraction")
@@ -84,9 +98,9 @@ async def run(configured: bool, extract_pair: bool, route: bool):
                                 event_id = row["event_id"]
                                 (record,) = await rt.stores.event_log.get_accepted_records([event_id])
                                 receipt["routing"][event_id] = await asyncio.to_thread(
-                                    score, "A", record, registry, Path(os.environ["ENGRAM_JEV_LEDGER"])
+                                    score, tenant, record, registry, Path(os.environ["ENGRAM_JEV_LEDGER"])
                                 )
-                        if extract_pair and phase == "initial":
+                        if (extract_pair or full) and phase == "initial":
                             profiles = extraction_profiles(registry, max_nodes=10, max_links=10, max_text_chars=4000)
                             worker = PackExtractionConsumer(
                                 rt.stores.subscription("ingest-177-pair", "worker"),
@@ -95,6 +109,9 @@ async def run(configured: bool, extract_pair: bool, route: bool):
                             # Invoke the worker handler in ledger order for this diagnostic.
                             # Subscription redelivery and restart are separate full-run checks.
                             for row in inputs:
+                                if route:
+                                    selected = receipt["routing"][row["event_id"]]["selected"]
+                                    worker._profiles = [profile for profile in profiles if profile.pack_name in selected]
                                 await worker.process_message(row["event_id"], {"event_id": row["event_id"]})
                         with tenant_snapshot(graph._database, graph._tenant_fence, operation="read") as snap:
                             receipt[phase] = {
@@ -105,7 +122,7 @@ async def run(configured: bool, extract_pair: bool, route: bool):
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
     finally:
-        (ROOT / output).write_text(json.dumps(receipt, indent=2, default=str)+"\n")
+        (ROOT / output.replace("hosted-A-", f"hosted-{tenant}-")).write_text(json.dumps(receipt, indent=2, default=str)+"\n")
 
 
 if __name__ == "__main__":
@@ -113,5 +130,7 @@ if __name__ == "__main__":
     parser.add_argument("--configured", action="store_true")
     parser.add_argument("--extract-pair", action="store_true")
     parser.add_argument("--route", action="store_true")
+    parser.add_argument("--full", action="store_true")
+    parser.add_argument("--tenant", choices=["A", "B"], default="A")
     args = parser.parse_args()
-    asyncio.run(run(args.configured or args.extract_pair or args.route, args.extract_pair, args.route))
+    asyncio.run(run(args.configured or args.extract_pair or args.route or args.full, args.extract_pair, args.route, args.full, args.tenant))
