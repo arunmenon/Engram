@@ -21,13 +21,25 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = "decision-fixture"
 
 
-async def run(configured: bool):
+async def run(configured: bool, extract_pair: bool):
     existing_gcloud_credentials(os.environ["GCLOUD_BIN"])
     registry = experiment_registry(configured=configured)
     bundle = resolve_bundle(registry)
     execution = configured_execution(Path(os.environ["ENGRAM_POOL_CONFIG"]))
     inputs = [r["event"] for r in json.loads((ROOT / "input-traces.json").read_text()) if r["tenant_alias"] == "A"]
     receipt = {"bundle": bundle.identity, "workers": ["projection"], "batches": []}
+    output = "hosted-A-configured-projection.json" if configured else "hosted-A-projection-control.json"
+    if extract_pair:
+        from local_extraction_model import LocalExtractionModel
+        from context_graph.domain.pack_extraction import extraction_profiles
+        from context_graph.worker.pack_extraction import PackExtractionConsumer
+
+        output = "hosted-A-extraction-pair.json"
+        inputs = inputs[:3]  # Employee setup, assertion, then same-vocabulary question.
+        model = LocalExtractionModel()
+        await model.pin()
+        receipt["workers"].append("pack extraction")
+        receipt["model_calls"] = model.calls
     try:
         async with execution.open(bundle, [SOURCE]) as rt:
             receipt["lease"] = rt.evidence
@@ -63,6 +75,16 @@ async def run(configured: bool):
                                 if task.done():
                                     await task
                                 await asyncio.sleep(0.5)
+                        if extract_pair and phase == "initial":
+                            profiles = extraction_profiles(registry, max_nodes=10, max_links=10, max_text_chars=4000)
+                            worker = PackExtractionConsumer(
+                                rt.stores.subscription("ingest-177-pair", "worker"),
+                                rt.stores.event_log, graph, profiles, projector, model, rt.settings,
+                            )
+                            # Invoke the worker handler in ledger order for this diagnostic.
+                            # Subscription redelivery and restart are separate full-run checks.
+                            for row in inputs:
+                                await worker.process_message(row["event_id"], {"event_id": row["event_id"]})
                         with tenant_snapshot(graph._database, graph._tenant_fence, operation="read") as snap:
                             receipt[phase] = {
                                 table: [list(row) for row in snap.execute_sql(f"SELECT {cols} FROM {table} ORDER BY 1,2")]
@@ -72,10 +94,12 @@ async def run(configured: bool):
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
     finally:
-        (ROOT / ("hosted-A-configured-projection.json" if configured else "hosted-A-projection-control.json")).write_text(json.dumps(receipt, indent=2, default=str)+"\n")
+        (ROOT / output).write_text(json.dumps(receipt, indent=2, default=str)+"\n")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--configured", action="store_true")
-    asyncio.run(run(parser.parse_args().configured))
+    parser.add_argument("--extract-pair", action="store_true")
+    args = parser.parse_args()
+    asyncio.run(run(args.configured or args.extract_pair, args.extract_pair))
