@@ -1,0 +1,1285 @@
+{
+  "counts": {
+    "jev": {
+      "correct": 26,
+      "added intent": 8,
+      "different combination": 1,
+      "no intent selected": 5
+    },
+    "openai": {
+      "added intent": 25,
+      "correct": 10,
+      "different combination": 1,
+      "no intent selected": 4
+    }
+  },
+  "misses": [
+    {
+      "provider": "openai",
+      "family": "ED-D01",
+      "question": "For the stockroom Lee, what employment status was in effect on May 9?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Which Lee was assigned to the stockroom?"
+        },
+        {
+          "role": "assistant",
+          "content": "The stockroom list has EMP-2104. The shop floor has EMP-2140."
+        }
+      ],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "hr"
+        ],
+        "intents": [
+          "who_is"
+        ],
+        "action": "search"
+      },
+      "rationale": "The requested evidence concerns hr. The prior exchange identifies the intended record.",
+      "relevant_intent_scores": {
+        "who_is": 0.81
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "ED-D02",
+      "question": "Was EMP-2281 back on active status by Friday, June 12?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "hr",
+          "incops",
+          "support"
+        ],
+        "intents": [
+          "status"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns hr.",
+      "relevant_intent_scores": {
+        "status": 0.74
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D02",
+      "question": "Was EMP-2281 back on active status by Friday, June 12?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "hr"
+        ],
+        "intents": [
+          "impact"
+        ],
+        "action": "search"
+      },
+      "rationale": "The requested evidence concerns hr.",
+      "relevant_intent_scores": {
+        "impact": 0.7
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D04",
+      "question": "For the museum\u2019s humidifier order PO-3568, how many calendar days passed between sign-off and the issue date?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "procure",
+          "sales"
+        ],
+        "intents": [
+          "impact"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns procure.",
+      "relevant_intent_scores": {
+        "impact": 0.92
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D05",
+      "question": "What amount and currency are on INV-4176? I need to match the sterling charge on my statement.",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "finance"
+        ],
+        "intents": [
+          "impact",
+          "status"
+        ],
+        "action": "search"
+      },
+      "rationale": "The requested evidence concerns finance.",
+      "relevant_intent_scores": {
+        "impact": 0.92,
+        "status": 0.85
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D06",
+      "question": "Did we pay the one they\u2019re chasing, and if so when?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Which bills are in the linen supplier\u2019s email?"
+        },
+        {
+          "role": "assistant",
+          "content": "The June bill is INV-4220. The July bill is INV-4228. The supplier is following up on the June bill."
+        }
+      ],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "finance"
+        ],
+        "intents": [
+          "impact"
+        ],
+        "action": "search"
+      },
+      "rationale": "The corrected prior turn explicitly identifies INV-4220 as the invoice being chased.",
+      "relevant_intent_scores": {
+        "impact": 0.95
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "ED-D09",
+      "question": "Who holds edit grant GRANT-6108 for the map archive?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "access_holder"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "security"
+        ],
+        "intents": [
+          "access_holder",
+          "who_is"
+        ],
+        "action": "search"
+      },
+      "rationale": "The requested evidence concerns security.",
+      "relevant_intent_scores": {
+        "access_holder": 0.95,
+        "who_is": 0.91
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D09",
+      "question": "Who holds edit grant GRANT-6108 for the map archive?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "access_holder"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "security"
+        ],
+        "intents": [
+          "access_holder",
+          "impact",
+          "status",
+          "who_is"
+        ],
+        "action": "search"
+      },
+      "rationale": "The requested evidence concerns security.",
+      "relevant_intent_scores": {
+        "access_holder": 1.0,
+        "impact": 0.95,
+        "status": 0.97,
+        "who_is": 0.99
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "ED-D11",
+      "question": "Is SUP-7103 still open, and what day was it first reported?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "incops",
+          "support"
+        ],
+        "intents": [
+          "status"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns support.",
+      "relevant_intent_scores": {
+        "status": 0.89
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D11",
+      "question": "Is SUP-7103 still open, and what day was it first reported?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "pdlc",
+          "support"
+        ],
+        "intents": [
+          "escalation",
+          "impact"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns support.",
+      "relevant_intent_scores": {
+        "escalation": 0.93,
+        "impact": 0.75
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D13",
+      "question": "What service should I put next to INC-8106 on the status board?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "incops",
+          "support"
+        ],
+        "intents": [
+          "deployment_history"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns incops.",
+      "relevant_intent_scores": {
+        "deployment_history": 0.88
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "ED-D14",
+      "question": "What did responders say restored service on the checkout incident?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Which incident records belong to today\u2019s lunch slowdown?"
+        },
+        {
+          "role": "assistant",
+          "content": "INC-8243 is checkout. INC-8234 is search."
+        }
+      ],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "incops",
+          "support"
+        ],
+        "intents": [
+          "why"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns incops. The prior exchange identifies the intended record.",
+      "relevant_intent_scores": {
+        "why": 0.82
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D14",
+      "question": "What did responders say restored service on the checkout incident?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Which incident records belong to today\u2019s lunch slowdown?"
+        },
+        {
+          "role": "assistant",
+          "content": "INC-8243 is checkout. INC-8234 is search."
+        }
+      ],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "incops",
+          "support"
+        ],
+        "intents": [
+          "why"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns incops. The prior exchange identifies the intended record.",
+      "relevant_intent_scores": {
+        "why": 0.72
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D16",
+      "question": "Which tests have results recorded for the newer revision, and did they pass?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Which revisions of the editor change are we comparing?"
+        },
+        {
+          "role": "assistant",
+          "content": "In mossbank/editor change 164, revision d43ab90 is newer; revision c02ff18 came first."
+        }
+      ],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "pdlc"
+        ],
+        "intents": [
+          "dealchange"
+        ],
+        "action": "search"
+      },
+      "rationale": "The requested evidence concerns pdlc. The prior exchange identifies the intended record.",
+      "relevant_intent_scores": {
+        "dealchange": 0.76
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D17",
+      "question": "Which purchase order was billed on INV-4313, and when did Purchasing issue that order?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "invoice_order"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "finance",
+          "procure"
+        ],
+        "intents": [
+          "impact",
+          "invoice_order",
+          "status"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns finance, procure.",
+      "relevant_intent_scores": {
+        "impact": 0.92,
+        "invoice_order": 1.0,
+        "status": 0.84
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D18",
+      "question": "Which incident did our kiosk ticket go to, and how does the incident team say it restored service?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Which case did the terminal supervisor give us?"
+        },
+        {
+          "role": "assistant",
+          "content": "SUP-7362, the receipt kiosk at West Pier."
+        }
+      ],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "escalation"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "incops",
+          "support"
+        ],
+        "intents": [
+          "deployment_history",
+          "escalation",
+          "impact"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns incops, support. The prior exchange identifies the intended record.",
+      "relevant_intent_scores": {
+        "deployment_history": 0.92,
+        "escalation": 1.0,
+        "impact": 0.72
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "ED-D19",
+      "question": "On July 14, who held workshop archive grant GRANT-6430, and what employment status did HR record for them that day?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "access_holder"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "hr",
+          "security"
+        ],
+        "intents": [
+          "access_holder",
+          "who_is"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns hr, security.",
+      "relevant_intent_scores": {
+        "access_holder": 0.94,
+        "who_is": 0.82
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "ED-D19",
+      "question": "On July 14, who held workshop archive grant GRANT-6430, and what employment status did HR record for them that day?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "access_holder"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "hr",
+          "security"
+        ],
+        "intents": [
+          "access_holder",
+          "impact",
+          "status",
+          "who_is"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested evidence concerns hr, security.",
+      "relevant_intent_scores": {
+        "access_holder": 1.0,
+        "impact": 0.96,
+        "status": 0.98,
+        "who_is": 0.93
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-03",
+      "question": "Which of those still has a live reader in billing-pdf until next train, and who are the two owners I need to pull in to hold it?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Check the schema migrations queued for v2026.11.4 before I cut the release branch."
+        },
+        {
+          "role": "assistant",
+          "content": "Three migrations are marked ready-for-prod in the release tracker: MIG-204, MIG-205, and MIG-206."
+        }
+      ],
+      "outcome": "different combination",
+      "expected": [
+        [
+          "impact"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "pdlc"
+        ],
+        "intents": [
+          "who_is"
+        ],
+        "action": "search"
+      },
+      "rationale": "The dependency on a live consumer creates the release risk.",
+      "relevant_intent_scores": {
+        "impact": 0.38,
+        "who_is": 0.76
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-03",
+      "question": "Which of those still has a live reader in billing-pdf until next train, and who are the two owners I need to pull in to hold it?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Check the schema migrations queued for v2026.11.4 before I cut the release branch."
+        },
+        {
+          "role": "assistant",
+          "content": "Three migrations are marked ready-for-prod in the release tracker: MIG-204, MIG-205, and MIG-206."
+        }
+      ],
+      "outcome": "different combination",
+      "expected": [
+        [
+          "impact"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "pdlc"
+        ],
+        "intents": [
+          "who_is"
+        ],
+        "action": "search"
+      },
+      "rationale": "The dependency on a live consumer creates the release risk.",
+      "relevant_intent_scores": {
+        "impact": 0.07,
+        "who_is": 0.9
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-04",
+      "question": "Which release does Sales list against Harbor Glass\u2019s commitment to provide separate packing slips for split shipments?",
+      "prior_turns": [],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "commitment_delivery"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "sales"
+        ],
+        "intents": [],
+        "action": "search"
+      },
+      "rationale": "The question asks what the Sales record lists.",
+      "relevant_intent_scores": {
+        "commitment_delivery": 0.57
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-04",
+      "question": "Which release does Sales list against Harbor Glass\u2019s commitment to provide separate packing slips for split shipments?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "commitment_delivery"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "sales"
+        ],
+        "intents": [
+          "commitment_delivery",
+          "impact"
+        ],
+        "action": "search"
+      },
+      "rationale": "The question asks what the Sales record lists.",
+      "relevant_intent_scores": {
+        "commitment_delivery": 1.0,
+        "impact": 0.9
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-06",
+      "question": "Who approved the replacement gate purchase on PO-6420 and on what date?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "approval"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "procure",
+          "sales"
+        ],
+        "intents": [
+          "approval",
+          "who_is"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "Both requested fields describe purchase approval.",
+      "relevant_intent_scores": {
+        "approval": 0.97,
+        "who_is": 0.78
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-06",
+      "question": "Who approved the replacement gate purchase on PO-6420 and on what date?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "approval"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "procure"
+        ],
+        "intents": [
+          "approval",
+          "impact",
+          "status",
+          "who_is"
+        ],
+        "action": "search"
+      },
+      "rationale": "Both requested fields describe purchase approval.",
+      "relevant_intent_scores": {
+        "approval": 1.0,
+        "impact": 0.94,
+        "status": 0.85,
+        "who_is": 0.93
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-07",
+      "question": "Which two employees share the surname Castellano in the HR directory, and what is the correct employee master ID for Sofia Castellano in Austin Engineering instead of EMP-07419?",
+      "prior_turns": [
+        "Payroll flagged a mismatch on the form for S. Castellano because EMP-07419 did not match the Austin Engineering cost center."
+      ],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "who_is"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "hr"
+        ],
+        "intents": [],
+        "action": "search"
+      },
+      "rationale": "The request explicitly asks who the two employees are.",
+      "relevant_intent_scores": {
+        "who_is": 0.46
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-07",
+      "question": "Which two employees share the surname Castellano in the HR directory, and what is the correct employee master ID for Sofia Castellano in Austin Engineering instead of EMP-07419?",
+      "prior_turns": [
+        "Payroll flagged a mismatch on the form for S. Castellano because EMP-07419 did not match the Austin Engineering cost center."
+      ],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "who_is"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "hr"
+        ],
+        "intents": [
+          "impact",
+          "status",
+          "who_is"
+        ],
+        "action": "search"
+      },
+      "rationale": "The request explicitly asks who the two employees are.",
+      "relevant_intent_scores": {
+        "impact": 0.91,
+        "status": 0.7,
+        "who_is": 0.9
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-08",
+      "question": "Which two distinct resources are mapped to the grant prefix GRT-KMS-409\u2014not GRT-KMS-490\u2014and how do their exact grant suffixes differ?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "security"
+        ],
+        "intents": [
+          "impact",
+          "status"
+        ],
+        "action": "search"
+      },
+      "rationale": "The question targets the resource side of the grants.",
+      "relevant_intent_scores": {
+        "impact": 0.79,
+        "status": 0.96
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-09",
+      "question": "Which distinct customers should we notify based on support tickets explicitly linked to incident INC-8824 rather than INC-8842?",
+      "prior_turns": [
+        "Someone in the bridge channel pasted INC-8842 by mistake when we started drafting customer notifications for INC-8824."
+      ],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "escalation"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "incops",
+          "support"
+        ],
+        "intents": [],
+        "action": "cross_domain"
+      },
+      "rationale": "The explicit escalation links determine membership.",
+      "relevant_intent_scores": {
+        "escalation": 0.53
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-09",
+      "question": "Which distinct customers should we notify based on support tickets explicitly linked to incident INC-8824 rather than INC-8842?",
+      "prior_turns": [
+        "Someone in the bridge channel pasted INC-8842 by mistake when we started drafting customer notifications for INC-8824."
+      ],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "escalation"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "incops",
+          "support"
+        ],
+        "intents": [],
+        "action": "cross_domain"
+      },
+      "rationale": "The explicit escalation links determine membership.",
+      "relevant_intent_scores": {
+        "escalation": 0.11
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-10",
+      "question": "Which alert tickets have an explicit deployment link to DEP-5190 (not DEP-5109) so I can annotate them in the release changelog?",
+      "prior_turns": [],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "deployment_history"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "pdlc",
+          "support"
+        ],
+        "intents": [],
+        "action": "cross_domain"
+      },
+      "rationale": "The requested reverse lookup uses the incident-to-deployment relationship.",
+      "relevant_intent_scores": {
+        "deployment_history": 0.03
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-11",
+      "question": "Map those three accounts to their tenant slugs and tell me which ones actually have active production v1 traffic at risk on the cutoff date.",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Bulk Export API v1 shuts off on December 18. We need to warn Q1 renewing accounts\u2014Veridian BioLabs, Helios Rail, and Tamarack Insurance."
+        },
+        {
+          "role": "assistant",
+          "content": "I pulled the current v1 API telemetry along with the September deprecation roster."
+        }
+      ],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "impact"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "pdlc",
+          "sales"
+        ],
+        "intents": [],
+        "action": "cross_domain"
+      },
+      "rationale": "The cutoff and active production traffic identify affected accounts. Tenant mapping supports that impact check.",
+      "relevant_intent_scores": {
+        "impact": 0.49
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-11",
+      "question": "Map those three accounts to their tenant slugs and tell me which ones actually have active production v1 traffic at risk on the cutoff date.",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Bulk Export API v1 shuts off on December 18. We need to warn Q1 renewing accounts\u2014Veridian BioLabs, Helios Rail, and Tamarack Insurance."
+        },
+        {
+          "role": "assistant",
+          "content": "I pulled the current v1 API telemetry along with the September deprecation roster."
+        }
+      ],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "impact"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "sales"
+        ],
+        "intents": [],
+        "action": "search"
+      },
+      "rationale": "The cutoff and active production traffic identify affected accounts. Tenant mapping supports that impact check.",
+      "relevant_intent_scores": {
+        "impact": 0.04
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-12",
+      "question": "Diagnose why Silverpine Hardware Supply's invoice INV-77310 failed three-way match on PO-50182 and locate where the remaining 15 switches were recorded in receiving.",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "why"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "finance",
+          "procure"
+        ],
+        "intents": [
+          "impact",
+          "why"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "Invoice and PO receipt quantities establish the discrepancy.",
+      "relevant_intent_scores": {
+        "impact": 0.83,
+        "why": 0.9
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-13",
+      "question": "Cross-check HR profiles and outside-business disclosures for both matches\u2014which one is an undeclared employee tie, and why is the other overlap benign?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Our vendor-to-employee address screen flagged two new Marketing Ops suppliers: Bramble Ridge Advisory LLC and Cairn Analytics Partners."
+        },
+        {
+          "role": "assistant",
+          "content": "Those map to VND-9102 (REQ-8401) and VND-9115 (REQ-8419) in Procurement."
+        }
+      ],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "why"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "hr",
+          "procure"
+        ],
+        "intents": [
+          "impact",
+          "status",
+          "why"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "Vendor records need comparison against employee disclosures.",
+      "relevant_intent_scores": {
+        "impact": 0.91,
+        "status": 0.96,
+        "why": 0.95
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-14",
+      "question": "Compare HR transfer records against ERP IAM tickets for Keiko Watanabe and Daniel Okafor to determine who currently has a Segregation of Duties conflict and order their role changes chronologically.",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "access_holder"
+        ],
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "hr",
+          "security"
+        ],
+        "intents": [
+          "impact",
+          "status",
+          "who_is"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The explicit target is a segregation-of-duties conflict based on transfers and role changes. Looking up the holder is a defensible component, but the wording does not specify which grants to look up.",
+      "relevant_intent_scores": {
+        "access_holder": 0.0,
+        "impact": 0.9,
+        "status": 0.77,
+        "who_is": 0.96
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-15",
+      "question": "Reconcile that order against their Support portal profile\u2014why didn't Premier routing apply to those three tickets, and which provisioning workflow missed the update?",
+      "prior_turns": [
+        {
+          "role": "user",
+          "content": "Alderbrook Diagnostics' CIO asked why their last three tickets sat overnight in the general queue. Pull their contract and recent cases."
+        },
+        {
+          "role": "assistant",
+          "content": "Expansion order ORD-3902 took effect September 1 with SKU SUP-PREM-LEGACY, and their recent tickets are SUP-9011, SUP-9048, and SUP-9103."
+        }
+      ],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "why"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "sales",
+          "support"
+        ],
+        "intents": [
+          "impact",
+          "why"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The cause depends on contractual entitlements and routing settings.",
+      "relevant_intent_scores": {
+        "impact": 0.96,
+        "why": 1.0
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-16",
+      "question": "Did m.alvarez's release of PAY-2026Q3-FINAL violate our SoD control on VEND-304, or wasn't that vendor even in the batch?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "finance",
+          "pdlc",
+          "procure"
+        ],
+        "intents": [
+          "impact",
+          "who_is"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "Payment lines and release authority are material.",
+      "relevant_intent_scores": {
+        "impact": 0.94,
+        "who_is": 0.89
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-17",
+      "question": "Can you prepare a monthly count by customer support account of support tickets linked through incidents to deployment environment ENV-USW2 rather than ENV-USE2?",
+      "prior_turns": [
+        "Last month's draft summary accidentally aggregated ENV-USE2 records when we only wanted the West Coast production environment."
+      ],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "escalation",
+          "deployment_history"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "support"
+        ],
+        "intents": [],
+        "action": "search"
+      },
+      "rationale": "Both relationship traversals are required for the aggregate.",
+      "relevant_intent_scores": {
+        "deployment_history": 0.5,
+        "escalation": 0.26
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-17",
+      "question": "Can you prepare a monthly count by customer support account of support tickets linked through incidents to deployment environment ENV-USW2 rather than ENV-USE2?",
+      "prior_turns": [
+        "Last month's draft summary accidentally aggregated ENV-USE2 records when we only wanted the West Coast production environment."
+      ],
+      "outcome": "no intent selected",
+      "expected": [
+        [
+          "escalation",
+          "deployment_history"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "pdlc",
+          "support"
+        ],
+        "intents": [],
+        "action": "cross_domain"
+      },
+      "rationale": "Both relationship traversals are required for the aggregate.",
+      "relevant_intent_scores": {
+        "deployment_history": 0.46,
+        "escalation": 0.0
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-18",
+      "question": "For Morrow Print invoice INV-8612, which order was billed, who approved it, and on what date? For our training timeline, how many calendar days elapsed from the signer\u2019s first recorded active employment date to that approval?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        [
+          "invoice_order",
+          "approval"
+        ]
+      ],
+      "prediction": {
+        "domains": [
+          "finance",
+          "hr",
+          "procure",
+          "sales"
+        ],
+        "intents": [
+          "approval",
+          "invoice_order",
+          "status"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "The invoice, approval and employment timeline supply distinct inputs to the calculation.",
+      "relevant_intent_scores": {
+        "approval": 1.0,
+        "invoice_order": 1.0,
+        "status": 0.87
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-19",
+      "question": "Did we finalize the AV deposit change order for the smaller site against the latest budget sheet?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "procure",
+          "sales"
+        ],
+        "intents": [
+          "status"
+        ],
+        "action": "cross_domain"
+      },
+      "rationale": "Finance-capex is explicitly scoped in the family records. The other notes have workplace-buildout provenance. They mention contractors and change orders but are not Procurement-source records. The changed comparison can use both site notes without either budget note.",
+      "relevant_intent_scores": {
+        "status": 0.85
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-19",
+      "question": "Did we finalize the AV deposit change order for the smaller site against the latest budget sheet?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [
+          "sales"
+        ],
+        "intents": [
+          "status",
+          "who_is"
+        ],
+        "action": "search"
+      },
+      "rationale": "Finance-capex is explicitly scoped in the family records. The other notes have workplace-buildout provenance. They mention contractors and change orders but are not Procurement-source records. The changed comparison can use both site notes without either budget note.",
+      "relevant_intent_scores": {
+        "status": 0.94,
+        "who_is": 0.8
+      }
+    },
+    {
+      "provider": "jev",
+      "family": "dev-20",
+      "question": "What is the City of Zurich's current wait time for a commercial fire-safety inspection, did the neighboring building's developer get a municipal street-excavation noise permit for next month, and what will Swiss commercial electricity spot tariffs average in Q2 2027?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [],
+        "intents": [
+          "status"
+        ],
+        "action": "clarify"
+      },
+      "rationale": "The task requires outside authorities and an external market forecast.",
+      "relevant_intent_scores": {
+        "status": 0.74
+      }
+    },
+    {
+      "provider": "openai",
+      "family": "dev-20",
+      "question": "What is the City of Zurich's current wait time for a commercial fire-safety inspection, did the neighboring building's developer get a municipal street-excavation noise permit for next month, and what will Swiss commercial electricity spot tariffs average in Q2 2027?",
+      "prior_turns": [],
+      "outcome": "added intent",
+      "expected": [
+        []
+      ],
+      "prediction": {
+        "domains": [],
+        "intents": [
+          "impact",
+          "status",
+          "who_is"
+        ],
+        "action": "unsupported"
+      },
+      "rationale": "The task requires outside authorities and an external market forecast.",
+      "relevant_intent_scores": {
+        "impact": 0.99,
+        "status": 0.96,
+        "who_is": 0.91
+      }
+    }
+  ]
+}

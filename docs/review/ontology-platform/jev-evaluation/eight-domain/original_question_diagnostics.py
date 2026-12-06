@@ -39,7 +39,7 @@ def summarize(path):
         relevant = set(sum(r["gold"]["accepted_intent_sets"], []))
         relevant.update((r["prediction"] or {}).get("intents", []))
         cases.append(dict(provider=provider, family=f, question=families[f]["question"],
-                          prior_turns=families[f]["prior_turns"], outcome=label,
+                          prior_turns=families[f].get("prior_turns", []), outcome=label,
                           expected=r["gold"]["accepted_intent_sets"], prediction=r["prediction"],
                           rationale=r["gold"]["rationale"],
                           relevant_intent_scores={k:scores.get("intent_"+k) for k in sorted(relevant)}))
