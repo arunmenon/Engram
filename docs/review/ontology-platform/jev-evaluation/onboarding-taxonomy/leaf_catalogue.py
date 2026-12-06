@@ -29,6 +29,12 @@ def assemble():
         "SUP-TKT-06a": ["support:escalation"], "SLS-DL-09a": ["sales:commitment_delivery"],
         "SWD-REL-05a": ["pdlc:trace"], "SWD-REL-05b": ["pdlc:preflight", "pdlc:completeness"],
     }
+    # A shared record or a similar edge label cannot establish this job's evidence.
+    reviewed_links.update({
+        "SWD-REL-04": ["pdlc:completeness"], "SWD-REL-10": [],
+        "SUP-TKT-04": [], "SLS-DL-04": [], "SEC-ACC-01": [], "SEC-ACC-02": [],
+        "SEC-ACC-12": [], "PRC-PO-02b": [], "INC-OPS-12": [], "SWD-REL-05a": [],
+    })
     observed = route_observations()
     result = []
     for key, leaf in sorted(leaves.items()):
@@ -57,12 +63,15 @@ def assemble():
         row["pack_sha256"] = manifest["file_sha256"][pack + ".pack.yaml"]
         row["partial_routes"] = reviewed_links.get(key, [] if key in splits or key in additions
                                                    else ground[key]["declared_subtasks"])
-        if key == "SEC-ACC-12":
-            row["partial_routes"] = ["security:access_holder"]
         assert all(route in routes for route in row["partial_routes"])
         if row["coverage"] == "declared subtask; whole job unverified" and not row["partial_routes"]:
             row["coverage"] = "partial record evidence; no validated task binding"
-        row["route_receipts"] = {route: list(observed[route]) for route in row["partial_routes"]}
+        row["route_receipts"] = {route: observed[route] for route in row["partial_routes"]}
+        if key == "INC-OPS-04":
+            row.update(starting_record="R01Incident(scope, incident_key)",
+                       required_evidence="A source for each mitigation option and the recorded action taken.",
+                       pack_assessment="Incident narrative can mention actions. The pack lacks a structured mitigation-options log.",
+                       forbidden_evidence="A linked release alone does not establish the options considered or the action taken.")
         row["whole_job_hosted_verification"] = "unverified"
         row["runtime_default"] = "discovery only; no automatic route activation"
         row["review_decisions"] = [decision["id"] for decision in amendments["dispositions"]

@@ -442,11 +442,11 @@ Pack coverage — Unsupported across handoff packs (pdlc, support, security): no
 
 > Which mitigation options were recorded, and which action was taken?
 
-Required evidence — pdlc.release.published -> pdlc:Release(repo,version) -[INCLUDES]-> pdlc:Change; pdlc.service.deployed -> pdlc:Deployment -[DEPLOYS]-> pdlc:Change; pdlc.change.merged -> pdlc:REVERTS; declared pdlc.service.rolledback (no projection); security.accessgrant.recorded & security.granted_to.recorded -> security:AccessGrant(grant_id,resource,granted_on,revoked_on) -[GRANTED_TO]-> hr:Employee
+Required evidence — A source for each mitigation option and the recorded action taken.
 
-Misleading evidence — security:GRANTED_TO/access_holder as who authorized access (only records the grant holder hr:Employee, not the authorizer); procure:Approval/APPROVED_BY as prod access authorization (procurement PurchaseOrder only); pdlc.service.rolledback as projecting Deployment rolled_back state (no projection rule); pdlc:Deployment -[DEPLOYS]-> pdlc:Release as projected (pdlc.service.deployed only links Change)
+Misleading evidence — A linked release alone does not establish the options considered or the action taken.
 
-Pack coverage — Partially unsupported: handoff to pdlc requires composite Release(repo,version) key and only gives release/change/deploy facts (no prescriptive rollback-vs-flag-vs-hotfix decision logic, no feature-flag schema, no projection writer for pdlc.service.rolledback or DEPLOYS->Release); handoff to security lacks an authorizer/approver field or edge on AccessGrant, lacks any break-glass/emergency prod access classification, and has no link from security:AccessGrant to incops:R01Incident, pdlc:Incident, or pdlc:Release.
+Pack coverage — Incident narrative can mention actions. The pack lacks a structured mitigation-options log.
 
 **INC-OPS-05a · Unacknowledged critical alert check**
 

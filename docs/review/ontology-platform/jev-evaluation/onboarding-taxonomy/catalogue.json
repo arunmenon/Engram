@@ -87,12 +87,36 @@
       "finance:invoice_order"
     ],
     "route_receipts": {
-      "finance:invoice_order": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
+      "finance:invoice_order": {
+        "hosted-controls.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-reworded-only.json": {
+          "passed": false,
+          "missing": [
+            "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+          ],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-distractors-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-near-miss.json": {
+          "passed": false,
+          "missing": [
+            "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+          ],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -118,12 +142,36 @@
       "finance:invoice_order"
     ],
     "route_receipts": {
-      "finance:invoice_order": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
+      "finance:invoice_order": {
+        "hosted-controls.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-reworded-only.json": {
+          "passed": false,
+          "missing": [
+            "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+          ],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-distractors-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-near-miss.json": {
+          "passed": false,
+          "missing": [
+            "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+          ],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -843,12 +891,32 @@
       "incops:deployment_history"
     ],
     "route_receipts": {
-      "incops:deployment_history": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
+      "incops:deployment_history": {
+        "hosted-controls.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-reworded-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-distractors-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-near-miss.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -888,10 +956,10 @@
     "question": "Which mitigation options were recorded, and which action was taken?",
     "source": "Neon discovery",
     "coverage": "handoff",
-    "required_evidence": "pdlc.release.published -> pdlc:Release(repo,version) -[INCLUDES]-> pdlc:Change; pdlc.service.deployed -> pdlc:Deployment -[DEPLOYS]-> pdlc:Change; pdlc.change.merged -> pdlc:REVERTS; declared pdlc.service.rolledback (no projection); security.accessgrant.recorded & security.granted_to.recorded -> security:AccessGrant(grant_id,resource,granted_on,revoked_on) -[GRANTED_TO]-> hr:Employee",
-    "starting_record": "pdlc:Release(repo, version)",
-    "pack_assessment": "Partially unsupported: handoff to pdlc requires composite Release(repo,version) key and only gives release/change/deploy facts (no prescriptive rollback-vs-flag-vs-hotfix decision logic, no feature-flag schema, no projection writer for pdlc.service.rolledback or DEPLOYS->Release); handoff to security lacks an authorizer/approver field or edge on AccessGrant, lacks any break-glass/emergency prod access classification, and has no link from security:AccessGrant to incops:R01Incident, pdlc:Incident, or pdlc:Release.",
-    "forbidden_evidence": "security:GRANTED_TO/access_holder as who authorized access (only records the grant holder hr:Employee, not the authorizer); procure:Approval/APPROVED_BY as prod access authorization (procurement PurchaseOrder only); pdlc.service.rolledback as projecting Deployment rolled_back state (no projection rule); pdlc:Deployment -[DEPLOYS]-> pdlc:Release as projected (pdlc.service.deployed only links Change)",
+    "required_evidence": "A source for each mitigation option and the recorded action taken.",
+    "starting_record": "R01Incident(scope, incident_key)",
+    "pack_assessment": "Incident narrative can mention actions. The pack lacks a structured mitigation-options log.",
+    "forbidden_evidence": "A linked release alone does not establish the options considered or the action taken.",
     "pack_version": "1.0.0",
     "pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
     "partial_routes": [],
@@ -1127,17 +1195,8 @@
     "forbidden_evidence": "incops:ASSOCIATED_DEPLOYMENT or pdlc:OCCURRED_ON as causal proof of release-triggered incidents (records co-occurrence/association, not confirmed cause); pdlc:Component/DEPENDS_ON as third-party dependency outages (no external-vendor kind and DEPENDS_ON has no projection writer); incops:deployment_history as a portfolio share/ratio query",
     "pack_version": "1.0.0",
     "pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
-    "partial_routes": [
-      "incops:deployment_history"
-    ],
-    "route_receipts": {
-      "incops:deployment_history": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [
@@ -1242,17 +1301,8 @@
     "forbidden_evidence": "Current active status as historical eligibility or authority.",
     "pack_version": "1.0.0",
     "pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
-    "partial_routes": [
-      "procure:approval"
-    ],
-    "route_receipts": {
-      "procure:approval": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [],
@@ -1460,12 +1510,36 @@
       "procure:approval"
     ],
     "route_receipts": {
-      "procure:approval": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
+      "procure:approval": {
+        "hosted-controls.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-reworded-only.json": {
+          "passed": false,
+          "missing": [
+            "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+          ],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-distractors-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-near-miss.json": {
+          "passed": false,
+          "missing": [
+            "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+          ],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -1572,12 +1646,36 @@
       "procure:approval"
     ],
     "route_receipts": {
-      "procure:approval": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
+      "procure:approval": {
+        "hosted-controls.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-reworded-only.json": {
+          "passed": false,
+          "missing": [
+            "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+          ],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-distractors-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-near-miss.json": {
+          "passed": false,
+          "missing": [
+            "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+          ],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -1594,24 +1692,15 @@
     "title": "Subject effective-access footprint",
     "question": "What systems, roles, and privileged groups can this identity access right now—directly or via inherited groups?",
     "source": "Neon discovery",
-    "coverage": "declared subtask; whole job unverified",
+    "coverage": "partial record evidence; no validated task binding",
     "required_evidence": "hr.employment.recorded -> hr:Employee(employee_id); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)",
     "starting_record": "hr:Employee(employee_id)",
     "pack_assessment": "Partially unsupported: only direct AccessGrant.resource strings linked to hr:Employee(employee_id) with unset revoked_on are declared. Missing roles, privileged groups, group membership/inheritance hierarchy, person-name/email lookup on hr:Employee, and service-account identities; direction requires inbound traversal of GRANTED_TO from hr:Employee while security.retrieval.seed_types only declares AccessGrant(GRT-\\d+).",
     "forbidden_evidence": "pdlc:Team, pdlc:Component, or pdlc:OWNED_BY (service/work ownership, not IAM entitlements); sales:R01Note or sales:R01Handoff prose; assuming AccessGrant.resource represents roles or inherited groups",
     "pack_version": "1.0.0",
     "pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
-    "partial_routes": [
-      "security:access_holder"
-    ],
-    "route_receipts": {
-      "security:access_holder": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [],
@@ -1625,24 +1714,15 @@
     "title": "System/resource privilege roster",
     "question": "Who currently holds admin or production-data access to system X, and on what basis?",
     "source": "Neon discovery",
-    "coverage": "declared subtask; whole job unverified",
+    "coverage": "partial record evidence; no validated task binding",
     "required_evidence": "security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)",
     "starting_record": null,
     "pack_assessment": "Partially unsupported: no System or Resource node/seed type exists (AccessGrant.resource is a non-key string without key_patterns or text_fields, so answering by system X requires scanning AccessGrant rather than seeding on system X; only AccessGrant(grant_id) is seeded). Missing privilege level/role (admin vs standard), data classification (production-data), and authorization basis (approval, ticket, justification, or birthright policy); active status relies only on unset AccessGrant.revoked_on.",
     "forbidden_evidence": "pdlc:Component(catalog_name) or pdlc:OWNED_BY (catalog ownership, not IAM roster); procure:Approval or pdlc:DesignApproval (non-IAM approvals); inferring admin or production-data tier from free-text AccessGrant.resource alone",
     "pack_version": "1.0.0",
     "pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
-    "partial_routes": [
-      "security:access_holder"
-    ],
-    "route_receipts": {
-      "security:access_holder": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [],
@@ -1955,24 +2035,15 @@
     "title": "Point-in-time access reconstruction",
     "question": "Who had access to customer production store X during window T1–T2, and who authorized it?",
     "source": "Neon discovery",
-    "coverage": "declared subtask; whole job unverified",
+    "coverage": "partial record evidence; no validated task binding",
     "required_evidence": "security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)",
     "starting_record": null,
     "pack_assessment": "Partially unsupported: AccessGrant(resource, granted_on, revoked_on) plus GRANTED_TO -> hr:Employee can partially test interval overlap with [T1, T2] for a matching resource string, but 'who authorized it' is completely unsupported (no approver/authorizer entity, event, or edge in security). Also missing a Resource/Store seed type (must scan AccessGrant.resource), customer/production-store classification, typed datetime fields, and historical version retention because security.accessgrant.recorded upserts AccessGrant in place.",
     "forbidden_evidence": "procure:Approval or procure:APPROVED_BY (PO approvals only); pdlc:DesignApproval or pdlc:APPROVES (design revisions only); pdlc:Component or pdlc:Deployment (unlinked to AccessGrant); assuming AccessGrant upsert preserves prior re-grant intervals",
     "pack_version": "1.0.0",
     "pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
-    "partial_routes": [
-      "security:access_holder"
-    ],
-    "route_receipts": {
-      "security:access_holder": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [],
@@ -2117,17 +2188,8 @@
     "forbidden_evidence": "Treating SalesCommitment.signed_on as a promised go-live date; using sales:commitment_delivery (FULFILLED_BY_RELEASE) as a customer promise register; treating unlinked R01Note rows as verified verbal commitments for an account; assuming all SalesCommitment entries are contractual",
     "pack_version": "1.0.0",
     "pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
-    "partial_routes": [
-      "sales:commitment_delivery"
-    ],
-    "route_receipts": {
-      "sales:commitment_delivery": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [
@@ -2176,9 +2238,14 @@
       "sales:dealchange"
     ],
     "route_receipts": {
-      "sales:dealchange": [
-        "hosted-additional.json"
-      ]
+      "sales:dealchange": {
+        "hosted-additional.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -2253,12 +2320,32 @@
       "sales:commitment_delivery"
     ],
     "route_receipts": {
-      "sales:commitment_delivery": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
+      "sales:commitment_delivery": {
+        "hosted-controls.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-reworded-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-distractors-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-near-miss.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -2527,17 +2614,8 @@
     "forbidden_evidence": "Do not use support:ESCALATED_TO(SupportTicket->incops:R01Incident) or sales:LINKED_CHANGE(R01Deal->pdlc:Change) as a SupportTicket-to-pdlc:WorkItem link; do not treat pdlc.release.published(pdlc:INCLUDES) as a planned/target release or declared WorkItem.priority/milestone as populated fields",
     "pack_version": "1.0.0",
     "pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
-    "partial_routes": [
-      "support:escalation"
-    ],
-    "route_receipts": {
-      "support:escalation": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [],
@@ -2585,12 +2663,32 @@
       "support:escalation"
     ],
     "route_receipts": {
-      "support:escalation": [
-        "hosted-controls.json",
-        "hosted-reworded-only.json",
-        "hosted-distractors-only.json",
-        "hosted-near-miss.json"
-      ]
+      "support:escalation": {
+        "hosted-controls.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-reworded-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-distractors-only.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        },
+        "hosted-near-miss.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -2811,12 +2909,22 @@
       "pdlc:status"
     ],
     "route_receipts": {
-      "pdlc:trace": [
-        "hosted-additional.json"
-      ],
-      "pdlc:status": [
-        "hosted-additional.json"
-      ]
+      "pdlc:trace": {
+        "hosted-additional.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      },
+      "pdlc:status": {
+        "hosted-additional.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -2868,9 +2976,15 @@
       "pdlc:completeness"
     ],
     "route_receipts": {
-      "pdlc:completeness": [
-        "hosted-explicit.json"
-      ]
+      "pdlc:completeness": {
+        "hosted-explicit.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false,
+          "mode": "explicit seeds and intent"
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -2893,12 +3007,18 @@
     "pack_version": "2.1.0",
     "pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
     "partial_routes": [
-      "pdlc:impact"
+      "pdlc:completeness"
     ],
     "route_receipts": {
-      "pdlc:impact": [
-        "hosted-explicit.json"
-      ]
+      "pdlc:completeness": {
+        "hosted-explicit.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false,
+          "mode": "explicit seeds and intent"
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -2921,14 +3041,8 @@
     "forbidden_evidence": "All changes in a repo as release contents.",
     "pack_version": "2.1.0",
     "pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
-    "partial_routes": [
-      "pdlc:trace"
-    ],
-    "route_receipts": {
-      "pdlc:trace": [
-        "hosted-additional.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [],
@@ -2955,12 +3069,24 @@
       "pdlc:completeness"
     ],
     "route_receipts": {
-      "pdlc:preflight": [
-        "hosted-explicit.json"
-      ],
-      "pdlc:completeness": [
-        "hosted-explicit.json"
-      ]
+      "pdlc:preflight": {
+        "hosted-explicit.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false,
+          "mode": "explicit seeds and intent"
+        }
+      },
+      "pdlc:completeness": {
+        "hosted-explicit.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false,
+          "mode": "explicit seeds and intent"
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -3033,9 +3159,15 @@
       "pdlc:preflight"
     ],
     "route_receipts": {
-      "pdlc:preflight": [
-        "hosted-explicit.json"
-      ]
+      "pdlc:preflight": {
+        "hosted-explicit.json": {
+          "passed": true,
+          "missing": [],
+          "forbidden_hits": [],
+          "truncated": false,
+          "mode": "explicit seeds and intent"
+        }
+      }
     },
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
@@ -3103,14 +3235,8 @@
     "forbidden_evidence": "Inferring Change author or Deployment deployer from Review.reviewer, security:AccessGrant, or pdlc:Component ownership; assuming latest Deployment.started_at<=D reflects active state when pdlc.service.rolledback and pdlc.service.upgraded have no projection writers; treating pdlc.change.committed as populating Review.reviewer or REVIEWS",
     "pack_version": "2.1.0",
     "pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
-    "partial_routes": [
-      "pdlc:status"
-    ],
-    "route_receipts": {
-      "pdlc:status": [
-        "hosted-additional.json"
-      ]
-    },
+    "partial_routes": [],
+    "route_receipts": {},
     "whole_job_hosted_verification": "unverified",
     "runtime_default": "discovery only; no automatic route activation",
     "review_decisions": [
