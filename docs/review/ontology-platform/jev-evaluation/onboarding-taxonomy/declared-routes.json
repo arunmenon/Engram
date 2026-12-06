@@ -49,7 +49,15 @@
       "PRC-PO-02",
       "PRC-PO-11"
     ],
-    "job_binding_status": "candidate partial route"
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read Approval within the bound tenant.",
+      "relationship": "Disclosure of APPROVED_BY requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold hr:Employee identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
   },
   "finance:invoice_order": {
     "jobs": [
@@ -101,7 +109,15 @@
       "FIN-AP-04",
       "FIN-AP-05"
     ],
-    "job_binding_status": "candidate partial route"
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read VendorInvoice within the bound tenant.",
+      "relationship": "Disclosure of BILLED_AGAINST requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold procure:PurchaseOrder identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
   },
   "security:access_holder": {
     "jobs": [],
@@ -150,7 +166,15 @@
       "SEC-ACC-01",
       "SEC-ACC-02"
     ],
-    "job_binding_status": "declared route with no bound business task"
+    "job_binding_status": "declared route with no bound business task",
+    "visibility_contract": {
+      "seed": "Requires permission to read AccessGrant within the bound tenant.",
+      "relationship": "Disclosure of GRANTED_TO requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold hr:Employee identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
   },
   "support:escalation": {
     "jobs": [
@@ -203,7 +227,15 @@
       "SUP-TKT-04",
       "SUP-TKT-06"
     ],
-    "job_binding_status": "candidate partial route"
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read SupportTicket within the bound tenant.",
+      "relationship": "Disclosure of ESCALATED_TO requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold incops:R01Incident identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
   },
   "incops:deployment_history": {
     "jobs": [
@@ -262,7 +294,15 @@
       "INC-OPS-02",
       "INC-OPS-12"
     ],
-    "job_binding_status": "candidate partial route"
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read R01Incident within the bound tenant.",
+      "relationship": "Disclosure of ASSOCIATED_DEPLOYMENT requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold pdlc:Deployment identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
   },
   "sales:dealchange": {
     "jobs": [
@@ -319,7 +359,15 @@
     "discovery_jobs": [
       "SLS-DL-06"
     ],
-    "job_binding_status": "candidate partial route"
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read R01Deal within the bound tenant.",
+      "relationship": "Disclosure of LINKED_CHANGE requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold pdlc:Change identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
   },
   "sales:commitment_delivery": {
     "jobs": [
@@ -372,7 +420,15 @@
       "SLS-DL-04",
       "SLS-DL-09"
     ],
-    "job_binding_status": "candidate partial route"
+    "job_binding_status": "candidate partial route",
+    "visibility_contract": {
+      "seed": "Requires permission to read SalesCommitment within the bound tenant.",
+      "relationship": "Disclosure of FULFILLED_BY_RELEASE requires explicit permission to reveal this relationship.",
+      "target_identity": "Withhold pdlc:Release identifying key unless target disclosure is authorized.",
+      "target_fields": "Authorize the returned attributes individually.",
+      "citations": "Withhold source IDs and revealing counts or metadata when access is denied.",
+      "verification": "Proposed field policy; hosted controls used an API principal without per-pack grants. Restricted-target behavior is unverified."
+    }
   },
   "pdlc:trace": {
     "jobs": [
