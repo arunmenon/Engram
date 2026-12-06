@@ -1,6 +1,6 @@
 # Wave 1 — business trees and proposed ontology
 
-Start with a domain. The domain owner and adjacent families appear first. Each business area then shows capabilities, source systems and lifecycle, proposed records and relationships, and task examples. F and N identify frozen discovery items. Legacy IDs remain stable even when a different department supplies evidence.
+Start with the [L1–L3 overview](top-down.md) to inspect proposed sources, records and relationships without reading the individual tasks. For the complete L1–L4 hierarchy, open a domain below. The domain owner and adjacent families appear first. Each business area then shows capabilities, source systems and lifecycle, proposed records and relationships, and task examples. F and N identify frozen discovery items. Legacy IDs remain stable even when a different department supplies evidence.
 
 [Finance](domains/finance.md) · [Procurement](domains/procurement.md) · [Human Resources](domains/human-resources.md) · [Security](domains/security.md) · [Customer Support](domains/customer-support.md) · [Incident Operations](domains/incident-operations.md) · [Sales](domains/sales.md) · [Software Delivery](domains/software-delivery.md)
 

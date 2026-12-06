@@ -102,3 +102,18 @@ assert len(catalogue) == len({r["task_id"] for r in catalogue})
 assert sorted(source_ids) == sorted(by_id)
 assert sorted(legacy_ids) == sorted(legacy_placements)
 (ROOT/"catalogue.json").write_text(json.dumps(catalogue,indent=2,ensure_ascii=False)+"\n")
+
+overview = ["# Read the proposed ontology from the top down", "",
+            "Each domain lists its business areas and proposed sources. Capabilities underneath identify the records and relationships a search would need. Open the full domain view to inspect task-level examples and competing source evidence.", ""]
+for domain, areas in tree.items():
+    owner, families, seam = read("domain-boundaries.json")[domain]
+    overview.extend(["## "+domain, "", "**Business owner:** "+owner+". **Ontology families:** "+families+".", "", seam, "",
+                     "[Inspect the tasks](domains/"+domain.lower().replace(" ","-")+".md)", ""])
+    for sub, caps in areas.items():
+        distinct_sources = dict.fromkeys(by_id[k]["source_system"] for k in caps)
+        overview.extend(["### "+sub, "", *distinct_sources, ""])
+        for cap_id in caps:
+            cap=by_id[cap_id]
+            overview.append("- **"+cap["capability"]+"** — "+cap["ontology"])
+        overview.append("")
+(ROOT/"top-down.md").write_text("\n".join(overview).rstrip()+"\n")
