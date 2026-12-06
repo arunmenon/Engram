@@ -41,7 +41,7 @@ def check_bindings(jobs):
         pack, intent = route.split(":")
         schema = packs[pack]
         assert (binding["pack_version"], binding["pack_sha256"]) == (schema["version"], schema["sha256"])
-        assert all(jobs[j]["pack"] == pack for j in binding["jobs"])
+        assert all(jobs[j]["pack"] == pack for j in binding["discovery_jobs"])
         assert binding["required"] and binding["forbidden"]
         if "source" in binding:
             assert binding["source"] in schema["seed_types"]

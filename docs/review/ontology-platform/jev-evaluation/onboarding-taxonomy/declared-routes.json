@@ -1,8 +1,8 @@
 {
   "procure:approval": {
     "jobs": [
-      "PRC-PO-02",
-      "PRC-PO-11"
+      "PRC-PO-11a",
+      "PRC-PO-13"
     ],
     "role": "partial",
     "source": "Approval",
@@ -44,7 +44,12 @@
     "target_key": [
       "employee_id"
     ],
-    "target_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b"
+    "target_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+    "discovery_jobs": [
+      "PRC-PO-02",
+      "PRC-PO-11"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "finance:invoice_order": {
     "jobs": [
@@ -91,13 +96,15 @@
     "target_key": [
       "po_id"
     ],
-    "target_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd"
+    "target_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+    "discovery_jobs": [
+      "FIN-AP-04",
+      "FIN-AP-05"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "security:access_holder": {
-    "jobs": [
-      "SEC-ACC-01",
-      "SEC-ACC-02"
-    ],
+    "jobs": [],
     "role": "partial",
     "source": "AccessGrant",
     "edge": "GRANTED_TO",
@@ -138,12 +145,16 @@
     "target_key": [
       "employee_id"
     ],
-    "target_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b"
+    "target_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+    "discovery_jobs": [
+      "SEC-ACC-01",
+      "SEC-ACC-02"
+    ],
+    "job_binding_status": "declared route with no bound business task"
   },
   "support:escalation": {
     "jobs": [
-      "SUP-TKT-04",
-      "SUP-TKT-06"
+      "SUP-TKT-06a"
     ],
     "role": "partial",
     "source": "SupportTicket",
@@ -187,12 +198,16 @@
       "scope",
       "incident_key"
     ],
-    "target_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e"
+    "target_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+    "discovery_jobs": [
+      "SUP-TKT-04",
+      "SUP-TKT-06"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "incops:deployment_history": {
     "jobs": [
-      "INC-OPS-02",
-      "INC-OPS-12"
+      "INC-OPS-02"
     ],
     "role": "partial",
     "source": "R01Incident",
@@ -242,7 +257,12 @@
       "artifact_id",
       "started_at"
     ],
-    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549"
+    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "discovery_jobs": [
+      "INC-OPS-02",
+      "INC-OPS-12"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "sales:dealchange": {
     "jobs": [
@@ -295,12 +315,15 @@
       "repo",
       "number"
     ],
-    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549"
+    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "discovery_jobs": [
+      "SLS-DL-06"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "sales:commitment_delivery": {
     "jobs": [
-      "SLS-DL-04",
-      "SLS-DL-09"
+      "SLS-DL-09a"
     ],
     "role": "partial",
     "source": "SalesCommitment",
@@ -344,7 +367,12 @@
       "repo",
       "version"
     ],
-    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549"
+    "target_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+    "discovery_jobs": [
+      "SLS-DL-04",
+      "SLS-DL-09"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "pdlc:trace": {
     "jobs": [
@@ -450,12 +478,17 @@
         ]
       }
     },
-    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage."
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-01"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "pdlc:completeness": {
     "jobs": [
       "SWD-REL-03",
-      "SWD-REL-05"
+      "SWD-REL-04",
+      "SWD-REL-05b"
     ],
     "role": "partial",
     "plugin": "missing_links",
@@ -500,12 +533,16 @@
         ]
       }
     },
-    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage."
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-03",
+      "SWD-REL-05"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "pdlc:status": {
     "jobs": [
-      "SWD-REL-01",
-      "SWD-REL-10"
+      "SWD-REL-01"
     ],
     "role": "partial",
     "source": "Spec",
@@ -567,12 +604,15 @@
         ]
       }
     },
-    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage."
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-01",
+      "SWD-REL-10"
+    ],
+    "job_binding_status": "candidate partial route"
   },
   "pdlc:impact": {
-    "jobs": [
-      "SWD-REL-04"
-    ],
+    "jobs": [],
     "role": "partial",
     "direction": "inbound",
     "required": "actual projected dependency between the records",
@@ -600,11 +640,15 @@
         "projection_events": []
       }
     },
-    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage."
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-04"
+    ],
+    "job_binding_status": "declared route with no bound business task"
   },
   "pdlc:preflight": {
     "jobs": [
-      "SWD-REL-05",
+      "SWD-REL-05b",
       "SWD-REL-07"
     ],
     "role": "partial",
@@ -658,6 +702,11 @@
         ]
       }
     },
-    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage."
+    "writer_note": "Projection inventory only. Core relationships, inferred links and plugins require separate evidence before claiming runtime coverage.",
+    "discovery_jobs": [
+      "SWD-REL-05",
+      "SWD-REL-07"
+    ],
+    "job_binding_status": "candidate partial route"
   }
 }

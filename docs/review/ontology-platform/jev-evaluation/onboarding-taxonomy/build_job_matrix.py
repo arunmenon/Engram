@@ -27,7 +27,7 @@ def build():
             assert key not in rows and jobs[key]["pack"] == pack
             assert review["status"] in {"direct", "declared", "proposed", "clarify", "handoff", "unsupported"}
             assert review["proof"] and review["wrong"]
-            slices = [name for name, binding in bindings.items() if key in binding["jobs"]]
+            slices = [name for name, binding in bindings.items() if key in binding["discovery_jobs"]]
             rows[key] = dict(jobs[key], disposition=review["status"], proposed_intent=review["intent"],
                              starting_record=review["seed"], required_evidence=review["proof"],
                              forbidden_evidence=review["wrong"], limitations=review["gap"],
