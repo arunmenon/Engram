@@ -93,6 +93,24 @@ def assemble():
             row["cross_domain_dependency"] = "Requires authorized, precise HR termination time and linked grant revocation; a date alone cannot establish a sub-day SLA."
         row["provenance"] = "Synthetic domain discovery and review"
         row["owner_validation"] = "pending"
+        # Keep discovery wording while separating whole-job disposition from partial evidence.
+        row["discovery_coverage"] = row["coverage"]
+        row["coverage"] = {"direct": "direct record lookup", "clarify": "clarification"}.get(row["coverage"], "unsupported")
+        if row["discovery_coverage"] == "handoff":
+            row["handoff_status"] = "Destination authority, access and ability to answer require verification."
+        row["required_evidence"] = (row["required_evidence"] if isinstance(row["required_evidence"], list)
+                                    else [row["required_evidence"]])
+        row.setdefault("starting_record", None)
+        row["consumer_pack"] = pack
+        row["business_owner_candidate"] = {
+            "HR-EMP-02b": "Finance budget owner", "HR-EMP-09b": "Security access owner",
+            "SEC-ACC-04b": "HR employment owner", "SLS-DL-09b": "Finance billing owner",
+            "SLS-DL-09c": "Support escalation owner", "SUP-TKT-14": "Contract administration; confirm with tenant",
+        }.get(key, pack)
+        row["caller_scope"] = "Tenant-bound authorized caller; cross-pack evidence requires separate permission for the relationship, target and citation."
+        if key == "SLS-DL-09c":
+            row["related_job"] = "SUP-TKT-07"
+            row["handoff_status"] = "Sales entry into the same Support-owned escalation question. Target coverage is unsupported."
         result.append(row)
     assert len(result) == 132
     return result
