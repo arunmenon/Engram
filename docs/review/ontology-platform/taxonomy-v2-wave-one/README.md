@@ -11,3 +11,7 @@ Run `python3 -B build_views.py` here to regenerate the trees. These are syntheti
 [Verification counts and limits](verification.md) · [Canonical catalogue](catalogue.json) · [Unified source and legacy ledger](reconciliation.json) · [First review and corrections](reviews/dispositions.md)
 
 **Wave-close decision:** [Fable accepted the revised candidate scope](reviews/fable-round-2.md). See the [owner worksheet](owner-decisions.md) before treating a synthetic inventory as tenant-approved.
+
+## Tenant → ontology → taxonomy
+
+The [two-tenant assignment list](tenant-ontology-taxonomies.json) makes the full experiment profile explicit. Each tenant has eight business ontologies and eight tenant-specific taxonomy assignments. An assignment pins the ontology version and the corresponding taxonomy document. Both tenants start from the same eight taxonomy documents. The core definitions are shared infrastructure. The separate reduced-bundle control used HR and Procurement only. These assignments describe the experiment design; the earlier Spanner runs are historical evidence and current deployment requires a fresh check.

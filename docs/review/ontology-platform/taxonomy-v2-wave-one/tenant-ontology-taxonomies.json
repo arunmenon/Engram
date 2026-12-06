@@ -1,0 +1,140 @@
+{
+  "profile": "Full eight-ontology two-tenant experiment design",
+  "status": "Wave 1 design assignments; current deployment unverified",
+  "shared_foundation": "core",
+  "evidence": "../jev-evaluation/eight-domain/hosted-equal-bundle-isolation.json",
+  "tenants": {
+    "wb-engram-workbench": [
+      {
+        "ontology": "finance",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+        "taxonomy_id": "wb-engram-workbench/finance",
+        "taxonomy_source": "domains/finance.md",
+        "taxonomy_sha256": "94f9951135576345132638c3eeb757654bc1050f834156f16137e57fbf7b6c62"
+      },
+      {
+        "ontology": "procure",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+        "taxonomy_id": "wb-engram-workbench/procure",
+        "taxonomy_source": "domains/procurement.md",
+        "taxonomy_sha256": "48c2fe9aa62a2d43fbd83ebc7eed90e13ea4f59a9052511f70a91a0902ad5e58"
+      },
+      {
+        "ontology": "hr",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+        "taxonomy_id": "wb-engram-workbench/hr",
+        "taxonomy_source": "domains/human-resources.md",
+        "taxonomy_sha256": "02eea0d930356720733b0c3a551864b81fcb88dbd34b4a733c2e442d55e7d514"
+      },
+      {
+        "ontology": "security",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+        "taxonomy_id": "wb-engram-workbench/security",
+        "taxonomy_source": "domains/security.md",
+        "taxonomy_sha256": "ee4fd6247d897cc8f77997fbcb6cfeb3a0482c8c50862e4ff948ab767d8050a9"
+      },
+      {
+        "ontology": "support",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+        "taxonomy_id": "wb-engram-workbench/support",
+        "taxonomy_source": "domains/customer-support.md",
+        "taxonomy_sha256": "ccf2f5e3009567a43ba0eed987c9edbc4e9bbc3f0b80af370c23278f8421969d"
+      },
+      {
+        "ontology": "incops",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+        "taxonomy_id": "wb-engram-workbench/incops",
+        "taxonomy_source": "domains/incident-operations.md",
+        "taxonomy_sha256": "5cfd4dc411ab6e9d08e4558856e6d03221559ffaebb4026d7c6ad463b2ab9c33"
+      },
+      {
+        "ontology": "sales",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+        "taxonomy_id": "wb-engram-workbench/sales",
+        "taxonomy_source": "domains/sales.md",
+        "taxonomy_sha256": "e3ac91aa70e413ec4f78b9fabc807b609329374c72f783bcecd7176868dc0e74"
+      },
+      {
+        "ontology": "pdlc",
+        "ontology_version": "2.1.0",
+        "ontology_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+        "taxonomy_id": "wb-engram-workbench/pdlc",
+        "taxonomy_source": "domains/software-delivery.md",
+        "taxonomy_sha256": "e89e772e2b914db2c7d26614ae59dada172fdd2b72085c08d8c8005133bc9c79"
+      }
+    ],
+    "tenant-b-20261030": [
+      {
+        "ontology": "finance",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+        "taxonomy_id": "tenant-b-20261030/finance",
+        "taxonomy_source": "domains/finance.md",
+        "taxonomy_sha256": "94f9951135576345132638c3eeb757654bc1050f834156f16137e57fbf7b6c62"
+      },
+      {
+        "ontology": "procure",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+        "taxonomy_id": "tenant-b-20261030/procure",
+        "taxonomy_source": "domains/procurement.md",
+        "taxonomy_sha256": "48c2fe9aa62a2d43fbd83ebc7eed90e13ea4f59a9052511f70a91a0902ad5e58"
+      },
+      {
+        "ontology": "hr",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+        "taxonomy_id": "tenant-b-20261030/hr",
+        "taxonomy_source": "domains/human-resources.md",
+        "taxonomy_sha256": "02eea0d930356720733b0c3a551864b81fcb88dbd34b4a733c2e442d55e7d514"
+      },
+      {
+        "ontology": "security",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+        "taxonomy_id": "tenant-b-20261030/security",
+        "taxonomy_source": "domains/security.md",
+        "taxonomy_sha256": "ee4fd6247d897cc8f77997fbcb6cfeb3a0482c8c50862e4ff948ab767d8050a9"
+      },
+      {
+        "ontology": "support",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+        "taxonomy_id": "tenant-b-20261030/support",
+        "taxonomy_source": "domains/customer-support.md",
+        "taxonomy_sha256": "ccf2f5e3009567a43ba0eed987c9edbc4e9bbc3f0b80af370c23278f8421969d"
+      },
+      {
+        "ontology": "incops",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+        "taxonomy_id": "tenant-b-20261030/incops",
+        "taxonomy_source": "domains/incident-operations.md",
+        "taxonomy_sha256": "5cfd4dc411ab6e9d08e4558856e6d03221559ffaebb4026d7c6ad463b2ab9c33"
+      },
+      {
+        "ontology": "sales",
+        "ontology_version": "1.0.0",
+        "ontology_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+        "taxonomy_id": "tenant-b-20261030/sales",
+        "taxonomy_source": "domains/sales.md",
+        "taxonomy_sha256": "e3ac91aa70e413ec4f78b9fabc807b609329374c72f783bcecd7176868dc0e74"
+      },
+      {
+        "ontology": "pdlc",
+        "ontology_version": "2.1.0",
+        "ontology_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+        "taxonomy_id": "tenant-b-20261030/pdlc",
+        "taxonomy_source": "domains/software-delivery.md",
+        "taxonomy_sha256": "e89e772e2b914db2c7d26614ae59dada172fdd2b72085c08d8c8005133bc9c79"
+      }
+    ]
+  }
+}
