@@ -14,6 +14,15 @@ def assemble():
     additions = {r["id"]: r for r in amendments["additions"]}
     with (ROOT / "split-evidence.tsv").open() as f:
         splits = {r["id"]:r for r in csv.DictReader(f,delimiter="\t")}
+    routes = json.loads((ROOT / "declared-routes.json").read_text())
+    manifest = json.loads((ROOT.parent / "eight-domain/manifest.json").read_text())
+    reviewed_links = {
+        "FIN-AP-14": [], "PRC-PO-13": ["procure:approval"], "HR-EMP-14": [],
+        "SEC-ACC-14": [], "SUP-TKT-13": [], "INC-OPS-13": [], "SLS-DL-13": [], "SWD-REL-13": [],
+        "PRC-PO-02b": ["procure:approval"], "PRC-PO-11a": ["procure:approval"],
+        "SUP-TKT-06a": ["support:escalation"], "SLS-DL-09a": ["sales:commitment_delivery"],
+        "SWD-REL-05a": ["pdlc:trace"], "SWD-REL-05b": ["pdlc:preflight", "pdlc:completeness"],
+    }
     result = []
     for key, leaf in sorted(leaves.items()):
         row = dict(leaf)
@@ -33,6 +42,14 @@ def assemble():
             row.update(coverage=proposal["disposition"],required_evidence=proposal["required_evidence"],
                        starting_record=proposal["starting_record"],pack_assessment=proposal["limitations"],
                        forbidden_evidence=proposal["forbidden_evidence"])
+        pack = row["pack"]
+        row["pack_version"] = manifest["pack_versions"][pack]
+        row["pack_sha256"] = manifest["file_sha256"][pack + ".pack.yaml"]
+        row["partial_routes"] = reviewed_links.get(key, [] if key in splits or key in additions
+                                                   else ground[key]["declared_subtasks"])
+        assert all(route in routes for route in row["partial_routes"])
+        row["review_decisions"] = [decision["id"] for decision in amendments["dispositions"]
+                                   if key in decision["target_ids"] or row.get("parent") in decision["target_ids"]]
         row["owner_validation"] = "pending"
         result.append(row)
     assert len(result) == 128

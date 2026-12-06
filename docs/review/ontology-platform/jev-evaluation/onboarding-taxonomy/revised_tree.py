@@ -33,6 +33,10 @@ def revised_jobs():
     rows["PRC-PO-12"]["capability"] = "Vendor governance · scope pending"
     for key in ("SEC-ACC-11a", "SEC-ACC-11b"):
         rows[key]["capability"] = "Access recertification"
+    rows["INC-OPS-04"].update(title="Recorded mitigation options and actions taken",
+                              question="Which mitigation options were recorded, and which action was taken?")
+    rows["HR-EMP-12"].update(title="Audit late entries against HR effective dates",
+                             question="Which HR changes were entered after their effective dates?")
     return rows
 
 

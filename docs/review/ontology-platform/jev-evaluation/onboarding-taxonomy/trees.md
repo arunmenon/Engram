@@ -63,7 +63,7 @@ These are candidate jobs for the synthetic tenant. Read each tree from domain to
   - HR-EMP-05 · Role, team, or classification transfer tracking
   - HR-EMP-06 · Separation effective-time & urgency handoff
   - HR-EMP-07 · No-show, rescinded offer, or start-date slip
-  - HR-EMP-12 · Retroactive entry & effective-date drift audit
+  - HR-EMP-12 · Audit late entries against HR effective dates
   - HR-EMP-13 · Rehire & contractor-to-FTE identity linkage
 - **Non-Standard Workers, Leave & Compliance**
   - HR-EMP-08 · Contingent/contractor engagement-end tracking
@@ -125,7 +125,7 @@ These are candidate jobs for the synthetic tenant. Read each tree from domain to
   - INC-OPS-10 · Exact incident timeline & impact audit
   - INC-OPS-13 · On-call & service-owner lookup
 - **Mitigation, Exposure & Silent-Failure Checks**
-  - INC-OPS-04 · Mitigation path & emergency change coordination
+  - INC-OPS-04 · Recorded mitigation options and actions taken
   - INC-OPS-05a · Unacknowledged critical alert check
   - INC-OPS-05b · Undeclared customer-visible outage check
   - INC-OPS-06a · Enterprise uptime SLA exposure check
