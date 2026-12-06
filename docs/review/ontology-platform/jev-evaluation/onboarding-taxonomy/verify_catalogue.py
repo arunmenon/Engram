@@ -40,15 +40,21 @@ def check_bindings(jobs):
     for route, binding in bindings.items():
         pack, intent = route.split(":")
         schema = packs[pack]
+        assert (binding["pack_version"], binding["pack_sha256"]) == (schema["version"], schema["sha256"])
         assert all(jobs[j]["pack"] == pack for j in binding["jobs"])
         assert binding["required"] and binding["forbidden"]
         if "source" in binding:
-            assert binding["source"] in schema["seed_types"] and schema["nodes"][binding["source"]]["key"]
+            assert binding["source"] in schema["seed_types"]
+            source = schema["nodes"][binding["source"]]
+            assert binding["seed_key"] == source["key"] and binding["source_writers"] == source["upserts"]
         if "edge" in binding:
             edge = schema["edges"][binding["edge"]]
             assert edge["writers"] and binding["source"] in edge["definition"]["from"]
             target_pack, target_type = binding["endpoint"].split(":")
             assert binding["endpoint"] in edge["definition"]["to"] and packs[target_pack]["nodes"][target_type]["key"]
+            assert binding["edge_writers"] == edge["writers"]
+            assert binding["target_key"] == packs[target_pack]["nodes"][target_type]["key"]
+            assert binding["target_pack_sha256"] == packs[target_pack]["sha256"]
             assert binding["edge"] in schema["intents"][intent]["weights"]
         for setting in ("plugin", "direction"):
             if setting in binding:

@@ -1,4 +1,5 @@
 """Exercise ordinary questions with a same-type distractor for each original event."""
+import argparse
 import asyncio
 import json
 import tempfile
@@ -33,7 +34,7 @@ def substitute(value):
     return value
 
 
-async def main():
+async def main(original_wording, original_data):
     events = json.loads((FIXTURE / "topology-control-events.json").read_text())
     alternate = []
     for event in events:
@@ -42,18 +43,23 @@ async def main():
         other["payload"] = substitute(event["payload"])
         alternate.append(other)
     questions = json.loads((FIXTURE / "topology-search-controls.json").read_text())
-    for control in questions:
-        control["query"] = QUESTIONS[control["pack"]]
+    if not original_wording:
+        for control in questions:
+            control["query"] = QUESTIONS[control["pack"]]
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         for pattern in ("*.pack.yaml", "*.eval.yaml", "manifest.json"):
             for path in FIXTURE.glob(pattern):
                 (folder / path.name).symlink_to(path)
-        (folder / "topology-control-events.json").write_text(json.dumps(events + alternate))
+        (folder / "topology-control-events.json").write_text(json.dumps(events if original_data else events + alternate))
         (folder / "topology-search-controls.json").write_text(json.dumps(questions))
         harness.root = folder
         await harness.main()
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--original-wording", action="store_true")
+    parser.add_argument("--original-data", action="store_true")
+    args = parser.parse_args()
+    asyncio.run(main(args.original_wording, args.original_data))
