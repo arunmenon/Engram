@@ -51,7 +51,7 @@ async def run(configured: bool, extract_pair: bool, route: bool, full: bool, ten
 
         output = "hosted-A-extraction-pair.json"
         if full:
-            output = "hosted-A-assisted.json" if route else "hosted-A-unassisted.json"
+            output = ("hosted-A-assisted.json" if route else "hosted-A-unassisted.json") if configured else "hosted-A-as-is-workers.json"
         else:
             inputs = inputs[:3]  # Employee setup, assertion, then same-vocabulary question.
         model = LocalExtractionModel()
@@ -113,7 +113,10 @@ async def run(configured: bool, extract_pair: bool, route: bool, full: bool, ten
                             )
                             # Invoke the worker handler in ledger order for this diagnostic.
                             # Subscription redelivery and restart are separate full-run checks.
+                            accepted = {event["event_id"] for event in response.json()["results"]}
                             for row in inputs:
+                                if row["event_id"] not in accepted:
+                                    continue
                                 if route:
                                     selected = receipt["routing"][row["event_id"]]["selected"]
                                     worker._profiles = [profile for profile in profiles if profile.pack_name in selected]
@@ -138,5 +141,6 @@ if __name__ == "__main__":
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--tenant", choices=["A", "B"], default="A")
     parser.add_argument("--recovery", action="store_true")
+    parser.add_argument("--as-is-extract", action="store_true")
     args = parser.parse_args()
-    asyncio.run(run(args.configured or args.extract_pair or args.route or args.full or args.recovery, args.extract_pair, args.route, args.full, args.tenant, args.recovery))
+    asyncio.run(run(args.configured or args.extract_pair or args.route or args.full or args.recovery, args.extract_pair, args.route, args.full or args.as_is_extract, args.tenant, args.recovery))

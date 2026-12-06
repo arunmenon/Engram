@@ -1,0 +1,28 @@
+# What entered the graph during ontology-aware ingestion
+
+Twenty synthetic traces cover ten paired scenarios across two tenants. Each tenant has eight eligible ontologies. We sent the same ten traces twice per tenant through Engram’s batch endpoint on hosted Spanner. The comparison changes which extraction workers inspect a trace. The unassisted run considers every pack subscribed to that event type. In the assisted run Jev can select zero, one or multiple eligible ontologies. Engram keeps the original event.
+
+| Tenant | Extraction run | Expected record IDs found (of 8) | Records with all required fields and citation (of 8) | Invented records | Missing signer links (of 5) | Foreign fixture items |
+|---|---|---:|---:|---:|---:|---:|
+| A | unassisted | 8 | 6 | 6 | 4 | 0 |
+| A | assisted | 8 | 6 | 1 | 4 | 0 |
+| B | unassisted | 8 | 5 | 5 | 4 | 0 |
+| B | assisted | 8 | 5 | 1 | 4 | 0 |
+
+## What this means for retrieval
+
+Both assisted runs produced an approval from the question asking whether someone approved a purchase. A question can name the right ontology and still supply no evidence that an approval happened. The worker also rejected proposed signer links. Check the relationship rows and required fields before scoring questions about who signed or when. The structured approval is a positive control. The multi-ontology trace can be checked independently for the approval, invoice, their original source event, and the signer link.
+
+Use [per-question evidence](retrieval-evidence.json) to identify retrievable facts, missing ingestion evidence and false premises. Keep failure cases visible in the denominator. A retrieval test that finds a false approval has exposed an ingestion failure. The experiment measured ingestion only.
+
+## What we recommend
+
+Keep Jev in experiment mode. Next, test an extraction change that requires the source to assert a fact before creating a business record. Start with paired statements and questions across more than one ontology, including vetoed, hypothetical and negated actions. Diagnose the missing signer link independently using a known employee and a second employee who arrives later.
+
+## Reproduction and limits
+
+The as-is projection controls in both tenants accepted nine of ten traces. The API rejected the application notification. The experimental configuration supplies a payload definition and extraction rules. All four matched runs used that same configuration. Where the original packs have no extraction rule, the projection-only control cannot demonstrate how a prose extraction model would behave. The local generator and fixture size limit generalization. Both tenants used the same eight ontologies. The assisted runs scored the trace only after the original event was saved. Tenant A reused ten frozen decisions from its separate hosted routing observation and incurred no repeat Jev charge for them.
+
+The [run instructions](REPRODUCE.md) identify the code and pins. [Comparison metrics](comparison.json) give per-arm model latency and estimated charges. The original receipts include replay snapshots and cleanup. The [recovery check](recovery-result.json) deliberately times out one model call, reconstructs the extraction worker, delivers the employee later and replays the source. The observed final signer link outcome was **missing**. This is a worker restart on Tenant A. Each arm's initial and replay snapshots are graded separately from that recovery check.
+
+[Issue 177](https://github.com/arunmenon/Engram/issues/177) · [Retrieval experiment](https://github.com/arunmenon/Engram/issues/96)

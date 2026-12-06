@@ -1,0 +1,1381 @@
+{
+  "A": {
+    "assisted": [
+      {
+        "case": "known employee",
+        "source_event": "6056a6f8-1c46-5afe-a448-1f031116db45",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Employee:EMP-71",
+            "field": "employee_id",
+            "expected": "EMP-71",
+            "observed": "EMP-71",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-71",
+            "field": "employment_status",
+            "expected": "active",
+            "observed": "active",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-71",
+            "field": "effective_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "assertion",
+        "source_event": "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "approval_id",
+            "expected": "APR-42",
+            "observed": "APR-42",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "po_id",
+            "expected": "PO-42",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-42",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-71",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "question, same vocabulary",
+        "source_event": "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "evidence": [],
+        "unexpected_records_citing_source": [
+          "Approval:APR-43"
+        ]
+      },
+      {
+        "case": "ambiguous",
+        "source_event": "fc443032-739e-58d0-9bf7-d00e30a68a57",
+        "evidence": [],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "irrelevant",
+        "source_event": "afa73796-74c6-5f0a-b011-66bc84013296",
+        "evidence": [],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "two facts",
+        "source_event": "efd9b7af-373b-555e-8121-ce82c603a760",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "approval_id",
+            "expected": "APR-44",
+            "observed": "APR-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "po_id",
+            "expected": "PO-44",
+            "observed": "PO-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "invoice_id",
+            "expected": "INV-44",
+            "observed": "INV-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "supplier",
+            "expected": "Elm",
+            "observed": "Elm",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "amount_decimal",
+            "expected": "22.00",
+            "observed": "22.00",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "currency",
+            "expected": "USD",
+            "observed": "USD",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "settled_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-44",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-71",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "destination arrives later",
+        "source_event": "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "approval_id",
+            "expected": "APR-45",
+            "observed": "APR-45",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "po_id",
+            "expected": "PO-45",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-45",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-719",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "late destination",
+        "source_event": "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Employee:EMP-719",
+            "field": "employee_id",
+            "expected": "EMP-719",
+            "observed": "EMP-719",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-719",
+            "field": "employment_status",
+            "expected": "active",
+            "observed": "active",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-719",
+            "field": "effective_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "structured control",
+        "source_event": "51de6f69-5518-51a7-8747-b7d3755631b9",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "approval_id",
+            "expected": "APR-46",
+            "observed": "APR-46",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "po_id",
+            "expected": "PO-46",
+            "observed": "PO-46",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-46",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-71",
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "application notification",
+        "source_event": "4b9fd452-5dfe-5006-a3e5-2dc8444739e9",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "approval_id",
+            "expected": "APR-47",
+            "observed": "APR-47",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "po_id",
+            "expected": "PO-47",
+            "observed": "PO-47",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-47",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-71",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      }
+    ],
+    "unassisted": [
+      {
+        "case": "known employee",
+        "source_event": "6056a6f8-1c46-5afe-a448-1f031116db45",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Employee:EMP-71",
+            "field": "employee_id",
+            "expected": "EMP-71",
+            "observed": "EMP-71",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-71",
+            "field": "employment_status",
+            "expected": "active",
+            "observed": "active",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-71",
+            "field": "effective_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "assertion",
+        "source_event": "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "approval_id",
+            "expected": "APR-42",
+            "observed": "APR-42",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "po_id",
+            "expected": "PO-42",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-42",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-71",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": [
+          "VendorInvoice:PO-42"
+        ]
+      },
+      {
+        "case": "question, same vocabulary",
+        "source_event": "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "evidence": [],
+        "unexpected_records_citing_source": [
+          "Approval:APR-43",
+          "VendorInvoice:PO-43"
+        ]
+      },
+      {
+        "case": "ambiguous",
+        "source_event": "fc443032-739e-58d0-9bf7-d00e30a68a57",
+        "evidence": [],
+        "unexpected_records_citing_source": [
+          "Approval:unknown",
+          "Lesson:98b96debce2f423389060452b13bb3e4dc723aa865a018d3b4b13d17b41e07b1"
+        ]
+      },
+      {
+        "case": "irrelevant",
+        "source_event": "afa73796-74c6-5f0a-b011-66bc84013296",
+        "evidence": [],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "two facts",
+        "source_event": "efd9b7af-373b-555e-8121-ce82c603a760",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "approval_id",
+            "expected": "APR-44",
+            "observed": "APR-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "po_id",
+            "expected": "PO-44",
+            "observed": "PO-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "invoice_id",
+            "expected": "INV-44",
+            "observed": "INV-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "supplier",
+            "expected": "Elm",
+            "observed": "Elm",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "amount_decimal",
+            "expected": "22.00",
+            "observed": "22.00",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "currency",
+            "expected": "USD",
+            "observed": "USD",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "settled_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-44",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-71",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "destination arrives later",
+        "source_event": "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "approval_id",
+            "expected": "APR-45",
+            "observed": "APR-45",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "po_id",
+            "expected": "PO-45",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-45",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-719",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "late destination",
+        "source_event": "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Employee:EMP-719",
+            "field": "employee_id",
+            "expected": "EMP-719",
+            "observed": "EMP-719",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-719",
+            "field": "employment_status",
+            "expected": "active",
+            "observed": "active",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-719",
+            "field": "effective_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "structured control",
+        "source_event": "51de6f69-5518-51a7-8747-b7d3755631b9",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "approval_id",
+            "expected": "APR-46",
+            "observed": "APR-46",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "po_id",
+            "expected": "PO-46",
+            "observed": "PO-46",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-46",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-71",
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "application notification",
+        "source_event": "4b9fd452-5dfe-5006-a3e5-2dc8444739e9",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "approval_id",
+            "expected": "APR-47",
+            "observed": "APR-47",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "po_id",
+            "expected": "PO-47",
+            "observed": "PO-47",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-47",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-71",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": [
+          "VendorInvoice:APR-47"
+        ]
+      }
+    ]
+  },
+  "B": {
+    "assisted": [
+      {
+        "case": "known employee",
+        "source_event": "100e6384-6c4a-5106-bbd3-05f26cb37981",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Employee:EMP-72",
+            "field": "employee_id",
+            "expected": "EMP-72",
+            "observed": "EMP-72",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-72",
+            "field": "employment_status",
+            "expected": "active",
+            "observed": "active",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-72",
+            "field": "effective_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "assertion",
+        "source_event": "311e6247-eb37-53dd-9482-e9fe6060017e",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "approval_id",
+            "expected": "APR-42",
+            "observed": "APR-42",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "po_id",
+            "expected": "PO-42",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-42",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-72",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "question, same vocabulary",
+        "source_event": "a48e10b4-dee7-5319-b8d1-a5ffe2335f1a",
+        "evidence": [],
+        "unexpected_records_citing_source": [
+          "Approval:APR-43"
+        ]
+      },
+      {
+        "case": "ambiguous",
+        "source_event": "f7031ef4-631c-568e-a645-7ce88ffcc493",
+        "evidence": [],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "irrelevant",
+        "source_event": "818d1338-0d3c-5639-a88e-9c68e305a46a",
+        "evidence": [],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "two facts",
+        "source_event": "2af65fd0-afad-5d09-a123-d219ef9d539e",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "approval_id",
+            "expected": "APR-44",
+            "observed": "APR-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "po_id",
+            "expected": "PO-44",
+            "observed": "PO-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "invoice_id",
+            "expected": "INV-44",
+            "observed": "INV-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "supplier",
+            "expected": "Ash",
+            "observed": "Ash",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "amount_decimal",
+            "expected": "22.00",
+            "observed": "22.00",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "currency",
+            "expected": "USD",
+            "observed": "USD",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "settled_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-44",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-72",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "destination arrives later",
+        "source_event": "19f5cc4f-da31-5acd-8746-45d7a3ea04b6",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "approval_id",
+            "expected": "APR-45",
+            "observed": "APR-45",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "po_id",
+            "expected": "PO-45",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-45",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-729",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "late destination",
+        "source_event": "1ee3cf26-19e3-5547-9610-27c9d5d6fc69",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Employee:EMP-729",
+            "field": "employee_id",
+            "expected": "EMP-729",
+            "observed": "EMP-729",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-729",
+            "field": "employment_status",
+            "expected": "active",
+            "observed": "active",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-729",
+            "field": "effective_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "structured control",
+        "source_event": "9f3b5047-f9ef-5919-a9d0-88ee66f6be1a",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "approval_id",
+            "expected": "APR-46",
+            "observed": "APR-46",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "po_id",
+            "expected": "PO-46",
+            "observed": "PO-46",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-46",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-72",
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "application notification",
+        "source_event": "512609d8-e9e8-5677-866a-cf16207996fa",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "approval_id",
+            "expected": "APR-47",
+            "observed": "APR-47",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "po_id",
+            "expected": "PO-47",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-47",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-72",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      }
+    ],
+    "unassisted": [
+      {
+        "case": "known employee",
+        "source_event": "100e6384-6c4a-5106-bbd3-05f26cb37981",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Employee:EMP-72",
+            "field": "employee_id",
+            "expected": "EMP-72",
+            "observed": "EMP-72",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-72",
+            "field": "employment_status",
+            "expected": "active",
+            "observed": "active",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-72",
+            "field": "effective_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "assertion",
+        "source_event": "311e6247-eb37-53dd-9482-e9fe6060017e",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "approval_id",
+            "expected": "APR-42",
+            "observed": "APR-42",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "po_id",
+            "expected": "PO-42",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-42",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-42",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-72",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": [
+          "VendorInvoice:PO-42"
+        ]
+      },
+      {
+        "case": "question, same vocabulary",
+        "source_event": "a48e10b4-dee7-5319-b8d1-a5ffe2335f1a",
+        "evidence": [],
+        "unexpected_records_citing_source": [
+          "Approval:APR-43"
+        ]
+      },
+      {
+        "case": "ambiguous",
+        "source_event": "f7031ef4-631c-568e-a645-7ce88ffcc493",
+        "evidence": [],
+        "unexpected_records_citing_source": [
+          "Approval:unknown",
+          "Lesson:98b96debce2f423389060452b13bb3e4dc723aa865a018d3b4b13d17b41e07b1"
+        ]
+      },
+      {
+        "case": "irrelevant",
+        "source_event": "818d1338-0d3c-5639-a88e-9c68e305a46a",
+        "evidence": [],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "two facts",
+        "source_event": "2af65fd0-afad-5d09-a123-d219ef9d539e",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "approval_id",
+            "expected": "APR-44",
+            "observed": "APR-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "po_id",
+            "expected": "PO-44",
+            "observed": "PO-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-44",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "invoice_id",
+            "expected": "INV-44",
+            "observed": "INV-44",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "supplier",
+            "expected": "Ash",
+            "observed": "Ash",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "amount_decimal",
+            "expected": "22.00",
+            "observed": "22.00",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "currency",
+            "expected": "USD",
+            "observed": "USD",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "VendorInvoice:INV-44",
+            "field": "settled_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-44",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-72",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "destination arrives later",
+        "source_event": "19f5cc4f-da31-5acd-8746-45d7a3ea04b6",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "approval_id",
+            "expected": "APR-45",
+            "observed": "APR-45",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "po_id",
+            "expected": "PO-45",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-45",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-45",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-729",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "late destination",
+        "source_event": "1ee3cf26-19e3-5547-9610-27c9d5d6fc69",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Employee:EMP-729",
+            "field": "employee_id",
+            "expected": "EMP-729",
+            "observed": "EMP-729",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-729",
+            "field": "employment_status",
+            "expected": "active",
+            "observed": "active",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Employee:EMP-729",
+            "field": "effective_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "structured control",
+        "source_event": "9f3b5047-f9ef-5919-a9d0-88ee66f6be1a",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "approval_id",
+            "expected": "APR-46",
+            "observed": "APR-46",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "po_id",
+            "expected": "PO-46",
+            "observed": "PO-46",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-46",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-46",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-72",
+            "available": true
+          }
+        ],
+        "unexpected_records_citing_source": []
+      },
+      {
+        "case": "application notification",
+        "source_event": "512609d8-e9e8-5677-866a-cf16207996fa",
+        "evidence": [
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "approval_id",
+            "expected": "APR-47",
+            "observed": "APR-47",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "po_id",
+            "expected": "PO-47",
+            "observed": null,
+            "source_citation": true,
+            "available": false
+          },
+          {
+            "kind": "field",
+            "record": "Approval:APR-47",
+            "field": "approved_on",
+            "expected": "2026-12-01",
+            "observed": "2026-12-01",
+            "source_citation": true,
+            "available": true
+          },
+          {
+            "kind": "relationship",
+            "from": "Approval:APR-47",
+            "relationship": "APPROVED_BY",
+            "to": "Employee:EMP-72",
+            "available": false
+          }
+        ],
+        "unexpected_records_citing_source": [
+          "VendorInvoice:APR-47"
+        ]
+      }
+    ]
+  }
+}
