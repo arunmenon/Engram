@@ -23,7 +23,21 @@
     "required_evidence": "A permitted matching incident and its confirmed_root_cause with the source resolution event. If absent, report no recorded confirmed cause.",
     "pack_assessment": "The resolution projection writes confirmed_root_cause and resolution_summary. A separate end-to-end question and citation check is pending.",
     "forbidden_evidence": "An associated release, a mitigation, or a hypothesis treated as a confirmed cause.",
-    "source": "Fable final challenge; Codex pack-source check"
+    "source": "Fable final challenge; Codex pack-source check",
+    "direct_binding": {
+      "record_type": "R01Incident",
+      "complete_key": [
+        "scope",
+        "incident_key"
+      ],
+      "fields": [
+        "confirmed_root_cause"
+      ],
+      "source_event": "incops.incident.resolved",
+      "direction": "record fields; no traversal",
+      "time_meaning": "Recorded conclusion of the resolution event",
+      "verification": "Schema and projection checked; end-to-end citation check pending"
+    }
   },
   {
     "id": "SUP-TKT-14",
@@ -49,6 +63,20 @@
     "required_evidence": "The scoped employee record, employment_status and effective_on with the source event.",
     "pack_assessment": "The employee projection writes both fields as strings. The record alone does not establish complete history or whether a newer change is missing.",
     "forbidden_evidence": "Inferring a manager, medical reason or current legal status from a stored employment status.",
-    "source": "Fable final challenge; Codex pack-source check"
+    "source": "Fable final challenge; Codex pack-source check",
+    "direct_binding": {
+      "record_type": "Employee",
+      "complete_key": [
+        "employee_id"
+      ],
+      "fields": [
+        "employment_status",
+        "effective_on"
+      ],
+      "source_event": "hr.employment.recorded",
+      "direction": "record fields; no traversal",
+      "time_meaning": "Recorded effective date carried by the HR source",
+      "verification": "Schema and projection checked; end-to-end citation check pending"
+    }
   }
 ]

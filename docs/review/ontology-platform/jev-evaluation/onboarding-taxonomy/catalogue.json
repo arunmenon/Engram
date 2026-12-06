@@ -1105,6 +1105,20 @@
     "pack_assessment": "The employee projection writes both fields as strings. The record alone does not establish complete history or whether a newer change is missing.",
     "forbidden_evidence": "Inferring a manager, medical reason or current legal status from a stored employment status.",
     "source": "Fable final challenge; Codex pack-source check",
+    "direct_binding": {
+      "record_type": "Employee",
+      "complete_key": [
+        "employee_id"
+      ],
+      "fields": [
+        "employment_status",
+        "effective_on"
+      ],
+      "source_event": "hr.employment.recorded",
+      "direction": "record fields; no traversal",
+      "time_meaning": "Recorded effective date carried by the HR source",
+      "verification": "Schema and projection checked; end-to-end citation check pending"
+    },
     "pack_version": "1.0.0",
     "pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
     "partial_routes": [],
@@ -1649,6 +1663,20 @@
     "pack_assessment": "The resolution projection writes confirmed_root_cause and resolution_summary. A separate end-to-end question and citation check is pending.",
     "forbidden_evidence": "An associated release, a mitigation, or a hypothesis treated as a confirmed cause.",
     "source": "Fable final challenge; Codex pack-source check",
+    "direct_binding": {
+      "record_type": "R01Incident",
+      "complete_key": [
+        "scope",
+        "incident_key"
+      ],
+      "fields": [
+        "confirmed_root_cause"
+      ],
+      "source_event": "incops.incident.resolved",
+      "direction": "record fields; no traversal",
+      "time_meaning": "Recorded conclusion of the resolution event",
+      "verification": "Schema and projection checked; end-to-end citation check pending"
+    },
     "pack_version": "1.0.0",
     "pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
     "partial_routes": [],
