@@ -30,3 +30,13 @@ The [run instructions](REPRODUCE.md) identify the code and pins. [Comparison met
 ## Original pack behavior
 
 We also enabled every extraction profile in the original packs, using the same local generator as the comparison. Only Software Delivery declared extraction. Each tenant accepted nine events, contained three of the eight expected business records, and acquired an unexpected Software Delivery lesson from the ambiguous observation. Each replay preserved the snapshot. These controls distinguish the effect of enabling Procurement and Finance extraction from the effect of Jev selecting among enabled profiles. [Tenant A](grade-A-as-is.json) · [Tenant B](grade-B-as-is.json)
+
+## Reading the routing comparison
+
+Jev selected exactly the expected ontologies for eight of ten Tenant A traces and nine of ten Tenant B traces. It also selected Sales for Tenant A’s approval question and for the late employee example in both tenants. Sales had no extraction profile in this setup, so those three extra selections produced no Sales records. The grading key correctly treats a question about approval as relevant to Procurement and expects zero approval records from it. Routing alone cannot distinguish an assertion from a question.
+
+There was one generation run per arm. Each unassisted arm made sixteen local generator calls and each assisted arm made six. The eleven versus two unexpected records describe those runs. Fewer opportunities to generate a false record and the model’s generation variability limit attribution. Re-ingesting the same event IDs verified deduplication. The replay never requested independent generations.
+
+Tenant B’s application notification produced an approval that lacked its purchase order number. This accounts for the additional incomplete record in Tenant B. The missing signer persisted after the employee arrived, but the worker also missed signers who were already present. This probe cannot isolate lateness as the cause.
+
+The source ledger contains synthetic data. The published database aliases and database resource names correspond to the experiment environment already identified in the Wave Two baseline. Credentials, live tokens and cloud SDK logs are excluded. Per-run lease identifiers in the final handoff are represented by fingerprints. [Final direct database cleanup check](hosted-final-state.json)

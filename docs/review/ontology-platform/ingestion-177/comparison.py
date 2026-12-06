@@ -40,6 +40,8 @@ def summarize(tenant, arm):
         "jev_exact_selections": sum(set(r["selected"]) == set(key[i]["eligible_ontologies_expected"]) and r["status"] != "routing_unavailable" for i,r in routes.items()),
         "unresolved": sum(r["status"] == "unresolved" for r in routes.values()),
         "routing_unavailable": sum(r["status"] == "routing_unavailable" for r in routes.values()),
+        "jev_observation_source": ("hosted-A-routing.json" if tenant == "A" else "this arm") if provider else None,
+        "jev_incremental_estimated_usd": round(tokens * .042 / 1_000_000, 8) if provider and tenant == "B" else 0,
         "jev_request_latency": latency([r["elapsed_ms"] for r in provider]),
         "jev_input_tokens": tokens,
         "jev_estimated_usd_at_pinned_rate": round(tokens * .042 / 1_000_000, 8),
