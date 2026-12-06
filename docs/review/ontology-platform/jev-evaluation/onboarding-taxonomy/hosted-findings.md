@@ -27,3 +27,12 @@ Two further hosted runs varied one input at a time. All four leases were release
 The approval and invoice paraphrases lost their expected links on both datasets. Their original wordings passed on both. In this fixture, the failure tracks question wording; the extra records were unnecessary to reproduce it. No distractor citations appeared. These controls do not pinpoint the responsible code or establish reliability on all paraphrases.
 
 [Reworded questions on original data](hosted-reworded-only.json) · [Original questions with distractors](hosted-distractors-only.json)
+
+## Sales and Software Delivery checks
+
+A fifth leased Spanner run exercised three fresh business questions through the discovery API, with required source event IDs and forbidden near matches chosen before querying. All three responses contained the target, expected directed link, and required citations, with zero tagged forbidden citations and no reported truncation. Cleanup was verified.
+
+- Sales returned the change linked to DEAL-610. A second deal had a longer, similar ID and a change with the same number in another repository.
+- Software Delivery traced the password-reset requirement to its specification and returned the two related design versions for a replacement question. Events from the separate newsletter fixture were forbidden. The assertions cover the specified source events; they do not certify that every returned node was necessary.
+
+This brings the tested narrow business behaviors to nine of the twelve declared intents. These API checks observe the returned evidence and do not instrument which internal classifier branch produced it. PDLC impact, preflight and completeness have no dedicated hosted case in these receipts. [Questions and fixtures](hosted_additional_paths.py) · [Results](hosted-additional.json).

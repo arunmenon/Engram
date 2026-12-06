@@ -1,0 +1,205 @@
+[
+  {
+    "route": "sales:dealchange",
+    "question": "Which software change was linked to DEAL-610?",
+    "required": [
+      "0cf29835-abb4-50a5-9f1b-c6497c67837c",
+      "d4940cb3-e93d-509b-b3f4-95b5831ab836"
+    ],
+    "forbidden": [
+      "a4897075-17b1-5add-917f-e26f94149644",
+      "1701c088-7199-525c-a332-a91c8509cd7c"
+    ],
+    "observed": {
+      "pack": "sales:dealchange",
+      "status": 200,
+      "nodes": [
+        "Change:taxonomy/target|7",
+        "R01Deal:taxonomy|DEAL-610"
+      ],
+      "citations": [
+        "0cf29835-abb4-50a5-9f1b-c6497c67837c",
+        "d4940cb3-e93d-509b-b3f4-95b5831ab836"
+      ],
+      "edges": [
+        {
+          "source": "R01Deal:taxonomy|DEAL-610",
+          "target": "Change:taxonomy/target|7",
+          "edge_type": "LINKED_CHANGE",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    "forbidden_hits": [],
+    "cleanup": "verified"
+  },
+  {
+    "route": "pdlc:trace",
+    "question": "Trace the password reset expiry requirement to its spec.",
+    "required": [
+      "9496af3c-7383-59cb-9a8f-219977ac185b",
+      "2b6ed61c-fab3-5241-9efe-48b61dc984a2"
+    ],
+    "forbidden": [
+      "d05fb912-62c8-5978-8d0c-f9c30cada533"
+    ],
+    "observed": {
+      "pack": "pdlc:trace",
+      "status": 200,
+      "nodes": [
+        "DesignElement:g02/workbench-baseline-v1-hld|tokens|2",
+        "Requirement:g02/workbench-baseline-v1-reset|1|expiry",
+        "Requirement:g02/workbench-baseline-v1-reset|1|single",
+        "Spec:g02/workbench-baseline-v1-reset|1"
+      ],
+      "citations": [
+        "2b6ed61c-fab3-5241-9efe-48b61dc984a2",
+        "9496af3c-7383-59cb-9a8f-219977ac185b",
+        "abb7995f-d1a2-59d8-980b-7bde54236cc0"
+      ],
+      "edges": [
+        {
+          "source": "DesignElement:g02/workbench-baseline-v1-hld|tokens|2",
+          "target": "Requirement:g02/workbench-baseline-v1-reset|1|expiry",
+          "edge_type": "REFINES",
+          "properties": {
+            "confidence": 1.0,
+            "link_status": "confirmed",
+            "method": "declared",
+            "source_trust": "trusted"
+          }
+        },
+        {
+          "source": "DesignElement:g02/workbench-baseline-v1-hld|tokens|2",
+          "target": "Requirement:g02/workbench-baseline-v1-reset|1|single",
+          "edge_type": "REFINES",
+          "properties": {
+            "confidence": 1.0,
+            "link_status": "confirmed",
+            "method": "declared",
+            "source_trust": "trusted"
+          }
+        },
+        {
+          "source": "Requirement:g02/workbench-baseline-v1-reset|1|expiry",
+          "target": "Spec:g02/workbench-baseline-v1-reset|1",
+          "edge_type": "REFINES",
+          "properties": {
+            "confidence": 1.0,
+            "link_status": "confirmed",
+            "method": "declared",
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    "forbidden_hits": [],
+    "cleanup": "verified"
+  },
+  {
+    "route": "pdlc:status",
+    "question": "What replaced the first password reset token design?",
+    "required": [
+      "e9780467-e4fd-5dfa-b0b0-f38a614c0292",
+      "abb7995f-d1a2-59d8-980b-7bde54236cc0"
+    ],
+    "forbidden": [
+      "c5b47da9-4f17-57e5-ad11-f452717d4a5a"
+    ],
+    "observed": {
+      "pack": "pdlc:status",
+      "status": 200,
+      "nodes": [
+        "DesignElement:g02/workbench-baseline-v1-hld|tokens|1",
+        "DesignElement:g02/workbench-baseline-v1-hld|tokens|2",
+        "Requirement:g02/workbench-baseline-v1-reset|1|expiry",
+        "Requirement:g02/workbench-baseline-v1-reset|1|single",
+        "Spec:g02/workbench-baseline-v1-reset|1"
+      ],
+      "citations": [
+        "2b6ed61c-fab3-5241-9efe-48b61dc984a2",
+        "9496af3c-7383-59cb-9a8f-219977ac185b",
+        "abb7995f-d1a2-59d8-980b-7bde54236cc0",
+        "e9780467-e4fd-5dfa-b0b0-f38a614c0292"
+      ],
+      "edges": [
+        {
+          "source": "DesignElement:g02/workbench-baseline-v1-hld|tokens|1",
+          "target": "Requirement:g02/workbench-baseline-v1-reset|1|expiry",
+          "edge_type": "REFINES",
+          "properties": {
+            "confidence": 1.0,
+            "link_status": "confirmed",
+            "method": "declared",
+            "source_trust": "trusted"
+          }
+        },
+        {
+          "source": "DesignElement:g02/workbench-baseline-v1-hld|tokens|1",
+          "target": "Requirement:g02/workbench-baseline-v1-reset|1|single",
+          "edge_type": "REFINES",
+          "properties": {
+            "confidence": 1.0,
+            "link_status": "confirmed",
+            "method": "declared",
+            "source_trust": "trusted"
+          }
+        },
+        {
+          "source": "DesignElement:g02/workbench-baseline-v1-hld|tokens|2",
+          "target": "DesignElement:g02/workbench-baseline-v1-hld|tokens|1",
+          "edge_type": "SUPERSEDES",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        },
+        {
+          "source": "DesignElement:g02/workbench-baseline-v1-hld|tokens|2",
+          "target": "Requirement:g02/workbench-baseline-v1-reset|1|expiry",
+          "edge_type": "REFINES",
+          "properties": {
+            "confidence": 1.0,
+            "link_status": "confirmed",
+            "method": "declared",
+            "source_trust": "trusted"
+          }
+        },
+        {
+          "source": "DesignElement:g02/workbench-baseline-v1-hld|tokens|2",
+          "target": "Requirement:g02/workbench-baseline-v1-reset|1|single",
+          "edge_type": "REFINES",
+          "properties": {
+            "confidence": 1.0,
+            "link_status": "confirmed",
+            "method": "declared",
+            "source_trust": "trusted"
+          }
+        },
+        {
+          "source": "Requirement:g02/workbench-baseline-v1-reset|1|expiry",
+          "target": "Spec:g02/workbench-baseline-v1-reset|1",
+          "edge_type": "REFINES",
+          "properties": {
+            "confidence": 1.0,
+            "link_status": "confirmed",
+            "method": "declared",
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    "forbidden_hits": [],
+    "cleanup": "verified"
+  }
+]
