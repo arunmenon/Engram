@@ -1,4 +1,5 @@
 """Record hosted Tenant A ledger and projection results for the frozen as-is packs."""
+import argparse
 import asyncio
 import json
 import os
@@ -20,9 +21,9 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = "decision-fixture"
 
 
-async def run():
+async def run(configured: bool):
     existing_gcloud_credentials(os.environ["GCLOUD_BIN"])
-    registry = experiment_registry(configured=False)
+    registry = experiment_registry(configured=configured)
     bundle = resolve_bundle(registry)
     execution = configured_execution(Path(os.environ["ENGRAM_POOL_CONFIG"]))
     inputs = [r["event"] for r in json.loads((ROOT / "input-traces.json").read_text()) if r["tenant_alias"] == "A"]
@@ -71,8 +72,10 @@ async def run():
                 task.cancel()
                 await asyncio.gather(task, return_exceptions=True)
     finally:
-        (ROOT / "hosted-A-projection-control.json").write_text(json.dumps(receipt, indent=2, default=str)+"\n")
+        (ROOT / ("hosted-A-configured-projection.json" if configured else "hosted-A-projection-control.json")).write_text(json.dumps(receipt, indent=2, default=str)+"\n")
 
 
 if __name__ == "__main__":
-    asyncio.run(run())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--configured", action="store_true")
+    asyncio.run(run(parser.parse_args().configured))

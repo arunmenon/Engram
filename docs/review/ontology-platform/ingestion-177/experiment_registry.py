@@ -24,9 +24,16 @@ def experiment_registry(*, configured: bool) -> OntologyRegistry:
         pack = load_pack_file(path)
         if configured and pack.name in PROPOSALS:
             data = pack.model_dump()
-            data["pack"]["version"] = "1.1.0"
+            data["pack"]["version"] = "1.1.1"
             if pack.name == "procure":
-                data["events"]["application.notification"] = {}
+                data["events"]["application.notification"] = {
+                    "handling": "processed",
+                    "payload_contract": {
+                        "version": 1,
+                        "properties": {"text": {"type": "string", "required": True}},
+                        "additional_fields": "preserve",
+                    },
+                }
             sources = ["core:agent.invoke", "core:observation.input", "core:tool.execute"]
             sources.append("application.notification" if pack.name == "procure" else "procure:application.notification")
             data["extraction"] = {
