@@ -17,11 +17,11 @@ These synthetic prompts challenge the scope of each tree. They are discovery che
 
 | Domain | Ordinary coverage | Exception or handoff coverage |
 |---|---|---|
-| Finance | N1.1.2 covers reconciling receipts; explicitly identify unapplied amount and avoid vendor-invoice evidence. | F1.2.4 + F1.1.4 cover credit decisions and closed-period adjustments. Refund liability and accounting date require separate facts. |
+| Finance | C01 and N1.1.2 cover reconciling receipts; explicitly identify unapplied amount and avoid vendor-invoice evidence. | F1.2.4 + F1.1.4 cover credit decisions and closed-period adjustments. Refund liability and accounting date require separate facts. |
 | Procurement | F2.1.2 + N2.1.2 compare supplier bids and waivers. | PRC-PO-14 covers authority on a date. Contract amendment scope and validity of delegation require owner confirmation. |
-| HR | F3.1.2 covers candidate pipeline. | HR-EMP-13 + HR-EMP-09a cover identity continuity and leave. Which prior service counts for eligibility is an open policy decision. |
+| HR | F3.1.2 covers candidate pipeline. | C05, HR-EMP-13 and F3.3.4 cover identity continuity and effective-dated eligibility. Which prior service counts for eligibility is an open policy decision. |
 | Security | F4.3.2 covers critical findings and service owner. | SEC-ACC-07/13 cover grant revocation relative to separation. Disclosure of person, grant and timing requires authorization. |
 | Support | SUP-TKT-02 covers first-response targets. | SUP-TKT-14 establishes historical service terms. Calendar and amendment exceptions require the contract administrator. |
-| Incident Operations | F6.2.2 covers incident coordination; INC-OPS-03/13 cover responders and service ownership. Verify assigned commander for a specific incident. | SUP-TKT-06b and F6.3.1 cover customer communication. Dispatch and delivery of a correction need message version and recipient receipts. |
+| Incident Operations | INC-OPS-01 under F6.2.2 covers current command; INC-OPS-03/13 cover responders and service ownership. Verify assigned commander for a specific incident. | SUP-TKT-06b and F6.3.1 cover customer communication. Dispatch and delivery of a correction need message version and recipient receipts. |
 | Sales | F7.2.2 and SLS-DL-03 cover forecast and slipping commitments. | SLS-DL-09a + SWD-REL-02 need the exact commitment and linked release. Release timing alone cannot prove customer acceptance. |
 | Software Delivery | SWD-REL-01 covers requirement-to-production trace. | SWD-REL-05b/09/10 require release, artifact hash, environment, rollback interval and checks against that artifact. |
