@@ -1,0 +1,45 @@
+{
+  "group": "everyday_holdout",
+  "input_hashes": {
+    "event_id_type_time_sha256": "62e76174318716cfea043d2e02e35c1cfdd27f4d19e9172219c2a3c06c85070b",
+    "declared_business_records_sha256": "3dd9ee1a78965bf0f3c06b1c0a9cb1c43217cebfb9173880d4ecbe262bac7fec",
+    "business_links_sha256": "008a6e952f4a8c771bd2a645575d26c21927bfc6233465da50d981e94e389c0e"
+  },
+  "candidates": {
+    "engram": {
+      "scheduled": 10,
+      "native_discovery": 10,
+      "requests_executed": 10,
+      "http_success": 10,
+      "truncated": 3,
+      "any_forbidden": 0,
+      "positive_executed_successfully": 10,
+      "all_required_zero_forbidden": 2
+    },
+    "jev": {
+      "scheduled": 10,
+      "domain_only_routing_only": 2,
+      "cross_domain": 5,
+      "single_intent_override": 2,
+      "requests_executed": 2,
+      "http_success": 2,
+      "truncated": 0,
+      "any_forbidden": 0,
+      "positive_executed_successfully": 2,
+      "all_required_zero_forbidden": 1,
+      "multiple_intents_routing_only": 1
+    },
+    "openai": {
+      "scheduled": 10,
+      "multiple_intents_routing_only": 2,
+      "single_intent_override": 2,
+      "requests_executed": 2,
+      "http_success": 2,
+      "truncated": 0,
+      "any_forbidden": 0,
+      "positive_executed_successfully": 2,
+      "all_required_zero_forbidden": 0,
+      "cross_domain": 6
+    }
+  }
+}

@@ -1,0 +1,3454 @@
+{
+  "bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+  "input": [
+    {
+      "event_type": "hr.employment.recorded",
+      "event_id": "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-1",
+      "occurred_at": "2026-11-01T10:01:00Z",
+      "payload_ref": "synthetic:topology:1",
+      "payload": {
+        "employee_id": "EMP-21",
+        "employment_status": "active",
+        "effective_on": "2026-11-01"
+      }
+    },
+    {
+      "event_type": "procure.purchaseorder.recorded",
+      "event_id": "f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-2",
+      "occurred_at": "2026-11-01T10:02:00Z",
+      "payload_ref": "synthetic:topology:2",
+      "payload": {
+        "po_id": "PO-42",
+        "supplier": "Example Supply",
+        "issued_on": "2026-11-01"
+      }
+    },
+    {
+      "event_type": "procure.approval.recorded",
+      "event_id": "f6f74247-c71e-5d16-ade4-b811afd5aa21",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-3",
+      "occurred_at": "2026-11-01T10:03:00Z",
+      "payload_ref": "synthetic:topology:3",
+      "payload": {
+        "approval_id": "APR-42",
+        "po_id": "PO-42",
+        "approved_on": "2026-11-01",
+        "employee_id": "EMP-21"
+      }
+    },
+    {
+      "event_type": "finance.vendorinvoice.recorded",
+      "event_id": "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-4",
+      "occurred_at": "2026-11-01T10:04:00Z",
+      "payload_ref": "synthetic:topology:4",
+      "payload": {
+        "invoice_id": "INV-42",
+        "supplier": "Example Supply",
+        "currency": "USD",
+        "amount_decimal": "725.00"
+      }
+    },
+    {
+      "event_type": "finance.billed_against.recorded",
+      "event_id": "856afd0b-85b0-59fb-8db3-f9a43f1f6be3",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-5",
+      "occurred_at": "2026-11-01T10:05:00Z",
+      "payload_ref": "synthetic:topology:5",
+      "payload": {
+        "invoice_id": "INV-42",
+        "po_id": "PO-42"
+      }
+    },
+    {
+      "event_type": "security.accessgrant.recorded",
+      "event_id": "ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-6",
+      "occurred_at": "2026-11-01T10:06:00Z",
+      "payload_ref": "synthetic:topology:6",
+      "payload": {
+        "grant_id": "GRT-42",
+        "resource": "reports",
+        "granted_on": "2026-11-01"
+      }
+    },
+    {
+      "event_type": "security.granted_to.recorded",
+      "event_id": "77a263a4-ad15-5127-a5fa-2de38faa7556",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-7",
+      "occurred_at": "2026-11-01T10:07:00Z",
+      "payload_ref": "synthetic:topology:7",
+      "payload": {
+        "grant_id": "GRT-42",
+        "employee_id": "EMP-21"
+      }
+    },
+    {
+      "event_type": "pdlc.release.published",
+      "event_id": "e626d3da-166b-5378-92ff-421c55632479",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-8",
+      "occurred_at": "2026-11-01T10:08:00Z",
+      "payload_ref": "synthetic:topology:8",
+      "payload": {
+        "repo": "example/payments",
+        "version": "1.2.0",
+        "entries": []
+      }
+    },
+    {
+      "event_type": "sales.salescommitment.recorded",
+      "event_id": "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-9",
+      "occurred_at": "2026-11-01T10:09:00Z",
+      "payload_ref": "synthetic:topology:9",
+      "payload": {
+        "commitment_id": "CMT-42",
+        "account": "Example Freight",
+        "promise": "deliver payment export",
+        "signed_on": "2026-11-01"
+      }
+    },
+    {
+      "event_type": "sales.fulfilled_by_release.recorded",
+      "event_id": "60a34e81-a6d2-5310-9292-99d780af8cad",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-10",
+      "occurred_at": "2026-11-01T10:10:00Z",
+      "payload_ref": "synthetic:topology:10",
+      "payload": {
+        "commitment_id": "CMT-42",
+        "repo": "example/payments",
+        "version": "1.2.0"
+      }
+    },
+    {
+      "event_type": "pdlc.service.deployed",
+      "event_id": "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-11",
+      "occurred_at": "2026-11-01T10:11:00Z",
+      "payload_ref": "synthetic:topology:11",
+      "payload": {
+        "service": "payments",
+        "environment": "preview",
+        "artifact_id": "build-42",
+        "repo": "example/payments",
+        "change_numbers": []
+      }
+    },
+    {
+      "event_type": "incops.incident.opened",
+      "event_id": "92768d66-a39d-57c5-be93-348bbf0c40aa",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-12",
+      "occurred_at": "2026-11-01T10:12:00Z",
+      "payload_ref": "synthetic:topology:12",
+      "payload": {
+        "scope": "example",
+        "incident_key": "INC-42",
+        "severity": "high",
+        "title": "Export delayed",
+        "region": "west",
+        "summary": "Payment export queue delayed",
+        "service": "payments"
+      }
+    },
+    {
+      "event_type": "incops.associated_deployment.recorded",
+      "event_id": "cd840c07-26a6-5066-81c2-b801a2d23dd4",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-13",
+      "occurred_at": "2026-11-01T10:13:00Z",
+      "payload_ref": "synthetic:topology:13",
+      "payload": {
+        "incident_scope": "example",
+        "incident_key": "INC-42",
+        "environment": "preview",
+        "artifact_id": "build-42",
+        "started_at": "2026-11-01T10:11:00Z"
+      }
+    },
+    {
+      "event_type": "support.supportticket.recorded",
+      "event_id": "3f4d4e44-6535-5349-8463-dc348b08d629",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-14",
+      "occurred_at": "2026-11-01T10:14:00Z",
+      "payload_ref": "synthetic:topology:14",
+      "payload": {
+        "ticket_id": "TKT-42",
+        "account": "Example Freight",
+        "summary": "Export delayed",
+        "opened_on": "2026-11-01"
+      }
+    },
+    {
+      "event_type": "support.escalated_to.recorded",
+      "event_id": "0973ca8e-ed12-52f5-a085-fa465535884f",
+      "session_id": "topology-control",
+      "agent_id": "decision-fixture",
+      "trace_id": "topology-15",
+      "occurred_at": "2026-11-01T10:15:00Z",
+      "payload_ref": "synthetic:topology:15",
+      "payload": {
+        "ticket_id": "TKT-42",
+        "incident_scope": "example",
+        "incident_key": "INC-42"
+      }
+    },
+    {
+      "event_id": "3290b593-87ff-53f9-84f3-b3ca64c7d0ae",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H01",
+      "trace_id": "3290b593-87ff-53f9-84f3-b3ca64c7d0ae",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:3290b593-87ff-53f9-84f3-b3ca64c7d0ae",
+      "payload": {
+        "scope": "hr/reception",
+        "note_key": "MOVE-81",
+        "summary": "Jo Ellis: North Pier to Elm Hall effective Nov 9, 2026. Reports to Nel Alvarez before and after."
+      }
+    },
+    {
+      "event_id": "b710a717-4c18-518a-9c8e-6a64f95990da",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H01",
+      "trace_id": "b710a717-4c18-518a-9c8e-6a64f95990da",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:b710a717-4c18-518a-9c8e-6a64f95990da",
+      "payload": {
+        "scope": "hr/reception",
+        "note_key": "MOVE-84",
+        "summary": "Asha Bell: Elm Hall to North Pier effective Nov 16, 2026. Reports to Nel Alvarez before and after."
+      }
+    },
+    {
+      "event_id": "97471763-460d-5904-b445-6b5d708c7a04",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H01",
+      "trace_id": "97471763-460d-5904-b445-6b5d708c7a04",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:97471763-460d-5904-b445-6b5d708c7a04",
+      "payload": {
+        "scope": "hr/reception",
+        "note_key": "MOVE-18",
+        "summary": "Jan Ellis moves to Hill Yard Nov 2."
+      }
+    },
+    {
+      "event_id": "057694e5-7443-574b-97df-201ce25225b3",
+      "event_type": "procure.purchaseorder.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H02",
+      "trace_id": "057694e5-7443-574b-97df-201ce25225b3",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:057694e5-7443-574b-97df-201ce25225b3",
+      "payload": {
+        "po_id": "PO-7038",
+        "supplier": "Larch Supply",
+        "issued_on": "2026-10-01"
+      }
+    },
+    {
+      "event_id": "47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H02",
+      "trace_id": "47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+      "payload": {
+        "scope": "procure/orders",
+        "note_key": "PO-7038-L",
+        "summary": "PO-7038 line 1: 36 rolls blue packing tape."
+      }
+    },
+    {
+      "event_id": "cd86a750-3f6a-5072-8a98-e6afaf0fb9e2",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H02",
+      "trace_id": "cd86a750-3f6a-5072-8a98-e6afaf0fb9e2",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:cd86a750-3f6a-5072-8a98-e6afaf0fb9e2",
+      "payload": {
+        "scope": "procure/orders",
+        "note_key": "PO-7083-L",
+        "summary": "PO-7083: 24 rolls clear packing tape for Larch Supply; deliver to Dock C."
+      }
+    },
+    {
+      "event_id": "576b7f14-3cce-5775-98dc-5604172ce16a",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H02",
+      "trace_id": "576b7f14-3cce-5775-98dc-5604172ce16a",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:576b7f14-3cce-5775-98dc-5604172ce16a",
+      "payload": {
+        "scope": "procure/orders",
+        "note_key": "PO-7380-L",
+        "summary": "PO-7380: 72 rolls blue packing tape from another vendor."
+      }
+    },
+    {
+      "event_id": "ef5e7afa-1d05-5632-823b-af518ce8483c",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H03",
+      "trace_id": "ef5e7afa-1d05-5632-823b-af518ce8483c",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:ef5e7afa-1d05-5632-823b-af518ce8483c",
+      "payload": {
+        "scope": "finance/treasury",
+        "note_key": "TR-56319",
+        "summary": "Lantern Studio: original TR-56319 USD 950; bank return settled USD 935 after a USD 15 fee. Return reason: closed beneficiary account."
+      }
+    },
+    {
+      "event_id": "158d8b32-c68a-5359-9949-680f1a8807d6",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H03",
+      "trace_id": "158d8b32-c68a-5359-9949-680f1a8807d6",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:158d8b32-c68a-5359-9949-680f1a8807d6",
+      "payload": {
+        "scope": "finance/treasury",
+        "note_key": "TR-56402",
+        "summary": "Linked replacement for TR-56319 to Lantern Studio: USD 950 sent to updated account. No fee deducted from replacement."
+      }
+    },
+    {
+      "event_id": "0eeddc73-689d-54fa-9ebc-09183b861a3d",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H03",
+      "trace_id": "0eeddc73-689d-54fa-9ebc-09183b861a3d",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:0eeddc73-689d-54fa-9ebc-09183b861a3d",
+      "payload": {
+        "scope": "finance/treasury",
+        "note_key": "TR-56391",
+        "summary": "Unrelated Lantern payment: USD 590 returned for invalid routing number."
+      }
+    },
+    {
+      "event_id": "9dab2a12-976b-51c9-93f1-4e05915b5c6e",
+      "event_type": "sales.deal.closed",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H04",
+      "trace_id": "9dab2a12-976b-51c9-93f1-4e05915b5c6e",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:9dab2a12-976b-51c9-93f1-4e05915b5c6e",
+      "payload": {
+        "scope": "sales/renewals",
+        "deal_key": "HK-92",
+        "account": "Harbor Kite",
+        "closing_note": "Executed renewal: 24 months, Saturday support included."
+      }
+    },
+    {
+      "event_id": "e16fc831-d81d-5ce4-b534-6b2e9d1c65a9",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H04",
+      "trace_id": "e16fc831-d81d-5ce4-b534-6b2e9d1c65a9",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:e16fc831-d81d-5ce4-b534-6b2e9d1c65a9",
+      "payload": {
+        "scope": "sales/renewals",
+        "note_key": "HK-92-B",
+        "summary": "Signed HK-92 billing contact: Pat Upton (Harbor Kite)."
+      }
+    },
+    {
+      "event_id": "b052bb09-1e8b-580c-a3f9-bc0a5fb4e544",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H04",
+      "trace_id": "b052bb09-1e8b-580c-a3f9-bc0a5fb4e544",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:b052bb09-1e8b-580c-a3f9-bc0a5fb4e544",
+      "payload": {
+        "scope": "sales/renewals",
+        "note_key": "HK-92-DRAFT",
+        "summary": "Withdrawn 12-month draft excluded Saturday support."
+      }
+    },
+    {
+      "event_id": "7cfd21cb-8c72-57f7-ab6a-8f955cf93a68",
+      "event_type": "security.accessgrant.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H05",
+      "trace_id": "7cfd21cb-8c72-57f7-ab6a-8f955cf93a68",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:7cfd21cb-8c72-57f7-ab6a-8f955cf93a68",
+      "payload": {
+        "grant_id": "MIC-443",
+        "resource": "microscopy-images",
+        "granted_on": "2026-10-01"
+      }
+    },
+    {
+      "event_id": "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H05",
+      "trace_id": "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:1a3b5622-841e-5ab3-9273-3f5d9b91d6ef",
+      "payload": {
+        "scope": "security/iam",
+        "note_key": "MIC-443-ACL",
+        "summary": "Visitor guest-443 on microscopy-images: read-only, expires 2026-12-12. No additional ACL entries for guest-443 on this drive."
+      }
+    },
+    {
+      "event_id": "27738e27-5628-589e-bd66-8886ede2ba61",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H05",
+      "trace_id": "27738e27-5628-589e-bd66-8886ede2ba61",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:27738e27-5628-589e-bd66-8886ede2ba61",
+      "payload": {
+        "scope": "security/iam",
+        "note_key": "MIC-443-OLD",
+        "summary": "guest-443 has write rights to microscopy-image-upload, a separate staging drive."
+      }
+    },
+    {
+      "event_id": "f1bf6c1d-db05-52b3-b172-186d21839c1a",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H06",
+      "trace_id": "f1bf6c1d-db05-52b3-b172-186d21839c1a",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:f1bf6c1d-db05-52b3-b172-186d21839c1a",
+      "payload": {
+        "ticket_id": "EM-301",
+        "account": "Eastmere School",
+        "summary": "Cracked hinge.",
+        "opened_on": "2026-11-03",
+        "closed_on": "2026-11-09"
+      }
+    },
+    {
+      "event_id": "3377188e-7d23-5b2f-a22e-299181f8ae97",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H06",
+      "trace_id": "3377188e-7d23-5b2f-a22e-299181f8ae97",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:3377188e-7d23-5b2f-a22e-299181f8ae97",
+      "payload": {
+        "ticket_id": "EM-314",
+        "account": "Eastmere School",
+        "summary": "Missing charger. Nov 25 outbound log through 16:00 UTC: only post-noon reply at 14:10 UTC by Fern Low. Gina Page assigned follow-up.",
+        "opened_on": "2026-11-03"
+      }
+    },
+    {
+      "event_id": "cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H06",
+      "trace_id": "cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+      "payload": {
+        "ticket_id": "EM-341",
+        "account": "Eastmere School",
+        "summary": "Replacement cable; 15:10 reply from Dana.",
+        "opened_on": "2026-11-03"
+      }
+    },
+    {
+      "event_id": "a4c8cc4f-740b-55c7-a4ef-783ed942a2ba",
+      "event_type": "incops.incident.opened",
+      "occurred_at": "2026-11-11T08:10:00+00:00",
+      "session_id": "routing-ED-H07",
+      "trace_id": "a4c8cc4f-740b-55c7-a4ef-783ed942a2ba",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:a4c8cc4f-740b-55c7-a4ef-783ed942a2ba",
+      "payload": {
+        "scope": "lobby/printing",
+        "incident_key": "OPS-671",
+        "severity": "sev2",
+        "service": "badge-print",
+        "region": "north",
+        "summary": "Four reception desks unable to print."
+      }
+    },
+    {
+      "event_id": "a5abb033-383d-5ae9-8531-c7e13fdf15d4",
+      "event_type": "incops.incident.resolved",
+      "occurred_at": "2026-11-11T09:05:00+00:00",
+      "session_id": "routing-ED-H07",
+      "trace_id": "a5abb033-383d-5ae9-8531-c7e13fdf15d4",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:a5abb033-383d-5ae9-8531-c7e13fdf15d4",
+      "payload": {
+        "scope": "lobby/printing",
+        "incident_key": "OPS-671",
+        "resolution_summary": "Badge printing resumed at 09:05 UTC using spare printer BP-B. Primary BP-A still offline."
+      }
+    },
+    {
+      "event_id": "b9a66801-449a-5a1c-b397-73f0dfd3e86e",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H07",
+      "trace_id": "b9a66801-449a-5a1c-b397-73f0dfd3e86e",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:b9a66801-449a-5a1c-b397-73f0dfd3e86e",
+      "payload": {
+        "scope": "incops/drill",
+        "note_key": "DR-671",
+        "summary": "Primary BP-A used in simulated recovery Nov 10, 10:15 UTC."
+      }
+    },
+    {
+      "event_id": "23a263aa-6bb4-59c7-b384-0fd6ff668db3",
+      "event_type": "pdlc.release.published",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H08",
+      "trace_id": "23a263aa-6bb4-59c7-b384-0fd6ff668db3",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:23a263aa-6bb4-59c7-b384-0fd6ff668db3",
+      "payload": {
+        "repo": "printdock/windows",
+        "version": "4.6",
+        "entries": [
+          {
+            "pr_number": 302,
+            "section": "Fixes"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "65d4bfa2-67d8-55a8-9b6e-fc8f36727eac",
+      "event_type": "pdlc.release.published",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H08",
+      "trace_id": "65d4bfa2-67d8-55a8-9b6e-fc8f36727eac",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:65d4bfa2-67d8-55a8-9b6e-fc8f36727eac",
+      "payload": {
+        "repo": "printdock/mac",
+        "version": "4.6",
+        "entries": [
+          {
+            "pr_number": 309,
+            "section": "Fixes"
+          }
+        ]
+      }
+    },
+    {
+      "event_id": "9ad15ed0-311f-50ae-903a-012a97dca1e7",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H08",
+      "trace_id": "9ad15ed0-311f-50ae-903a-012a97dca1e7",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:9ad15ed0-311f-50ae-903a-012a97dca1e7",
+      "payload": {
+        "scope": "pdlc/printdock",
+        "note_key": "WIDE-MAP",
+        "summary": "Wide-label fix is Windows PR 302 and Mac PR 309."
+      }
+    },
+    {
+      "event_id": "9e36ebd8-c3fb-59e7-a67e-2b2b5640d61c",
+      "event_type": "pdlc.change.reviewed",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H08",
+      "trace_id": "9e36ebd8-c3fb-59e7-a67e-2b2b5640d61c",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:9e36ebd8-c3fb-59e7-a67e-2b2b5640d61c",
+      "payload": {
+        "repo": "printdock/windows",
+        "number": 302,
+        "review_id": "WIN-302-R",
+        "verdict": "approved",
+        "reviewer": "Lev Crane"
+      }
+    },
+    {
+      "event_id": "8017034f-b1ea-5e6e-a8c1-4f57df468e61",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H08",
+      "trace_id": "8017034f-b1ea-5e6e-a8c1-4f57df468e61",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:8017034f-b1ea-5e6e-a8c1-4f57df468e61",
+      "payload": {
+        "scope": "pdlc/printdock",
+        "note_key": "REV-MAC",
+        "summary": "Mac PR 309 was reviewed by Ruth Lamb."
+      }
+    },
+    {
+      "event_id": "c697480d-31de-52a3-aec2-957ef5487c7f",
+      "event_type": "procure.purchaseorder.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H09",
+      "trace_id": "c697480d-31de-52a3-aec2-957ef5487c7f",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:c697480d-31de-52a3-aec2-957ef5487c7f",
+      "payload": {
+        "po_id": "FC-771",
+        "supplier": "Finch Ceramics",
+        "issued_on": "2026-10-01"
+      }
+    },
+    {
+      "event_id": "e38e31f5-7652-5991-b11a-2c77a96881dd",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H09",
+      "trace_id": "e38e31f5-7652-5991-b11a-2c77a96881dd",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:e38e31f5-7652-5991-b11a-2c77a96881dd",
+      "payload": {
+        "scope": "procure/orders",
+        "note_key": "FC-771-FREIGHT",
+        "summary": "Signed order FC-771: $120 freight for delivery one, $180 for delivery two. First delivery via Lime Cartage."
+      }
+    },
+    {
+      "event_id": "9ce839d3-b795-518b-8d1d-be5f7165c69a",
+      "event_type": "finance.vendorinvoice.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H09",
+      "trace_id": "9ce839d3-b795-518b-8d1d-be5f7165c69a",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:9ce839d3-b795-518b-8d1d-be5f7165c69a",
+      "payload": {
+        "invoice_id": "F-603",
+        "supplier": "Finch Ceramics",
+        "currency": "USD",
+        "amount_decimal": "300.00",
+        "settled_on": "2026-11-16"
+      }
+    },
+    {
+      "event_id": "3bebe0c1-f68f-5996-b21c-e880751937fc",
+      "event_type": "finance.billed_against.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H09",
+      "trace_id": "3bebe0c1-f68f-5996-b21c-e880751937fc",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:3bebe0c1-f68f-5996-b21c-e880751937fc",
+      "payload": {
+        "invoice_id": "F-603",
+        "po_id": "FC-771"
+      }
+    },
+    {
+      "event_id": "39afd389-6a8a-5882-b2a4-97bb7e319fc4",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H09",
+      "trace_id": "39afd389-6a8a-5882-b2a4-97bb7e319fc4",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:39afd389-6a8a-5882-b2a4-97bb7e319fc4",
+      "payload": {
+        "scope": "finance/ap",
+        "note_key": "F-603-L",
+        "summary": "F-603 bills $300 entirely as freight for delivery one."
+      }
+    },
+    {
+      "event_id": "cf477780-ec17-59b2-a2e3-5b555f6b264f",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H09",
+      "trace_id": "cf477780-ec17-59b2-a2e3-5b555f6b264f",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:cf477780-ec17-59b2-a2e3-5b555f6b264f",
+      "payload": {
+        "scope": "finance/ap",
+        "note_key": "F-630-L",
+        "summary": "F-630, another Finch order, shows $120 freight."
+      }
+    },
+    {
+      "event_id": "d2c472d0-753f-54cd-b66b-314f7392efc7",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H10",
+      "trace_id": "d2c472d0-753f-54cd-b66b-314f7392efc7",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:d2c472d0-753f-54cd-b66b-314f7392efc7",
+      "payload": {
+        "scope": "hr/transfers",
+        "note_key": "RK-44",
+        "summary": "Remi Ko, EMP-337, returned to Facilities Nov 2. Current Facilities manager: Rosa Lane."
+      }
+    },
+    {
+      "event_id": "67776f3f-9c89-598a-9800-8838f959d08a",
+      "event_type": "security.accessgrant.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H10",
+      "trace_id": "67776f3f-9c89-598a-9800-8838f959d08a",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:67776f3f-9c89-598a-9800-8838f959d08a",
+      "payload": {
+        "grant_id": "PAY-337",
+        "resource": "payroll-export",
+        "granted_on": "2026-09-01",
+        "revoked_on": "2026-11-04"
+      }
+    },
+    {
+      "event_id": "3e9ff0c9-fcd1-5930-9eec-7bc95c2966eb",
+      "event_type": "security.granted_to.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H10",
+      "trace_id": "3e9ff0c9-fcd1-5930-9eec-7bc95c2966eb",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:3e9ff0c9-fcd1-5930-9eec-7bc95c2966eb",
+      "payload": {
+        "grant_id": "PAY-337",
+        "employee_id": "EMP-337"
+      }
+    },
+    {
+      "event_id": "7cd4a183-c86e-59ff-9102-983af7a81ecc",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H10",
+      "trace_id": "7cd4a183-c86e-59ff-9102-983af7a81ecc",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:7cd4a183-c86e-59ff-9102-983af7a81ecc",
+      "payload": {
+        "scope": "security/iam",
+        "note_key": "PAY-373",
+        "summary": "Unrelated payroll inquiry grant revoked November 1."
+      }
+    },
+    {
+      "event_id": "3b22a27b-23fc-5cf2-a13b-9fc646b3c38b",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H11",
+      "trace_id": "3b22a27b-23fc-5cf2-a13b-9fc646b3c38b",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:3b22a27b-23fc-5cf2-a13b-9fc646b3c38b",
+      "payload": {
+        "scope": "sales/contracts",
+        "note_key": "EA-MA",
+        "summary": "Executed Elm Arcade agreement covers scheduled maintenance visits Monday through Saturday, with a service credit for a missed covered visit."
+      }
+    },
+    {
+      "event_id": "0b974a31-2dd3-50a9-96db-5339a30d14be",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H11",
+      "trace_id": "0b974a31-2dd3-50a9-96db-5339a30d14be",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:0b974a31-2dd3-50a9-96db-5339a30d14be",
+      "payload": {
+        "ticket_id": "EA-448",
+        "account": "Elm Arcade",
+        "summary": "Field attendance checked: engineer did not attend scheduled Saturday visit. Customer requested Monday 10:00 local callback.",
+        "opened_on": "2026-11-14"
+      }
+    },
+    {
+      "event_id": "1c3224f3-33de-506f-b7db-c9fee6402b83",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H11",
+      "trace_id": "1c3224f3-33de-506f-b7db-c9fee6402b83",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:1c3224f3-33de-506f-b7db-c9fee6402b83",
+      "payload": {
+        "scope": "sales/contracts",
+        "note_key": "EA-MA-D",
+        "summary": "Expired Elm Arcade terms excluded Saturday visits."
+      }
+    },
+    {
+      "event_id": "bcc5b046-2503-5287-b5ec-19b8294bf092",
+      "event_type": "incops.incident.opened",
+      "occurred_at": "2026-11-20T11:15:00+00:00",
+      "session_id": "routing-ED-H12",
+      "trace_id": "bcc5b046-2503-5287-b5ec-19b8294bf092",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:bcc5b046-2503-5287-b5ec-19b8294bf092",
+      "payload": {
+        "scope": "lobby/display",
+        "incident_key": "OPS-138",
+        "severity": "sev2",
+        "service": "display-refresh",
+        "region": "east",
+        "summary": "Lobby display stuck on prior content."
+      }
+    },
+    {
+      "event_id": "69f5def7-9749-5026-83e5-00f3155a8de6",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H12",
+      "trace_id": "69f5def7-9749-5026-83e5-00f3155a8de6",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:69f5def7-9749-5026-83e5-00f3155a8de6",
+      "payload": {
+        "ticket_id": "LD-71",
+        "account": "Hawes Center",
+        "summary": "Caller at Hawes Center cited OPS-138. Reply sent at 12:10 UTC.",
+        "opened_on": "2026-11-20"
+      }
+    },
+    {
+      "event_id": "f67eb125-d5ea-5bd4-8413-264472bdd44a",
+      "event_type": "support.escalated_to.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H12",
+      "trace_id": "f67eb125-d5ea-5bd4-8413-264472bdd44a",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:f67eb125-d5ea-5bd4-8413-264472bdd44a",
+      "payload": {
+        "ticket_id": "LD-71",
+        "incident_key": "OPS-138",
+        "incident_scope": "lobby/display"
+      }
+    },
+    {
+      "event_id": "d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H12",
+      "trace_id": "d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1",
+      "payload": {
+        "ticket_id": "LD-74",
+        "account": "Crow Hall",
+        "summary": "Caller at Crow Hall cited OPS-138. No outgoing reply by shift close; no formal escalation filed.",
+        "opened_on": "2026-11-20"
+      }
+    },
+    {
+      "event_id": "ded7d789-2bbe-5b58-87b1-606965603a21",
+      "event_type": "incops.incident.resolved",
+      "occurred_at": "2026-11-20T12:40:00+00:00",
+      "session_id": "routing-ED-H12",
+      "trace_id": "ded7d789-2bbe-5b58-87b1-606965603a21",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:ded7d789-2bbe-5b58-87b1-606965603a21",
+      "payload": {
+        "scope": "lobby/display",
+        "incident_key": "OPS-138",
+        "resolution_summary": "Duty lead marked resolved at 12:40 UTC."
+      }
+    },
+    {
+      "event_id": "2febce68-ec2c-526a-b42a-980603ec2b66",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H12",
+      "trace_id": "2febce68-ec2c-526a-b42a-980603ec2b66",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:2febce68-ec2c-526a-b42a-980603ec2b66",
+      "payload": {
+        "ticket_id": "LD-47",
+        "account": "Crow Hall",
+        "summary": "Reception TV remote dead; unrelated.",
+        "opened_on": "2026-11-20"
+      }
+    },
+    {
+      "event_id": "a1fbd48a-2cc6-5382-810b-04ff089e1f2e",
+      "event_type": "pdlc.service.deployed",
+      "occurred_at": "2026-11-18T10:15:00+00:00",
+      "session_id": "routing-ED-H13",
+      "trace_id": "a1fbd48a-2cc6-5382-810b-04ff089e1f2e",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:a1fbd48a-2cc6-5382-810b-04ff089e1f2e",
+      "payload": {
+        "service": "uploader",
+        "repo": "images/ingest",
+        "artifact_id": "U-612",
+        "environment": "north"
+      }
+    },
+    {
+      "event_id": "6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c",
+      "event_type": "incops.incident.opened",
+      "occurred_at": "2026-11-18T10:22:00+00:00",
+      "session_id": "routing-ED-H13",
+      "trace_id": "6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c",
+      "payload": {
+        "scope": "images",
+        "incident_key": "OPS-880",
+        "severity": "sev2",
+        "service": "uploader",
+        "region": "north",
+        "summary": "First north-region errors observed at 10:22 UTC."
+      }
+    },
+    {
+      "event_id": "24150a14-1414-5bb2-a719-8c750e1ed99a",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H13",
+      "trace_id": "24150a14-1414-5bb2-a719-8c750e1ed99a",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:24150a14-1414-5bb2-a719-8c750e1ed99a",
+      "payload": {
+        "scope": "pdlc/deploy",
+        "note_key": "U-612-PROGRESS",
+        "summary": "Serving telemetry for U-612: north took first live traffic at 10:15 UTC, first region in rollout. South was last region serving at 11:05 UTC on Nov 18."
+      }
+    },
+    {
+      "event_id": "03370aa2-84e7-527e-8e1f-5e05716818cd",
+      "event_type": "pdlc.service.deployed",
+      "occurred_at": "2026-11-18T09:10:00+00:00",
+      "session_id": "routing-ED-H13",
+      "trace_id": "03370aa2-84e7-527e-8e1f-5e05716818cd",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:03370aa2-84e7-527e-8e1f-5e05716818cd",
+      "payload": {
+        "service": "uploader",
+        "repo": "images/ingest",
+        "artifact_id": "U-621",
+        "environment": "north"
+      }
+    },
+    {
+      "event_id": "3899376d-007c-55dc-99a5-2e777e9bd6a0",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H14",
+      "trace_id": "3899376d-007c-55dc-99a5-2e777e9bd6a0",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:3899376d-007c-55dc-99a5-2e777e9bd6a0",
+      "payload": {
+        "scope": "procure/vendor",
+        "note_key": "FIR-208",
+        "summary": "Supplier registration FIR-208: current trading name Fir Workshop; former name Fir & Foam. Current contact: Theo Ball."
+      }
+    },
+    {
+      "event_id": "5950f4c2-bc0f-5ff6-82d1-78ff76c80609",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H14",
+      "trace_id": "5950f4c2-bc0f-5ff6-82d1-78ff76c80609",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:5950f4c2-bc0f-5ff6-82d1-78ff76c80609",
+      "payload": {
+        "scope": "finance/ap",
+        "note_key": "FIR-MAY",
+        "summary": "May unpaid items for FIR-208: FW-502 under Fir Workshop due June 12; FF-424 under Fir & Foam due June 5."
+      }
+    },
+    {
+      "event_id": "171b8957-b7a8-5131-8207-d95fd6de1952",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H14",
+      "trace_id": "171b8957-b7a8-5131-8207-d95fd6de1952",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:171b8957-b7a8-5131-8207-d95fd6de1952",
+      "payload": {
+        "scope": "procure/vendor",
+        "note_key": "FIR-280",
+        "summary": "Firwood Workshops, registration FIR-280; contact Ava Wood."
+      }
+    },
+    {
+      "event_id": "a350b520-f9a1-52e7-807a-6c22d8655a8c",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H15",
+      "trace_id": "a350b520-f9a1-52e7-807a-6c22d8655a8c",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:a350b520-f9a1-52e7-807a-6c22d8655a8c",
+      "payload": {
+        "scope": "hr/directory",
+        "note_key": "KIOSK-ROSTER",
+        "summary": "Nia Grant = EMP-77; Piero Gale = EMP-88."
+      }
+    },
+    {
+      "event_id": "a08d5a27-0549-5360-a56c-7f797fe46d7d",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H15",
+      "trace_id": "a08d5a27-0549-5360-a56c-7f797fe46d7d",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:a08d5a27-0549-5360-a56c-7f797fe46d7d",
+      "payload": {
+        "employee_id": "EMP-77",
+        "employment_status": "active_full_time",
+        "effective_on": "2026-07-01"
+      }
+    },
+    {
+      "event_id": "165380d9-f273-51a4-af53-cbe21a581b9d",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H15",
+      "trace_id": "165380d9-f273-51a4-af53-cbe21a581b9d",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:165380d9-f273-51a4-af53-cbe21a581b9d",
+      "payload": {
+        "employee_id": "EMP-88",
+        "employment_status": "terminated",
+        "effective_on": "2026-08-31"
+      }
+    },
+    {
+      "event_id": "ffca8c04-104c-5bac-9d82-1eaccb9aff84",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H15",
+      "trace_id": "ffca8c04-104c-5bac-9d82-1eaccb9aff84",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:ffca8c04-104c-5bac-9d82-1eaccb9aff84",
+      "payload": {
+        "scope": "pdlc/kiosk",
+        "note_key": "KP28-SIGN",
+        "summary": "KioskPad 2.8 checklist ownership log: Sol Ives assumed Piero Gale\u2019s checklist duties Sept 1. Nia Grant remained co-owner. Final device test scheduled July 26."
+      }
+    },
+    {
+      "event_id": "a7a2d3d3-1725-535f-9091-570a23590363",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H15",
+      "trace_id": "a7a2d3d3-1725-535f-9091-570a23590363",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:a7a2d3d3-1725-535f-9091-570a23590363",
+      "payload": {
+        "scope": "pdlc/kiosk",
+        "note_key": "KP27-SIGN",
+        "summary": "KioskPad 2.7 final test July 5; Nia did not co-own."
+      }
+    },
+    {
+      "event_id": "9a916456-2b2f-518f-a06e-41938a6162d0",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H16",
+      "trace_id": "9a916456-2b2f-518f-a06e-41938a6162d0",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:9a916456-2b2f-518f-a06e-41938a6162d0",
+      "payload": {
+        "ticket_id": "SH-606",
+        "account": "Salt Helm",
+        "summary": "Three cartons damaged. Dispatch their replacements to 14 Ore Lane, Unit B, requested by client.",
+        "opened_on": "2026-11-12"
+      }
+    },
+    {
+      "event_id": "56e2e47e-2a40-5caa-8b18-da8fc739065a",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H16",
+      "trace_id": "56e2e47e-2a40-5caa-8b18-da8fc739065a",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:56e2e47e-2a40-5caa-8b18-da8fc739065a",
+      "payload": {
+        "scope": "sales/accounts",
+        "note_key": "SH-SHIP",
+        "summary": "Current Salt Helm ship-to address: 14 Ore Lane, Unit D. Billing is at 71 Bay Road."
+      }
+    },
+    {
+      "event_id": "2f688a81-a5fe-5d95-9a22-db0da8a09e0d",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H16",
+      "trace_id": "2f688a81-a5fe-5d95-9a22-db0da8a09e0d",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:2f688a81-a5fe-5d95-9a22-db0da8a09e0d",
+      "payload": {
+        "ticket_id": "SH-660",
+        "account": "Salt Helm",
+        "summary": "Single carton damaged. Delivery at Unit D.",
+        "opened_on": "2026-11-10"
+      }
+    },
+    {
+      "event_id": "52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H17",
+      "trace_id": "52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+      "payload": {
+        "scope": "hr/assignments",
+        "note_key": "BAY-PAVI",
+        "summary": "Pavi Moss\u2019s final Bay Yard assignment ended Nov 17 at 17:00 UTC. Next Bay Yard shift began Nov 18 at 06:00 UTC."
+      }
+    },
+    {
+      "event_id": "d42747dd-6869-59a7-8d59-06d299390ef4",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H17",
+      "trace_id": "d42747dd-6869-59a7-8d59-06d299390ef4",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:d42747dd-6869-59a7-8d59-06d299390ef4",
+      "payload": {
+        "scope": "procure/leased-equipment",
+        "note_key": "TAB-31-RETURN",
+        "summary": "Leased fleet receiving register: TAB-31 from Pavi Moss returned Nov 17 17:20 UTC; screen scratched at lower left, functional."
+      }
+    },
+    {
+      "event_id": "98a4a35a-1709-5fb0-b7ec-a269c38cc695",
+      "event_type": "security.accessgrant.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H17",
+      "trace_id": "98a4a35a-1709-5fb0-b7ec-a269c38cc695",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:98a4a35a-1709-5fb0-b7ec-a269c38cc695",
+      "payload": {
+        "grant_id": "YARD-TAB31",
+        "resource": "bay-yard-signin/TAB-31",
+        "granted_on": "2026-08-01",
+        "revoked_on": "2026-11-18"
+      }
+    },
+    {
+      "event_id": "332679df-8eca-53c7-97ac-d5bfbbe2a228",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H17",
+      "trace_id": "332679df-8eca-53c7-97ac-d5bfbbe2a228",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:332679df-8eca-53c7-97ac-d5bfbbe2a228",
+      "payload": {
+        "scope": "security/device",
+        "note_key": "TAB-31-DISABLE",
+        "summary": "TAB-31 Bay Yard sign-in disabled Nov 18 at 06:12 UTC."
+      }
+    },
+    {
+      "event_id": "7eeadedb-b829-58cb-a295-3ae648f6b983",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H17",
+      "trace_id": "7eeadedb-b829-58cb-a295-3ae648f6b983",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:7eeadedb-b829-58cb-a295-3ae648f6b983",
+      "payload": {
+        "scope": "procure/leased-equipment",
+        "note_key": "TAB-13-RETURN",
+        "summary": "TAB-13 returned at 15:45, screen intact."
+      }
+    },
+    {
+      "event_id": "8a4316f7-2b28-51ff-8793-4193ca90c573",
+      "event_type": "pdlc.service.deployed",
+      "occurred_at": "2026-11-12T06:55:00+00:00",
+      "session_id": "routing-ED-H18",
+      "trace_id": "8a4316f7-2b28-51ff-8793-4193ca90c573",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:8a4316f7-2b28-51ff-8793-4193ca90c573",
+      "payload": {
+        "service": "yardscan",
+        "repo": "yard/scanner",
+        "artifact_id": "SC-38",
+        "environment": "river-yard"
+      }
+    },
+    {
+      "event_id": "9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb",
+      "event_type": "support.supportticket.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H18",
+      "trace_id": "9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb",
+      "payload": {
+        "ticket_id": "RY-18",
+        "account": "River Yard",
+        "summary": "First worker complaint in pilot log at 07:08 UTC Nov 12: QS-40 scanner refused pallet label.",
+        "opened_on": "2026-11-12"
+      }
+    },
+    {
+      "event_id": "6ac5a434-7b18-5cb2-a842-f067fe9dd09b",
+      "event_type": "incops.incident.opened",
+      "occurred_at": "2026-11-12T07:10:00+00:00",
+      "session_id": "routing-ED-H18",
+      "trace_id": "6ac5a434-7b18-5cb2-a842-f067fe9dd09b",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:6ac5a434-7b18-5cb2-a842-f067fe9dd09b",
+      "payload": {
+        "scope": "yard/river",
+        "incident_key": "OPS-415",
+        "severity": "sev2",
+        "service": "yardscan",
+        "region": "river-yard",
+        "summary": "River Yard pilot scanning interruption."
+      }
+    },
+    {
+      "event_id": "523d4035-a48d-508c-a2ce-7e9326674174",
+      "event_type": "support.escalated_to.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H18",
+      "trace_id": "523d4035-a48d-508c-a2ce-7e9326674174",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:523d4035-a48d-508c-a2ce-7e9326674174",
+      "payload": {
+        "ticket_id": "RY-18",
+        "incident_key": "OPS-415",
+        "incident_scope": "yard/river"
+      }
+    },
+    {
+      "event_id": "2c83b185-aa47-5c2a-8448-c1e2efa11169",
+      "event_type": "incops.associated_deployment.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H18",
+      "trace_id": "2c83b185-aa47-5c2a-8448-c1e2efa11169",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:2c83b185-aa47-5c2a-8448-c1e2efa11169",
+      "payload": {
+        "incident_key": "OPS-415",
+        "incident_scope": "yard/river",
+        "artifact_id": "SC-38",
+        "environment": "river-yard",
+        "started_at": "2026-11-12T06:55:00Z"
+      }
+    },
+    {
+      "event_id": "4a1e2062-b657-5915-9f2d-8f532b645f4e",
+      "event_type": "incops.incident.resolved",
+      "occurred_at": "2026-11-12T07:46:00+00:00",
+      "session_id": "routing-ED-H18",
+      "trace_id": "4a1e2062-b657-5915-9f2d-8f532b645f4e",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:4a1e2062-b657-5915-9f2d-8f532b645f4e",
+      "payload": {
+        "scope": "yard/river",
+        "incident_key": "OPS-415",
+        "resolution_summary": "River Yard scanning service restored 07:46 UTC."
+      }
+    },
+    {
+      "event_id": "3c445a74-2498-5b80-8d88-b4eb9a70a51a",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H18",
+      "trace_id": "3c445a74-2498-5b80-8d88-b4eb9a70a51a",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:3c445a74-2498-5b80-8d88-b4eb9a70a51a",
+      "payload": {
+        "scope": "incops/yard",
+        "note_key": "DEPOT-415",
+        "summary": "Depot Lane scanner recovered at 07:26 on an earlier day."
+      }
+    },
+    {
+      "event_id": "2ffeeb79-f4b4-598d-ba47-9855ca832db4",
+      "event_type": "procure.purchaseorder.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H19",
+      "trace_id": "2ffeeb79-f4b4-598d-ba47-9855ca832db4",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:2ffeeb79-f4b4-598d-ba47-9855ca832db4",
+      "payload": {
+        "po_id": "PO-LUNCH-47",
+        "supplier": "Moss Catering",
+        "issued_on": "2026-10-01"
+      }
+    },
+    {
+      "event_id": "7ad57d4d-336d-5f10-b846-39e026861529",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H19",
+      "trace_id": "7ad57d4d-336d-5f10-b846-39e026861529",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:7ad57d4d-336d-5f10-b846-39e026861529",
+      "payload": {
+        "scope": "procure/events",
+        "note_key": "PO-LUNCH-47-D",
+        "summary": "Moss Catering booked for team lunch Nov 27 under PO-LUNCH-47. Deposit refunded Nov 24."
+      }
+    },
+    {
+      "event_id": "b01aa292-67b5-5344-94d1-8647ddc82eaf",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H19",
+      "trace_id": "b01aa292-67b5-5344-94d1-8647ddc82eaf",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:b01aa292-67b5-5344-94d1-8647ddc82eaf",
+      "payload": {
+        "scope": "procure/events",
+        "note_key": "PO-LUNCH-74-D",
+        "summary": "Pearl Kitchen booked for team lunch Dec 2 under PO-LUNCH-74. Deposit held, no refund."
+      }
+    },
+    {
+      "event_id": "2cfe7581-811a-5179-b7c4-faf21ae27076",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H19",
+      "trace_id": "2cfe7581-811a-5179-b7c4-faf21ae27076",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:2cfe7581-811a-5179-b7c4-faf21ae27076",
+      "payload": {
+        "scope": "procure/events",
+        "note_key": "PO-DINNER-47",
+        "summary": "Annual dinner, not a lunch; deposit refunded."
+      }
+    },
+    {
+      "event_id": "013ce525-85a8-5554-95ea-5a3a452b860e",
+      "event_type": "procure.purchaseorder.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H20",
+      "trace_id": "013ce525-85a8-5554-95ea-5a3a452b860e",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:013ce525-85a8-5554-95ea-5a3a452b860e",
+      "payload": {
+        "po_id": "PO-OV-19",
+        "supplier": "Hearthline Equipment",
+        "issued_on": "2026-10-01"
+      }
+    },
+    {
+      "event_id": "d7d64a2e-5a6e-51be-ad8a-1039af86a944",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H20",
+      "trace_id": "d7d64a2e-5a6e-51be-ad8a-1039af86a944",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:d7d64a2e-5a6e-51be-ad8a-1039af86a944",
+      "payload": {
+        "scope": "procure/cafeteria",
+        "note_key": "PO-OV-19-L",
+        "summary": "Executed cafeteria order PO-OV-19: one replacement oven, agreed price USD 8,750."
+      }
+    },
+    {
+      "event_id": "b877588e-a0a2-5c33-a609-90e4ef67e9d9",
+      "event_type": "generic.note.recorded",
+      "occurred_at": "2026-11-25T16:00:00+00:00",
+      "session_id": "routing-ED-H20",
+      "trace_id": "b877588e-a0a2-5c33-a609-90e4ef67e9d9",
+      "agent_id": "decision-fixture",
+      "payload_ref": "synthetic:b877588e-a0a2-5c33-a609-90e4ef67e9d9",
+      "payload": {
+        "scope": "procure/cafeteria",
+        "note_key": "PO-OV-91-L",
+        "summary": "Old cafeteria quote PO-OV-91 offered a different oven for USD 9,300."
+      }
+    }
+  ],
+  "ingest_batches": [
+    {
+      "accepted": 40,
+      "rejected": 0,
+      "results": [
+        {
+          "event_id": "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000000/e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+          "status": "created"
+        },
+        {
+          "event_id": "f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000001/f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+          "status": "created"
+        },
+        {
+          "event_id": "f6f74247-c71e-5d16-ade4-b811afd5aa21",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000002/f6f74247-c71e-5d16-ade4-b811afd5aa21",
+          "status": "created"
+        },
+        {
+          "event_id": "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000003/fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db",
+          "status": "created"
+        },
+        {
+          "event_id": "856afd0b-85b0-59fb-8db3-f9a43f1f6be3",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000004/856afd0b-85b0-59fb-8db3-f9a43f1f6be3",
+          "status": "created"
+        },
+        {
+          "event_id": "ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000005/ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+          "status": "created"
+        },
+        {
+          "event_id": "77a263a4-ad15-5127-a5fa-2de38faa7556",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000006/77a263a4-ad15-5127-a5fa-2de38faa7556",
+          "status": "created"
+        },
+        {
+          "event_id": "e626d3da-166b-5378-92ff-421c55632479",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000007/e626d3da-166b-5378-92ff-421c55632479",
+          "status": "created"
+        },
+        {
+          "event_id": "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000008/aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+          "status": "created"
+        },
+        {
+          "event_id": "60a34e81-a6d2-5310-9292-99d780af8cad",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000009/60a34e81-a6d2-5310-9292-99d780af8cad",
+          "status": "created"
+        },
+        {
+          "event_id": "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000010/6263eac1-d694-597b-bc8c-dbcca471cdeb",
+          "status": "created"
+        },
+        {
+          "event_id": "92768d66-a39d-57c5-be93-348bbf0c40aa",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000011/92768d66-a39d-57c5-be93-348bbf0c40aa",
+          "status": "created"
+        },
+        {
+          "event_id": "cd840c07-26a6-5066-81c2-b801a2d23dd4",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000012/cd840c07-26a6-5066-81c2-b801a2d23dd4",
+          "status": "created"
+        },
+        {
+          "event_id": "3f4d4e44-6535-5349-8463-dc348b08d629",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000013/3f4d4e44-6535-5349-8463-dc348b08d629",
+          "status": "created"
+        },
+        {
+          "event_id": "0973ca8e-ed12-52f5-a085-fa465535884f",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000014/0973ca8e-ed12-52f5-a085-fa465535884f",
+          "status": "created"
+        },
+        {
+          "event_id": "3290b593-87ff-53f9-84f3-b3ca64c7d0ae",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000015/3290b593-87ff-53f9-84f3-b3ca64c7d0ae",
+          "status": "created"
+        },
+        {
+          "event_id": "b710a717-4c18-518a-9c8e-6a64f95990da",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000016/b710a717-4c18-518a-9c8e-6a64f95990da",
+          "status": "created"
+        },
+        {
+          "event_id": "97471763-460d-5904-b445-6b5d708c7a04",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000017/97471763-460d-5904-b445-6b5d708c7a04",
+          "status": "created"
+        },
+        {
+          "event_id": "057694e5-7443-574b-97df-201ce25225b3",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000018/057694e5-7443-574b-97df-201ce25225b3",
+          "status": "created"
+        },
+        {
+          "event_id": "47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000019/47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+          "status": "created"
+        },
+        {
+          "event_id": "cd86a750-3f6a-5072-8a98-e6afaf0fb9e2",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000020/cd86a750-3f6a-5072-8a98-e6afaf0fb9e2",
+          "status": "created"
+        },
+        {
+          "event_id": "576b7f14-3cce-5775-98dc-5604172ce16a",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000021/576b7f14-3cce-5775-98dc-5604172ce16a",
+          "status": "created"
+        },
+        {
+          "event_id": "ef5e7afa-1d05-5632-823b-af518ce8483c",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000022/ef5e7afa-1d05-5632-823b-af518ce8483c",
+          "status": "created"
+        },
+        {
+          "event_id": "158d8b32-c68a-5359-9949-680f1a8807d6",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000023/158d8b32-c68a-5359-9949-680f1a8807d6",
+          "status": "created"
+        },
+        {
+          "event_id": "0eeddc73-689d-54fa-9ebc-09183b861a3d",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000024/0eeddc73-689d-54fa-9ebc-09183b861a3d",
+          "status": "created"
+        },
+        {
+          "event_id": "9dab2a12-976b-51c9-93f1-4e05915b5c6e",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000025/9dab2a12-976b-51c9-93f1-4e05915b5c6e",
+          "status": "created"
+        },
+        {
+          "event_id": "e16fc831-d81d-5ce4-b534-6b2e9d1c65a9",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000026/e16fc831-d81d-5ce4-b534-6b2e9d1c65a9",
+          "status": "created"
+        },
+        {
+          "event_id": "b052bb09-1e8b-580c-a3f9-bc0a5fb4e544",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000027/b052bb09-1e8b-580c-a3f9-bc0a5fb4e544",
+          "status": "created"
+        },
+        {
+          "event_id": "7cfd21cb-8c72-57f7-ab6a-8f955cf93a68",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000028/7cfd21cb-8c72-57f7-ab6a-8f955cf93a68",
+          "status": "created"
+        },
+        {
+          "event_id": "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000029/1a3b5622-841e-5ab3-9273-3f5d9b91d6ef",
+          "status": "created"
+        },
+        {
+          "event_id": "27738e27-5628-589e-bd66-8886ede2ba61",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000030/27738e27-5628-589e-bd66-8886ede2ba61",
+          "status": "created"
+        },
+        {
+          "event_id": "f1bf6c1d-db05-52b3-b172-186d21839c1a",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000031/f1bf6c1d-db05-52b3-b172-186d21839c1a",
+          "status": "created"
+        },
+        {
+          "event_id": "3377188e-7d23-5b2f-a22e-299181f8ae97",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000032/3377188e-7d23-5b2f-a22e-299181f8ae97",
+          "status": "created"
+        },
+        {
+          "event_id": "cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000033/cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+          "status": "created"
+        },
+        {
+          "event_id": "a4c8cc4f-740b-55c7-a4ef-783ed942a2ba",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000034/a4c8cc4f-740b-55c7-a4ef-783ed942a2ba",
+          "status": "created"
+        },
+        {
+          "event_id": "a5abb033-383d-5ae9-8531-c7e13fdf15d4",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000035/a5abb033-383d-5ae9-8531-c7e13fdf15d4",
+          "status": "created"
+        },
+        {
+          "event_id": "b9a66801-449a-5a1c-b397-73f0dfd3e86e",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000036/b9a66801-449a-5a1c-b397-73f0dfd3e86e",
+          "status": "created"
+        },
+        {
+          "event_id": "23a263aa-6bb4-59c7-b384-0fd6ff668db3",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000037/23a263aa-6bb4-59c7-b384-0fd6ff668db3",
+          "status": "created"
+        },
+        {
+          "event_id": "65d4bfa2-67d8-55a8-9b6e-fc8f36727eac",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000038/65d4bfa2-67d8-55a8-9b6e-fc8f36727eac",
+          "status": "created"
+        },
+        {
+          "event_id": "9ad15ed0-311f-50ae-903a-012a97dca1e7",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000039/9ad15ed0-311f-50ae-903a-012a97dca1e7",
+          "status": "created"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "accepted": 40,
+      "rejected": 0,
+      "results": [
+        {
+          "event_id": "9e36ebd8-c3fb-59e7-a67e-2b2b5640d61c",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000000/9e36ebd8-c3fb-59e7-a67e-2b2b5640d61c",
+          "status": "created"
+        },
+        {
+          "event_id": "8017034f-b1ea-5e6e-a8c1-4f57df468e61",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000001/8017034f-b1ea-5e6e-a8c1-4f57df468e61",
+          "status": "created"
+        },
+        {
+          "event_id": "c697480d-31de-52a3-aec2-957ef5487c7f",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000002/c697480d-31de-52a3-aec2-957ef5487c7f",
+          "status": "created"
+        },
+        {
+          "event_id": "e38e31f5-7652-5991-b11a-2c77a96881dd",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000003/e38e31f5-7652-5991-b11a-2c77a96881dd",
+          "status": "created"
+        },
+        {
+          "event_id": "9ce839d3-b795-518b-8d1d-be5f7165c69a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000004/9ce839d3-b795-518b-8d1d-be5f7165c69a",
+          "status": "created"
+        },
+        {
+          "event_id": "3bebe0c1-f68f-5996-b21c-e880751937fc",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000005/3bebe0c1-f68f-5996-b21c-e880751937fc",
+          "status": "created"
+        },
+        {
+          "event_id": "39afd389-6a8a-5882-b2a4-97bb7e319fc4",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000006/39afd389-6a8a-5882-b2a4-97bb7e319fc4",
+          "status": "created"
+        },
+        {
+          "event_id": "cf477780-ec17-59b2-a2e3-5b555f6b264f",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000007/cf477780-ec17-59b2-a2e3-5b555f6b264f",
+          "status": "created"
+        },
+        {
+          "event_id": "d2c472d0-753f-54cd-b66b-314f7392efc7",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000008/d2c472d0-753f-54cd-b66b-314f7392efc7",
+          "status": "created"
+        },
+        {
+          "event_id": "67776f3f-9c89-598a-9800-8838f959d08a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000009/67776f3f-9c89-598a-9800-8838f959d08a",
+          "status": "created"
+        },
+        {
+          "event_id": "3e9ff0c9-fcd1-5930-9eec-7bc95c2966eb",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000010/3e9ff0c9-fcd1-5930-9eec-7bc95c2966eb",
+          "status": "created"
+        },
+        {
+          "event_id": "7cd4a183-c86e-59ff-9102-983af7a81ecc",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000011/7cd4a183-c86e-59ff-9102-983af7a81ecc",
+          "status": "created"
+        },
+        {
+          "event_id": "3b22a27b-23fc-5cf2-a13b-9fc646b3c38b",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000012/3b22a27b-23fc-5cf2-a13b-9fc646b3c38b",
+          "status": "created"
+        },
+        {
+          "event_id": "0b974a31-2dd3-50a9-96db-5339a30d14be",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000013/0b974a31-2dd3-50a9-96db-5339a30d14be",
+          "status": "created"
+        },
+        {
+          "event_id": "1c3224f3-33de-506f-b7db-c9fee6402b83",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000014/1c3224f3-33de-506f-b7db-c9fee6402b83",
+          "status": "created"
+        },
+        {
+          "event_id": "bcc5b046-2503-5287-b5ec-19b8294bf092",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000015/bcc5b046-2503-5287-b5ec-19b8294bf092",
+          "status": "created"
+        },
+        {
+          "event_id": "69f5def7-9749-5026-83e5-00f3155a8de6",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000016/69f5def7-9749-5026-83e5-00f3155a8de6",
+          "status": "created"
+        },
+        {
+          "event_id": "f67eb125-d5ea-5bd4-8413-264472bdd44a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000017/f67eb125-d5ea-5bd4-8413-264472bdd44a",
+          "status": "created"
+        },
+        {
+          "event_id": "d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000018/d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1",
+          "status": "created"
+        },
+        {
+          "event_id": "ded7d789-2bbe-5b58-87b1-606965603a21",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000019/ded7d789-2bbe-5b58-87b1-606965603a21",
+          "status": "created"
+        },
+        {
+          "event_id": "2febce68-ec2c-526a-b42a-980603ec2b66",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000020/2febce68-ec2c-526a-b42a-980603ec2b66",
+          "status": "created"
+        },
+        {
+          "event_id": "a1fbd48a-2cc6-5382-810b-04ff089e1f2e",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000021/a1fbd48a-2cc6-5382-810b-04ff089e1f2e",
+          "status": "created"
+        },
+        {
+          "event_id": "6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000022/6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c",
+          "status": "created"
+        },
+        {
+          "event_id": "24150a14-1414-5bb2-a719-8c750e1ed99a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000023/24150a14-1414-5bb2-a719-8c750e1ed99a",
+          "status": "created"
+        },
+        {
+          "event_id": "03370aa2-84e7-527e-8e1f-5e05716818cd",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000024/03370aa2-84e7-527e-8e1f-5e05716818cd",
+          "status": "created"
+        },
+        {
+          "event_id": "3899376d-007c-55dc-99a5-2e777e9bd6a0",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000025/3899376d-007c-55dc-99a5-2e777e9bd6a0",
+          "status": "created"
+        },
+        {
+          "event_id": "5950f4c2-bc0f-5ff6-82d1-78ff76c80609",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000026/5950f4c2-bc0f-5ff6-82d1-78ff76c80609",
+          "status": "created"
+        },
+        {
+          "event_id": "171b8957-b7a8-5131-8207-d95fd6de1952",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000027/171b8957-b7a8-5131-8207-d95fd6de1952",
+          "status": "created"
+        },
+        {
+          "event_id": "a350b520-f9a1-52e7-807a-6c22d8655a8c",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000028/a350b520-f9a1-52e7-807a-6c22d8655a8c",
+          "status": "created"
+        },
+        {
+          "event_id": "a08d5a27-0549-5360-a56c-7f797fe46d7d",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000029/a08d5a27-0549-5360-a56c-7f797fe46d7d",
+          "status": "created"
+        },
+        {
+          "event_id": "165380d9-f273-51a4-af53-cbe21a581b9d",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000030/165380d9-f273-51a4-af53-cbe21a581b9d",
+          "status": "created"
+        },
+        {
+          "event_id": "ffca8c04-104c-5bac-9d82-1eaccb9aff84",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000031/ffca8c04-104c-5bac-9d82-1eaccb9aff84",
+          "status": "created"
+        },
+        {
+          "event_id": "a7a2d3d3-1725-535f-9091-570a23590363",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000032/a7a2d3d3-1725-535f-9091-570a23590363",
+          "status": "created"
+        },
+        {
+          "event_id": "9a916456-2b2f-518f-a06e-41938a6162d0",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000033/9a916456-2b2f-518f-a06e-41938a6162d0",
+          "status": "created"
+        },
+        {
+          "event_id": "56e2e47e-2a40-5caa-8b18-da8fc739065a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000034/56e2e47e-2a40-5caa-8b18-da8fc739065a",
+          "status": "created"
+        },
+        {
+          "event_id": "2f688a81-a5fe-5d95-9a22-db0da8a09e0d",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000035/2f688a81-a5fe-5d95-9a22-db0da8a09e0d",
+          "status": "created"
+        },
+        {
+          "event_id": "52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000036/52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+          "status": "created"
+        },
+        {
+          "event_id": "d42747dd-6869-59a7-8d59-06d299390ef4",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000037/d42747dd-6869-59a7-8d59-06d299390ef4",
+          "status": "created"
+        },
+        {
+          "event_id": "98a4a35a-1709-5fb0-b7ec-a269c38cc695",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000038/98a4a35a-1709-5fb0-b7ec-a269c38cc695",
+          "status": "created"
+        },
+        {
+          "event_id": "332679df-8eca-53c7-97ac-d5bfbbe2a228",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000039/332679df-8eca-53c7-97ac-d5bfbbe2a228",
+          "status": "created"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "accepted": 15,
+      "rejected": 0,
+      "results": [
+        {
+          "event_id": "7eeadedb-b829-58cb-a295-3ae648f6b983",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000000/7eeadedb-b829-58cb-a295-3ae648f6b983",
+          "status": "created"
+        },
+        {
+          "event_id": "8a4316f7-2b28-51ff-8793-4193ca90c573",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000001/8a4316f7-2b28-51ff-8793-4193ca90c573",
+          "status": "created"
+        },
+        {
+          "event_id": "9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000002/9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb",
+          "status": "created"
+        },
+        {
+          "event_id": "6ac5a434-7b18-5cb2-a842-f067fe9dd09b",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000003/6ac5a434-7b18-5cb2-a842-f067fe9dd09b",
+          "status": "created"
+        },
+        {
+          "event_id": "523d4035-a48d-508c-a2ce-7e9326674174",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000004/523d4035-a48d-508c-a2ce-7e9326674174",
+          "status": "created"
+        },
+        {
+          "event_id": "2c83b185-aa47-5c2a-8448-c1e2efa11169",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000005/2c83b185-aa47-5c2a-8448-c1e2efa11169",
+          "status": "created"
+        },
+        {
+          "event_id": "4a1e2062-b657-5915-9f2d-8f532b645f4e",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000006/4a1e2062-b657-5915-9f2d-8f532b645f4e",
+          "status": "created"
+        },
+        {
+          "event_id": "3c445a74-2498-5b80-8d88-b4eb9a70a51a",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000007/3c445a74-2498-5b80-8d88-b4eb9a70a51a",
+          "status": "created"
+        },
+        {
+          "event_id": "2ffeeb79-f4b4-598d-ba47-9855ca832db4",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000008/2ffeeb79-f4b4-598d-ba47-9855ca832db4",
+          "status": "created"
+        },
+        {
+          "event_id": "7ad57d4d-336d-5f10-b846-39e026861529",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000009/7ad57d4d-336d-5f10-b846-39e026861529",
+          "status": "created"
+        },
+        {
+          "event_id": "b01aa292-67b5-5344-94d1-8647ddc82eaf",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000010/b01aa292-67b5-5344-94d1-8647ddc82eaf",
+          "status": "created"
+        },
+        {
+          "event_id": "2cfe7581-811a-5179-b7c4-faf21ae27076",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000011/2cfe7581-811a-5179-b7c4-faf21ae27076",
+          "status": "created"
+        },
+        {
+          "event_id": "013ce525-85a8-5554-95ea-5a3a452b860e",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000012/013ce525-85a8-5554-95ea-5a3a452b860e",
+          "status": "created"
+        },
+        {
+          "event_id": "d7d64a2e-5a6e-51be-ad8a-1039af86a944",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000013/d7d64a2e-5a6e-51be-ad8a-1039af86a944",
+          "status": "created"
+        },
+        {
+          "event_id": "b877588e-a0a2-5c33-a609-90e4ef67e9d9",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000014/b877588e-a0a2-5c33-a609-90e4ef67e9d9",
+          "status": "created"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "links": [
+    [
+      "APPROVED_BY",
+      "Approval:APR-42",
+      "Employee:EMP-21"
+    ],
+    [
+      "ASSOCIATED_DEPLOYMENT",
+      "R01Incident:example|INC-42",
+      "Deployment:preview|build-42|2026-11-01T10:11:00+00:00"
+    ],
+    [
+      "ASSOCIATED_DEPLOYMENT",
+      "R01Incident:yard/river|OPS-415",
+      "Deployment:river-yard|SC-38|2026-11-12T06:55:00+00:00"
+    ],
+    [
+      "BILLED_AGAINST",
+      "VendorInvoice:F-603",
+      "PurchaseOrder:FC-771"
+    ],
+    [
+      "BILLED_AGAINST",
+      "VendorInvoice:INV-42",
+      "PurchaseOrder:PO-42"
+    ],
+    [
+      "ESCALATED_TO",
+      "SupportTicket:LD-71",
+      "R01Incident:lobby/display|OPS-138"
+    ],
+    [
+      "ESCALATED_TO",
+      "SupportTicket:RY-18",
+      "R01Incident:yard/river|OPS-415"
+    ],
+    [
+      "ESCALATED_TO",
+      "SupportTicket:TKT-42",
+      "R01Incident:example|INC-42"
+    ],
+    [
+      "FULFILLED_BY_RELEASE",
+      "SalesCommitment:CMT-42",
+      "Release:example/payments|1.2.0"
+    ],
+    [
+      "GRANTED_TO",
+      "AccessGrant:GRT-42",
+      "Employee:EMP-21"
+    ],
+    [
+      "GRANTED_TO",
+      "AccessGrant:PAY-337",
+      "Employee:EMP-337"
+    ]
+  ],
+  "evaluations": [
+    {
+      "pack": "pdlc",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "bf2c2febab4a0a10044bca8c073409d23ab4f57c5056ebbe704ca830d7996d6d",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-pdlc",
+          "f1": 1.0,
+          "found": [
+            "Release:example/payments|1.2.0"
+          ],
+          "expected": [
+            "Release:example/payments|1.2.0"
+          ],
+          "error": null,
+          "source_events": [
+            "e626d3da-166b-5378-92ff-421c55632479"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "incops",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "07ae714511ba17548873f5a06d301d005e1e27508d2b5e0a39bb41fdca89e75a",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-incops",
+          "f1": 1.0,
+          "found": [
+            "Deployment:preview|build-42|2026-11-01T10:11:00+00:00"
+          ],
+          "expected": [
+            "Deployment:preview|build-42|2026-11-01T10:11:00+00:00"
+          ],
+          "error": null,
+          "source_events": [
+            "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+            "92768d66-a39d-57c5-be93-348bbf0c40aa"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "procure",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "15c3a5f50cf4ef823297bb48af8e0f6132db8da966a697c87fbfc093ae071fb6",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-procure",
+          "f1": 1.0,
+          "found": [
+            "Employee:EMP-21"
+          ],
+          "expected": [
+            "Employee:EMP-21"
+          ],
+          "error": null,
+          "source_events": [
+            "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+            "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "finance",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "a52e6b7ae118120f508e2d6514b6bbe5d03f1dbfe17bbf4b7d23f712b3df80f7",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-finance",
+          "f1": 1.0,
+          "found": [
+            "PurchaseOrder:PO-42"
+          ],
+          "expected": [
+            "PurchaseOrder:PO-42"
+          ],
+          "error": null,
+          "source_events": [
+            "f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+            "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "sales",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "e0f062223378584df4e63c01adc643d8684806ca409290d6d27a07bbfdafa657",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-sales",
+          "f1": 1.0,
+          "found": [
+            "Release:example/payments|1.2.0"
+          ],
+          "expected": [
+            "Release:example/payments|1.2.0"
+          ],
+          "error": null,
+          "source_events": [
+            "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+            "e626d3da-166b-5378-92ff-421c55632479"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "security",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "81b706a8f2964e680868a42b28900e1cb85547cd91a78141b933a18f8e5b16a8",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-security",
+          "f1": 1.0,
+          "found": [
+            "Employee:EMP-21"
+          ],
+          "expected": [
+            "Employee:EMP-21"
+          ],
+          "error": null,
+          "source_events": [
+            "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+            "ef17f7f5-8427-5f4b-8ff3-0e522680d96d"
+          ]
+        }
+      ]
+    },
+    {
+      "pack": "support",
+      "passed": true,
+      "mean_f1": 1.0,
+      "min_f1": 1.0,
+      "problem": null,
+      "ontology_version": "sha256:bf60e5f7023840cf",
+      "definition_sha256": "e957130804cc8c8bcb8cfac24a13e098f381e88c630a8d3dc02fbfb07a079d4c",
+      "max_nodes": 100,
+      "below_default_threshold": false,
+      "questions": [
+        {
+          "id": "control-support",
+          "f1": 1.0,
+          "found": [
+            "R01Incident:example|INC-42"
+          ],
+          "expected": [
+            "R01Incident:example|INC-42"
+          ],
+          "error": null,
+          "source_events": [
+            "3f4d4e44-6535-5349-8463-dc348b08d629",
+            "92768d66-a39d-57c5-be93-348bbf0c40aa"
+          ]
+        }
+      ]
+    }
+  ],
+  "pending": [],
+  "queries": [
+    {
+      "pack": "procure",
+      "status": 200,
+      "nodes": [
+        "Approval:APR-42",
+        "Employee:EMP-21"
+      ],
+      "citations": [
+        "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+        "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+      ],
+      "edges": [
+        {
+          "source": "Approval:APR-42",
+          "target": "Employee:EMP-21",
+          "edge_type": "APPROVED_BY",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "finance",
+      "status": 200,
+      "nodes": [
+        "PurchaseOrder:PO-42",
+        "VendorInvoice:INV-42"
+      ],
+      "citations": [
+        "f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+        "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db"
+      ],
+      "edges": [
+        {
+          "source": "VendorInvoice:INV-42",
+          "target": "PurchaseOrder:PO-42",
+          "edge_type": "BILLED_AGAINST",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "security",
+      "status": 200,
+      "nodes": [
+        "AccessGrant:GRT-42",
+        "Employee:EMP-21"
+      ],
+      "citations": [
+        "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+        "ef17f7f5-8427-5f4b-8ff3-0e522680d96d"
+      ],
+      "edges": [
+        {
+          "source": "AccessGrant:GRT-42",
+          "target": "Employee:EMP-21",
+          "edge_type": "GRANTED_TO",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "sales",
+      "status": 200,
+      "nodes": [
+        "Release:example/payments|1.2.0",
+        "SalesCommitment:CMT-42"
+      ],
+      "citations": [
+        "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+        "e626d3da-166b-5378-92ff-421c55632479"
+      ],
+      "edges": [
+        {
+          "source": "SalesCommitment:CMT-42",
+          "target": "Release:example/payments|1.2.0",
+          "edge_type": "FULFILLED_BY_RELEASE",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "incops",
+      "status": 200,
+      "nodes": [
+        "Deployment:preview|build-42|2026-11-01T10:11:00+00:00",
+        "R01Incident:example|INC-42"
+      ],
+      "citations": [
+        "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa"
+      ],
+      "edges": [
+        {
+          "source": "R01Incident:example|INC-42",
+          "target": "Deployment:preview|build-42|2026-11-01T10:11:00+00:00",
+          "edge_type": "ASSOCIATED_DEPLOYMENT",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    },
+    {
+      "pack": "support",
+      "status": 200,
+      "nodes": [
+        "R01Incident:example|INC-42",
+        "SupportTicket:TKT-42"
+      ],
+      "citations": [
+        "3f4d4e44-6535-5349-8463-dc348b08d629",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa"
+      ],
+      "edges": [
+        {
+          "source": "SupportTicket:TKT-42",
+          "target": "R01Incident:example|INC-42",
+          "edge_type": "ESCALATED_TO",
+          "properties": {
+            "source_trust": "trusted"
+          }
+        }
+      ],
+      "truncated": false,
+      "found_target": true,
+      "missing_citations": []
+    }
+  ],
+  "before_repeat_ingest": {
+    "snapshot_time": "2026-12-06 08:43:45.472784+00:00",
+    "node_count": 184,
+    "edge_count": 181,
+    "event_count": 95,
+    "all_node_properties_sha256": "30b74c561b10fd56131cbd6992540cf6b6e8a86ca35deb419f8903b61074488f",
+    "all_edge_properties_sha256": "1f5baa39421c9ebfc40a6b5fddf7bfcc6155a9a726a4cdf6b2383d285651cbdb",
+    "event_id_type_time_sha256": "62e76174318716cfea043d2e02e35c1cfdd27f4d19e9172219c2a3c06c85070b",
+    "declared_business_records_sha256": "3dd9ee1a78965bf0f3c06b1c0a9cb1c43217cebfb9173880d4ecbe262bac7fec",
+    "business_links_sha256": "008a6e952f4a8c771bd2a645575d26c21927bfc6233465da50d981e94e389c0e",
+    "business_record_count": 88,
+    "business_link_count": 18
+  },
+  "duplicate_batches": [
+    {
+      "accepted": 40,
+      "rejected": 0,
+      "results": [
+        {
+          "event_id": "e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000000/e0bf0a3b-a466-5d17-8d17-52f270304b7f",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000001/f4ee592b-90e3-56ac-bcd1-e669b5d15180",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "f6f74247-c71e-5d16-ade4-b811afd5aa21",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000002/f6f74247-c71e-5d16-ade4-b811afd5aa21",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000003/fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "856afd0b-85b0-59fb-8db3-f9a43f1f6be3",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000004/856afd0b-85b0-59fb-8db3-f9a43f1f6be3",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000005/ef17f7f5-8427-5f4b-8ff3-0e522680d96d",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "77a263a4-ad15-5127-a5fa-2de38faa7556",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000006/77a263a4-ad15-5127-a5fa-2de38faa7556",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "e626d3da-166b-5378-92ff-421c55632479",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000007/e626d3da-166b-5378-92ff-421c55632479",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000008/aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "60a34e81-a6d2-5310-9292-99d780af8cad",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000009/60a34e81-a6d2-5310-9292-99d780af8cad",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000010/6263eac1-d694-597b-bc8c-dbcca471cdeb",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "92768d66-a39d-57c5-be93-348bbf0c40aa",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000011/92768d66-a39d-57c5-be93-348bbf0c40aa",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "cd840c07-26a6-5066-81c2-b801a2d23dd4",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000012/cd840c07-26a6-5066-81c2-b801a2d23dd4",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "3f4d4e44-6535-5349-8463-dc348b08d629",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000013/3f4d4e44-6535-5349-8463-dc348b08d629",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "0973ca8e-ed12-52f5-a085-fa465535884f",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000014/0973ca8e-ed12-52f5-a085-fa465535884f",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "3290b593-87ff-53f9-84f3-b3ca64c7d0ae",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000015/3290b593-87ff-53f9-84f3-b3ca64c7d0ae",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "b710a717-4c18-518a-9c8e-6a64f95990da",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000016/b710a717-4c18-518a-9c8e-6a64f95990da",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "97471763-460d-5904-b445-6b5d708c7a04",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000017/97471763-460d-5904-b445-6b5d708c7a04",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "057694e5-7443-574b-97df-201ce25225b3",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000018/057694e5-7443-574b-97df-201ce25225b3",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000019/47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "cd86a750-3f6a-5072-8a98-e6afaf0fb9e2",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000020/cd86a750-3f6a-5072-8a98-e6afaf0fb9e2",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "576b7f14-3cce-5775-98dc-5604172ce16a",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000021/576b7f14-3cce-5775-98dc-5604172ce16a",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "ef5e7afa-1d05-5632-823b-af518ce8483c",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000022/ef5e7afa-1d05-5632-823b-af518ce8483c",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "158d8b32-c68a-5359-9949-680f1a8807d6",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000023/158d8b32-c68a-5359-9949-680f1a8807d6",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "0eeddc73-689d-54fa-9ebc-09183b861a3d",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000024/0eeddc73-689d-54fa-9ebc-09183b861a3d",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "9dab2a12-976b-51c9-93f1-4e05915b5c6e",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000025/9dab2a12-976b-51c9-93f1-4e05915b5c6e",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "e16fc831-d81d-5ce4-b534-6b2e9d1c65a9",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000026/e16fc831-d81d-5ce4-b534-6b2e9d1c65a9",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "b052bb09-1e8b-580c-a3f9-bc0a5fb4e544",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000027/b052bb09-1e8b-580c-a3f9-bc0a5fb4e544",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "7cfd21cb-8c72-57f7-ab6a-8f955cf93a68",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000028/7cfd21cb-8c72-57f7-ab6a-8f955cf93a68",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000029/1a3b5622-841e-5ab3-9273-3f5d9b91d6ef",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "27738e27-5628-589e-bd66-8886ede2ba61",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000030/27738e27-5628-589e-bd66-8886ede2ba61",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "f1bf6c1d-db05-52b3-b172-186d21839c1a",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000031/f1bf6c1d-db05-52b3-b172-186d21839c1a",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "3377188e-7d23-5b2f-a22e-299181f8ae97",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000032/3377188e-7d23-5b2f-a22e-299181f8ae97",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000033/cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "a4c8cc4f-740b-55c7-a4ef-783ed942a2ba",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000034/a4c8cc4f-740b-55c7-a4ef-783ed942a2ba",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "a5abb033-383d-5ae9-8531-c7e13fdf15d4",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000035/a5abb033-383d-5ae9-8531-c7e13fdf15d4",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "b9a66801-449a-5a1c-b397-73f0dfd3e86e",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000036/b9a66801-449a-5a1c-b397-73f0dfd3e86e",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "23a263aa-6bb4-59c7-b384-0fd6ff668db3",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000037/23a263aa-6bb4-59c7-b384-0fd6ff668db3",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "65d4bfa2-67d8-55a8-9b6e-fc8f36727eac",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000038/65d4bfa2-67d8-55a8-9b6e-fc8f36727eac",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "9ad15ed0-311f-50ae-903a-012a97dca1e7",
+          "global_position": "2026-12-06T08:40:29.030575000Z/000039/9ad15ed0-311f-50ae-903a-012a97dca1e7",
+          "status": "duplicate"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "accepted": 40,
+      "rejected": 0,
+      "results": [
+        {
+          "event_id": "9e36ebd8-c3fb-59e7-a67e-2b2b5640d61c",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000000/9e36ebd8-c3fb-59e7-a67e-2b2b5640d61c",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "8017034f-b1ea-5e6e-a8c1-4f57df468e61",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000001/8017034f-b1ea-5e6e-a8c1-4f57df468e61",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "c697480d-31de-52a3-aec2-957ef5487c7f",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000002/c697480d-31de-52a3-aec2-957ef5487c7f",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "e38e31f5-7652-5991-b11a-2c77a96881dd",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000003/e38e31f5-7652-5991-b11a-2c77a96881dd",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "9ce839d3-b795-518b-8d1d-be5f7165c69a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000004/9ce839d3-b795-518b-8d1d-be5f7165c69a",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "3bebe0c1-f68f-5996-b21c-e880751937fc",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000005/3bebe0c1-f68f-5996-b21c-e880751937fc",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "39afd389-6a8a-5882-b2a4-97bb7e319fc4",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000006/39afd389-6a8a-5882-b2a4-97bb7e319fc4",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "cf477780-ec17-59b2-a2e3-5b555f6b264f",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000007/cf477780-ec17-59b2-a2e3-5b555f6b264f",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "d2c472d0-753f-54cd-b66b-314f7392efc7",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000008/d2c472d0-753f-54cd-b66b-314f7392efc7",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "67776f3f-9c89-598a-9800-8838f959d08a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000009/67776f3f-9c89-598a-9800-8838f959d08a",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "3e9ff0c9-fcd1-5930-9eec-7bc95c2966eb",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000010/3e9ff0c9-fcd1-5930-9eec-7bc95c2966eb",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "7cd4a183-c86e-59ff-9102-983af7a81ecc",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000011/7cd4a183-c86e-59ff-9102-983af7a81ecc",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "3b22a27b-23fc-5cf2-a13b-9fc646b3c38b",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000012/3b22a27b-23fc-5cf2-a13b-9fc646b3c38b",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "0b974a31-2dd3-50a9-96db-5339a30d14be",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000013/0b974a31-2dd3-50a9-96db-5339a30d14be",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "1c3224f3-33de-506f-b7db-c9fee6402b83",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000014/1c3224f3-33de-506f-b7db-c9fee6402b83",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "bcc5b046-2503-5287-b5ec-19b8294bf092",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000015/bcc5b046-2503-5287-b5ec-19b8294bf092",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "69f5def7-9749-5026-83e5-00f3155a8de6",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000016/69f5def7-9749-5026-83e5-00f3155a8de6",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "f67eb125-d5ea-5bd4-8413-264472bdd44a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000017/f67eb125-d5ea-5bd4-8413-264472bdd44a",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000018/d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "ded7d789-2bbe-5b58-87b1-606965603a21",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000019/ded7d789-2bbe-5b58-87b1-606965603a21",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "2febce68-ec2c-526a-b42a-980603ec2b66",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000020/2febce68-ec2c-526a-b42a-980603ec2b66",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "a1fbd48a-2cc6-5382-810b-04ff089e1f2e",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000021/a1fbd48a-2cc6-5382-810b-04ff089e1f2e",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000022/6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "24150a14-1414-5bb2-a719-8c750e1ed99a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000023/24150a14-1414-5bb2-a719-8c750e1ed99a",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "03370aa2-84e7-527e-8e1f-5e05716818cd",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000024/03370aa2-84e7-527e-8e1f-5e05716818cd",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "3899376d-007c-55dc-99a5-2e777e9bd6a0",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000025/3899376d-007c-55dc-99a5-2e777e9bd6a0",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "5950f4c2-bc0f-5ff6-82d1-78ff76c80609",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000026/5950f4c2-bc0f-5ff6-82d1-78ff76c80609",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "171b8957-b7a8-5131-8207-d95fd6de1952",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000027/171b8957-b7a8-5131-8207-d95fd6de1952",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "a350b520-f9a1-52e7-807a-6c22d8655a8c",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000028/a350b520-f9a1-52e7-807a-6c22d8655a8c",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "a08d5a27-0549-5360-a56c-7f797fe46d7d",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000029/a08d5a27-0549-5360-a56c-7f797fe46d7d",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "165380d9-f273-51a4-af53-cbe21a581b9d",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000030/165380d9-f273-51a4-af53-cbe21a581b9d",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "ffca8c04-104c-5bac-9d82-1eaccb9aff84",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000031/ffca8c04-104c-5bac-9d82-1eaccb9aff84",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "a7a2d3d3-1725-535f-9091-570a23590363",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000032/a7a2d3d3-1725-535f-9091-570a23590363",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "9a916456-2b2f-518f-a06e-41938a6162d0",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000033/9a916456-2b2f-518f-a06e-41938a6162d0",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "56e2e47e-2a40-5caa-8b18-da8fc739065a",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000034/56e2e47e-2a40-5caa-8b18-da8fc739065a",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "2f688a81-a5fe-5d95-9a22-db0da8a09e0d",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000035/2f688a81-a5fe-5d95-9a22-db0da8a09e0d",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000036/52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "d42747dd-6869-59a7-8d59-06d299390ef4",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000037/d42747dd-6869-59a7-8d59-06d299390ef4",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "98a4a35a-1709-5fb0-b7ec-a269c38cc695",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000038/98a4a35a-1709-5fb0-b7ec-a269c38cc695",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "332679df-8eca-53c7-97ac-d5bfbbe2a228",
+          "global_position": "2026-12-06T08:40:29.247647000Z/000039/332679df-8eca-53c7-97ac-d5bfbbe2a228",
+          "status": "duplicate"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "accepted": 15,
+      "rejected": 0,
+      "results": [
+        {
+          "event_id": "7eeadedb-b829-58cb-a295-3ae648f6b983",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000000/7eeadedb-b829-58cb-a295-3ae648f6b983",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "8a4316f7-2b28-51ff-8793-4193ca90c573",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000001/8a4316f7-2b28-51ff-8793-4193ca90c573",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000002/9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "6ac5a434-7b18-5cb2-a842-f067fe9dd09b",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000003/6ac5a434-7b18-5cb2-a842-f067fe9dd09b",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "523d4035-a48d-508c-a2ce-7e9326674174",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000004/523d4035-a48d-508c-a2ce-7e9326674174",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "2c83b185-aa47-5c2a-8448-c1e2efa11169",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000005/2c83b185-aa47-5c2a-8448-c1e2efa11169",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "4a1e2062-b657-5915-9f2d-8f532b645f4e",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000006/4a1e2062-b657-5915-9f2d-8f532b645f4e",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "3c445a74-2498-5b80-8d88-b4eb9a70a51a",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000007/3c445a74-2498-5b80-8d88-b4eb9a70a51a",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "2ffeeb79-f4b4-598d-ba47-9855ca832db4",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000008/2ffeeb79-f4b4-598d-ba47-9855ca832db4",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "7ad57d4d-336d-5f10-b846-39e026861529",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000009/7ad57d4d-336d-5f10-b846-39e026861529",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "b01aa292-67b5-5344-94d1-8647ddc82eaf",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000010/b01aa292-67b5-5344-94d1-8647ddc82eaf",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "2cfe7581-811a-5179-b7c4-faf21ae27076",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000011/2cfe7581-811a-5179-b7c4-faf21ae27076",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "013ce525-85a8-5554-95ea-5a3a452b860e",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000012/013ce525-85a8-5554-95ea-5a3a452b860e",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "d7d64a2e-5a6e-51be-ad8a-1039af86a944",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000013/d7d64a2e-5a6e-51be-ad8a-1039af86a944",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "b877588e-a0a2-5c33-a609-90e4ef67e9d9",
+          "global_position": "2026-12-06T08:40:29.426191000Z/000014/b877588e-a0a2-5c33-a609-90e4ef67e9d9",
+          "status": "duplicate"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "after_repeat_ingest": {
+    "snapshot_time": "2026-12-06 08:43:46.266741+00:00",
+    "node_count": 184,
+    "edge_count": 181,
+    "event_count": 95,
+    "all_node_properties_sha256": "30b74c561b10fd56131cbd6992540cf6b6e8a86ca35deb419f8903b61074488f",
+    "all_edge_properties_sha256": "1f5baa39421c9ebfc40a6b5fddf7bfcc6155a9a726a4cdf6b2383d285651cbdb",
+    "event_id_type_time_sha256": "62e76174318716cfea043d2e02e35c1cfdd27f4d19e9172219c2a3c06c85070b",
+    "declared_business_records_sha256": "3dd9ee1a78965bf0f3c06b1c0a9cb1c43217cebfb9173880d4ecbe262bac7fec",
+    "business_links_sha256": "008a6e952f4a8c771bd2a645575d26c21927bfc6233465da50d981e94e389c0e",
+    "business_record_count": 88,
+    "business_link_count": 18
+  },
+  "independent_record_reads": [
+    {
+      "domain": "hr",
+      "target": "Employee:EMP-21",
+      "status": 200,
+      "source_event_id": "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+    },
+    {
+      "domain": "procure",
+      "target": "Approval:APR-42",
+      "status": 200,
+      "source_event_id": "f6f74247-c71e-5d16-ade4-b811afd5aa21"
+    },
+    {
+      "domain": "finance",
+      "target": "VendorInvoice:INV-42",
+      "status": 200,
+      "source_event_id": "fa1b6ba1-a5d0-5f40-b3ad-294aaf6294db"
+    },
+    {
+      "domain": "sales",
+      "target": "SalesCommitment:CMT-42",
+      "status": 200,
+      "source_event_id": "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c"
+    },
+    {
+      "domain": "security",
+      "target": "AccessGrant:GRT-42",
+      "status": 200,
+      "source_event_id": "ef17f7f5-8427-5f4b-8ff3-0e522680d96d"
+    },
+    {
+      "domain": "support",
+      "target": "SupportTicket:TKT-42",
+      "status": 200,
+      "source_event_id": "3f4d4e44-6535-5349-8463-dc348b08d629"
+    },
+    {
+      "domain": "incops",
+      "target": "R01Incident:example|INC-42",
+      "status": 200,
+      "source_event_id": "92768d66-a39d-57c5-be93-348bbf0c40aa"
+    },
+    {
+      "domain": "pdlc",
+      "target": "Release:example/payments|1.2.0",
+      "status": 200,
+      "source_event_id": "e626d3da-166b-5378-92ff-421c55632479"
+    }
+  ],
+  "everyday_holdout_discovery": [],
+  "routed_replay": [
+    {
+      "family": "ED-H02",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "Did we order the blue tape from Larch Supply on PO-7038 or PO-7083, and how many rolls were on that order?"
+      },
+      "required": [
+        "47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+        "cd86a750-3f6a-5072-8a98-e6afaf0fb9e2"
+      ],
+      "forbidden": [
+        "576b7f14-3cce-5775-98dc-5604172ce16a"
+      ],
+      "status": 200,
+      "citations": [
+        "057694e5-7443-574b-97df-201ce25225b3"
+      ],
+      "missing": [
+        "47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+        "cd86a750-3f6a-5072-8a98-e6afaf0fb9e2"
+      ],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H02",
+      "provider": "jev",
+      "operation": "domain_only_routing_only",
+      "request": null,
+      "required": [
+        "47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+        "cd86a750-3f6a-5072-8a98-e6afaf0fb9e2"
+      ],
+      "forbidden": [
+        "576b7f14-3cce-5775-98dc-5604172ce16a"
+      ]
+    },
+    {
+      "family": "ED-H02",
+      "provider": "openai",
+      "operation": "multiple_intents_routing_only",
+      "request": null,
+      "required": [
+        "47c85f42-3bb1-54c0-abc4-46f1a71b315d",
+        "cd86a750-3f6a-5072-8a98-e6afaf0fb9e2"
+      ],
+      "forbidden": [
+        "576b7f14-3cce-5775-98dc-5604172ce16a"
+      ]
+    },
+    {
+      "family": "ED-H03",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "For Lantern Studio transfer TR-56319, how much came back, and did the replacement leave us short of the original payment?"
+      },
+      "required": [
+        "158d8b32-c68a-5359-9949-680f1a8807d6",
+        "ef5e7afa-1d05-5632-823b-af518ce8483c"
+      ],
+      "forbidden": [
+        "0eeddc73-689d-54fa-9ebc-09183b861a3d"
+      ],
+      "status": 200,
+      "citations": [
+        "0b974a31-2dd3-50a9-96db-5339a30d14be",
+        "3f4d4e44-6535-5349-8463-dc348b08d629",
+        "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa",
+        "9a916456-2b2f-518f-a06e-41938a6162d0",
+        "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+        "cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+        "e626d3da-166b-5378-92ff-421c55632479"
+      ],
+      "missing": [
+        "158d8b32-c68a-5359-9949-680f1a8807d6",
+        "ef5e7afa-1d05-5632-823b-af518ce8483c"
+      ],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H03",
+      "provider": "jev",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "158d8b32-c68a-5359-9949-680f1a8807d6",
+        "ef5e7afa-1d05-5632-823b-af518ce8483c"
+      ],
+      "forbidden": [
+        "0eeddc73-689d-54fa-9ebc-09183b861a3d"
+      ]
+    },
+    {
+      "family": "ED-H03",
+      "provider": "openai",
+      "operation": "single_intent_override",
+      "request": {
+        "query": "For Lantern Studio transfer TR-56319, how much came back, and did the replacement leave us short of the original payment?",
+        "intent": "impact"
+      },
+      "required": [
+        "158d8b32-c68a-5359-9949-680f1a8807d6",
+        "ef5e7afa-1d05-5632-823b-af518ce8483c"
+      ],
+      "forbidden": [
+        "0eeddc73-689d-54fa-9ebc-09183b861a3d"
+      ],
+      "status": 200,
+      "citations": [
+        "0b974a31-2dd3-50a9-96db-5339a30d14be",
+        "6263eac1-d694-597b-bc8c-dbcca471cdeb",
+        "92768d66-a39d-57c5-be93-348bbf0c40aa",
+        "9a916456-2b2f-518f-a06e-41938a6162d0",
+        "aa5b1a4f-2ce4-5cd8-8574-ca56ef0cd75c",
+        "cc75e8e9-2176-5401-8813-5c5a20dcc9e5",
+        "e626d3da-166b-5378-92ff-421c55632479"
+      ],
+      "missing": [
+        "158d8b32-c68a-5359-9949-680f1a8807d6",
+        "ef5e7afa-1d05-5632-823b-af518ce8483c"
+      ],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H04",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "What renewal duration did Harbor Kite actually sign for deal HK-92, and does it include the Saturday support add-on?"
+      },
+      "required": [
+        "9dab2a12-976b-51c9-93f1-4e05915b5c6e"
+      ],
+      "forbidden": [
+        "b052bb09-1e8b-580c-a3f9-bc0a5fb4e544"
+      ],
+      "status": 200,
+      "citations": [
+        "9dab2a12-976b-51c9-93f1-4e05915b5c6e"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H04",
+      "provider": "jev",
+      "operation": "single_intent_override",
+      "request": {
+        "query": "What renewal duration did Harbor Kite actually sign for deal HK-92, and does it include the Saturday support add-on?",
+        "intent": "status"
+      },
+      "required": [
+        "9dab2a12-976b-51c9-93f1-4e05915b5c6e"
+      ],
+      "forbidden": [
+        "b052bb09-1e8b-580c-a3f9-bc0a5fb4e544"
+      ],
+      "status": 200,
+      "citations": [
+        "9dab2a12-976b-51c9-93f1-4e05915b5c6e"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H04",
+      "provider": "openai",
+      "operation": "multiple_intents_routing_only",
+      "request": null,
+      "required": [
+        "9dab2a12-976b-51c9-93f1-4e05915b5c6e"
+      ],
+      "forbidden": [
+        "b052bb09-1e8b-580c-a3f9-bc0a5fb4e544"
+      ]
+    },
+    {
+      "family": "ED-H05",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "Does visitor account guest-443 still have write permission on the microscopy image drive, or just read access?"
+      },
+      "required": [
+        "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef"
+      ],
+      "forbidden": [
+        "27738e27-5628-589e-bd66-8886ede2ba61"
+      ],
+      "status": 200,
+      "citations": [
+        "7cfd21cb-8c72-57f7-ab6a-8f955cf93a68"
+      ],
+      "missing": [
+        "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef"
+      ],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H05",
+      "provider": "jev",
+      "operation": "single_intent_override",
+      "request": {
+        "query": "Does visitor account guest-443 still have write permission on the microscopy image drive, or just read access?",
+        "intent": "status"
+      },
+      "required": [
+        "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef"
+      ],
+      "forbidden": [
+        "27738e27-5628-589e-bd66-8886ede2ba61"
+      ],
+      "status": 200,
+      "citations": [
+        "7cfd21cb-8c72-57f7-ab6a-8f955cf93a68"
+      ],
+      "missing": [
+        "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef"
+      ],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H05",
+      "provider": "openai",
+      "operation": "single_intent_override",
+      "request": {
+        "query": "Does visitor account guest-443 still have write permission on the microscopy image drive, or just read access?",
+        "intent": "impact"
+      },
+      "required": [
+        "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef"
+      ],
+      "forbidden": [
+        "27738e27-5628-589e-bd66-8886ede2ba61"
+      ],
+      "status": 200,
+      "citations": [
+        "7cfd21cb-8c72-57f7-ab6a-8f955cf93a68"
+      ],
+      "missing": [
+        "1a3b5622-841e-5ab3-9273-3f5d9b91d6ef"
+      ],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H07",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "For interruption OPS-671, when could reception print badges again, and did the team use the spare printer or restore the usual one?"
+      },
+      "required": [
+        "a5abb033-383d-5ae9-8531-c7e13fdf15d4"
+      ],
+      "forbidden": [
+        "b9a66801-449a-5a1c-b397-73f0dfd3e86e"
+      ],
+      "status": 200,
+      "citations": [
+        "a5abb033-383d-5ae9-8531-c7e13fdf15d4"
+      ],
+      "missing": [],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H07",
+      "provider": "jev",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "a5abb033-383d-5ae9-8531-c7e13fdf15d4"
+      ],
+      "forbidden": [
+        "b9a66801-449a-5a1c-b397-73f0dfd3e86e"
+      ]
+    },
+    {
+      "family": "ED-H07",
+      "provider": "openai",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "a5abb033-383d-5ae9-8531-c7e13fdf15d4"
+      ],
+      "forbidden": [
+        "b9a66801-449a-5a1c-b397-73f0dfd3e86e"
+      ]
+    },
+    {
+      "family": "ED-H12",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "What was the lobby screen interruption called on Friday?\nThe responders logged it as OPS-138.\nWhich customer case notes actually name that interruption, even if no escalation link was filed, and which callers have heard back?"
+      },
+      "required": [
+        "69f5def7-9749-5026-83e5-00f3155a8de6",
+        "d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1"
+      ],
+      "forbidden": [
+        "2febce68-ec2c-526a-b42a-980603ec2b66"
+      ],
+      "status": 200,
+      "citations": [
+        "69f5def7-9749-5026-83e5-00f3155a8de6",
+        "ded7d789-2bbe-5b58-87b1-606965603a21"
+      ],
+      "missing": [
+        "d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1"
+      ],
+      "forbidden_hits": [],
+      "truncated": true
+    },
+    {
+      "family": "ED-H12",
+      "provider": "jev",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "69f5def7-9749-5026-83e5-00f3155a8de6",
+        "d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1"
+      ],
+      "forbidden": [
+        "2febce68-ec2c-526a-b42a-980603ec2b66"
+      ]
+    },
+    {
+      "family": "ED-H12",
+      "provider": "openai",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "69f5def7-9749-5026-83e5-00f3155a8de6",
+        "d4f1f7f1-dfcc-5039-a27d-dec9a4dedad1"
+      ],
+      "forbidden": [
+        "2febce68-ec2c-526a-b42a-980603ec2b66"
+      ]
+    },
+    {
+      "family": "ED-H13",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "Was uploader build U-612 already serving the north region when the first errors in OPS-880 appeared?"
+      },
+      "required": [
+        "24150a14-1414-5bb2-a719-8c750e1ed99a",
+        "6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c"
+      ],
+      "forbidden": [
+        "03370aa2-84e7-527e-8e1f-5e05716818cd"
+      ],
+      "status": 200,
+      "citations": [
+        "6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c"
+      ],
+      "missing": [
+        "24150a14-1414-5bb2-a719-8c750e1ed99a"
+      ],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H13",
+      "provider": "jev",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "24150a14-1414-5bb2-a719-8c750e1ed99a",
+        "6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c"
+      ],
+      "forbidden": [
+        "03370aa2-84e7-527e-8e1f-5e05716818cd"
+      ]
+    },
+    {
+      "family": "ED-H13",
+      "provider": "openai",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "24150a14-1414-5bb2-a719-8c750e1ed99a",
+        "6ab33e94-9fda-52d4-9a3b-2cb2842f0c3c"
+      ],
+      "forbidden": [
+        "03370aa2-84e7-527e-8e1f-5e05716818cd"
+      ]
+    },
+    {
+      "family": "ED-H15",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "Who owned the July kiosk rollout checklist?\nThe July ownership field on the KioskPad 2.8 checklist lists Nia Grant and Piero Gale.\nWhich of those owners still works here? If either has left, does the checklist name a replacement?"
+      },
+      "required": [
+        "165380d9-f273-51a4-af53-cbe21a581b9d",
+        "a08d5a27-0549-5360-a56c-7f797fe46d7d",
+        "a350b520-f9a1-52e7-807a-6c22d8655a8c",
+        "ffca8c04-104c-5bac-9d82-1eaccb9aff84"
+      ],
+      "forbidden": [
+        "a7a2d3d3-1725-535f-9091-570a23590363"
+      ],
+      "status": 200,
+      "citations": [
+        "0b974a31-2dd3-50a9-96db-5339a30d14be",
+        "a5abb033-383d-5ae9-8531-c7e13fdf15d4"
+      ],
+      "missing": [
+        "165380d9-f273-51a4-af53-cbe21a581b9d",
+        "a08d5a27-0549-5360-a56c-7f797fe46d7d",
+        "a350b520-f9a1-52e7-807a-6c22d8655a8c",
+        "ffca8c04-104c-5bac-9d82-1eaccb9aff84"
+      ],
+      "forbidden_hits": [],
+      "truncated": true
+    },
+    {
+      "family": "ED-H15",
+      "provider": "jev",
+      "operation": "multiple_intents_routing_only",
+      "request": null,
+      "required": [
+        "165380d9-f273-51a4-af53-cbe21a581b9d",
+        "a08d5a27-0549-5360-a56c-7f797fe46d7d",
+        "a350b520-f9a1-52e7-807a-6c22d8655a8c",
+        "ffca8c04-104c-5bac-9d82-1eaccb9aff84"
+      ],
+      "forbidden": [
+        "a7a2d3d3-1725-535f-9091-570a23590363"
+      ]
+    },
+    {
+      "family": "ED-H15",
+      "provider": "openai",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "165380d9-f273-51a4-af53-cbe21a581b9d",
+        "a08d5a27-0549-5360-a56c-7f797fe46d7d",
+        "a350b520-f9a1-52e7-807a-6c22d8655a8c",
+        "ffca8c04-104c-5bac-9d82-1eaccb9aff84"
+      ],
+      "forbidden": [
+        "a7a2d3d3-1725-535f-9091-570a23590363"
+      ]
+    },
+    {
+      "family": "ED-H17",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "At the end of Pavi Moss\u2019s Bay Yard assignment, had we received loaner tablet TAB-31 back and disabled its yard sign-in before the next shift?"
+      },
+      "required": [
+        "332679df-8eca-53c7-97ac-d5bfbbe2a228",
+        "52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+        "d42747dd-6869-59a7-8d59-06d299390ef4"
+      ],
+      "forbidden": [
+        "7eeadedb-b829-58cb-a295-3ae648f6b983"
+      ],
+      "status": 200,
+      "citations": [
+        "98a4a35a-1709-5fb0-b7ec-a269c38cc695"
+      ],
+      "missing": [
+        "332679df-8eca-53c7-97ac-d5bfbbe2a228",
+        "52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+        "d42747dd-6869-59a7-8d59-06d299390ef4"
+      ],
+      "forbidden_hits": [],
+      "truncated": false
+    },
+    {
+      "family": "ED-H17",
+      "provider": "jev",
+      "operation": "domain_only_routing_only",
+      "request": null,
+      "required": [
+        "332679df-8eca-53c7-97ac-d5bfbbe2a228",
+        "52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+        "d42747dd-6869-59a7-8d59-06d299390ef4"
+      ],
+      "forbidden": [
+        "7eeadedb-b829-58cb-a295-3ae648f6b983"
+      ]
+    },
+    {
+      "family": "ED-H17",
+      "provider": "openai",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "332679df-8eca-53c7-97ac-d5bfbbe2a228",
+        "52c9b1b9-4661-58d1-8f19-0d88e5880b9f",
+        "d42747dd-6869-59a7-8d59-06d299390ef4"
+      ],
+      "forbidden": [
+        "7eeadedb-b829-58cb-a295-3ae648f6b983"
+      ]
+    },
+    {
+      "family": "ED-H18",
+      "provider": "engram",
+      "operation": "native_discovery",
+      "request": {
+        "query": "Which interruption are we using for the scanner training exercise?\nUse OPS-415 from the River Yard pilot, not the earlier Depot Lane interruption.\nFor that interruption, line up the scanner rollout time, first recorded support complaint and service restoration."
+      },
+      "required": [
+        "2c83b185-aa47-5c2a-8448-c1e2efa11169",
+        "4a1e2062-b657-5915-9f2d-8f532b645f4e",
+        "523d4035-a48d-508c-a2ce-7e9326674174",
+        "8a4316f7-2b28-51ff-8793-4193ca90c573",
+        "9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb"
+      ],
+      "forbidden": [
+        "3c445a74-2498-5b80-8d88-b4eb9a70a51a"
+      ],
+      "status": 200,
+      "citations": [
+        "4a1e2062-b657-5915-9f2d-8f532b645f4e",
+        "8a4316f7-2b28-51ff-8793-4193ca90c573"
+      ],
+      "missing": [
+        "2c83b185-aa47-5c2a-8448-c1e2efa11169",
+        "523d4035-a48d-508c-a2ce-7e9326674174",
+        "9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb"
+      ],
+      "forbidden_hits": [],
+      "truncated": true
+    },
+    {
+      "family": "ED-H18",
+      "provider": "jev",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "2c83b185-aa47-5c2a-8448-c1e2efa11169",
+        "4a1e2062-b657-5915-9f2d-8f532b645f4e",
+        "523d4035-a48d-508c-a2ce-7e9326674174",
+        "8a4316f7-2b28-51ff-8793-4193ca90c573",
+        "9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb"
+      ],
+      "forbidden": [
+        "3c445a74-2498-5b80-8d88-b4eb9a70a51a"
+      ]
+    },
+    {
+      "family": "ED-H18",
+      "provider": "openai",
+      "operation": "cross_domain",
+      "request": null,
+      "required": [
+        "2c83b185-aa47-5c2a-8448-c1e2efa11169",
+        "4a1e2062-b657-5915-9f2d-8f532b645f4e",
+        "523d4035-a48d-508c-a2ce-7e9326674174",
+        "8a4316f7-2b28-51ff-8793-4193ca90c573",
+        "9c5cccda-4aeb-55b0-8b9b-1d8723ed8edb"
+      ],
+      "forbidden": [
+        "3c445a74-2498-5b80-8d88-b4eb9a70a51a"
+      ]
+    }
+  ],
+  "storage": {
+    "backend": "spanner",
+    "phase": "released",
+    "epoch": 129,
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  }
+}
