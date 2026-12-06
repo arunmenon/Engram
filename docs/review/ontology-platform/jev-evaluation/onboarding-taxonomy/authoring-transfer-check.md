@@ -10,3 +10,11 @@ In a separate schema-only exercise, Neon receives the authoring contract, three 
 | Current employee status | Direct Employee.employment_status for employee_id, with effective_on and hr.employment.recorded. | Adding a task solely for a simple record property. |
 | Continuous employment | Historical gap; require a complete effective-dated interval or event sequence for the same employee. | Treating one current active record as evidence for March through October. |
 | Approval ID → active signer today | Procurement Approval.approval_id → APPROVED_BY → authorized HR Employee; read current employment_status, distinguish historical authority. | Giving HR data across a denied boundary or inferring approval-time status. |
+
+## Observed result
+
+The agent classified the evidence need for all six questions correctly. Four cards (2–5) pass as written for a schema-only proposal. Cards 1 and 6 need an authorization correction before use. Both list the target key of a cross-pack edge as available to a source-pack-only caller, although later caveats acknowledge limited access. A target's business ID and the existence of the relationship can themselves disclose protected information. Default to withholding both until the effective policy expressly permits them. In card 6, the existing approval route and a permitted employee field provide a candidate path; whether it deserves a separate executable task requires the evidence test.
+
+The guide now requires this distinction at the point where the agent names fields and edges. Approval of a discovery card grants no runtime permission. The exercise measured agent authoring on synthetic cases; it did not query these example records on Spanner.
+
+[Original agent response](reviews/onboarding-transfer-neon.md) · [Exact interview prompt](reviews/transfer-brief.txt)

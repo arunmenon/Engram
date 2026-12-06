@@ -21,3 +21,9 @@ For each agreed job, show its disposition. For each existing pack intent, show w
 Procurement: “Who approved APR-42?” can start from Approval.approval_id and follow APPROVED_BY to a permitted HR Employee. “Who approved PO-42?” expresses the same job but needs a separate, verified way to locate the approval by po_id. Current employment status does not prove historical eligibility.
 
 HR: “What is EMP-42's recorded status?” needs one Employee record. Keep this as a direct lookup. “Who managed them on a given date?” requires reporting lines and history. Keep it visible as a business job with missing evidence. Inventing a task ID cannot provide those facts.
+
+## Field-level cross-domain check
+
+For every candidate bridge, state who can see the seed, relationship existence, target ID, target attributes and citation. Treat the target ID and even the existence of the bridge as protected until the effective policy expressly permits disclosure. A source-pack grant or a dependency on another pack grants neither. Put the restriction beside the field in each task card. For a denied caller, the evidence must also exclude identifying counts, IDs, target names and citation metadata.
+
+[Two-domain transfer exercise and grading](authoring-transfer-check.md)
