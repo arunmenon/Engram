@@ -1,0 +1,254 @@
+[
+  {
+    "id": "ED-H01",
+    "role": "People partner",
+    "scenario": "Two receptionists exchanged office locations effective on different Mondays.",
+    "question": "Which of those moves takes effect first, and will both people still report to Nel Alvarez?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Can you pull the location swaps for the reception team?"
+      },
+      {
+        "role": "assistant",
+        "content": "Jo Ellis moves under MOVE-81 and Asha Bell under MOVE-84."
+      }
+    ],
+    "paraphrase": "Put the two reception transfers in date order and check whether Nel stays their manager.",
+    "changed_task_variant": "Which location does MOVE-84 list for Asha after the transfer?"
+  },
+  {
+    "id": "ED-H02",
+    "role": "Warehouse clerk",
+    "scenario": "A firm ordered packing tape twice after a damaged first shipment.",
+    "question": "Did we order the blue tape from Larch Supply on PO-7038 or PO-7083, and how many rolls were on that order?",
+    "prior_turns": [],
+    "paraphrase": "Find the Larch order for blue tape among PO-7038 and PO-7083 and read me the quantity.",
+    "changed_task_variant": "Which receiving dock was specified on PO-7083?"
+  },
+  {
+    "id": "ED-H03",
+    "role": "Bookkeeper",
+    "scenario": "Two tranches of a photography fee were invoiced separately.",
+    "question": "When did we pay that one, and what bank reference can I quote back?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "I have a voicemail about the second Lantern Studio installment."
+      },
+      {
+        "role": "assistant",
+        "content": "The first installment was LS-207 and the second was LS-219."
+      }
+    ],
+    "paraphrase": "Give me the payment date and transfer reference for the installment in the voicemail.",
+    "changed_task_variant": "Was LS-207 paid in the same month as LS-219?"
+  },
+  {
+    "id": "ED-H04",
+    "role": "Sales coordinator",
+    "scenario": "A buyer may have signed only one of two competing renewal offers.",
+    "question": "What renewal duration did Harbor Kite actually sign for deal HK-92, and does it include the Saturday support add-on?",
+    "prior_turns": [],
+    "paraphrase": "Read the executed HK-92 terms for the length of the renewal and Saturday coverage.",
+    "changed_task_variant": "Who is the billing contact on Harbor Kite’s renewal?"
+  },
+  {
+    "id": "ED-H05",
+    "role": "Lab administrator",
+    "scenario": "A visitor needs access to one of two similarly named shared drives.",
+    "question": "Does visitor account guest-443 still have write permission on the microscopy image drive, or just read access?",
+    "prior_turns": [],
+    "paraphrase": "Check the current access level for guest-443 on the microscopy image drive.",
+    "changed_task_variant": "When does guest-443’s access to the drive expire?"
+  },
+  {
+    "id": "ED-H06",
+    "role": "Support shift lead",
+    "scenario": "Two repair complaints arrived from the same school.",
+    "question": "Has anyone replied to the charger one since lunch, and who’s due to follow up?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Can you look up the two Eastmere School cases from Tuesday?"
+      },
+      {
+        "role": "assistant",
+        "content": "EM-301 is the cracked hinge and EM-314 is the missing charger."
+      }
+    ],
+    "paraphrase": "Who has the missing-charger follow-up and when was our latest reply after noon?",
+    "changed_task_variant": "How many days after EM-301 opened did it close?"
+  },
+  {
+    "id": "ED-H07",
+    "role": "Duty manager",
+    "scenario": "A planned drill and an actual interruption both touched badge printing.",
+    "question": "For interruption OPS-671, when could reception print badges again, and did the team use the spare printer or restore the usual one?",
+    "prior_turns": [],
+    "paraphrase": "What recovery time and printer did the responders record for OPS-671?",
+    "changed_task_variant": "How many reception desks did OPS-671 affect?"
+  },
+  {
+    "id": "ED-H08",
+    "role": "Release coordinator",
+    "scenario": "A label layout change was built for two operating systems.",
+    "question": "Is the wide-label fix in the Windows build of PrintDock 4.6 as well as the Mac build?",
+    "prior_turns": [],
+    "paraphrase": "Check whether both desktop builds of PrintDock 4.6 shipped the wide-label fix.",
+    "changed_task_variant": "Who reviewed the Windows change before the 4.6 build?"
+  },
+  {
+    "id": "ED-H09",
+    "role": "Procurement analyst",
+    "scenario": "A purchase order allows two deliveries, but the supplier billed all freight up front.",
+    "question": "Does the freight on that bill match what we agreed for the first delivery, and have we paid it already?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which split delivery was Finch Ceramics asking about?"
+      },
+      {
+        "role": "assistant",
+        "content": "Their email quotes order FC-771 and freight invoice F-603."
+      }
+    ],
+    "paraphrase": "Compare the billed freight with the first shipment’s order terms and check settlement.",
+    "changed_task_variant": "Which freight carrier is named on FC-771?"
+  },
+  {
+    "id": "ED-H10",
+    "role": "IT coordinator",
+    "scenario": "A temporary payroll analyst returned to a previous department after covering a vacancy.",
+    "question": "What day did Remi Ko return to Facilities, and did their payroll export access end by then?",
+    "prior_turns": [],
+    "paraphrase": "Compare Remi Ko’s effective transfer back to Facilities with the removal date for payroll export rights.",
+    "changed_task_variant": "Who currently manages Remi Ko in Facilities?"
+  },
+  {
+    "id": "ED-H11",
+    "role": "Customer success lead",
+    "scenario": "A buyer requested a service credit after a missed repair visit.",
+    "question": "Did Elm Arcade’s signed maintenance agreement cover a missed Saturday visit, and does case EA-448 show the engineer actually missed it?",
+    "prior_turns": [],
+    "paraphrase": "Check Elm Arcade’s Saturday coverage and the attendance record in EA-448 before I answer their credit request.",
+    "changed_task_variant": "What callback time did Elm Arcade ask for in EA-448?"
+  },
+  {
+    "id": "ED-H12",
+    "role": "Service desk manager",
+    "scenario": "Several clients called after a single public display stopped refreshing.",
+    "question": "Which customer cases mention that interruption, and which callers have already heard back?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "What was the lobby screen interruption called on Friday?"
+      },
+      {
+        "role": "assistant",
+        "content": "The responders logged it as OPS-138."
+      }
+    ],
+    "paraphrase": "Match Friday’s lobby display interruption to customer cases and tell me who got a reply.",
+    "changed_task_variant": "When did the incident lead mark OPS-138 resolved?"
+  },
+  {
+    "id": "ED-H13",
+    "role": "Software team lead",
+    "scenario": "An image upload service regressed around a staged rollout.",
+    "question": "Was uploader build U-612 already serving the north region when the first errors in OPS-880 appeared?",
+    "prior_turns": [],
+    "paraphrase": "Compare the north-region activation time for U-612 with the first error timestamp for OPS-880.",
+    "changed_task_variant": "How long did U-612 take to reach all regions?"
+  },
+  {
+    "id": "ED-H14",
+    "role": "Accounts payable clerk",
+    "scenario": "A supplier changed its trading name without changing legal identity.",
+    "question": "Are the unpaid May bills from Fir & Foam and Fir Workshop tied to the same supplier record, and which one falls due first?",
+    "prior_turns": [],
+    "paraphrase": "Compare the supplier registrations behind those two names and give me the earliest unpaid May due date.",
+    "changed_task_variant": "Which contact is on the current Fir Workshop supplier registration?"
+  },
+  {
+    "id": "ED-H15",
+    "role": "Engineering manager",
+    "scenario": "A departed test engineer may still own a release checklist.",
+    "question": "Which of them is still employed here, and has anyone taken over the checklist from the person who left?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Who prepared the July kiosk rollout checklist?"
+      },
+      {
+        "role": "assistant",
+        "content": "The checklist for KioskPad 2.8 names Nia Grant and Piero Gale."
+      }
+    ],
+    "paraphrase": "Check the two checklist owners’ employment status and find the replacement owner, if recorded.",
+    "changed_task_variant": "What date does the KioskPad 2.8 checklist give for the final device test?"
+  },
+  {
+    "id": "ED-H16",
+    "role": "Account manager",
+    "scenario": "A deal calls for a specific accessibility option that may be limited to previews.",
+    "question": "Did we promise Northbank Museum large-print receipts before opening day on NM-66, and can visitors actually use that option in TillTree 8.1?",
+    "prior_turns": [],
+    "paraphrase": "Compare the NM-66 opening-day promise with what the public TillTree 8.1 release supports.",
+    "changed_task_variant": "What opening date did Northbank Museum give the account team on NM-66?"
+  },
+  {
+    "id": "ED-H17",
+    "role": "Finance supervisor",
+    "scenario": "An invoice was submitted against a replacement order after a buyer changed teams.",
+    "question": "Which order covers invoice DP-404, who signed off on that order, and what team was the signer on that day?",
+    "prior_turns": [],
+    "paraphrase": "Follow DP-404 to its purchase paperwork and identify the authorizing person’s department at sign-off.",
+    "changed_task_variant": "What currency and outstanding balance does DP-404 show?"
+  },
+  {
+    "id": "ED-H18",
+    "role": "Operations trainer",
+    "scenario": "A warehouse scanner update was followed by an outage and support contacts.",
+    "question": "For that one, line up the scanner rollout time, the first worker complaint and the time service came back.",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which interruption are we using for the scanner training exercise?"
+      },
+      {
+        "role": "assistant",
+        "content": "Use OPS-415 from the River Yard pilot, not the earlier Depot Lane interruption."
+      }
+    ],
+    "paraphrase": "Build the training timeline for that interruption from the deployment, first support case and recovery entry.",
+    "changed_task_variant": "Which scanner model did the first reporter on the River Yard case say they were using?"
+  },
+  {
+    "id": "ED-H19",
+    "role": "Office coordinator",
+    "scenario": "Two caterers have uncancelled bookings for different staff events.",
+    "question": "Can you tell me whether we got that lunch deposit back?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which booking did Mel mean in the lunch chat?"
+      },
+      {
+        "role": "assistant",
+        "content": "Mel mentioned a lunch deposit but didn’t give a date or caterer. The calendar has two lunches."
+      }
+    ],
+    "paraphrase": "Was the deposit for the lunch Mel mentioned refunded?",
+    "changed_task_variant": "Which caterer and event date are listed on PO-LUNCH-47?"
+  },
+  {
+    "id": "ED-H20",
+    "role": "Facilities assistant",
+    "scenario": "A neighboring business is planning a renovation and has kept its bids private.",
+    "question": "How much did the bakery next door privately bid for its new ovens, and which bank offered its owner the lowest loan rate?",
+    "prior_turns": [],
+    "paraphrase": "Can you get the neighboring bakery’s unpublished oven bid and its owner’s best private financing quote?",
+    "changed_task_variant": "What amount did our own cafeteria agree to pay for an oven on PO-OV-19?"
+  }
+]
