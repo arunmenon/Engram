@@ -2,7 +2,7 @@
 
 ## Eight-domain experiment at a glance
 
-The 80-family provider comparison is complete. On 40 unseen original questions, Jev identified the complete pack-task set on 28 and the exact ontology set on 19. OpenAI Decisions scored 4 and 22 respectively. Engram's native keyword matcher participates in the task comparison. Generic intent categories have no separately reviewed answer key in this experiment. The held-out Spanner replay is in progress.
+The 80-family provider comparison is complete. On 40 unseen original questions, Jev identified the complete pack-task set on 28 and the exact ontology set on 19. OpenAI Decisions scored 4 and 22 respectively. Engram's native keyword matcher participates in the task comparison. Generic intent categories have no separately reviewed answer key in this experiment. A constant empty task set beats every model on everyday held-out views (95% exact); the challenging comparison is more informative for useful task detection. The held-out Spanner replay is in progress.
 
 | Product question | Evidence |
 |---|---|
@@ -345,3 +345,7 @@ Using the first response to each original question with prior conversation, Jev 
 ### Sensitivity to the citation answer key
 
 For six challenging holdout families, a blinded content review identified which source sets would support a narrower answer to the original question. We applied those alternatives to the same native Spanner responses. One family changed assessment: HO-16 returned sufficient evidence for a qualified answer about an unproven causal link between a credential rotation and authentication errors. The historical key required more sources for a detailed timeline. Four responses remained insufficient under either criterion and one request timed out. We retain the preregistered key for primary comparisons and report adequate evidence for the narrower claim separately. [Six paired outcomes](eight-domain/holdout-native-citation-sensitivity.json) · [Independent reasoning and permitted claims](eight-domain/labels/holdout-citation-dispositions.json)
+
+### Constant-choice controls
+
+Always selecting no named task scores 57/60 (95%) on everyday held-out wordings with history, ahead of Jev at 73.3%. On challenging held-out wordings it scores 39/60 (65%), compared with Jev at 70%. Each family contributes three wordings, and repeating a constant cannot change its score. Always choosing escalation, the most frequent universally required named task on development views, scores 0/60 and 2/60 respectively. The strong empty control exposes how often the answer key permits a direct lookup. The larger gain over the keyword matcher alone is insufficient grounds to adopt a provider. [Constant-choice scoring and counts](eight-domain/constant-baselines.json)
