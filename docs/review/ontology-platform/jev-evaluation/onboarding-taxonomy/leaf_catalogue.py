@@ -102,9 +102,18 @@ def assemble():
                                     else [row["required_evidence"]])
         row.setdefault("starting_record", None)
         row["consumer_pack"] = pack
+        row["bundle_digest"] = manifest["bundle"]
+        if key == "SWD-REL-13":
+            row["pack_assessment"] = "The Deployment type lacks a deployer actor. Service, release and deployment evidence cannot establish who deployed it."
+        if key == "INC-OPS-02":
+            row["entry_variants"] = [
+                {"start": "R01Incident(scope, incident_key)", "partial_route": "incops:deployment_history",
+                 "limit": "Only the explicitly associated deployment."},
+                {"start": "Component by service", "status": "proposed; no hosted check for a complete 24-hour history"},
+            ]
         row["business_owner_candidate"] = {
-            "HR-EMP-02b": "Finance budget owner", "HR-EMP-09b": "Security access owner",
-            "SEC-ACC-04b": "HR employment owner", "SLS-DL-09b": "Finance billing owner",
+            "HR-EMP-02b": "Finance budget owner", "HR-EMP-09b": "Procurement delegation owner",
+            "SEC-ACC-04b": "Incident Operations owner", "SLS-DL-09b": "Incident Operations owner",
             "SLS-DL-09c": "Support escalation owner", "SUP-TKT-14": "Contract administration; confirm with tenant",
         }.get(key, pack)
         row["caller_scope"] = "Tenant-bound authorized caller; cross-pack evidence requires separate permission for the relationship, target and citation."

@@ -44,6 +44,8 @@ def revised_jobs():
         row["capability"] = re.sub(r"^C\d+\. ", "", row["capability"])
     rows["HR-EMP-01"].update(title="Worker classification lookup",
                              question="What worker classification is recorded for this employee?")
+    rows["SEC-ACC-05"]["question"] = "Can one person both approve a purchase and release its payment?"
+    rows["HR-EMP-06"]["question"] = "When should access end for this worker, and which authorized source confirms the cutoff?"
     return rows
 
 

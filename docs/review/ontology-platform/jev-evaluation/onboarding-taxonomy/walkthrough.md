@@ -208,7 +208,7 @@ Pack coverage — Unsupported (and unmodeled handoff to security/finance): missi
 
 **HR-EMP-06 · Separation effective-time & urgency handoff**
 
-> What is the exact termination effective timestamp (and involuntary urgency) for worker X so access revocation aligns?
+> When should access end for this worker, and which authorized source confirms the cutoff?
 
 Required evidence — Partial only: hr.employment.recorded projects hr:Employee(employee_id,employment_status,effective_on), and security projects AccessGrant(grant_id,resource,granted_on,revoked_on)->GRANTED_TO->hr:Employee via security.accessgrant.recorded and security.granted_to.recorded; exact timestamp/timezone and involuntary urgency are absent.
 
@@ -600,7 +600,7 @@ Required evidence — deployment logs by service release tag/version link deploy
 
 Misleading evidence — A change author as proof of who deployed it.
 
-Pack coverage — Deployer identity and complete service history must be verified per event.
+Pack coverage — The Deployment type lacks a deployer actor. Service, release and deployment evidence cannot establish who deployed it.
 
 ### Delivery Execution & Release Readiness
 
@@ -1144,7 +1144,7 @@ Pack coverage — Requires an explicit link between emergency elevation and an I
 
 **SEC-ACC-05 · Segregation-of-duties (SoD) conflict check**
 
-> Does anyone hold toxic privilege combinations—like approving POs and releasing AP payments, or self-approving and deploying prod code?
+> Can one person both approve a purchase and release its payment?
 
 Required evidence — security:GRANTED_TO(AccessGrant->hr:Employee); procure:APPROVED_BY(Approval->hr:Employee); finance:BILLED_AGAINST(VendorInvoice->procure:PurchaseOrder) and VendorInvoice.settled_on; pdlc:REVIEWS(Review->Change) and pdlc:DEPLOYS(Deployment->Change)
 
