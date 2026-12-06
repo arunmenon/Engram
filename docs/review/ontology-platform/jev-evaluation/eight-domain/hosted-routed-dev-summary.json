@@ -1,0 +1,37 @@
+{
+  "group": "challenging_dev",
+  "input_hashes": {
+    "event_id_type_time_sha256": "737d3310e2ad512f7a28a2607b899e7d6b6ecbc1652b1e79a2cab2bac7a44401",
+    "declared_business_records_sha256": "4dc87798a130e5e9d5517e31c65678a62cb1deeb38f694d5f3a68be501e770cb",
+    "business_links_sha256": "dab9125da4be7a8f44fe8e32402a925821705bc850addc2d575f6f0eb851e242"
+  },
+  "candidates": {
+    "engram": {
+      "scheduled": 10,
+      "native_discovery": 10,
+      "requests_executed": 10,
+      "http_success": 10,
+      "truncated": 6,
+      "any_forbidden": 3,
+      "positive_executed_successfully": 10,
+      "all_required_zero_forbidden": 0
+    },
+    "jev": {
+      "scheduled": 10,
+      "cross_domain": 7,
+      "domain_only_routing_only": 2,
+      "single_intent_override": 1,
+      "requests_executed": 1,
+      "http_success": 1,
+      "truncated": 1,
+      "any_forbidden": 0,
+      "positive_executed_successfully": 1,
+      "all_required_zero_forbidden": 0
+    },
+    "openai": {
+      "scheduled": 10,
+      "cross_domain": 9,
+      "multiple_intents_routing_only": 1
+    }
+  }
+}
