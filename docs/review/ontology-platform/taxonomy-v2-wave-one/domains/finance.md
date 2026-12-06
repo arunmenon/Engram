@@ -90,7 +90,7 @@ Single-task capability; further task discrimination is untested.
 
 **Accountable roles and proposed sources:**
 - Role/system: Billing operations and revenue accountant; billing system plus ERP receivables. Lifecycle: contract → invoice → payment → recognition → renewal, credit or write-off.
-- Role / Source System: Billing & AR Manager / Billing Engine (e.g., Stripe Billing) + ERP (NetSuite) | Lifecycle: Contracted -> Invoiced -> Collected/Dunning -> Settled/Written-Off
+- Cash application lead; AR subledger and remittance feed; receive → match → allocate → reconcile
 
 **Adjacent ownership boundary:** Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.
 
@@ -156,6 +156,7 @@ Candidate accountable role: Cash application lead
 
 **Accountable roles and proposed sources:**
 - Role/system: AP lead; ERP payables and expense tool. Lifecycle: invoice received → matched → approved → scheduled → paid → voided or disputed.
+- Accounts payable lead; AP subledger and settlements; post → age → settle → snapshot
 
 **Adjacent ownership boundary:** Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.
 
@@ -275,7 +276,7 @@ Candidate accountable role: FP&A
 
 **Accountable roles and proposed sources:**
 - Role/system: Treasurer or tax lead; bank portals, tax engine, control repository. Lifecycle: position → file or attest → evidence → remediate.
-- Role / Source System: Director of FP&A & Treasury Lead / Planning Platform + ERP + Banking Portal | Lifecycle: Budgeted -> Forecasted -> Actualized -> Variance Analyzed -> Re-Allocated
+- Tax lead; Tax filing register; identify obligation → prepare → submit → acknowledge
 
 **Adjacent ownership boundary:** Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.
 

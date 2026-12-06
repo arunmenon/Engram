@@ -221,7 +221,7 @@ Candidate accountable role: account manager and sales operations
 **Included work:** Customer-success handoff and onboarding
 
 **Accountable roles and proposed sources:**
-- Role / Source System: Deal Desk Manager & Commercial Legal / CPQ + CLM + CRM | Lifecycle: Configured -> Priced -> Approved -> Sent -> Countersigned -> Booked
+- Sales handoff lead; CRM and onboarding workspace; sign → assign owner → agree milestones → accept handoff
 
 **Adjacent ownership boundary:** Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.
 

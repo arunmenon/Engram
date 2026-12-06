@@ -12,6 +12,7 @@ Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal 
 
 **Accountable roles and proposed sources:**
 - Role/system: requester and buyer; intake or procure-to-pay tool. Lifecycle: request → triage → sourcing → selection → approval.
+- Procurement approvals owner; Approval policy and delegation register; delegate → approve → expire → audit
 
 **Adjacent ownership boundary:** Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.
 

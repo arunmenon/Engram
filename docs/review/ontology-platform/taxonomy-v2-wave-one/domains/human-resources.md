@@ -56,6 +56,7 @@ Candidate accountable role: recruiter and hiring manager
 
 **Accountable roles and proposed sources:**
 - Role/system: HR operations; HR information system (authoritative for worker identity). Lifecycle: pre-hire → onboard → active → change → leave → terminate → rehire.
+- HR operations lead; HR identity and assignment history; link person → open interval → transition → validate prior service
 
 **Adjacent ownership boundary:** Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.
 
@@ -118,6 +119,8 @@ Candidate accountable role: HR operations
   - extend a contractor [sponsor approval, contract amendment, new end date]. Now: active contractors. As-of: who sponsored the contractor at a given time. Proposed records: contractor ↔ vendor, sponsor, statement of work, end date, access.
 - **TASK-N3.1.3** · Classify and extend or convert long-tenured contractor
   - Classify and extend or convert long-tenured contractor (*Facts:* jurisdiction classification test, tenure length, SOW end date, scope of direction; *Current vs PIT:* Current=active contractor tenure and PO end date; PIT=worker classification status during prior engagement periods for tax/audit defense). Proposed records: `Contractor -> StaffingAgency/EOR -> SOW/PO -> WorkerClassificationAssessment -> Manager`.
+- **HR-EMP-08** · Contingent/contractor engagement-end tracking
+  - Which contractors or agency workers hit their contract end date this month without a recorded extension? Earlier evidence requirement: Absent across hr, procure, security: hr only projects hr:Employee(employee_id,employment_status,effective_on); procure only projects PurchaseOrder(po_id,supplier,issued_on) and Approval->APPROVED_BY->hr:Employee; no contractor type, contract end date, or extension exists.
 
 #### Worker identity and service continuity
 
@@ -127,8 +130,6 @@ Candidate accountable role: HR operations lead
 
 - **HR-EMP-01** · Worker classification lookup
   - What worker classification is recorded for this employee? Earlier evidence requirement: An authoritative classification for the exact employee and effective date.
-- **HR-EMP-08** · Contingent/contractor engagement-end tracking
-  - Which contractors or agency workers hit their contract end date this month without a recorded extension? Earlier evidence requirement: Absent across hr, procure, security: hr only projects hr:Employee(employee_id,employment_status,effective_on); procure only projects PurchaseOrder(po_id,supplier,issued_on) and Approval->APPROVED_BY->hr:Employee; no contractor type, contract end date, or extension exists.
 - **HR-EMP-11** · Point-in-time employment & org reconstruction
   - Who was employed in team X and reporting to manager Y on date D (e.g., during an audit or incident window)? Earlier evidence requirement: Absent in hr: hr.employment.recorded upserts hr:Employee(employee_id,employment_status,effective_on) in place with no team membership, no manager reporting edge, no valid_from/valid_to history, and no point-in-time query.
 - **HR-EMP-13** · Rehire & contractor-to-FTE identity linkage
@@ -144,7 +145,8 @@ Candidate accountable role: HR operations lead
 
 **Accountable roles and proposed sources:**
 - Role/system: compensation and payroll specialists; payroll system and benefits provider. Lifecycle: plan → change → calculate → approve → pay → correct.
-- Role / Source System: Total Rewards & Payroll Manager / Payroll Engine + Cap Table + Benefits Admin | Lifecycle: Eligible -> Enrolled/Adjusted -> Processed -> Remitted -> Audited
+- Compensation lead; Equity administration system; authorize award → grant → vest → exercise or cancel
+- HR benefits lead; Restricted accommodations register; request → approve → implement → review
 
 **Adjacent ownership boundary:** Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.
 
@@ -222,7 +224,7 @@ Single-task capability; further task discrimination is untested.
 
 **Accountable roles and proposed sources:**
 - Role/system: HR business partner; performance tool, learning system, restricted case file. Lifecycle: goal → review → calibrate → outcome; case open → investigate → resolve.
-- Role / Source System: HR Business Partner (HRBP) / Performance Platform + ER Case System | Lifecycle: Goal Set -> Reviewed -> Calibrated -> Closed / Reported -> Investigated -> Resolved
+- Employee relations lead; Restricted case and hold register; issue hold → notify → acknowledge → release
 
 **Adjacent ownership boundary:** Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.
 

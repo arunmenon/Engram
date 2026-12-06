@@ -3914,15 +3914,15 @@
     "task_id": "HR-EMP-08",
     "domain": "Human Resources",
     "subdomain": "Employee Records and Lifecycle",
-    "capability_id": "CAP-C05",
+    "capability_id": "CAP-F3.2.4",
     "title": "Contingent/contractor engagement-end tracking",
-    "business_owner": "HR operations lead",
+    "business_owner": "HR operations",
     "source_ids": [],
     "legacy_ids": [
       "HR-EMP-08"
     ],
     "legacy_home_pack": "hr",
-    "proposed_records": "Person → employment or contract intervals → identity transition → effective eligibility policy ",
+    "proposed_records": "contractor ↔ vendor, sponsor, statement of work, end date, access. ",
     "variants": [
       "Which contractors or agency workers hit their contract end date this month without a recorded extension? Earlier evidence requirement: Absent across hr, procure, security: hr only projects hr:Employee(employee_id,employment_status,effective_on); procure only projects PurchaseOrder(po_id,supplier,issued_on) and Approval->APPROVED_BY->hr:Employee; no contractor type, contract end date, or extension exists."
     ],

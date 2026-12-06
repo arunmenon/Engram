@@ -223,7 +223,8 @@ Candidate accountable role: Tier-3 Support & Escalation Manager
 **Included work:** Support workforce planning, Support quality assurance
 
 **Accountable roles and proposed sources:**
-- Role / Source System: Knowledge Manager & Support QA Lead / Help Center CMS + QA/WFM Tool | Lifecycle: Drafted -> Reviewed -> Published -> Refreshed -> Archived
+- Support workforce lead; Contact forecast and staffing roster; forecast → schedule → observe → rebalance
+- Support quality lead; Support quality system; sample → evaluate → calibrate → coach
 
 **Adjacent ownership boundary:** Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.
 

@@ -9,3 +9,5 @@ The [originals and shared brief](discovery/) preserve the independent starting p
 Run `python3 -B build_views.py` here to regenerate the trees. These are synthetic candidate business needs. Wave 2 separately checks actual pack, field, access, writer and path support.
 
 [Verification counts and limits](verification.md) · [Canonical catalogue](catalogue.json) · [Unified source and legacy ledger](reconciliation.json) · [First review and corrections](reviews/dispositions.md)
+
+**Wave-close decision:** [Fable accepted the revised candidate scope](reviews/fable-round-2.md). See the [owner worksheet](owner-decisions.md) before treating a synthetic inventory as tenant-approved.

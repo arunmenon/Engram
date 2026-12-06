@@ -189,7 +189,7 @@ Candidate accountable role: Reliability Lead & Engineering Managers
 
 **Accountable roles and proposed sources:**
 - Role/system: reliability engineer; review documents, issue tracker, service catalogue. Lifecycle: review drafted → reviewed → actions tracked → verified.
-- Role / Source System: SRE / On-Call Engineer / Observability Stack (Datadog/Prometheus) + Paging (PagerDuty) | Lifecycle: Instrumented -> Alerting -> Paged -> Acknowledged -> Resolved/Tuned
+- Reliability lead; Service objective and change records; measure → burn budget → review → freeze or release
 
 **Adjacent ownership boundary:** Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.
 
@@ -262,7 +262,7 @@ Candidate accountable role: Reliability lead
 **Included work:** Recovery exercises and continuity
 
 **Accountable roles and proposed sources:**
-- Role / Source System: Reliability Lead & Engineering Managers / Postmortem Repo + Issue Tracker + Service Catalog | Lifecycle: Drafted -> Reviewed -> Actions Tracked -> Verified -> Archived
+- Resilience lead; Continuity plans and drill records; plan → exercise → measure → remediate
 
 **Adjacent ownership boundary:** Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.
 

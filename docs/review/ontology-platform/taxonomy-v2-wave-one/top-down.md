@@ -31,7 +31,7 @@ Owns financial recognition and settlement. Sales supplies accepted commercial te
 
 **Accountable roles and proposed sources:**
 - Role/system: Billing operations and revenue accountant; billing system plus ERP receivables. Lifecycle: contract → invoice → payment → recognition → renewal, credit or write-off.
-- Role / Source System: Billing & AR Manager / Billing Engine (e.g., Stripe Billing) + ERP (NetSuite) | Lifecycle: Contracted -> Invoiced -> Collected/Dunning -> Settled/Written-Off
+- Cash application lead; AR subledger and remittance feed; receive → match → allocate → reconcile
 
 **Adjacent ownership boundary:** Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.
 
@@ -47,6 +47,7 @@ Owns financial recognition and settlement. Sales supplies accepted commercial te
 
 **Accountable roles and proposed sources:**
 - Role/system: AP lead; ERP payables and expense tool. Lifecycle: invoice received → matched → approved → scheduled → paid → voided or disputed.
+- Accounts payable lead; AP subledger and settlements; post → age → settle → snapshot
 
 **Adjacent ownership boundary:** Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.
 
@@ -74,7 +75,7 @@ Owns financial recognition and settlement. Sales supplies accepted commercial te
 
 **Accountable roles and proposed sources:**
 - Role/system: Treasurer or tax lead; bank portals, tax engine, control repository. Lifecycle: position → file or attest → evidence → remediate.
-- Role / Source System: Director of FP&A & Treasury Lead / Planning Platform + ERP + Banking Portal | Lifecycle: Budgeted -> Forecasted -> Actualized -> Variance Analyzed -> Re-Allocated
+- Tax lead; Tax filing register; identify obligation → prepare → submit → acknowledge
 
 **Adjacent ownership boundary:** Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.
 
@@ -97,6 +98,7 @@ Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal 
 
 **Accountable roles and proposed sources:**
 - Role/system: requester and buyer; intake or procure-to-pay tool. Lifecycle: request → triage → sourcing → selection → approval.
+- Procurement approvals owner; Approval policy and delegation register; delegate → approve → expire → audit
 
 **Adjacent ownership boundary:** Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.
 
@@ -170,6 +172,7 @@ Owns employment and eligibility facts. Finance owns disbursement; identity admin
 
 **Accountable roles and proposed sources:**
 - Role/system: HR operations; HR information system (authoritative for worker identity). Lifecycle: pre-hire → onboard → active → change → leave → terminate → rehire.
+- HR operations lead; HR identity and assignment history; link person → open interval → transition → validate prior service
 
 **Adjacent ownership boundary:** Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.
 
@@ -185,7 +188,8 @@ Owns employment and eligibility facts. Finance owns disbursement; identity admin
 
 **Accountable roles and proposed sources:**
 - Role/system: compensation and payroll specialists; payroll system and benefits provider. Lifecycle: plan → change → calculate → approve → pay → correct.
-- Role / Source System: Total Rewards & Payroll Manager / Payroll Engine + Cap Table + Benefits Admin | Lifecycle: Eligible -> Enrolled/Adjusted -> Processed -> Remitted -> Audited
+- Compensation lead; Equity administration system; authorize award → grant → vest → exercise or cancel
+- HR benefits lead; Restricted accommodations register; request → approve → implement → review
 
 **Adjacent ownership boundary:** Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.
 
@@ -202,7 +206,7 @@ Owns employment and eligibility facts. Finance owns disbursement; identity admin
 
 **Accountable roles and proposed sources:**
 - Role/system: HR business partner; performance tool, learning system, restricted case file. Lifecycle: goal → review → calibrate → outcome; case open → investigate → resolve.
-- Role / Source System: HR Business Partner (HRBP) / Performance Platform + ER Case System | Lifecycle: Goal Set -> Reviewed -> Calibrated -> Closed / Reported -> Investigated -> Resolved
+- Employee relations lead; Restricted case and hold register; issue hold → notify → acknowledge → release
 
 **Adjacent ownership boundary:** Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.
 
@@ -226,6 +230,8 @@ Owns technical risk and access enforcement. HR supplies effective employment cha
 **Accountable roles and proposed sources:**
 - Role/system: identity team; identity provider and access-request workflow. Lifecycle: request → approve → provision → review → revoke.
 - Role / Source System: IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | Lifecycle: Requested -> Approved -> Provisioned -> Reviewed -> Revoked
+- Identity security lead; Identity and secrets inventory; assign owner → issue → rotate → expire
+- Endpoint security lead; Device inventory and endpoint management; enroll → observe posture → contain → recover
 
 **Adjacent ownership boundary:** Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
 
@@ -273,7 +279,7 @@ Owns technical risk and access enforcement. HR supplies effective employment cha
 
 **Accountable roles and proposed sources:**
 - Role/system: compliance lead; policy and control repository. Lifecycle: policy → control → test → evidence → audit → remediate.
-- Role / Source System: Security GRC Manager & DPO / GRC Platform (e.g., Vanta/Drata) + Trust Portal | Lifecycle: Control Mapped -> Monitored -> Evidenced -> Audited -> Certified
+- Third-party security lead; Supplier assurance register; assess → document findings → accept or remediate → reassess
 
 **Adjacent ownership boundary:** Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
 
@@ -352,7 +358,8 @@ Owns the support case and customer follow-up. Finance books credits and Incident
 **Included work:** Support workforce planning, Support quality assurance
 
 **Accountable roles and proposed sources:**
-- Role / Source System: Knowledge Manager & Support QA Lead / Help Center CMS + QA/WFM Tool | Lifecycle: Drafted -> Reviewed -> Published -> Refreshed -> Archived
+- Support workforce lead; Contact forecast and staffing roster; forecast → schedule → observe → rebalance
+- Support quality lead; Support quality system; sample → evaluate → calibrate → coach
 
 **Adjacent ownership boundary:** Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.
 
@@ -418,7 +425,7 @@ Owns operational impact and coordinated response. Security owns confidentiality 
 
 **Accountable roles and proposed sources:**
 - Role/system: reliability engineer; review documents, issue tracker, service catalogue. Lifecycle: review drafted → reviewed → actions tracked → verified.
-- Role / Source System: SRE / On-Call Engineer / Observability Stack (Datadog/Prometheus) + Paging (PagerDuty) | Lifecycle: Instrumented -> Alerting -> Paged -> Acknowledged -> Resolved/Tuned
+- Reliability lead; Service objective and change records; measure → burn budget → review → freeze or release
 
 **Adjacent ownership boundary:** Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.
 
@@ -433,7 +440,7 @@ Owns operational impact and coordinated response. Security owns confidentiality 
 **Included work:** Recovery exercises and continuity
 
 **Accountable roles and proposed sources:**
-- Role / Source System: Reliability Lead & Engineering Managers / Postmortem Repo + Issue Tracker + Service Catalog | Lifecycle: Drafted -> Reviewed -> Actions Tracked -> Verified -> Archived
+- Resilience lead; Continuity plans and drill records; plan → exercise → measure → remediate
 
 **Adjacent ownership boundary:** Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.
 
@@ -506,7 +513,7 @@ Owns commercial commitments and bookings. Software Delivery supplies shipment ev
 **Included work:** Customer-success handoff and onboarding
 
 **Accountable roles and proposed sources:**
-- Role / Source System: Deal Desk Manager & Commercial Legal / CPQ + CLM + CRM | Lifecycle: Configured -> Priced -> Approved -> Sent -> Countersigned -> Booked
+- Sales handoff lead; CRM and onboarding workspace; sign → assign owner → agree milestones → accept handoff
 
 **Adjacent ownership boundary:** Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.
 

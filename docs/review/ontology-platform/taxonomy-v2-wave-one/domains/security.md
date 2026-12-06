@@ -13,6 +13,8 @@ Owns technical risk and access enforcement. HR supplies effective employment cha
 **Accountable roles and proposed sources:**
 - Role/system: identity team; identity provider and access-request workflow. Lifecycle: request → approve → provision → review → revoke.
 - Role / Source System: IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | Lifecycle: Requested -> Approved -> Provisioned -> Reviewed -> Revoked
+- Identity security lead; Identity and secrets inventory; assign owner → issue → rotate → expire
+- Endpoint security lead; Device inventory and endpoint management; enroll → observe posture → contain → recover
 
 **Adjacent ownership boundary:** Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
 
@@ -236,7 +238,7 @@ Single-task capability; further task discrimination is untested.
 
 **Accountable roles and proposed sources:**
 - Role/system: compliance lead; policy and control repository. Lifecycle: policy → control → test → evidence → audit → remediate.
-- Role / Source System: Security GRC Manager & DPO / GRC Platform (e.g., Vanta/Drata) + Trust Portal | Lifecycle: Control Mapped -> Monitored -> Evidenced -> Audited -> Certified
+- Third-party security lead; Supplier assurance register; assess → document findings → accept or remediate → reassess
 
 **Adjacent ownership boundary:** Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
 

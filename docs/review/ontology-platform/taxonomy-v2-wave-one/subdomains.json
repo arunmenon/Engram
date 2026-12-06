@@ -30,7 +30,7 @@
     ],
     "sources": [
       "Role/system: Billing operations and revenue accountant; billing system plus ERP receivables. Lifecycle: contract → invoice → payment → recognition → renewal, credit or write-off.",
-      "Role / Source System: Billing & AR Manager / Billing Engine (e.g., Stripe Billing) + ERP (NetSuite) | Lifecycle: Contracted -> Invoiced -> Collected/Dunning -> Settled/Written-Off"
+      "Cash application lead; AR subledger and remittance feed; receive → match → allocate → reconcile"
     ],
     "in_scope": "Invoicing, Revenue recognition, Collections and dunning, Credits, refunds and write-offs (exceptional; shared with Support), Cash application",
     "boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
@@ -50,7 +50,8 @@
       "Accounts payable lead"
     ],
     "sources": [
-      "Role/system: AP lead; ERP payables and expense tool. Lifecycle: invoice received → matched → approved → scheduled → paid → voided or disputed."
+      "Role/system: AP lead; ERP payables and expense tool. Lifecycle: invoice received → matched → approved → scheduled → paid → voided or disputed.",
+      "Accounts payable lead; AP subledger and settlements; post → age → settle → snapshot"
     ],
     "in_scope": "Invoice matching (shared with Procurement), Payment run, Expense reimbursement, Payables ledger and aging",
     "boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
@@ -87,7 +88,7 @@
     ],
     "sources": [
       "Role/system: Treasurer or tax lead; bank portals, tax engine, control repository. Lifecycle: position → file or attest → evidence → remediate.",
-      "Role / Source System: Director of FP&A & Treasury Lead / Planning Platform + ERP + Banking Portal | Lifecycle: Budgeted -> Forecasted -> Actualized -> Variance Analyzed -> Re-Allocated"
+      "Tax lead; Tax filing register; identify obligation → prepare → submit → acknowledge"
     ],
     "in_scope": "Cash positioning, Indirect tax determination, Audit evidence, Statutory tax filing",
     "boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
@@ -106,7 +107,8 @@
       "requester and buyer"
     ],
     "sources": [
-      "Role/system: requester and buyer; intake or procure-to-pay tool. Lifecycle: request → triage → sourcing → selection → approval."
+      "Role/system: requester and buyer; intake or procure-to-pay tool. Lifecycle: request → triage → sourcing → selection → approval.",
+      "Procurement approvals owner; Approval policy and delegation register; delegate → approve → expire → audit"
     ],
     "in_scope": "Purchase request intake, Vendor selection, Emergency purchase (exceptional), Approval authority and delegation",
     "boundary": "Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.",
@@ -192,7 +194,8 @@
       "HR operations lead"
     ],
     "sources": [
-      "Role/system: HR operations; HR information system (authoritative for worker identity). Lifecycle: pre-hire → onboard → active → change → leave → terminate → rehire."
+      "Role/system: HR operations; HR information system (authoritative for worker identity). Lifecycle: pre-hire → onboard → active → change → leave → terminate → rehire.",
+      "HR operations lead; HR identity and assignment history; link person → open interval → transition → validate prior service"
     ],
     "in_scope": "Onboarding (shared with Security and IT), Job and organisation change, Offboarding (shared with Security, Finance, IT), Contractor and contingent workers (shared with Procurement), Worker identity and service continuity",
     "boundary": "Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.",
@@ -214,7 +217,8 @@
     ],
     "sources": [
       "Role/system: compensation and payroll specialists; payroll system and benefits provider. Lifecycle: plan → change → calculate → approve → pay → correct.",
-      "Role / Source System: Total Rewards & Payroll Manager / Payroll Engine + Cap Table + Benefits Admin | Lifecycle: Eligible -> Enrolled/Adjusted -> Processed -> Remitted -> Audited"
+      "Compensation lead; Equity administration system; authorize award → grant → vest → exercise or cancel",
+      "HR benefits lead; Restricted accommodations register; request → approve → implement → review"
     ],
     "in_scope": "Payroll processing (shared with Finance), Compensation review cycle, Retroactive pay correction (exceptional), Benefits and leave, Equity award administration, Workplace accommodations",
     "boundary": "Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.",
@@ -236,7 +240,7 @@
     ],
     "sources": [
       "Role/system: HR business partner; performance tool, learning system, restricted case file. Lifecycle: goal → review → calibrate → outcome; case open → investigate → resolve.",
-      "Role / Source System: HR Business Partner (HRBP) / Performance Platform + ER Case System | Lifecycle: Goal Set -> Reviewed -> Calibrated -> Closed / Reported -> Investigated -> Resolved"
+      "Employee relations lead; Restricted case and hold register; issue hold → notify → acknowledge → release"
     ],
     "in_scope": "Performance cycle, Mandatory training (shared with Security), Employee relations case (exceptional, restricted), Investigation preservation and legal holds",
     "boundary": "Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.",
@@ -258,7 +262,9 @@
     ],
     "sources": [
       "Role/system: identity team; identity provider and access-request workflow. Lifecycle: request → approve → provision → review → revoke.",
-      "Role / Source System: IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | Lifecycle: Requested -> Approved -> Provisioned -> Reviewed -> Revoked"
+      "Role / Source System: IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | Lifecycle: Requested -> Approved -> Provisioned -> Reviewed -> Revoked",
+      "Identity security lead; Identity and secrets inventory; assign owner → issue → rotate → expire",
+      "Endpoint security lead; Device inventory and endpoint management; enroll → observe posture → contain → recover"
     ],
     "in_scope": "Access provisioning, Access review, Joiner, mover, leaver enforcement (shared with HR), Emergency access (exceptional), Compromised Identity Containment & Emergency Offboarding, Service identity and credential lifecycle, Endpoint and device management",
     "boundary": "Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.",
@@ -321,7 +327,7 @@
     ],
     "sources": [
       "Role/system: compliance lead; policy and control repository. Lifecycle: policy → control → test → evidence → audit → remediate.",
-      "Role / Source System: Security GRC Manager & DPO / GRC Platform (e.g., Vanta/Drata) + Trust Portal | Lifecycle: Control Mapped -> Monitored -> Evidenced -> Audited -> Certified"
+      "Third-party security lead; Supplier assurance register; assess → document findings → accept or remediate → reassess"
     ],
     "in_scope": "Policy management, Control testing and audit, Customer security assurance (shared with Sales), Privacy and data-subject requests (shared with Legal and Support), Supplier security assurance",
     "boundary": "Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.",
@@ -415,7 +421,8 @@
       "Support workforce lead"
     ],
     "sources": [
-      "Role / Source System: Knowledge Manager & Support QA Lead / Help Center CMS + QA/WFM Tool | Lifecycle: Drafted -> Reviewed -> Published -> Refreshed -> Archived"
+      "Support workforce lead; Contact forecast and staffing roster; forecast → schedule → observe → rebalance",
+      "Support quality lead; Support quality system; sample → evaluate → calibrate → coach"
     ],
     "in_scope": "Support workforce planning, Support quality assurance",
     "boundary": "Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.",
@@ -493,7 +500,7 @@
     ],
     "sources": [
       "Role/system: reliability engineer; review documents, issue tracker, service catalogue. Lifecycle: review drafted → reviewed → actions tracked → verified.",
-      "Role / Source System: SRE / On-Call Engineer / Observability Stack (Datadog/Prometheus) + Paging (PagerDuty) | Lifecycle: Instrumented -> Alerting -> Paged -> Acknowledged -> Resolved/Tuned"
+      "Reliability lead; Service objective and change records; measure → burn budget → review → freeze or release"
     ],
     "in_scope": "Post-incident review, Corrective action tracking (shared with Software Delivery), Service objectives and trend analysis (historical), Service catalogue and runbooks, Live error-budget governance",
     "boundary": "Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.",
@@ -512,7 +519,7 @@
       "Resilience lead"
     ],
     "sources": [
-      "Role / Source System: Reliability Lead & Engineering Managers / Postmortem Repo + Issue Tracker + Service Catalog | Lifecycle: Drafted -> Reviewed -> Actions Tracked -> Verified -> Archived"
+      "Resilience lead; Continuity plans and drill records; plan → exercise → measure → remediate"
     ],
     "in_scope": "Recovery exercises and continuity",
     "boundary": "Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.",
@@ -597,7 +604,7 @@
       "Sales handoff lead"
     ],
     "sources": [
-      "Role / Source System: Deal Desk Manager & Commercial Legal / CPQ + CLM + CRM | Lifecycle: Configured -> Priced -> Approved -> Sent -> Countersigned -> Booked"
+      "Sales handoff lead; CRM and onboarding workspace; sign → assign owner → agree milestones → accept handoff"
     ],
     "in_scope": "Customer-success handoff and onboarding",
     "boundary": "Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.",
