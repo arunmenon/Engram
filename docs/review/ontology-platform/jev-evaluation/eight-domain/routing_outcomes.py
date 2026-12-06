@@ -48,6 +48,29 @@ def routing_outcomes(observations):
         counts = groups[provider, stratum, mode]
         counts["distinct_wordings_tested"] += 1
         counts["wordings_with_repeat_disagreement"] += len(outcomes) > 1
+    label_counts = defaultdict(Counter)
+    for (candidate, stratum), rows in history_groups.items():
+        for (_, _, _, mode), (accepted, predicted) in rows.items():
+            counts = label_counts[candidate, stratum, mode]
+            alternatives = [set(labels) for labels in accepted]
+            if len({frozenset(a) for a in alternatives}) != 1:
+                counts["interchangeable_gold_views_excluded_from_label_metrics"] += 1
+                continue
+            desired = alternatives[0]
+            chosen = set(predicted or [])
+            counts["true_positive_labels"] += len(desired & chosen)
+            counts["missed_labels"] += len(desired - chosen)
+            counts["extra_labels"] += len(chosen - desired)
+            counts["expected_empty"] += not desired
+            counts["correct_empty"] += not desired and predicted is not None and not chosen
+    label_metrics = []
+    for (candidate, stratum, mode), counts in sorted(label_counts.items()):
+        tp = counts["true_positive_labels"]
+        selected = tp + counts["extra_labels"]
+        required = tp + counts["missed_labels"]
+        label_metrics.append(dict(candidate=candidate, stratum=stratum, mode=mode, **counts,
+                                  positive_precision=tp / selected if selected else None,
+                                  positive_recall=tp / required if required else None))
     history = []
     for (candidate, stratum), rows in sorted(history_groups.items()):
         gold_views = {k: pair[0] for k, pair in rows.items()}
@@ -59,7 +82,7 @@ def routing_outcomes(observations):
         group = by_keywords[candidate, stratum, mode, bucket]
         group["observations"] += 1
         group["exact_intents"] += exact
-    return {"by_distinct_matching_keywords": [
+    return {"unambiguous_positive_labels_and_abstentions": label_metrics, "by_distinct_matching_keywords": [
                 dict(candidate=c, stratum=s, mode=m, distinct_keywords=b, **counts)
                 for (c,s,m,b), counts in sorted(by_keywords.items())], "effect_of_prior_turns": history, "by_condition": [dict(provider=p, stratum=s, mode=m, **v)
                              for (p, s, m), v in sorted(groups.items())],
