@@ -1,0 +1,130 @@
+[
+  {
+    "profile": "buyer",
+    "question": "Who approved this purchase order?",
+    "case": "procurement approval",
+    "provider": "jev",
+    "choices": [
+      "domain_procure",
+      "intent_approval",
+      "needs_clarification"
+    ],
+    "request_sha256": "84ff5c04436f1e59bc121a646cfc7d4285677f570471418ced0b6327e0373020"
+  },
+  {
+    "profile": "buyer",
+    "question": "Who approved this purchase order?",
+    "case": "procurement approval",
+    "provider": "openai",
+    "choices": [
+      "domain_procure",
+      "intent_approval",
+      "needs_clarification"
+    ],
+    "request_sha256": "10ccfff6414640b4c8ac7411df8c15b1c08c42323eb16ed89994900002f8fc60"
+  },
+  {
+    "profile": "buyer",
+    "question": "Which invoice belongs to this payment?",
+    "case": "finance unavailable",
+    "provider": "jev",
+    "choices": [
+      "domain_procure",
+      "intent_approval",
+      "needs_clarification"
+    ],
+    "request_sha256": "96e8c1e9c50b869a2ecf794567a0f2e53a244e738f0416971a84112fe8843f5d"
+  },
+  {
+    "profile": "buyer",
+    "question": "Which invoice belongs to this payment?",
+    "case": "finance unavailable",
+    "provider": "openai",
+    "choices": [
+      "domain_procure",
+      "intent_approval",
+      "needs_clarification"
+    ],
+    "request_sha256": "2a4fff59e467aff20ba8c284686dc8f6b65f249ed58f9991e52bf5668445be91"
+  },
+  {
+    "profile": "pending-finance",
+    "question": "Which invoice belongs to this payment?",
+    "case": "finance pending",
+    "provider": "jev",
+    "choices": [
+      "domain_hr",
+      "domain_incops",
+      "domain_pdlc",
+      "domain_procure",
+      "domain_sales",
+      "domain_security",
+      "domain_support",
+      "intent_access_holder",
+      "intent_approval",
+      "intent_commitment_delivery",
+      "intent_completeness",
+      "intent_dealchange",
+      "intent_deployment_history",
+      "intent_escalation",
+      "intent_impact",
+      "intent_preflight",
+      "intent_status",
+      "intent_trace",
+      "intent_who_is",
+      "intent_why",
+      "needs_clarification"
+    ],
+    "request_sha256": "f23d1c1c7bab22b33ee2fb2092b685b3c2c352072a9e40a7b68efbb11327548c"
+  },
+  {
+    "profile": "pending-finance",
+    "question": "Which invoice belongs to this payment?",
+    "case": "finance pending",
+    "provider": "openai",
+    "choices": [
+      "domain_hr",
+      "domain_incops",
+      "domain_pdlc",
+      "domain_procure",
+      "domain_sales",
+      "domain_security",
+      "domain_support",
+      "intent_access_holder",
+      "intent_approval",
+      "intent_commitment_delivery",
+      "intent_completeness",
+      "intent_dealchange",
+      "intent_deployment_history",
+      "intent_escalation",
+      "intent_impact",
+      "intent_preflight",
+      "intent_status",
+      "intent_trace",
+      "intent_who_is",
+      "intent_why",
+      "needs_clarification"
+    ],
+    "request_sha256": "ca940450b0ca50602d8f36ac87c456f4001b068704b7c01560b17bffc235d91d"
+  },
+  {
+    "profile": "empty",
+    "question": "Who approved this purchase order?",
+    "case": "no eligible domain",
+    "provider": "jev",
+    "choices": [
+      "needs_clarification"
+    ],
+    "request_sha256": "7255b17b7105aed9e30f465363b6294945ff42c47fb6d50eac0bbfba863c3326"
+  },
+  {
+    "profile": "empty",
+    "question": "Who approved this purchase order?",
+    "case": "no eligible domain",
+    "provider": "openai",
+    "choices": [
+      "needs_clarification"
+    ],
+    "request_sha256": "4822b98ad5ea2cf43506b8988ce1c3e609b71b9f3b6a344aa925b5969e055449"
+  }
+]

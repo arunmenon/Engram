@@ -61,6 +61,8 @@ def scored_receipts(path, *, manifest_digest, eligible_choices):
             raise ValueError("Unexpected run manifest")
         for key, request, body in db.execute("SELECT key, request, receipt FROM attempts ORDER BY key"):
             slot = json.loads(key)
+            if slot[0] == "profile_control":
+                continue  # Restricted catalogues are scored by their own control manifest.
             if body is None:
                 yield {"slot": slot, "state": "unresolved", "prediction": None}
                 continue
