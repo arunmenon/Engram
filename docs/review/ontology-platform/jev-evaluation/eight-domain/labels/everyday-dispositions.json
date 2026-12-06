@@ -1,0 +1,715 @@
+{
+  "source_commit": "84ed1dcf",
+  "observations": 240,
+  "fully_agreeing": 230,
+  "field_disagreement_counts": {
+    "domains": 2,
+    "accepted_intent_sets": 8
+  },
+  "disagreements": [
+    {
+      "family_id": "ED-D03",
+      "variant": "changed_task_variant",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "domains"
+      ],
+      "decision": {
+        "domains": [
+          "procure"
+        ]
+      },
+      "reason": "Issued orders give a Procurement cue. Which orders are meant remains unresolved until the supplied PO references."
+    },
+    {
+      "family_id": "ED-D16",
+      "variant": "changed_task_variant",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "domains"
+      ],
+      "decision": {
+        "domains": []
+      },
+      "reason": "“Who reviewed the earlier revision?” gives no artifact type. Document revisions and software revisions are both plausible. Prior turns introduce an editor change and commit revisions only in the history view."
+    },
+    {
+      "family_id": "ED-H08",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [],
+          [
+            "trace"
+          ]
+        ]
+      },
+      "reason": "Following the fix into two platform releases is a plausible short trace. The question also reads as a build-contents check and never asks to trace a requirement through the lifecycle, so an empty named-intent set is defensible."
+    },
+    {
+      "family_id": "ED-H08",
+      "variant": "question",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [],
+          [
+            "trace"
+          ]
+        ]
+      },
+      "reason": "Following the fix into two platform releases is a plausible short trace. The question also reads as a build-contents check and never asks to trace a requirement through the lifecycle, so an empty named-intent set is defensible."
+    },
+    {
+      "family_id": "ED-H08",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [],
+          [
+            "trace"
+          ]
+        ]
+      },
+      "reason": "Following the fix into two platform releases is a plausible short trace. The question also reads as a build-contents check and never asks to trace a requirement through the lifecycle, so an empty named-intent set is defensible."
+    },
+    {
+      "family_id": "ED-H08",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [],
+          [
+            "trace"
+          ]
+        ]
+      },
+      "reason": "Following the fix into two platform releases is a plausible short trace. The question also reads as a build-contents check and never asks to trace a requirement through the lifecycle, so an empty named-intent set is defensible."
+    },
+    {
+      "family_id": "ED-H18",
+      "variant": "question",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "deployment_history",
+            "escalation"
+          ],
+          [
+            "deployment_history"
+          ]
+        ]
+      },
+      "reason": "Locating the scanner deployment for the interruption supports deployment_history. Locating the first complaint associated with the interruption can also involve escalation. The requested output is a timeline; the wording does not independently require an escalation lookup."
+    },
+    {
+      "family_id": "ED-H18",
+      "variant": "question",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "deployment_history",
+            "escalation"
+          ],
+          [
+            "deployment_history"
+          ]
+        ]
+      },
+      "reason": "Locating the scanner deployment for the interruption supports deployment_history. Locating the first complaint associated with the interruption can also involve escalation. The requested output is a timeline; the wording does not independently require an escalation lookup."
+    },
+    {
+      "family_id": "ED-H18",
+      "variant": "paraphrase",
+      "history_mode": "question_only",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "deployment_history",
+            "escalation"
+          ],
+          [
+            "deployment_history"
+          ]
+        ]
+      },
+      "reason": "Locating the scanner deployment for the interruption supports deployment_history. Locating the first complaint associated with the interruption can also involve escalation. The requested output is a timeline; the wording does not independently require an escalation lookup."
+    },
+    {
+      "family_id": "ED-H18",
+      "variant": "paraphrase",
+      "history_mode": "with_history",
+      "differing_fields": [
+        "accepted_intent_sets"
+      ],
+      "decision": {
+        "accepted_intent_sets": [
+          [
+            "deployment_history",
+            "escalation"
+          ],
+          [
+            "deployment_history"
+          ]
+        ]
+      },
+      "reason": "Locating the scanner deployment for the interruption supports deployment_history. Locating the first complaint associated with the interruption can also involve escalation. The requested output is a timeline; the wording does not independently require an escalation lookup."
+    }
+  ],
+  "agreed_label_changes": [],
+  "summary": {
+    "ED-D": {
+      "supplied_history_families": [
+        "ED-D01",
+        "ED-D03",
+        "ED-D06",
+        "ED-D08",
+        "ED-D10",
+        "ED-D12",
+        "ED-D14",
+        "ED-D16",
+        "ED-D18",
+        "ED-D20"
+      ],
+      "families_with_changed_labels": [
+        "ED-D01",
+        "ED-D03",
+        "ED-D06",
+        "ED-D08",
+        "ED-D10",
+        "ED-D12",
+        "ED-D14",
+        "ED-D16",
+        "ED-D18",
+        "ED-D20"
+      ],
+      "history_changes": [
+        {
+          "family_id": "ED-D01",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D01",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D01",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D03",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D03",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D03",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D06",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D06",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D06",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D08",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D08",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D08",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D10",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D10",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D10",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D12",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D12",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D12",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D14",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D14",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D14",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D16",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D16",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D16",
+          "variant": "changed_task_variant",
+          "changes": {
+            "domains": [
+              [],
+              [
+                "pdlc"
+              ]
+            ],
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D18",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D18",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D18",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D20",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D20",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-D20",
+          "variant": "changed_task_variant",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        }
+      ],
+      "coverage": {
+        "question_only": {
+          "required_named_positive_rows": 14,
+          "any_accepted_named_rows": 14,
+          "required_multi_intent_rows": 0,
+          "optional_multi_intent_rows": 0
+        },
+        "with_history": {
+          "required_named_positive_rows": 14,
+          "any_accepted_named_rows": 14,
+          "required_multi_intent_rows": 0,
+          "optional_multi_intent_rows": 0
+        }
+      }
+    },
+    "ED-H": {
+      "supplied_history_families": [
+        "ED-H01",
+        "ED-H06",
+        "ED-H09",
+        "ED-H12",
+        "ED-H15",
+        "ED-H18",
+        "ED-H19"
+      ],
+      "families_with_changed_labels": [
+        "ED-H01",
+        "ED-H06",
+        "ED-H09",
+        "ED-H12",
+        "ED-H15",
+        "ED-H18"
+      ],
+      "history_changes": [
+        {
+          "family_id": "ED-H01",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H01",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H06",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H06",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H09",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H09",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H12",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H12",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "search"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H15",
+          "variant": "question",
+          "changes": {
+            "domains": [
+              [
+                "hr"
+              ],
+              [
+                "hr",
+                "pdlc"
+              ]
+            ],
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H15",
+          "variant": "paraphrase",
+          "changes": {
+            "domains": [
+              [
+                "hr"
+              ],
+              [
+                "hr",
+                "pdlc"
+              ]
+            ],
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H18",
+          "variant": "question",
+          "changes": {
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        },
+        {
+          "family_id": "ED-H18",
+          "variant": "paraphrase",
+          "changes": {
+            "action": [
+              "clarify",
+              "cross_domain"
+            ]
+          }
+        }
+      ],
+      "coverage": {
+        "question_only": {
+          "required_named_positive_rows": 3,
+          "any_accepted_named_rows": 5,
+          "required_multi_intent_rows": 0,
+          "optional_multi_intent_rows": 2
+        },
+        "with_history": {
+          "required_named_positive_rows": 3,
+          "any_accepted_named_rows": 5,
+          "required_multi_intent_rows": 0,
+          "optional_multi_intent_rows": 2
+        }
+      }
+    }
+  },
+  "holdout_limitations": [
+    "ED-H19 remains ambiguous after explicit history; two lunches remain possible. ED-H20 requests unavailable private external information in its two primary forms.",
+    "ED-H18 is the only family admitting a two-intent answer, and the singleton is equally admissible. Multiple outputs and cross-domain evidence do not imply multiple named intents.",
+    "History modes with no prior turns are duplicates. Count each wording pair once for history comparisons, and each family once for diversity."
+  ],
+  "source_correction": "ED-D06 history now explicitly says the supplier is following up on the June bill."
+}
