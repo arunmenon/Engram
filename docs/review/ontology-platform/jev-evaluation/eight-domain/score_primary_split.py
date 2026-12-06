@@ -9,6 +9,7 @@ from context_graph.domain.pack_intents import RegistryIntents
 from context_graph.workbench.journey_runner import OntologyRegistry, frozen_registry, load_pack_file
 from family_scoring import paired_effect
 from observation_ledger import scored_receipts
+from routing_outcomes import routing_outcomes
 from provider_metrics import provider_metrics
 from question_views import question_views
 from study_inputs import ROOT, study_inputs
@@ -71,6 +72,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     metrics, observations = compare(args.split, args.ledger)
     rates = json.loads((ROOT / "provider-budget.json").read_text())
+    outcomes = routing_outcomes(observations)
+    (args.output_directory / f"{args.split}-routing-outcomes.json").write_text(json.dumps(outcomes, indent=2) + "\n")
     costs = provider_metrics(observations, rates)
     (args.output_directory / f"{args.split}-provider-metrics.json").write_text(json.dumps(costs, indent=2) + "\n")
     (args.output_directory / f"{args.split}-paired-intent.json").write_text(json.dumps(metrics, indent=2) + "\n")
