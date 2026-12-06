@@ -42,7 +42,9 @@ def assemble():
                        exclusions=add["exclusions"])
         else:
             proposal = ground[key]
-            row.update(coverage=proposal["disposition"],required_evidence=proposal["required_evidence"],
+            coverage = {"declared": "declared subtask; whole job unverified",
+                        "direct": "direct lookup proposed; whole job unverified"}.get(proposal["disposition"], proposal["disposition"])
+            row.update(coverage=coverage,required_evidence=proposal["required_evidence"],
                        starting_record=proposal["starting_record"],pack_assessment=proposal["limitations"],
                        forbidden_evidence=proposal["forbidden_evidence"])
         pack = row["pack"]
@@ -50,7 +52,11 @@ def assemble():
         row["pack_sha256"] = manifest["file_sha256"][pack + ".pack.yaml"]
         row["partial_routes"] = reviewed_links.get(key, [] if key in splits or key in additions
                                                    else ground[key]["declared_subtasks"])
+        if key == "SEC-ACC-12":
+            row["partial_routes"] = ["security:access_holder"]
         assert all(route in routes for route in row["partial_routes"])
+        row["whole_job_hosted_verification"] = "unverified"
+        row["runtime_default"] = "discovery only; no automatic route activation"
         row["review_decisions"] = [decision["id"] for decision in amendments["dispositions"]
                                    if key in decision["target_ids"] or row.get("parent") in decision["target_ids"]]
         if key in {"HR-EMP-06", "HR-EMP-09a", "HR-EMP-10"}:
