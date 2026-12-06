@@ -29,3 +29,5 @@ The [generic question facets](task-facets.json) explain how the same declared bu
 For an individual task, open the [question and evidence walkthrough](walkthrough.md) or the [machine-readable catalogue](catalogue.json). Run `python3 -B verify_delivery.py` from this directory to reproduce the 132 rows, pinned-pack checks and published route references. Each whole business job still requires its own end-to-end evidence before activation.
 
 The [field visibility audit](permissions.md) describes the seven cross-pack authorization checks still needed. For Finance invoice-to-order and Procurement approval-to-employee lookups, each original wording passed and each tested paraphrase missed the linked record. Treat those paths as wording-sensitive.
+
+[Fable’s final challenge and Codex’s dispositions](final-disposition.md) explain why four more business questions were added, which links were removed, and which reviewer claims were checked against the full pack.
