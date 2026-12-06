@@ -1,6 +1,18 @@
 # Engram decision-model experiment report
 
-## Question and status
+## Eight-domain experiment at a glance
+
+The 80-family provider comparison is complete. On 40 unseen original questions, Jev identified the complete pack-task set on 28 and the exact ontology set on 19. OpenAI Decisions scored 4 and 22 respectively. Engram's native keyword matcher participates in the task comparison. Generic intent categories have no separately reviewed answer key in this experiment. The held-out Spanner replay is in progress.
+
+| Product question | Evidence |
+|---|---|
+| Can Procurement and HR share a graph with tenant and user permissions? | [Restricted reader checks](feasibility/hosted-reader-check.json), [same IDs across tenants](eight-domain/hosted-equal-bundle-isolation.json), [reduced pack bundle](eight-domain/hosted-reduced-bundle.json) |
+| Which domain and task did each candidate select? | [Held-out routing comparison](#held-out-routing-results), [per-question misses](eight-domain/holdout-original-question-diagnostics.json) |
+| Can Engram execute the decision and find the evidence? | [Hosted replay and endpoint limits](#model-directed-retrieval-on-hosted-spanner) |
+| How would this fit the product? | [Retrieval slices](#how-the-hosted-replay-maps-to-implementation), [proposed integration](#proposed-integration-of-three-retrieval-signals) |
+| How much did the providers cost? | [Measured usage and cost reconciliation](eight-domain/final-provider-cost.json) |
+
+## Original pilot and study plan
 
 When a user phrases a request in their own words, can a decision API identify the relevant domains and tasks, and does that lead Engram to better supporting records? The completed pilot measures understanding of wording. The proposed eight-domain experiment adds tenant controls, conversation context and citation checks on hosted Spanner.
 
