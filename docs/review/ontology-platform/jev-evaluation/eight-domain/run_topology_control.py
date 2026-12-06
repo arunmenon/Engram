@@ -48,7 +48,7 @@ async def main():
     cases = []
     expected_by_family = {}
     probe = os.environ.get("ENGRAM_PROBE_SPLIT", "holdout" if os.environ.get("ENGRAM_HOLDOUT_PROBE") == "1" else "")
-    if probe in {"dev", "everyday_dev", "everyday_holdout"}:
+    if probe in {"dev", "everyday_dev", "everyday_holdout"} or os.environ.get("ENGRAM_ROUTING_LEDGER"):
         execution.pool = SandboxPool(tuple(
             DevelopmentExperimentSlot(s.database, resource=s.resource, pool_id=s.pool_id)
             for s in execution.pool.slots
@@ -219,7 +219,8 @@ async def main():
                             }
                         )
                     result[f"{probe or 'holdout'}_discovery"] = []
-                    for case in cases:
+                    discovery_cases = [] if os.environ.get("ENGRAM_ROUTING_LEDGER") else cases
+                    for case in discovery_cases:
                         response = await client.post("/v1/query/artifacts", json={"query": case["question"]})
                         body = response.json()
                         citations = sorted({n["provenance"]["event_id"] for n in body.get("nodes", {}).values()
