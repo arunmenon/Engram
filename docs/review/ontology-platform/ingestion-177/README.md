@@ -26,3 +26,7 @@ The as-is projection controls in both tenants accepted nine of ten traces. The A
 The [run instructions](REPRODUCE.md) identify the code and pins. [Comparison metrics](comparison.json) give per-arm model latency and estimated charges. The original receipts include replay snapshots and cleanup. The [recovery check](recovery-result.json) deliberately times out one model call, reconstructs the extraction worker, delivers the employee later and replays the source. The observed final signer link outcome was **missing**. This is a worker restart on Tenant A. Each arm's initial and replay snapshots are graded separately from that recovery check.
 
 [Issue 177](https://github.com/arunmenon/Engram/issues/177) · [Retrieval experiment](https://github.com/arunmenon/Engram/issues/96)
+
+## Original pack behavior
+
+We also enabled every extraction profile in the original packs, using the same local generator as the comparison. Only Software Delivery declared extraction. Each tenant accepted nine events, contained three of the eight expected business records, and acquired an unexpected Software Delivery lesson from the ambiguous observation. Each replay preserved the snapshot. These controls distinguish the effect of enabling Procurement and Finance extraction from the effect of Jev selecting among enabled profiles. [Tenant A](grade-A-as-is.json) · [Tenant B](grade-B-as-is.json)

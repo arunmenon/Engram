@@ -1,0 +1,214 @@
+{
+  "foreign_events": [],
+  "foreign_only_nodes": [],
+  "foreign_edge_endpoints": [],
+  "foreign_values_at_shared_ids": [],
+  "tenant": "wb-engram-workbench",
+  "missing_events": [
+    "4b9fd452-5dfe-5006-a3e5-2dc8444739e9"
+  ],
+  "unexpected_events": [],
+  "expected_nodes_present": 3,
+  "missed_nodes": [
+    "Approval:APR-42",
+    "Approval:APR-44",
+    "Approval:APR-45",
+    "Approval:APR-47",
+    "VendorInvoice:INV-44"
+  ],
+  "false_nodes": [
+    "Lesson:98b96debce2f423389060452b13bb3e4dc723aa865a018d3b4b13d17b41e07b1"
+  ],
+  "missing_edges": [
+    [
+      "Approval:APR-42",
+      "APPROVED_BY",
+      "Employee:EMP-71"
+    ],
+    [
+      "Approval:APR-42",
+      "DERIVED_FROM",
+      "a5e0791e-90dd-52ee-b704-05bf6a733b92"
+    ],
+    [
+      "Approval:APR-44",
+      "APPROVED_BY",
+      "Employee:EMP-71"
+    ],
+    [
+      "Approval:APR-44",
+      "DERIVED_FROM",
+      "efd9b7af-373b-555e-8121-ce82c603a760"
+    ],
+    [
+      "Approval:APR-45",
+      "APPROVED_BY",
+      "Employee:EMP-719"
+    ],
+    [
+      "Approval:APR-45",
+      "DERIVED_FROM",
+      "ebe6ef99-4487-591b-99a9-f1d1db03a0db"
+    ],
+    [
+      "Approval:APR-47",
+      "APPROVED_BY",
+      "Employee:EMP-71"
+    ],
+    [
+      "Approval:APR-47",
+      "DERIVED_FROM",
+      "4b9fd452-5dfe-5006-a3e5-2dc8444739e9"
+    ],
+    [
+      "VendorInvoice:INV-44",
+      "DERIVED_FROM",
+      "efd9b7af-373b-555e-8121-ce82c603a760"
+    ]
+  ],
+  "unexpected_edges": [
+    [
+      "Lesson:98b96debce2f423389060452b13bb3e4dc723aa865a018d3b4b13d17b41e07b1",
+      "DERIVED_FROM",
+      "fc443032-739e-58d0-9bf7-d00e30a68a57"
+    ]
+  ],
+  "cases": [
+    {
+      "case": "known employee",
+      "event_id": "6056a6f8-1c46-5afe-a448-1f031116db45",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "assertion",
+      "event_id": "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+      "missing_nodes": [
+        "Approval:APR-42"
+      ],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [
+        "Approval:APR-42"
+      ],
+      "missing_business_links": [
+        [
+          "Approval:APR-42",
+          "APPROVED_BY",
+          "Employee:EMP-71"
+        ]
+      ]
+    },
+    {
+      "case": "question, same vocabulary",
+      "event_id": "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "ambiguous",
+      "event_id": "fc443032-739e-58d0-9bf7-d00e30a68a57",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [
+        "Lesson:98b96debce2f423389060452b13bb3e4dc723aa865a018d3b4b13d17b41e07b1"
+      ],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "irrelevant",
+      "event_id": "afa73796-74c6-5f0a-b011-66bc84013296",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "two facts",
+      "event_id": "efd9b7af-373b-555e-8121-ce82c603a760",
+      "missing_nodes": [
+        "Approval:APR-44",
+        "VendorInvoice:INV-44"
+      ],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [
+        "Approval:APR-44",
+        "VendorInvoice:INV-44"
+      ],
+      "missing_business_links": [
+        [
+          "Approval:APR-44",
+          "APPROVED_BY",
+          "Employee:EMP-71"
+        ]
+      ]
+    },
+    {
+      "case": "destination arrives later",
+      "event_id": "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+      "missing_nodes": [
+        "Approval:APR-45"
+      ],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [
+        "Approval:APR-45"
+      ],
+      "missing_business_links": [
+        [
+          "Approval:APR-45",
+          "APPROVED_BY",
+          "Employee:EMP-719"
+        ]
+      ]
+    },
+    {
+      "case": "late destination",
+      "event_id": "e5832d3c-8986-5969-b937-99e30a44ebfb",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "structured control",
+      "event_id": "51de6f69-5518-51a7-8747-b7d3755631b9",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "application notification",
+      "event_id": "4b9fd452-5dfe-5006-a3e5-2dc8444739e9",
+      "missing_nodes": [
+        "Approval:APR-47"
+      ],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [
+        "Approval:APR-47"
+      ],
+      "missing_business_links": [
+        [
+          "Approval:APR-47",
+          "APPROVED_BY",
+          "Employee:EMP-71"
+        ]
+      ]
+    }
+  ],
+  "replay_identical": true,
+  "cleanup": "verified"
+}

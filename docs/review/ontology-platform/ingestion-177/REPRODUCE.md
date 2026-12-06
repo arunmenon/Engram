@@ -18,6 +18,7 @@ export PYTHONPATH=src:scripts
 d=docs/review/ontology-platform/ingestion-177
 for tenant in A B; do
     python "$d/run_projection_control.py" --tenant "$tenant"
+    python "$d/run_projection_control.py" --as-is-extract --tenant "$tenant"
     python "$d/run_projection_control.py" --full --tenant "$tenant"
     python "$d/run_projection_control.py" --full --route --tenant "$tenant"
 done
