@@ -23,6 +23,7 @@ def run_split(manifest_bytes, expected_sha256, families, predicates, *, split, l
     if not rows or len(requests) != len(rows):
         raise ValueError("Missing or duplicate scheduled observations")
     states = Counter()
+    consecutive_errors = Counter()
     for row in rows:
         slot = tuple(row["slot"])
         _, family, variant, mode, _, provider = slot
@@ -35,6 +36,15 @@ def run_split(manifest_bytes, expected_sha256, families, predicates, *, split, l
                                   run_limit_microdollars=run_limit_microdollars, timeout_s=timeout_s,
                                   **transport)
         states[result["state"]] += 1
+        if result["state"] == "finished":
+            receipt = result["receipt"]
+            if "error" in receipt:
+                consecutive_errors[provider] += 1
+                if receipt.get("http_status") in {400, 401, 402, 403, 404} or consecutive_errors[provider] >= 3:
+                    states["provider_needs_check"] += 1
+                    break
+            else:
+                consecutive_errors[provider] = 0
         if result["state"] in {"budget_exhausted", "unresolved"}:
             break
     return dict(states)
