@@ -1,0 +1,1090 @@
+[
+  {
+    "family_id": "ED-D01",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-05-05T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-2104",
+          "employment_status": "on leave",
+          "effective_on": "2026-05-05"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-05-11T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-2104",
+          "employment_status": "active",
+          "effective_on": "2026-05-11"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-05-02T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-2140",
+          "employment_status": "active",
+          "effective_on": "2026-05-02"
+        },
+        "local_id": "e3"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-D02",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-06-01T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-2281",
+          "employment_status": "on leave",
+          "effective_on": "2026-06-01"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-06-10T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-2281",
+          "employment_status": "active",
+          "effective_on": "2026-06-10"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-06-08T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-2282",
+          "employment_status": "on leave",
+          "effective_on": "2026-06-08"
+        },
+        "local_id": "e3"
+      }
+    ],
+    "required_local_ids": [
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-D03",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-05-07T12:00:00Z",
+        "payload": {
+          "po_id": "PO-3410",
+          "supplier": "Mallow Brass",
+          "issued_on": "2026-05-07"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-05-06T12:00:00Z",
+        "payload": {
+          "po_id": "PO-3401",
+          "supplier": "Tern Rail",
+          "issued_on": "2026-05-06"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-05-03T12:00:00Z",
+        "payload": {
+          "po_id": "PO-3402",
+          "supplier": "Glass Rail",
+          "issued_on": "2026-05-03"
+        },
+        "local_id": "e3"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e2",
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-D04",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-05-04T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-3568",
+          "po_id": "PO-3568",
+          "employee_id": "EMP-7671",
+          "approved_on": "2026-05-04"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-05-06T12:00:00Z",
+        "payload": {
+          "po_id": "PO-3568",
+          "supplier": "Mica Air",
+          "issued_on": "2026-05-06"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "procure.approval.recorded",
+        "occurred_at": "2026-05-03T12:00:00Z",
+        "payload": {
+          "approval_id": "APR-3586",
+          "po_id": "PO-3586",
+          "employee_id": "EMP-7176",
+          "approved_on": "2026-05-03"
+        },
+        "local_id": "e3"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-D05",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-06-02T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4176",
+          "supplier": "Aster Kiln",
+          "amount_decimal": "128.40",
+          "currency": "GBP"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-06-06T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4176",
+          "po_id": "PO-3770"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-06-02T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4167",
+          "supplier": "Aster Kiln",
+          "amount_decimal": "128.40",
+          "currency": "EUR"
+        },
+        "local_id": "e3"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-D06",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-06-29T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4220",
+          "supplier": "Crest Linen",
+          "amount_decimal": "240.00",
+          "currency": "GBP",
+          "settled_on": "2026-06-29"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-07-02T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4228",
+          "supplier": "Crest Linen",
+          "amount_decimal": "280.00",
+          "currency": "GBP"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-07-02T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4282",
+          "supplier": "Crest Linen",
+          "amount_decimal": "228.00",
+          "currency": "EUR"
+        },
+        "local_id": "e3"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e2",
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-D07",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-05-01T12:00:00Z",
+        "payload": {
+          "scope": "retail",
+          "deal_key": "DEAL-5109",
+          "account": "Kettlebridge Fleet",
+          "stage": "proposal",
+          "amount_usd": 42000
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-05-01T12:00:00Z",
+        "payload": {
+          "scope": "retail",
+          "deal_key": "DEAL-5190",
+          "account": "Beacon Repair",
+          "stage": "renewal",
+          "amount_usd": 7100
+        },
+        "local_id": "e2"
+      },
+      {
+        "local_id": "e3",
+        "event_type": "sales.deal.updated",
+        "occurred_at": "2026-05-14T12:00:00Z",
+        "payload": {
+          "scope": "retail",
+          "deal_key": "DEAL-5109",
+          "amount_usd": 45500,
+          "update_seq": 1
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e2"
+    ]
+  },
+  {
+    "family_id": "ED-D08",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "sales.deal.closed",
+        "occurred_at": "2026-06-14T12:00:00Z",
+        "payload": {
+          "scope": "library",
+          "deal_key": "DEAL-5270",
+          "account": "Fenbridge Library",
+          "outcome": "lost",
+          "closing_note": "The library needed sewn bindings for its reference volumes; the bid offered adhesive binding."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "sales.deal.closed",
+        "occurred_at": "2026-04-20T12:00:00Z",
+        "payload": {
+          "scope": "library",
+          "deal_key": "DEAL-5227",
+          "account": "Fenbridge Library",
+          "outcome": "lost",
+          "closing_note": "Delivery would miss the reopening date."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-04-02T12:00:00Z",
+        "payload": {
+          "scope": "library",
+          "deal_key": "DEAL-5227",
+          "account": "Fenbridge Library",
+          "amount_usd": 8400
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-05-01T12:00:00Z",
+        "payload": {
+          "scope": "library",
+          "deal_key": "DEAL-5270",
+          "account": "Fenbridge Library",
+          "amount_usd": 12600
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e2"
+    ]
+  },
+  {
+    "family_id": "ED-D09",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-05-10T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6108",
+          "resource": "map archive edit",
+          "granted_on": "2026-05-10"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-05-10T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6108",
+          "employee_id": "EMP-8170"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-05-12T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6180",
+          "resource": "map archive read",
+          "granted_on": "2026-05-12"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-05-12T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6180",
+          "employee_id": "EMP-8107"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "ED-D10",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-05-28T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6221",
+          "resource": "swatch library legacy",
+          "granted_on": "2026-04-22",
+          "revoked_on": "2026-05-28"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-05-29T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6229",
+          "resource": "swatch library replacement",
+          "granted_on": "2026-05-29"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-05-29T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6229",
+          "employee_id": "EMP-8236"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-04-22T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6221",
+          "employee_id": "EMP-8263"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e2"
+    ]
+  },
+  {
+    "family_id": "ED-D11",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-06-06T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7103",
+          "account": "Shaleport Kayaks",
+          "summary": "Signatures are unreadable on the printed waiver",
+          "opened_on": "2026-06-02",
+          "closed_on": "2026-06-06"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-06-03T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7130",
+          "account": "Shaleport Kayaks",
+          "summary": "Waiver footer missing",
+          "opened_on": "2026-06-03"
+        },
+        "local_id": "e2"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e2"
+    ]
+  },
+  {
+    "family_id": "ED-D12",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-06-12T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7241",
+          "account": "Hazelwick Rentals",
+          "summary": "Scanner omits returned equipment",
+          "opened_on": "2026-06-12"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-06-11T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7214",
+          "account": "Hazelwick Rentals",
+          "summary": "Web form loses a return",
+          "opened_on": "2026-06-11"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-06-15T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7241",
+          "incident_scope": "service",
+          "incident_key": "INC-8412"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-06-15T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7214",
+          "incident_scope": "service",
+          "incident_key": "INC-8421"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-06-10T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7240",
+          "account": "Hazelwick Rentals",
+          "summary": "Password reset",
+          "opened_on": "2026-06-10"
+        },
+        "local_id": "e5"
+      }
+    ],
+    "required_local_ids": [
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "ED-D13",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-06-15T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8106",
+          "service": "playlist publisher",
+          "region": "eu-west-2",
+          "severity": "sev3",
+          "title": "playlist publisher interruption"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-06-16T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8106",
+          "resolution_summary": "Restarted the stuck publishing workers.",
+          "confirmed_root_cause": "An expired queue token blocked publication."
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-06-15T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8160",
+          "service": "player",
+          "region": "us-west-1",
+          "severity": "sev2",
+          "title": "player interruption"
+        },
+        "local_id": "e3"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-D14",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-06-16T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8243",
+          "resolution_summary": "Raised the checkout worker limit and drained the pending requests.",
+          "confirmed_root_cause": "A worker cap was too low."
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-06-15T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8234",
+          "service": "search",
+          "region": "eu-central-1",
+          "severity": "sev3",
+          "title": "search interruption"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-06-15T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8243",
+          "service": "checkout",
+          "region": "us-east-1",
+          "severity": "sev2",
+          "title": "checkout interruption"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-06-16T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8234",
+          "resolution_summary": "Rebuilt a search shard.",
+          "confirmed_root_cause": "A shard stalled."
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "ED-D15",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-06-13T12:00:00Z",
+        "payload": {
+          "service": "bench-app",
+          "environment": "production",
+          "artifact_id": "BENCH-9402",
+          "repo": "wrenford/instruments"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-06-11T12:00:00Z",
+        "payload": {
+          "service": "bench-app",
+          "environment": "staging",
+          "artifact_id": "BENCH-9402",
+          "repo": "wrenford/instruments"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-06-12T12:00:00Z",
+        "payload": {
+          "service": "field-app",
+          "environment": "production",
+          "artifact_id": "FIELD-9402",
+          "repo": "wrenford/instruments"
+        },
+        "local_id": "e3"
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e2",
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-D16",
+    "evidence_scope": "partial",
+    "limitation": "Review events identify a change and reviewer but carry no revision key. Only the changed-task answer is unsupported.",
+    "events": [
+      {
+        "event_type": "pdlc.testcaserun.finished",
+        "occurred_at": "2026-07-10T12:00:00Z",
+        "payload": {
+          "repo": "mossbank/editor",
+          "test_id": "keyboard-shortcut",
+          "run_id": "keyboard-shortcut-d43ab90",
+          "outcome": "success",
+          "commit_sha": "d43ab90",
+          "change_number": 164
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "pdlc.testcaserun.finished",
+        "occurred_at": "2026-07-10T12:00:00Z",
+        "payload": {
+          "repo": "mossbank/editor",
+          "test_id": "editor-undo",
+          "run_id": "editor-undo-d43ab90",
+          "outcome": "failure",
+          "commit_sha": "d43ab90",
+          "change_number": 164
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "pdlc.testcaserun.finished",
+        "occurred_at": "2026-07-10T12:00:00Z",
+        "payload": {
+          "repo": "mossbank/editor",
+          "test_id": "keyboard-shortcut",
+          "run_id": "keyboard-shortcut-c02ff18",
+          "outcome": "failure",
+          "commit_sha": "c02ff18",
+          "change_number": 164
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "pdlc.change.reviewed",
+        "occurred_at": "2026-07-05T12:00:00Z",
+        "payload": {
+          "repo": "mossbank/editor",
+          "number": 164,
+          "review_id": "REV-143",
+          "verdict": "commented",
+          "reviewer": "Ari Vale"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "pdlc.testcaserun.finished",
+        "occurred_at": "2026-07-10T12:00:00Z",
+        "payload": {
+          "repo": "mossbank/editor",
+          "test_id": "keyboard-focus",
+          "run_id": "keyboard-focus-c02ff18",
+          "outcome": "success",
+          "commit_sha": "c02ff18",
+          "change_number": 164
+        },
+        "local_id": "e5"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3",
+      "e5"
+    ]
+  },
+  {
+    "family_id": "ED-D17",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-06-06T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4313",
+          "po_id": "PO-3664"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-05-27T12:00:00Z",
+        "payload": {
+          "po_id": "PO-3664",
+          "supplier": "Kite Ice",
+          "issued_on": "2026-05-27"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-06-06T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4313",
+          "supplier": "Kite Ice",
+          "amount_decimal": "4100.00",
+          "currency": "USD"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-06-06T12:00:00Z",
+        "payload": {
+          "invoice_id": "INV-4331",
+          "po_id": "PO-3646"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-05-26T12:00:00Z",
+        "payload": {
+          "po_id": "PO-3646",
+          "supplier": "Kite Ice",
+          "issued_on": "2026-05-26"
+        },
+        "local_id": "e5"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e4",
+      "e5"
+    ]
+  },
+  {
+    "family_id": "ED-D18",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-06-15T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7362",
+          "incident_scope": "service",
+          "incident_key": "INC-8541"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-06-16T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8541",
+          "resolution_summary": "Reconnected the receipt spooler and cleared its backlog.",
+          "confirmed_root_cause": "A spooler connection timed out."
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-06-14T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7362",
+          "account": "Larkmead Ferries",
+          "summary": "West Pier receipt kiosk",
+          "opened_on": "2026-06-14"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-06-15T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7326",
+          "incident_scope": "service",
+          "incident_key": "INC-8514"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-06-16T12:00:00Z",
+        "payload": {
+          "scope": "service",
+          "incident_key": "INC-8514",
+          "resolution_summary": "Restarted the passenger display.",
+          "confirmed_root_cause": "Display watchdog stalled."
+        },
+        "local_id": "e5"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e4",
+      "e5"
+    ]
+  },
+  {
+    "family_id": "ED-D19",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-07-16T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6430",
+          "resource": "workshop archive",
+          "granted_on": "2026-07-01",
+          "revoked_on": "2026-07-16"
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-07-01T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6430",
+          "employee_id": "EMP-8319"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-07-02T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-8319",
+          "employment_status": "active",
+          "effective_on": "2026-07-02"
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-07-17T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6431",
+          "resource": "workshop archive",
+          "granted_on": "2026-07-17"
+        },
+        "local_id": "e4"
+      },
+      {
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-07-17T12:00:00Z",
+        "payload": {
+          "grant_id": "GRANT-6431",
+          "employee_id": "EMP-8391"
+        },
+        "local_id": "e5"
+      },
+      {
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-07-10T12:00:00Z",
+        "payload": {
+          "employee_id": "EMP-8391",
+          "employment_status": "on leave",
+          "effective_on": "2026-07-10"
+        },
+        "local_id": "e6"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4",
+      "e5",
+      "e6"
+    ]
+  },
+  {
+    "family_id": "ED-D20",
+    "evidence_scope": "full",
+    "limitation": "Answers describe the supplied synthetic records.",
+    "events": [
+      {
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-05-01T12:00:00Z",
+        "payload": {
+          "scope": "retail",
+          "deal_key": "DEAL-5381",
+          "account": "Cinderbrook Labs",
+          "stage": "negotiation",
+          "amount_usd": 5700
+        },
+        "local_id": "e1"
+      },
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-06-08T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7486",
+          "account": "Cinderbrook Labs",
+          "summary": "Printer cuts off label margin",
+          "opened_on": "2026-06-06",
+          "closed_on": "2026-06-08"
+        },
+        "local_id": "e2"
+      },
+      {
+        "event_type": "sales.deal.created",
+        "occurred_at": "2026-05-01T12:00:00Z",
+        "payload": {
+          "scope": "retail",
+          "deal_key": "DEAL-5318",
+          "account": "Cinderbrook Labs",
+          "stage": "won",
+          "amount_usd": 3100
+        },
+        "local_id": "e3"
+      },
+      {
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-06-05T12:00:00Z",
+        "payload": {
+          "ticket_id": "SUP-7468",
+          "account": "Cinderbrook Labs",
+          "summary": "Packing slip alignment",
+          "opened_on": "2026-06-05"
+        },
+        "local_id": "e4"
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3",
+      "e4"
+    ]
+  }
+]

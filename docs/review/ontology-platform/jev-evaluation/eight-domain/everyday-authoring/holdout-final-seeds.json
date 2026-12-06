@@ -1,0 +1,1128 @@
+[
+  {
+    "family_id": "ED-H01",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "hr/reception",
+          "note_key": "MOVE-81",
+          "summary": "Jo Ellis: North Pier to Elm Hall effective Nov 9, 2026. Reports to Nel Alvarez before and after."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "hr/reception",
+          "note_key": "MOVE-84",
+          "summary": "Asha Bell: Elm Hall to North Pier effective Nov 16, 2026. Reports to Nel Alvarez before and after."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "hr/reception",
+          "note_key": "MOVE-18",
+          "summary": "Jan Ellis moves to Hill Yard Nov 2."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H02",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "po_id": "PO-7038",
+          "supplier": "Larch Supply",
+          "issued_on": "2026-10-01"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/orders",
+          "note_key": "PO-7038-L",
+          "summary": "PO-7038 line 1: 36 rolls blue packing tape."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/orders",
+          "note_key": "PO-7083-L",
+          "summary": "PO-7083: 24 rolls clear packing tape for Larch Supply; deliver to Dock C."
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/orders",
+          "note_key": "PO-7380-L",
+          "summary": "PO-7380: 72 rolls blue packing tape from another vendor."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "ED-H03",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "finance/treasury",
+          "note_key": "TR-56319",
+          "summary": "Lantern Studio: original TR-56319 USD 950; bank return settled USD 935 after a USD 15 fee. Return reason: closed beneficiary account."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "finance/treasury",
+          "note_key": "TR-56402",
+          "summary": "Linked replacement for TR-56319 to Lantern Studio: USD 950 sent to updated account. No fee deducted from replacement."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "finance/treasury",
+          "note_key": "TR-56391",
+          "summary": "Unrelated Lantern payment: USD 590 returned for invalid routing number."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H04",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "sales.deal.closed",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "sales/renewals",
+          "deal_key": "HK-92",
+          "account": "Harbor Kite",
+          "closing_note": "Executed renewal: 24 months, Saturday support included."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "sales/renewals",
+          "note_key": "HK-92-B",
+          "summary": "Signed HK-92 billing contact: Pat Upton (Harbor Kite)."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "sales/renewals",
+          "note_key": "HK-92-DRAFT",
+          "summary": "Withdrawn 12-month draft excluded Saturday support."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H05",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "grant_id": "MIC-443",
+          "resource": "microscopy-images",
+          "granted_on": "2026-10-01"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "security/iam",
+          "note_key": "MIC-443-ACL",
+          "summary": "Visitor guest-443 on microscopy-images: read-only, expires 2026-12-12. No additional ACL entries for guest-443 on this drive."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "security/iam",
+          "note_key": "MIC-443-OLD",
+          "summary": "guest-443 has write rights to microscopy-image-upload, a separate staging drive."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H06",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "EM-301",
+          "account": "Eastmere School",
+          "summary": "Cracked hinge.",
+          "opened_on": "2026-11-03",
+          "closed_on": "2026-11-09"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "EM-314",
+          "account": "Eastmere School",
+          "summary": "Missing charger. Nov 25 outbound log through 16:00 UTC: only post-noon reply at 14:10 UTC by Fern Low. Gina Page assigned follow-up.",
+          "opened_on": "2026-11-03"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "EM-341",
+          "account": "Eastmere School",
+          "summary": "Replacement cable; 15:10 reply from Dana.",
+          "opened_on": "2026-11-03"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H07",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-11T08:10:00Z",
+        "payload": {
+          "scope": "lobby/printing",
+          "incident_key": "OPS-671",
+          "severity": "sev2",
+          "service": "badge-print",
+          "region": "north",
+          "summary": "Four reception desks unable to print."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-11-11T09:05:00Z",
+        "payload": {
+          "scope": "lobby/printing",
+          "incident_key": "OPS-671",
+          "resolution_summary": "Badge printing resumed at 09:05 UTC using spare printer BP-B. Primary BP-A still offline."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "incops/drill",
+          "note_key": "DR-671",
+          "summary": "Primary BP-A used in simulated recovery Nov 10, 10:15 UTC."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H08",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "pdlc.release.published",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "repo": "printdock/windows",
+          "version": "4.6",
+          "entries": [
+            {
+              "pr_number": 302,
+              "section": "Fixes"
+            }
+          ]
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "pdlc.release.published",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "repo": "printdock/mac",
+          "version": "4.6",
+          "entries": [
+            {
+              "pr_number": 309,
+              "section": "Fixes"
+            }
+          ]
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "pdlc/printdock",
+          "note_key": "WIDE-MAP",
+          "summary": "Wide-label fix is Windows PR 302 and Mac PR 309."
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "pdlc.change.reviewed",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "repo": "printdock/windows",
+          "number": 302,
+          "review_id": "WIN-302-R",
+          "verdict": "approved",
+          "reviewer": "Lev Crane"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "pdlc/printdock",
+          "note_key": "REV-MAC",
+          "summary": "Mac PR 309 was reviewed by Ruth Lamb."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e5"
+    ]
+  },
+  {
+    "family_id": "ED-H09",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "po_id": "FC-771",
+          "supplier": "Finch Ceramics",
+          "issued_on": "2026-10-01"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/orders",
+          "note_key": "FC-771-FREIGHT",
+          "summary": "Signed order FC-771: $120 freight for delivery one, $180 for delivery two. First delivery via Lime Cartage."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "finance.vendorinvoice.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "invoice_id": "F-603",
+          "supplier": "Finch Ceramics",
+          "currency": "USD",
+          "amount_decimal": "300.00",
+          "settled_on": "2026-11-16"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "finance.billed_against.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "invoice_id": "F-603",
+          "po_id": "FC-771"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "finance/ap",
+          "note_key": "F-603-L",
+          "summary": "F-603 bills $300 entirely as freight for delivery one."
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "finance/ap",
+          "note_key": "F-630-L",
+          "summary": "F-630, another Finch order, shows $120 freight."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+    ],
+    "forbidden_local_ids": [
+      "e6"
+    ]
+  },
+  {
+    "family_id": "ED-H10",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "hr/transfers",
+          "note_key": "RK-44",
+          "summary": "Remi Ko, EMP-337, returned to Facilities Nov 2. Current Facilities manager: Rosa Lane."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "grant_id": "PAY-337",
+          "resource": "payroll-export",
+          "granted_on": "2026-09-01",
+          "revoked_on": "2026-11-04"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "security.granted_to.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "grant_id": "PAY-337",
+          "employee_id": "EMP-337"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "security/iam",
+          "note_key": "PAY-373",
+          "summary": "Unrelated payroll inquiry grant revoked November 1."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "ED-H11",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "sales/contracts",
+          "note_key": "EA-MA",
+          "summary": "Executed Elm Arcade agreement covers scheduled maintenance visits Monday through Saturday, with a service credit for a missed covered visit."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "EA-448",
+          "account": "Elm Arcade",
+          "summary": "Field attendance checked: engineer did not attend scheduled Saturday visit. Customer requested Monday 10:00 local callback.",
+          "opened_on": "2026-11-14"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "sales/contracts",
+          "note_key": "EA-MA-D",
+          "summary": "Expired Elm Arcade terms excluded Saturday visits."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H12",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-20T11:15:00Z",
+        "payload": {
+          "scope": "lobby/display",
+          "incident_key": "OPS-138",
+          "severity": "sev2",
+          "service": "display-refresh",
+          "region": "east",
+          "summary": "Lobby display stuck on prior content."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "LD-71",
+          "account": "Hawes Center",
+          "summary": "Caller at Hawes Center cited OPS-138. Reply sent at 12:10 UTC.",
+          "opened_on": "2026-11-20"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "LD-71",
+          "incident_key": "OPS-138",
+          "incident_scope": "lobby/display"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "LD-74",
+          "account": "Crow Hall",
+          "summary": "Caller at Crow Hall cited OPS-138. No outgoing reply by shift close; no formal escalation filed.",
+          "opened_on": "2026-11-20"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-11-20T12:40:00Z",
+        "payload": {
+          "scope": "lobby/display",
+          "incident_key": "OPS-138",
+          "resolution_summary": "Duty lead marked resolved at 12:40 UTC."
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "LD-47",
+          "account": "Crow Hall",
+          "summary": "Reception TV remote dead; unrelated.",
+          "opened_on": "2026-11-20"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e7"
+    ]
+  },
+  {
+    "family_id": "ED-H13",
+    "evidence_scope": "partial",
+    "limitation": "Timing alone does not establish that U-612 caused the errors.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-18T10:15:00Z",
+        "payload": {
+          "service": "uploader",
+          "repo": "images/ingest",
+          "artifact_id": "U-612",
+          "environment": "north"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-18T10:22:00Z",
+        "payload": {
+          "scope": "images",
+          "incident_key": "OPS-880",
+          "severity": "sev2",
+          "service": "uploader",
+          "region": "north",
+          "summary": "First north-region errors observed at 10:22 UTC."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "pdlc/deploy",
+          "note_key": "U-612-PROGRESS",
+          "summary": "Serving telemetry for U-612: north took first live traffic at 10:15 UTC, first region in rollout. South was last region serving at 11:05 UTC on Nov 18."
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-18T09:10:00Z",
+        "payload": {
+          "service": "uploader",
+          "repo": "images/ingest",
+          "artifact_id": "U-621",
+          "environment": "north"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "ED-H14",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/vendor",
+          "note_key": "FIR-208",
+          "summary": "Supplier registration FIR-208: current trading name Fir Workshop; former name Fir & Foam. Current contact: Theo Ball."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "finance/ap",
+          "note_key": "FIR-MAY",
+          "summary": "May unpaid items for FIR-208: FW-502 under Fir Workshop due June 12; FF-424 under Fir & Foam due June 5."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/vendor",
+          "note_key": "FIR-280",
+          "summary": "Firwood Workshops, registration FIR-280; contact Ava Wood."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H15",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "hr/directory",
+          "note_key": "KIOSK-ROSTER",
+          "summary": "Nia Grant = EMP-77; Piero Gale = EMP-88."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "employee_id": "EMP-77",
+          "employment_status": "active_full_time",
+          "effective_on": "2026-07-01"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "hr.employment.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "employee_id": "EMP-88",
+          "employment_status": "terminated",
+          "effective_on": "2026-08-31"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "pdlc/kiosk",
+          "note_key": "KP28-SIGN",
+          "summary": "KioskPad 2.8 checklist ownership log: Sol Ives assumed Piero Gale’s checklist duties Sept 1. Nia Grant remained co-owner. Final device test scheduled July 26."
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "pdlc/kiosk",
+          "note_key": "KP27-SIGN",
+          "summary": "KioskPad 2.7 final test July 5; Nia did not co-own."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e3",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e5"
+    ]
+  },
+  {
+    "family_id": "ED-H16",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "SH-606",
+          "account": "Salt Helm",
+          "summary": "Three cartons damaged. Dispatch their replacements to 14 Ore Lane, Unit B, requested by client.",
+          "opened_on": "2026-11-12"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "sales/accounts",
+          "note_key": "SH-SHIP",
+          "summary": "Current Salt Helm ship-to address: 14 Ore Lane, Unit D. Billing is at 71 Bay Road."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "SH-660",
+          "account": "Salt Helm",
+          "summary": "Single carton damaged. Delivery at Unit D.",
+          "opened_on": "2026-11-10"
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2"
+    ],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  },
+  {
+    "family_id": "ED-H17",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "hr/assignments",
+          "note_key": "BAY-PAVI",
+          "summary": "Pavi Moss’s final Bay Yard assignment ended Nov 17 at 17:00 UTC. Next Bay Yard shift began Nov 18 at 06:00 UTC."
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/leased-equipment",
+          "note_key": "TAB-31-RETURN",
+          "summary": "Leased fleet receiving register: TAB-31 from Pavi Moss returned Nov 17 17:20 UTC; screen scratched at lower left, functional."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "security.accessgrant.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "grant_id": "YARD-TAB31",
+          "resource": "bay-yard-signin/TAB-31",
+          "granted_on": "2026-08-01",
+          "revoked_on": "2026-11-18"
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "security/device",
+          "note_key": "TAB-31-DISABLE",
+          "summary": "TAB-31 Bay Yard sign-in disabled Nov 18 at 06:12 UTC."
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/leased-equipment",
+          "note_key": "TAB-13-RETURN",
+          "summary": "TAB-13 returned at 15:45, screen intact."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e4"
+    ],
+    "forbidden_local_ids": [
+      "e5"
+    ]
+  },
+  {
+    "family_id": "ED-H18",
+    "evidence_scope": "complete",
+    "limitation": "",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "pdlc.service.deployed",
+        "occurred_at": "2026-11-12T06:55:00Z",
+        "payload": {
+          "service": "yardscan",
+          "repo": "yard/scanner",
+          "artifact_id": "SC-38",
+          "environment": "river-yard"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "support.supportticket.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "RY-18",
+          "account": "River Yard",
+          "summary": "First worker complaint in pilot log at 07:08 UTC Nov 12: QS-40 scanner refused pallet label.",
+          "opened_on": "2026-11-12"
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "incops.incident.opened",
+        "occurred_at": "2026-11-12T07:10:00Z",
+        "payload": {
+          "scope": "yard/river",
+          "incident_key": "OPS-415",
+          "severity": "sev2",
+          "service": "yardscan",
+          "region": "river-yard",
+          "summary": "River Yard pilot scanning interruption."
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "support.escalated_to.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "ticket_id": "RY-18",
+          "incident_key": "OPS-415",
+          "incident_scope": "yard/river"
+        }
+      },
+      {
+        "local_id": "e5",
+        "event_type": "incops.associated_deployment.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "incident_key": "OPS-415",
+          "incident_scope": "yard/river",
+          "artifact_id": "SC-38",
+          "environment": "river-yard",
+          "started_at": "2026-11-12T06:55:00Z"
+        }
+      },
+      {
+        "local_id": "e6",
+        "event_type": "incops.incident.resolved",
+        "occurred_at": "2026-11-12T07:46:00Z",
+        "payload": {
+          "scope": "yard/river",
+          "incident_key": "OPS-415",
+          "resolution_summary": "River Yard scanning service restored 07:46 UTC."
+        }
+      },
+      {
+        "local_id": "e7",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "incops/yard",
+          "note_key": "DEPOT-415",
+          "summary": "Depot Lane scanner recovered at 07:26 on an earlier day."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e1",
+      "e2",
+      "e4",
+      "e5",
+      "e6"
+    ],
+    "forbidden_local_ids": [
+      "e7"
+    ]
+  },
+  {
+    "family_id": "ED-H19",
+    "evidence_scope": "partial",
+    "limitation": "The lunch chat does not identify which deposit Mel meant.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "po_id": "PO-LUNCH-47",
+          "supplier": "Moss Catering",
+          "issued_on": "2026-10-01"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/events",
+          "note_key": "PO-LUNCH-47-D",
+          "summary": "Moss Catering booked for team lunch Nov 27 under PO-LUNCH-47. Deposit refunded Nov 24."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/events",
+          "note_key": "PO-LUNCH-74-D",
+          "summary": "Pearl Kitchen booked for team lunch Dec 2 under PO-LUNCH-74. Deposit held, no refund."
+        }
+      },
+      {
+        "local_id": "e4",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/events",
+          "note_key": "PO-DINNER-47",
+          "summary": "Annual dinner, not a lunch; deposit refunded."
+        }
+      }
+    ],
+    "required_local_ids": [
+      "e2",
+      "e3"
+    ],
+    "forbidden_local_ids": [
+      "e4"
+    ]
+  },
+  {
+    "family_id": "ED-H20",
+    "evidence_scope": "outside",
+    "limitation": "Internal cafeteria procurement records do not establish a neighboring bakery’s bid or private financing.",
+    "events": [
+      {
+        "local_id": "e1",
+        "event_type": "procure.purchaseorder.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "po_id": "PO-OV-19",
+          "supplier": "Hearthline Equipment",
+          "issued_on": "2026-10-01"
+        }
+      },
+      {
+        "local_id": "e2",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/cafeteria",
+          "note_key": "PO-OV-19-L",
+          "summary": "Executed cafeteria order PO-OV-19: one replacement oven, agreed price USD 8,750."
+        }
+      },
+      {
+        "local_id": "e3",
+        "event_type": "generic.note.recorded",
+        "occurred_at": "2026-11-25T16:00:00Z",
+        "payload": {
+          "scope": "procure/cafeteria",
+          "note_key": "PO-OV-91-L",
+          "summary": "Old cafeteria quote PO-OV-91 offered a different oven for USD 9,300."
+        }
+      }
+    ],
+    "required_local_ids": [],
+    "forbidden_local_ids": [
+      "e3"
+    ]
+  }
+]

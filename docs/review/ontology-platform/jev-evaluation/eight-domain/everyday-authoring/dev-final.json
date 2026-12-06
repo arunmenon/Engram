@@ -1,0 +1,272 @@
+[
+  {
+    "id": "ED-D01",
+    "role": "People coordinator",
+    "scenario": "At fictional Finchwick Books, a volunteer shift list still shows Lee twice. The two employee numbers belong to different people.",
+    "question": "For the stockroom Lee, what employment status was in effect on May 9?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which Lee was assigned to the stockroom?"
+      },
+      {
+        "role": "assistant",
+        "content": "The stockroom list has EMP-2104. The shop floor has EMP-2140."
+      }
+    ],
+    "paraphrase": "On May 9, how was the Lee assigned to the stockroom listed by People Ops?",
+    "changed_task_variant": "When did the stockroom Lee’s latest recorded status take effect?"
+  },
+  {
+    "id": "ED-D02",
+    "role": "Branch administrator",
+    "scenario": "At fictional Bellfern Print, an employee returns from leave midweek. The branch sends its staffing count every Friday.",
+    "question": "Was EMP-2281 back on active status by Friday, June 12?",
+    "prior_turns": [],
+    "paraphrase": "What was EMP-2281’s recorded employment status on June 12? I’m checking the Friday headcount.",
+    "changed_task_variant": "On what date did EMP-2281’s leave begin?"
+  },
+  {
+    "id": "ED-D03",
+    "role": "Office buyer",
+    "scenario": "Fictional Reedcove Theatre received curtain rings and track from two vendors in the same afternoon. Purchasing had issued the orders on different days. The packing slip lacks the vendor name.",
+    "question": "Which supplier should I ring about the curtain rings?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Remind me which order covered the hardware."
+      },
+      {
+        "role": "assistant",
+        "content": "PO-3410 was for the rings. The track was on PO-3401."
+      }
+    ],
+    "paraphrase": "Who is listed as the supplier on the rings order we just picked out?",
+    "changed_task_variant": "Which of those two orders was issued first?"
+  },
+  {
+    "id": "ED-D04",
+    "role": "Facilities coordinator",
+    "scenario": "Fictional Lanternmere Museum needs a copy of the humidifier order for its maintenance folder. A similarly named requisition was never issued.",
+    "question": "For the museum’s humidifier order PO-3568, how many calendar days passed between sign-off and the issue date?",
+    "prior_turns": [],
+    "paraphrase": "On PO-3568, what was the gap in days from purchase approval to issuance?",
+    "changed_task_variant": "Which supplier is on PO-3568?"
+  },
+  {
+    "id": "ED-D05",
+    "role": "Payables clerk",
+    "scenario": "Fictional Dovewell Ceramics receives two monthly kiln-service bills. One amount is in euros and one is in pounds.",
+    "question": "What amount and currency are on INV-4176? I need to match the sterling charge on my statement.",
+    "prior_turns": [],
+    "paraphrase": "Can I match INV-4176 to the pound charge? Give me its face amount and currency.",
+    "changed_task_variant": "Which order does INV-4176 refer to?"
+  },
+  {
+    "id": "ED-D06",
+    "role": "Bookkeeper",
+    "scenario": "At fictional Clover Quay Tours, the linen supplier is chasing the June bill. Its July bill is already in the inbox.",
+    "question": "Did we pay the one they’re chasing, and if so when?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which bills are in the linen supplier’s email?"
+      },
+      {
+        "role": "assistant",
+        "content": "The June bill is INV-4220. The July bill is INV-4228."
+      }
+    ],
+    "paraphrase": "What payment date, if any, do we have for their June bill?",
+    "changed_task_variant": "What amount and currency did they bill in July?"
+  },
+  {
+    "id": "ED-D07",
+    "role": "Account coordinator",
+    "scenario": "At fictional Briarwheel Cycles, the city fleet deal has been repriced. The account coordinator needs the change in the forecast figure before sending an update.",
+    "question": "By how much did the quoted amount on DEAL-5109 change from its opening figure to its latest update?",
+    "prior_turns": [],
+    "paraphrase": "What is the difference between the first and latest amounts recorded for DEAL-5109? Tell me whether the quote went up or down.",
+    "changed_task_variant": "Which account is on DEAL-5109?"
+  },
+  {
+    "id": "ED-D08",
+    "role": "Account coordinator",
+    "scenario": "At fictional Elmward Press, the sales coordinator is preparing a follow-up after a library binding bid closed. A previous bid for the same library fell through for a different reason.",
+    "question": "What reason did we put in the closing note for the summer bid? I want the follow-up to address what the library raised.",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which bid did the library just close?"
+      },
+      {
+        "role": "assistant",
+        "content": "DEAL-5270 is the summer binding bid. DEAL-5227 was the earlier bid."
+      }
+    ],
+    "paraphrase": "For the summer bid we just identified, what explanation did Sales record at close?",
+    "changed_task_variant": "What was the opening quote for the earlier library bid?"
+  },
+  {
+    "id": "ED-D09",
+    "role": "Workspace administrator",
+    "scenario": "Fictional Ashcombe Maps made separate read and edit grants to its map archive. A request to renew mentions only the edit grant number.",
+    "question": "Who holds edit grant GRANT-6108 for the map archive?",
+    "prior_turns": [],
+    "paraphrase": "Whose account is attached to GRANT-6108?",
+    "changed_task_variant": "When was GRANT-6108 first granted?"
+  },
+  {
+    "id": "ED-D10",
+    "role": "Access reviewer",
+    "scenario": "Fictional Moongate Textiles closed a shared swatch library and started another with a similar name. The review is for the old library.",
+    "question": "Does that old grant show a revocation date? If so, what is it?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which access records go with the two swatch libraries?"
+      },
+      {
+        "role": "assistant",
+        "content": "GRANT-6221 is for the old library and GRANT-6229 is for its replacement."
+      }
+    ],
+    "paraphrase": "When, if ever, was the old library grant taken away according to our records?",
+    "changed_task_variant": "Who holds the replacement grant?"
+  },
+  {
+    "id": "ED-D11",
+    "role": "Customer support rep",
+    "scenario": "Fictional Shaleport Kayaks filed two cases about printed waivers. The customer wants the one for unreadable signatures.",
+    "question": "Is SUP-7103 still open, and what day was it first reported?",
+    "prior_turns": [],
+    "paraphrase": "For SUP-7103, give me the opening date and tell me whether we have a closure on file.",
+    "changed_task_variant": "What problem did the customer describe in SUP-7103?"
+  },
+  {
+    "id": "ED-D12",
+    "role": "Support shift lead",
+    "scenario": "Fictional Hazelwick Rentals wants a usable handover note for a scanner complaint. The shift lead has the depot’s callback slip.",
+    "question": "What incident number can I give the depot for the scanner case, if it went to the incident team?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "What reference did the depot leave on the callback slip?"
+      },
+      {
+        "role": "assistant",
+        "content": "The depot gave us scanner ticket SUP-7241."
+      }
+    ],
+    "paraphrase": "Did the scanner ticket we picked out get an incident reference? What was it?",
+    "changed_task_variant": "How did Support summarize the scanner problem on that ticket?"
+  },
+  {
+    "id": "ED-D13",
+    "role": "Production duty lead",
+    "scenario": "At fictional Rainbarrel Audio, the handover lists an interruption by number only. The coordinator needs the affected service for the status board and a short account of recovery for the team.",
+    "question": "What service should I put next to INC-8106 on the status board?",
+    "prior_turns": [],
+    "paraphrase": "Which service does the incident record name for INC-8106?",
+    "changed_task_variant": "How did the team get INC-8106 working again?"
+  },
+  {
+    "id": "ED-D14",
+    "role": "Service desk coordinator",
+    "scenario": "At fictional Bramblecap Kitchens, search and checkout both slowed during the lunch run. The store managers want a plain-language account of the checkout recovery.",
+    "question": "What did responders say restored service on the checkout incident?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which incident records belong to today’s lunch slowdown?"
+      },
+      {
+        "role": "assistant",
+        "content": "INC-8243 is checkout. INC-8234 is search."
+      }
+    ],
+    "paraphrase": "Give me the recovery summary for the checkout incident we singled out.",
+    "changed_task_variant": "What region did the search incident affect?"
+  },
+  {
+    "id": "ED-D15",
+    "role": "Release coordinator",
+    "scenario": "Fictional Wrenford Instruments ships a bench app and a field app that reuse version numbers. The installation desk needs the production deployment entry.",
+    "question": "When did production deployment of bench-app artifact BENCH-9402 start?",
+    "prior_turns": [],
+    "paraphrase": "What start time is recorded for BENCH-9402 in production?",
+    "changed_task_variant": "What start time is recorded for BENCH-9402 in staging?"
+  },
+  {
+    "id": "ED-D16",
+    "role": "Software maintainer",
+    "scenario": "At fictional Mossbank Screens, a reviewer saw an earlier revision before the author fixed a keyboard shortcut. The maintainer is checking work on the newer revision.",
+    "question": "Which tests have results recorded for the newer revision, and did they pass?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which revisions of the editor change are we comparing?"
+      },
+      {
+        "role": "assistant",
+        "content": "In mossbank/editor change 164, revision d43ab90 is newer; revision c02ff18 came first."
+      }
+    ],
+    "paraphrase": "For the shortcut fix we just identified, tell me what was tested on the later revision and how it went.",
+    "changed_task_variant": "Who reviewed the earlier revision?"
+  },
+  {
+    "id": "ED-D17",
+    "role": "Operations assistant",
+    "scenario": "Fictional Tallowgate Markets received a replacement ice maker. The finance ledger and the purchasing file use different reference numbers.",
+    "question": "Which purchase order was billed on INV-4313, and when did Purchasing issue that order?",
+    "prior_turns": [],
+    "paraphrase": "Start with INV-4313 and find its order number. What issue date is on the order itself?",
+    "changed_task_variant": "What amount and currency are on INV-4313?"
+  },
+  {
+    "id": "ED-D18",
+    "role": "Help desk manager",
+    "scenario": "Fictional Larkmead Ferries sent a ticket about kiosk receipts. A passenger has asked for the affected service’s recovery summary.",
+    "question": "Which incident did our kiosk ticket go to, and how does the incident team say it restored service?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which case did the terminal supervisor give us?"
+      },
+      {
+        "role": "assistant",
+        "content": "SUP-7362, the receipt kiosk at West Pier."
+      }
+    ],
+    "paraphrase": "Trace that kiosk case to its incident and tell me what responders recorded about recovery.",
+    "changed_task_variant": "What account name did Support put on the kiosk ticket?"
+  },
+  {
+    "id": "ED-D19",
+    "role": "IT coordinator",
+    "scenario": "Fictional Foxhollow Lighting is building a historical roster for a training workshop. The archive seat was reassigned after the workshop.",
+    "question": "On July 14, who held workshop archive grant GRANT-6430, and what employment status did HR record for them that day?",
+    "prior_turns": [],
+    "paraphrase": "For the July 14 workshop, identify the employee then on GRANT-6430 and their HR status as of that date.",
+    "changed_task_variant": "Which resource name is on GRANT-6430?"
+  },
+  {
+    "id": "ED-D20",
+    "role": "Customer success coordinator",
+    "scenario": "Fictional Cinderbrook Labs sold a label printer upgrade. The support rep and the account owner need two entries for their Friday call.",
+    "question": "What stage is the renewal at, and has the printer ticket closed?",
+    "prior_turns": [
+      {
+        "role": "user",
+        "content": "Which records go on the Cinderbrook call sheet?"
+      },
+      {
+        "role": "assistant",
+        "content": "Use DEAL-5381 for the renewal and SUP-7486 for the printer ticket."
+      }
+    ],
+    "paraphrase": "For Friday’s call, give me the renewal stage and tell me whether the printer case is still open.",
+    "changed_task_variant": "When was the printer case first reported?"
+  }
+]
