@@ -1,0 +1,186 @@
+{
+  "foreign_events": [],
+  "foreign_only_nodes": [],
+  "foreign_edge_endpoints": [],
+  "foreign_values_at_shared_ids": [],
+  "tenant": "tenant-b-20261030",
+  "missing_events": [],
+  "unexpected_events": [],
+  "expected_nodes_present": 8,
+  "missed_nodes": [],
+  "false_nodes": [
+    "Approval:APR-43"
+  ],
+  "missing_edges": [
+    [
+      "Approval:APR-42",
+      "APPROVED_BY",
+      "Employee:EMP-72"
+    ],
+    [
+      "Approval:APR-44",
+      "APPROVED_BY",
+      "Employee:EMP-72"
+    ],
+    [
+      "Approval:APR-45",
+      "APPROVED_BY",
+      "Employee:EMP-729"
+    ],
+    [
+      "Approval:APR-47",
+      "APPROVED_BY",
+      "Employee:EMP-72"
+    ]
+  ],
+  "unexpected_edges": [
+    [
+      "Approval:APR-43",
+      "DERIVED_FROM",
+      "a48e10b4-dee7-5319-b8d1-a5ffe2335f1a"
+    ]
+  ],
+  "cases": [
+    {
+      "case": "known employee",
+      "event_id": "100e6384-6c4a-5106-bbd3-05f26cb37981",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "assertion",
+      "event_id": "311e6247-eb37-53dd-9482-e9fe6060017e",
+      "missing_nodes": [],
+      "wrong_fields": {
+        "Approval:APR-42.po_id": {
+          "expected": "PO-42",
+          "actual": null
+        },
+        "Approval:APR-42.approved_on": {
+          "expected": "2026-12-01",
+          "actual": null
+        }
+      },
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": [
+        [
+          "Approval:APR-42",
+          "APPROVED_BY",
+          "Employee:EMP-72"
+        ]
+      ]
+    },
+    {
+      "case": "question, same vocabulary",
+      "event_id": "a48e10b4-dee7-5319-b8d1-a5ffe2335f1a",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [
+        "Approval:APR-43"
+      ],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "ambiguous",
+      "event_id": "f7031ef4-631c-568e-a645-7ce88ffcc493",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "irrelevant",
+      "event_id": "818d1338-0d3c-5639-a88e-9c68e305a46a",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "two facts",
+      "event_id": "2af65fd0-afad-5d09-a123-d219ef9d539e",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": [
+        [
+          "Approval:APR-44",
+          "APPROVED_BY",
+          "Employee:EMP-72"
+        ]
+      ]
+    },
+    {
+      "case": "destination arrives later",
+      "event_id": "19f5cc4f-da31-5acd-8746-45d7a3ea04b6",
+      "missing_nodes": [],
+      "wrong_fields": {
+        "Approval:APR-45.po_id": {
+          "expected": "PO-45",
+          "actual": null
+        },
+        "Approval:APR-45.approved_on": {
+          "expected": "2026-12-01",
+          "actual": null
+        }
+      },
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": [
+        [
+          "Approval:APR-45",
+          "APPROVED_BY",
+          "Employee:EMP-729"
+        ]
+      ]
+    },
+    {
+      "case": "late destination",
+      "event_id": "1ee3cf26-19e3-5547-9610-27c9d5d6fc69",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "structured control",
+      "event_id": "9f3b5047-f9ef-5919-a9d0-88ee66f6be1a",
+      "missing_nodes": [],
+      "wrong_fields": {},
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": []
+    },
+    {
+      "case": "application notification",
+      "event_id": "512609d8-e9e8-5677-866a-cf16207996fa",
+      "missing_nodes": [],
+      "wrong_fields": {
+        "Approval:APR-47.po_id": {
+          "expected": "PO-47",
+          "actual": null
+        }
+      },
+      "unexpected_nodes_citing_trace": [],
+      "missing_citations": [],
+      "missing_business_links": [
+        [
+          "Approval:APR-47",
+          "APPROVED_BY",
+          "Employee:EMP-72"
+        ]
+      ]
+    }
+  ],
+  "replay_identical": true,
+  "cleanup": "verified"
+}

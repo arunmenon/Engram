@@ -1,0 +1,282 @@
+{
+  "bundle": "sha256:7fef257ed4bd0fdfecd1b5e7dc4713774471cd9677ed6e1844dd85d9b9b07085",
+  "workers": [
+    "projection",
+    "pack extraction"
+  ],
+  "batches": [
+    {
+      "accepted": 3,
+      "rejected": 0,
+      "results": [
+        {
+          "event_id": "6056a6f8-1c46-5afe-a448-1f031116db45",
+          "global_position": "2026-12-06T17:07:56.320223000Z/000000/6056a6f8-1c46-5afe-a448-1f031116db45",
+          "status": "created"
+        },
+        {
+          "event_id": "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+          "global_position": "2026-12-06T17:07:56.320223000Z/000001/a5e0791e-90dd-52ee-b704-05bf6a733b92",
+          "status": "created"
+        },
+        {
+          "event_id": "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+          "global_position": "2026-12-06T17:07:56.320223000Z/000002/4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+          "status": "created"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "accepted": 3,
+      "rejected": 0,
+      "results": [
+        {
+          "event_id": "6056a6f8-1c46-5afe-a448-1f031116db45",
+          "global_position": "2026-12-06T17:07:56.320223000Z/000000/6056a6f8-1c46-5afe-a448-1f031116db45",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+          "global_position": "2026-12-06T17:07:56.320223000Z/000001/a5e0791e-90dd-52ee-b704-05bf6a733b92",
+          "status": "duplicate"
+        },
+        {
+          "event_id": "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+          "global_position": "2026-12-06T17:07:56.320223000Z/000002/4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+          "status": "duplicate"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "model_calls": [
+    {
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "prompt_sha256": "0b5073b90d68dd5a0ccbd847e0d9217ffdcba44bf72d122f0bb8ff500251e23f",
+      "answer": "{\n  \"nodes\": [\n    {\n      \"ref\": \"n1\",\n      \"type\": \"Approval\",\n      \"approval_id\": \"APR-42\",\n      \"confidence\": 1,\n      \"evidence\": \"Maya (EMP-71) signed off PO-42 on 2026-12-01; approval reference APR-42.\"\n    }\n  ],\n  \"links\": [\n    {\n      \"from\": \"n1\",\n      \"to\": \"EMP-71\",\n      \"type\": \"APPROVED_BY\",\n      \"confidence\": 1,\n      \"evidence\": \"Maya (EMP-71) signed off PO-42 on 2026-12-01; approval reference APR-42.\"\n    }\n  ]\n}",
+      "input_tokens": 592,
+      "output_tokens": 174,
+      "finish": "stop",
+      "elapsed_ms": 7520
+    },
+    {
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "prompt_sha256": "e6bccf004ca8955389de21c1ab5142e564f9a5cde8b12dcca59b8d1c8538b5f9",
+      "answer": "{\"nodes\": [{\"ref\": \"n1\", \"type\": \"VendorInvoice\", \"confidence\": 0.8, \"invoice_id\": \"PO-42\", \"supplier\": \"Maya (EMP-71)\", \"settled_on\": \"\", \"amount_decimal\": \"\", \"currency\": \"\"}], \"links\": []}",
+      "input_tokens": 496,
+      "output_tokens": 69,
+      "finish": "stop",
+      "elapsed_ms": 4544
+    },
+    {
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "prompt_sha256": "b5a98fdaab212edbdc43e009865ed160bdf5dde5cee95b3583be5eee9e55fb02",
+      "answer": "{\n  \"nodes\": [\n    {\n      \"ref\": \"n1\",\n      \"type\": \"Approval\",\n      \"approval_id\": \"APR-43\",\n      \"confidence\": 1,\n      \"evidence\": \"Did Maya (EMP-71) sign off PO-43 on 2026-12-01 under approval reference APR-43?\"\n    }\n  ],\n  \"links\": [\n    {\n      \"from\": \"n1\",\n      \"to\": \"EMP-71\",\n      \"type\": \"APPROVED_BY\",\n      \"confidence\": 1,\n      \"evidence\": \"Did Maya (EMP-71) sign off PO-43 on 2026-12-01 under approval reference APR-43?\"\n    }\n  ]\n}",
+      "input_tokens": 593,
+      "output_tokens": 174,
+      "finish": "stop",
+      "elapsed_ms": 9192
+    },
+    {
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "prompt_sha256": "6098e3dd1fd0f240dec9ae241154f0f20762d069fbc0696abe05d3528b0e11c5",
+      "answer": "{\"nodes\": [{\"ref\": \"n1\", \"type\": \"VendorInvoice\", \"confidence\": 0.8, \"invoice_id\": \"PO-43\", \"supplier\": \"\", \"amount_decimal\": \"\", \"currency\": \"\", \"settled_on\": \"2026-12-01\"}], \"links\": []}",
+      "input_tokens": 497,
+      "output_tokens": 72,
+      "finish": "stop",
+      "elapsed_ms": 4719
+    }
+  ],
+  "lease": {
+    "backend": "spanner",
+    "run_id": "lease-sha256-cc8510b39983c1f850f3",
+    "phase": "released",
+    "resource": "projects/portiq-mvp/instances/engram-experiment/databases/engram-sandbox-01",
+    "epoch": 139,
+    "pool_id": "engram-workbench",
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  },
+  "tenant": "wb-engram-workbench",
+  "initial": {
+    "Events": [
+      [
+        "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "agent.invoke"
+      ],
+      [
+        "6056a6f8-1c46-5afe-a448-1f031116db45",
+        "hr.employment.recorded"
+      ],
+      [
+        "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "agent.invoke"
+      ]
+    ],
+    "GraphNodes": [
+      [
+        "Approval",
+        "Approval:APR-42",
+        "{\"approval_id\":\"APR-42\",\"node_id\":\"Approval:APR-42\",\"node_type\":\"Approval\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:02:00+00:00\"}"
+      ],
+      [
+        "Approval",
+        "Approval:APR-43",
+        "{\"approval_id\":\"APR-43\",\"node_id\":\"Approval:APR-43\",\"node_type\":\"Approval\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:03:00+00:00\"}"
+      ],
+      [
+        "Employee",
+        "Employee:EMP-71",
+        "{\"effective_on\":\"2026-12-01\",\"employee_id\":\"EMP-71\",\"employment_status\":\"active\",\"node_id\":\"Employee:EMP-71\",\"node_type\":\"Employee\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:01:00+00:00\"}"
+      ],
+      [
+        "Event",
+        "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"4173a467-ef5c-5e01-ba8f-829eb79e5b64\",\"event_type\":\"agent.invoke\",\"global_position\":\"2026-12-06T17:07:56.320223000Z/000002/4173a467-ef5c-5e01-ba8f-829eb79e5b64\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:03:00+00:00\",\"session_id\":\"synthetic-4173a467-ef5c-5e01-ba8f-829eb79e5b64\",\"trace_id\":\"4173a467-ef5c-5e01-ba8f-829eb79e5b64\"}"
+      ],
+      [
+        "Event",
+        "6056a6f8-1c46-5afe-a448-1f031116db45",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"6056a6f8-1c46-5afe-a448-1f031116db45\",\"event_type\":\"hr.employment.recorded\",\"global_position\":\"2026-12-06T17:07:56.320223000Z/000000/6056a6f8-1c46-5afe-a448-1f031116db45\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:01:00+00:00\",\"session_id\":\"synthetic-6056a6f8-1c46-5afe-a448-1f031116db45\",\"trace_id\":\"6056a6f8-1c46-5afe-a448-1f031116db45\"}"
+      ],
+      [
+        "Event",
+        "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"a5e0791e-90dd-52ee-b704-05bf6a733b92\",\"event_type\":\"agent.invoke\",\"global_position\":\"2026-12-06T17:07:56.320223000Z/000001/a5e0791e-90dd-52ee-b704-05bf6a733b92\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:02:00+00:00\",\"session_id\":\"synthetic-a5e0791e-90dd-52ee-b704-05bf6a733b92\",\"trace_id\":\"a5e0791e-90dd-52ee-b704-05bf6a733b92\"}"
+      ],
+      [
+        "VendorInvoice",
+        "VendorInvoice:PO-42",
+        "{\"invoice_id\":\"PO-42\",\"node_id\":\"VendorInvoice:PO-42\",\"node_type\":\"VendorInvoice\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"supplier\":\"Maya (EMP-71)\",\"updated_at\":\"2026-12-01T10:02:00+00:00\"}"
+      ],
+      [
+        "VendorInvoice",
+        "VendorInvoice:PO-43",
+        "{\"invoice_id\":\"PO-43\",\"node_id\":\"VendorInvoice:PO-43\",\"node_type\":\"VendorInvoice\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"settled_on\":\"2026-12-01\",\"updated_at\":\"2026-12-01T10:03:00+00:00\"}"
+      ]
+    ],
+    "GraphEdges": [
+      [
+        "Approval:APR-42",
+        "DERIVED_FROM",
+        "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "{}"
+      ],
+      [
+        "Approval:APR-43",
+        "DERIVED_FROM",
+        "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "{}"
+      ],
+      [
+        "Employee:EMP-71",
+        "DERIVED_FROM",
+        "6056a6f8-1c46-5afe-a448-1f031116db45",
+        "{}"
+      ],
+      [
+        "VendorInvoice:PO-42",
+        "DERIVED_FROM",
+        "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "{}"
+      ],
+      [
+        "VendorInvoice:PO-43",
+        "DERIVED_FROM",
+        "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "{}"
+      ]
+    ]
+  },
+  "replay": {
+    "Events": [
+      [
+        "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "agent.invoke"
+      ],
+      [
+        "6056a6f8-1c46-5afe-a448-1f031116db45",
+        "hr.employment.recorded"
+      ],
+      [
+        "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "agent.invoke"
+      ]
+    ],
+    "GraphNodes": [
+      [
+        "Approval",
+        "Approval:APR-42",
+        "{\"approval_id\":\"APR-42\",\"node_id\":\"Approval:APR-42\",\"node_type\":\"Approval\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:02:00+00:00\"}"
+      ],
+      [
+        "Approval",
+        "Approval:APR-43",
+        "{\"approval_id\":\"APR-43\",\"node_id\":\"Approval:APR-43\",\"node_type\":\"Approval\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:03:00+00:00\"}"
+      ],
+      [
+        "Employee",
+        "Employee:EMP-71",
+        "{\"effective_on\":\"2026-12-01\",\"employee_id\":\"EMP-71\",\"employment_status\":\"active\",\"node_id\":\"Employee:EMP-71\",\"node_type\":\"Employee\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:01:00+00:00\"}"
+      ],
+      [
+        "Event",
+        "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"4173a467-ef5c-5e01-ba8f-829eb79e5b64\",\"event_type\":\"agent.invoke\",\"global_position\":\"2026-12-06T17:07:56.320223000Z/000002/4173a467-ef5c-5e01-ba8f-829eb79e5b64\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:03:00+00:00\",\"session_id\":\"synthetic-4173a467-ef5c-5e01-ba8f-829eb79e5b64\",\"trace_id\":\"4173a467-ef5c-5e01-ba8f-829eb79e5b64\"}"
+      ],
+      [
+        "Event",
+        "6056a6f8-1c46-5afe-a448-1f031116db45",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"6056a6f8-1c46-5afe-a448-1f031116db45\",\"event_type\":\"hr.employment.recorded\",\"global_position\":\"2026-12-06T17:07:56.320223000Z/000000/6056a6f8-1c46-5afe-a448-1f031116db45\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:01:00+00:00\",\"session_id\":\"synthetic-6056a6f8-1c46-5afe-a448-1f031116db45\",\"trace_id\":\"6056a6f8-1c46-5afe-a448-1f031116db45\"}"
+      ],
+      [
+        "Event",
+        "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"a5e0791e-90dd-52ee-b704-05bf6a733b92\",\"event_type\":\"agent.invoke\",\"global_position\":\"2026-12-06T17:07:56.320223000Z/000001/a5e0791e-90dd-52ee-b704-05bf6a733b92\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:02:00+00:00\",\"session_id\":\"synthetic-a5e0791e-90dd-52ee-b704-05bf6a733b92\",\"trace_id\":\"a5e0791e-90dd-52ee-b704-05bf6a733b92\"}"
+      ],
+      [
+        "VendorInvoice",
+        "VendorInvoice:PO-42",
+        "{\"invoice_id\":\"PO-42\",\"node_id\":\"VendorInvoice:PO-42\",\"node_type\":\"VendorInvoice\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"supplier\":\"Maya (EMP-71)\",\"updated_at\":\"2026-12-01T10:02:00+00:00\"}"
+      ],
+      [
+        "VendorInvoice",
+        "VendorInvoice:PO-43",
+        "{\"invoice_id\":\"PO-43\",\"node_id\":\"VendorInvoice:PO-43\",\"node_type\":\"VendorInvoice\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"settled_on\":\"2026-12-01\",\"updated_at\":\"2026-12-01T10:03:00+00:00\"}"
+      ]
+    ],
+    "GraphEdges": [
+      [
+        "Approval:APR-42",
+        "DERIVED_FROM",
+        "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "{}"
+      ],
+      [
+        "Approval:APR-43",
+        "DERIVED_FROM",
+        "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "{}"
+      ],
+      [
+        "Employee:EMP-71",
+        "DERIVED_FROM",
+        "6056a6f8-1c46-5afe-a448-1f031116db45",
+        "{}"
+      ],
+      [
+        "VendorInvoice:PO-42",
+        "DERIVED_FROM",
+        "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+        "{}"
+      ],
+      [
+        "VendorInvoice:PO-43",
+        "DERIVED_FROM",
+        "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+        "{}"
+      ]
+    ]
+  }
+}

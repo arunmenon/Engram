@@ -1,0 +1,42 @@
+{
+  "tenant": "wb-engram-workbench",
+  "pending_after_timeout": 1,
+  "states": {
+    "after_timeout": {
+      "source_event_copies": 1,
+      "employee_event_copies": 0,
+      "approval_present": false,
+      "employee_present": false,
+      "approval_cites_source": false,
+      "expected_signer_link_present": false
+    },
+    "after_restart_before_employee": {
+      "source_event_copies": 1,
+      "employee_event_copies": 0,
+      "approval_present": true,
+      "employee_present": false,
+      "approval_cites_source": true,
+      "expected_signer_link_present": false
+    },
+    "after_employee": {
+      "source_event_copies": 1,
+      "employee_event_copies": 1,
+      "approval_present": true,
+      "employee_present": true,
+      "approval_cites_source": true,
+      "expected_signer_link_present": false
+    },
+    "after_repeat": {
+      "source_event_copies": 1,
+      "employee_event_copies": 1,
+      "approval_present": true,
+      "employee_present": true,
+      "approval_cites_source": true,
+      "expected_signer_link_present": false
+    }
+  },
+  "pending_at_end": 0,
+  "replay_identical": true,
+  "late_link_outcome": "missing",
+  "cleanup": "verified"
+}

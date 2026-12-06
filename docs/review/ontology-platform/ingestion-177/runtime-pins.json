@@ -1,0 +1,115 @@
+{
+  "engine_revision": "sha256:2a4e3c10bcc4a98dede5331fe6f575480164031f1650730c6f0c9cede7d5fbcd",
+  "source_alias": "decision-fixture",
+  "authenticated_source": "sample-78b996c1f18a883f03ae31ba7a24530419547279883e61baa4b0164d6d799d51",
+  "worker_groups": {
+    "projection": "ingest-177-control",
+    "recovery": "ingest-177-recovery"
+  },
+  "extraction_limits": {
+    "max_nodes": 10,
+    "max_links": 10,
+    "max_text_chars": 4000
+  },
+  "configs": {
+    "as_is": {
+      "bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+      "packs": {
+        "core": "1.1.0",
+        "hr": "1.0.0",
+        "pdlc": "2.1.0",
+        "incops": "1.0.0",
+        "procure": "1.0.0",
+        "finance": "1.0.0",
+        "sales": "1.0.0",
+        "security": "1.0.0",
+        "support": "1.0.0"
+      },
+      "profiles": {
+        "pdlc": {
+          "sources": [
+            "observation.input",
+            "pdlc.design.section_changed",
+            "pdlc.spec.approved"
+          ],
+          "nodes": [
+            "Constraint",
+            "Decision",
+            "Lesson"
+          ],
+          "edges": [
+            "AMENDS",
+            "APPLIES_TO",
+            "IMPLEMENTS",
+            "VERIFIES"
+          ],
+          "skipped": []
+        }
+      }
+    },
+    "configured": {
+      "bundle": "sha256:7fef257ed4bd0fdfecd1b5e7dc4713774471cd9677ed6e1844dd85d9b9b07085",
+      "packs": {
+        "core": "1.1.0",
+        "hr": "1.0.0",
+        "pdlc": "2.1.0",
+        "incops": "1.0.0",
+        "procure": "1.1.1",
+        "finance": "1.1.1",
+        "sales": "1.0.0",
+        "security": "1.0.0",
+        "support": "1.0.0"
+      },
+      "profiles": {
+        "pdlc": {
+          "sources": [
+            "observation.input",
+            "pdlc.design.section_changed",
+            "pdlc.spec.approved"
+          ],
+          "nodes": [
+            "Constraint",
+            "Decision",
+            "Lesson"
+          ],
+          "edges": [
+            "AMENDS",
+            "APPLIES_TO",
+            "IMPLEMENTS",
+            "VERIFIES"
+          ],
+          "skipped": []
+        },
+        "procure": {
+          "sources": [
+            "agent.invoke",
+            "application.notification",
+            "observation.input",
+            "tool.execute"
+          ],
+          "nodes": [
+            "Approval"
+          ],
+          "edges": [
+            "APPROVED_BY"
+          ],
+          "skipped": []
+        },
+        "finance": {
+          "sources": [
+            "agent.invoke",
+            "application.notification",
+            "observation.input",
+            "tool.execute"
+          ],
+          "nodes": [
+            "VendorInvoice"
+          ],
+          "edges": [],
+          "skipped": []
+        }
+      }
+    }
+  },
+  "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e"
+}

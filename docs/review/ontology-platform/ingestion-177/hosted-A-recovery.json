@@ -1,0 +1,227 @@
+{
+  "bundle": "sha256:7fef257ed4bd0fdfecd1b5e7dc4713774471cd9677ed6e1844dd85d9b9b07085",
+  "workers": [
+    "projection"
+  ],
+  "batches": [],
+  "lease": {
+    "backend": "spanner",
+    "run_id": "lease-sha256-81a7c9455785105d19ec",
+    "phase": "released",
+    "resource": "projects/portiq-mvp/instances/engram-experiment/databases/engram-sandbox-01",
+    "epoch": 143,
+    "pool_id": "engram-workbench",
+    "source_identity_mode": "synthetic-producer-sha256",
+    "cleanup": "verified"
+  },
+  "tenant": "wb-engram-workbench",
+  "model_calls": [
+    {
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "prompt_sha256": "86a0c6d7324b0ec3d225064caa9583ac7719c7898b408dd8ed878703fa80a613",
+      "answer": "{}",
+      "input_tokens": 1533,
+      "output_tokens": 2,
+      "finish": "stop",
+      "elapsed_ms": 6630
+    },
+    {
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "prompt_sha256": "8e578fe842d5c81d7dcfce66b33862109265565c753aaa9562baacad2c1e608a",
+      "answer": "{\n  \"nodes\": [\n    {\n      \"ref\": \"n1\",\n      \"type\": \"Approval\",\n      \"approval_id\": \"APR-45\",\n      \"confidence\": 1,\n      \"evidence\": \"approval reference APR-45.\"\n    }\n  ],\n  \"links\": [\n    {\n      \"from\": \"n1\",\n      \"to\": \"EMP-719\",\n      \"type\": \"APPROVED_BY\",\n      \"confidence\": 1,\n      \"evidence\": \"Employee EMP-719 signed PO-45 on 2026-12-01; approval reference APR-45.\"\n    }\n  ]\n}",
+      "input_tokens": 582,
+      "output_tokens": 145,
+      "finish": "stop",
+      "elapsed_ms": 16048
+    },
+    {
+      "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+      "prompt_sha256": "24ac919e084ac4c472a5db9b2d9317d9ee085a2a87c877b0c60341f7dd1e2ac2",
+      "answer": "{\"nodes\": [{\"ref\": \"n1\", \"type\": \"VendorInvoice\", \"confidence\": 0.8, \"invoice_id\": \"\", \"supplier\": \"\", \"amount_decimal\": \"\", \"currency\": \"\"}], \"links\": []}",
+      "input_tokens": 494,
+      "output_tokens": 50,
+      "finish": "stop",
+      "elapsed_ms": 7128
+    }
+  ],
+  "source_ingest": {
+    "accepted": 1,
+    "rejected": 0,
+    "results": [
+      {
+        "event_id": "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "global_position": "2026-12-06T17:15:31.459871000Z/000000/ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "status": "created"
+      }
+    ],
+    "errors": []
+  },
+  "timeout_pending": {
+    "2026-12-06T17:15:31.459871000Z/000000/ebe6ef99-4487-591b-99a9-f1d1db03a0db": 1
+  },
+  "after_timeout": {
+    "Events": [
+      [
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "observation.input"
+      ]
+    ],
+    "GraphNodes": [
+      [
+        "Event",
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"event_type\":\"observation.input\",\"global_position\":\"2026-12-06T17:15:31.459871000Z/000000/ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:07:00+00:00\",\"session_id\":\"synthetic-ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"trace_id\":\"ebe6ef99-4487-591b-99a9-f1d1db03a0db\"}"
+      ]
+    ],
+    "GraphEdges": []
+  },
+  "after_restart_before_employee": {
+    "Events": [
+      [
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "observation.input"
+      ]
+    ],
+    "GraphNodes": [
+      [
+        "Approval",
+        "Approval:APR-45",
+        "{\"approval_id\":\"APR-45\",\"node_id\":\"Approval:APR-45\",\"node_type\":\"Approval\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:07:00+00:00\"}"
+      ],
+      [
+        "Event",
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"event_type\":\"observation.input\",\"global_position\":\"2026-12-06T17:15:31.459871000Z/000000/ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:07:00+00:00\",\"session_id\":\"synthetic-ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"trace_id\":\"ebe6ef99-4487-591b-99a9-f1d1db03a0db\"}"
+      ]
+    ],
+    "GraphEdges": [
+      [
+        "Approval:APR-45",
+        "DERIVED_FROM",
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "{}"
+      ]
+    ]
+  },
+  "employee_ingest": {
+    "accepted": 1,
+    "rejected": 0,
+    "results": [
+      {
+        "event_id": "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "global_position": "2026-12-06T17:16:10.933551000Z/000000/e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "status": "created"
+      }
+    ],
+    "errors": []
+  },
+  "after_employee": {
+    "Events": [
+      [
+        "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "hr.employment.recorded"
+      ],
+      [
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "observation.input"
+      ]
+    ],
+    "GraphNodes": [
+      [
+        "Approval",
+        "Approval:APR-45",
+        "{\"approval_id\":\"APR-45\",\"node_id\":\"Approval:APR-45\",\"node_type\":\"Approval\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:07:00+00:00\"}"
+      ],
+      [
+        "Employee",
+        "Employee:EMP-719",
+        "{\"effective_on\":\"2026-12-01\",\"employee_id\":\"EMP-719\",\"employment_status\":\"active\",\"node_id\":\"Employee:EMP-719\",\"node_type\":\"Employee\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:08:00+00:00\"}"
+      ],
+      [
+        "Event",
+        "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"e5832d3c-8986-5969-b937-99e30a44ebfb\",\"event_type\":\"hr.employment.recorded\",\"global_position\":\"2026-12-06T17:16:10.933551000Z/000000/e5832d3c-8986-5969-b937-99e30a44ebfb\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:08:00+00:00\",\"session_id\":\"synthetic-e5832d3c-8986-5969-b937-99e30a44ebfb\",\"trace_id\":\"e5832d3c-8986-5969-b937-99e30a44ebfb\"}"
+      ],
+      [
+        "Event",
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"event_type\":\"observation.input\",\"global_position\":\"2026-12-06T17:15:31.459871000Z/000000/ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:07:00+00:00\",\"session_id\":\"synthetic-ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"trace_id\":\"ebe6ef99-4487-591b-99a9-f1d1db03a0db\"}"
+      ]
+    ],
+    "GraphEdges": [
+      [
+        "Approval:APR-45",
+        "DERIVED_FROM",
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "{}"
+      ],
+      [
+        "Employee:EMP-719",
+        "DERIVED_FROM",
+        "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "{}"
+      ]
+    ]
+  },
+  "repeat_source": {
+    "accepted": 1,
+    "rejected": 0,
+    "results": [
+      {
+        "event_id": "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "global_position": "2026-12-06T17:15:31.459871000Z/000000/ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "status": "duplicate"
+      }
+    ],
+    "errors": []
+  },
+  "after_repeat": {
+    "Events": [
+      [
+        "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "hr.employment.recorded"
+      ],
+      [
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "observation.input"
+      ]
+    ],
+    "GraphNodes": [
+      [
+        "Approval",
+        "Approval:APR-45",
+        "{\"approval_id\":\"APR-45\",\"node_id\":\"Approval:APR-45\",\"node_type\":\"Approval\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:07:00+00:00\"}"
+      ],
+      [
+        "Employee",
+        "Employee:EMP-719",
+        "{\"effective_on\":\"2026-12-01\",\"employee_id\":\"EMP-719\",\"employment_status\":\"active\",\"node_id\":\"Employee:EMP-719\",\"node_type\":\"Employee\",\"ontology_version\":\"sha256:cbbcad69a6e73528\",\"updated_at\":\"2026-12-01T10:08:00+00:00\"}"
+      ],
+      [
+        "Event",
+        "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"e5832d3c-8986-5969-b937-99e30a44ebfb\",\"event_type\":\"hr.employment.recorded\",\"global_position\":\"2026-12-06T17:16:10.933551000Z/000000/e5832d3c-8986-5969-b937-99e30a44ebfb\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:08:00+00:00\",\"session_id\":\"synthetic-e5832d3c-8986-5969-b937-99e30a44ebfb\",\"trace_id\":\"e5832d3c-8986-5969-b937-99e30a44ebfb\"}"
+      ],
+      [
+        "Event",
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "{\"access_count\":0,\"agent_id\":\"fixture\",\"event_id\":\"ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"event_type\":\"observation.input\",\"global_position\":\"2026-12-06T17:15:31.459871000Z/000000/ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"keywords\":[],\"occurred_at\":\"2026-12-01T10:07:00+00:00\",\"session_id\":\"synthetic-ebe6ef99-4487-591b-99a9-f1d1db03a0db\",\"trace_id\":\"ebe6ef99-4487-591b-99a9-f1d1db03a0db\"}"
+      ]
+    ],
+    "GraphEdges": [
+      [
+        "Approval:APR-45",
+        "DERIVED_FROM",
+        "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+        "{}"
+      ],
+      [
+        "Employee:EMP-719",
+        "DERIVED_FROM",
+        "e5832d3c-8986-5969-b937-99e30a44ebfb",
+        "{}"
+      ]
+    ]
+  },
+  "final_pending": {}
+}
