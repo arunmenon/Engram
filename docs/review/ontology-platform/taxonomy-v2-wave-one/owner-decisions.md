@@ -12,3 +12,5 @@ Each domain owner reviews the full L1–L3 structure and the proposed records an
 | Incident Operations | Who can declare an incident, attribute cause and authorize an external correction? | Pending |
 | Sales | Who owns customer commitments after contract signature and at renewal? | Pending |
 | Software Delivery | Who owns change approval, deployment evidence and the handoff to incident command? | Pending |
+
+Owners should also settle responsibility for refund liabilities and equity-expense accounting, commercial signing authority versus PO approval, prior-service benefit eligibility, support-side redaction and customer-success onboarding. A customer commitment remains owned by Sales while delivery status and incident exposure have different evidence owners.

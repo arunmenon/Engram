@@ -1,0 +1,11 @@
+# First review dispositions
+
+B1: Reconciled the accountable domain and source families at L1. Each L2 now has an explicit roster of candidate roles and sources, the included capabilities, and its boundary with adjacent departments. See top-down.md and subdomains.json. The original Fable sub-domain headings provided a consistent organizing convention; their reuse is provisional, not a coverage endorsement. New Support Operations, Operational Resilience and Sales-to-Customer-Success areas were added on evidence from Neon. Owners can revise these boundaries.
+
+B2: reconciliation.json now records each independent source item, each source sub-domain, and every legacy ID, with resolution, destination and explanation. The generator reads this ledger. Multiple questions at a shared capability remain distinct when the decision or proof differs. True aliases retain both source variants. A capacity lookup is different from filling an on-call shift; a job transfer differs from reconstructing an earlier HR hierarchy.
+
+B3: Every task inherits its accountable role from the destination capability. The task record identifies its original pack when it is a legacy item, allowing an owner to see explicitly where accountability moved. Privacy enforcement remains pending Wave 2.
+
+B4: Separate capabilities now cover statutory returns, workforce scheduling, QA, recovery exercises, third-party security, legal holds, endpoint management and equity administration. Additional branches cover payables aging, cash application, delegation, worker continuity, accommodations, service accounts, error budgets and customer onboarding. Source attribution is preserved in editorial-capabilities.json. These are candidate business needs. No pack support is inferred.
+
+Read contract as supplier or customer contract according to the owning capability; account can mean ledger, customer or technical identity; case can mean support, security or a restricted HR matter. Named source products and policy thresholds in original evidence variants are examples. Resolve concrete tenant terms with the owner before binding. Source IDs, capability IDs and permanent task IDs have separate roles. Single-task capabilities are flagged for the later routing experiment.

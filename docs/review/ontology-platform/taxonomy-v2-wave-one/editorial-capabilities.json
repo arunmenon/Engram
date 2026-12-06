@@ -1,0 +1,178 @@
+{
+  "C01": {
+    "id": "C01",
+    "domain": "Finance",
+    "subdomain": "Order-to-Cash",
+    "capability": "Cash application",
+    "ontology": "Customer receipt → bank transaction → allocation → customer invoice; unapplied amount and currency",
+    "task": "Which incoming payments remain unapplied as of the reconciliation date?",
+    "source_system": "**Role / Source System:** Billing & AR Manager / Billing Engine (e.g., Stripe Billing) + ERP (NetSuite) | **Lifecycle:** `Contracted -> Invoiced -> Collected/Dunning -> Settled/Written-Off`",
+    "owner": "Cash application lead",
+    "ref": "N1.1.2"
+  },
+  "C02": {
+    "id": "C02",
+    "domain": "Finance",
+    "subdomain": "Accounts Payable and Expenses",
+    "capability": "Payables ledger and aging",
+    "ontology": "Vendor bill and due date → outstanding payable → settlement history and aging snapshot",
+    "task": "Which bills were outstanding at period close?",
+    "source_system": "*Role/system:* AP lead; ERP payables and expense tool. *Lifecycle:* invoice received → matched → approved → scheduled → paid → voided or disputed.",
+    "owner": "Accounts payable lead",
+    "ref": "F1.3.1"
+  },
+  "C03": {
+    "id": "C03",
+    "domain": "Finance",
+    "subdomain": "Treasury, Tax and Audit",
+    "capability": "Statutory tax filing",
+    "ontology": "Tax entity → jurisdiction → return period → liability → filing and acknowledgement",
+    "task": "Which entity filings lack an acknowledgement for this tax period?",
+    "source_system": "**Role / Source System:** Director of FP&A & Treasury Lead / Planning Platform + ERP + Banking Portal | **Lifecycle:** `Budgeted -> Forecasted -> Actualized -> Variance Analyzed -> Re-Allocated`",
+    "owner": "Tax lead",
+    "ref": "N1.3.3"
+  },
+  "C04": {
+    "id": "C04",
+    "domain": "Procurement",
+    "subdomain": "Intake and Sourcing",
+    "capability": "Approval authority and delegation",
+    "ontology": "PO or contract amendment → approval → signer → effective delegation, scope, spend limit and currency",
+    "task": "Who held signing authority for this amendment on its effective date?",
+    "source_system": "*Role/system:* requester and buyer; intake or procure-to-pay tool. *Lifecycle:* request → triage → sourcing → selection → approval.",
+    "owner": "Procurement approvals owner",
+    "ref": "F2.1.1"
+  },
+  "C05": {
+    "id": "C05",
+    "domain": "Human Resources",
+    "subdomain": "Employee Records and Lifecycle",
+    "capability": "Worker identity and service continuity",
+    "ontology": "Person → employment or contract intervals → identity transition → effective eligibility policy",
+    "task": "Which earlier service intervals count for this returning worker?",
+    "source_system": "*Role/system:* HR operations; HR information system (authoritative for worker identity). *Lifecycle:* pre-hire → onboard → active → change → leave → terminate → rehire.",
+    "owner": "HR operations lead",
+    "ref": "F3.2.2"
+  },
+  "C06": {
+    "id": "C06",
+    "domain": "Human Resources",
+    "subdomain": "Compensation, Payroll and Benefits",
+    "capability": "Equity award administration",
+    "ontology": "Person → award approval → vesting schedule → cancellation/exercise; finance books expense",
+    "task": "Which grant version governed vesting on the transfer date?",
+    "source_system": "**Role / Source System:** Total Rewards & Payroll Manager / Payroll Engine + Cap Table + Benefits Admin | **Lifecycle:** `Eligible -> Enrolled/Adjusted -> Processed -> Remitted -> Audited`",
+    "owner": "Compensation lead",
+    "ref": "N3.3.2"
+  },
+  "C07": {
+    "id": "C07",
+    "domain": "Human Resources",
+    "subdomain": "Performance, Learning and Employee Relations",
+    "capability": "Investigation preservation and legal holds",
+    "ontology": "Restricted case → hold instruction → custodian → acknowledgement and release",
+    "task": "Which custodians acknowledged the hold for the case?",
+    "source_system": "**Role / Source System:** HR Business Partner (HRBP) / Performance Platform + ER Case System | **Lifecycle:** `Goal Set -> Reviewed -> Calibrated -> Closed` / `Reported -> Investigated -> Resolved`",
+    "owner": "Employee relations lead",
+    "ref": "N3.4.2"
+  },
+  "C08": {
+    "id": "C08",
+    "domain": "Security",
+    "subdomain": "Identity and Access",
+    "capability": "Endpoint and device management",
+    "ontology": "Assigned device → inventory → posture, containment action and remediation evidence",
+    "task": "Which managed device still needs containment confirmation?",
+    "source_system": "**Role / Source System:** IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | **Lifecycle:** `Requested -> Approved -> Provisioned -> Reviewed -> Revoked`",
+    "owner": "Endpoint security lead",
+    "ref": "N4.1.3"
+  },
+  "C09": {
+    "id": "C09",
+    "domain": "Security",
+    "subdomain": "Identity and Access",
+    "capability": "Service identity and credential lifecycle",
+    "ontology": "Non-human identity → owner → credential, expiry, rotation and last use",
+    "task": "Which service credentials lack a current owner or rotation receipt?",
+    "source_system": "*Role/system:* identity team; identity provider and access-request workflow. *Lifecycle:* request → approve → provision → review → revoke.",
+    "owner": "Identity security lead",
+    "ref": "F4.1.2"
+  },
+  "C10": {
+    "id": "C10",
+    "domain": "Security",
+    "subdomain": "Governance, Risk and Compliance",
+    "capability": "Supplier security assurance",
+    "ontology": "Supplier → data exposure → assessment → findings and risk decision",
+    "task": "Which supplier issue needs a security decision before renewal?",
+    "source_system": "**Role / Source System:** Security GRC Manager & DPO / GRC Platform (e.g., Vanta/Drata) + Trust Portal | **Lifecycle:** `Control Mapped -> Monitored -> Evidenced -> Audited -> Certified`",
+    "owner": "Third-party security lead",
+    "ref": "N4.4.3"
+  },
+  "C11": {
+    "id": "C11",
+    "domain": "Customer Support",
+    "subdomain": "Support Operations and Quality",
+    "capability": "Support workforce planning",
+    "ontology": "Support queue → demand interval → staffing plan → actual manned hours",
+    "task": "Which shifts lack enough coverage for forecast demand?",
+    "source_system": "**Role / Source System:** Knowledge Manager & Support QA Lead / Help Center CMS + QA/WFM Tool | **Lifecycle:** `Drafted -> Reviewed -> Published -> Refreshed -> Archived`",
+    "owner": "Support workforce lead",
+    "ref": "N5.3.2"
+  },
+  "C12": {
+    "id": "C12",
+    "domain": "Customer Support",
+    "subdomain": "Support Operations and Quality",
+    "capability": "Support quality assurance",
+    "ontology": "Interaction sample → rubric version → reviewer and calibration result",
+    "task": "Which responses require coaching under the agreed rubric?",
+    "source_system": "**Role / Source System:** Knowledge Manager & Support QA Lead / Help Center CMS + QA/WFM Tool | **Lifecycle:** `Drafted -> Reviewed -> Published -> Refreshed -> Archived`",
+    "owner": "Support quality lead",
+    "ref": "N5.3.2"
+  },
+  "C13": {
+    "id": "C13",
+    "domain": "Incident Operations",
+    "subdomain": "Operational Resilience and Continuity",
+    "capability": "Recovery exercises and continuity",
+    "ontology": "Recovery plan → drill → restore evidence, recovery time and corrective action",
+    "task": "Did the latest restore drill meet its recovery objectives?",
+    "source_system": "**Role / Source System:** Reliability Lead & Engineering Managers / Postmortem Repo + Issue Tracker + Service Catalog | **Lifecycle:** `Drafted -> Reviewed -> Actions Tracked -> Verified -> Archived`",
+    "owner": "Resilience lead",
+    "ref": "N6.3.3"
+  },
+  "C14": {
+    "id": "C14",
+    "domain": "Sales",
+    "subdomain": "Customer Onboarding Handoff",
+    "capability": "Customer-success handoff and onboarding",
+    "ontology": "Signed account commitment → onboarding owner → success milestone → acceptance",
+    "task": "Who accepted the customer handoff and which milestones remain open?",
+    "source_system": "**Role / Source System:** Deal Desk Manager & Commercial Legal / CPQ + CLM + CRM | **Lifecycle:** `Configured -> Priced -> Approved -> Sent -> Countersigned -> Booked`",
+    "owner": "Sales handoff lead",
+    "ref": "N7.2.3"
+  },
+  "C15": {
+    "id": "C15",
+    "domain": "Human Resources",
+    "subdomain": "Compensation, Payroll and Benefits",
+    "capability": "Workplace accommodations",
+    "ontology": "Restricted request → approved adjustment → effective interval and reviewer",
+    "task": "Which approved adjustment is due for confidential review?",
+    "source_system": "**Role / Source System:** Total Rewards & Payroll Manager / Payroll Engine + Cap Table + Benefits Admin | **Lifecycle:** `Eligible -> Enrolled/Adjusted -> Processed -> Remitted -> Audited`",
+    "owner": "HR benefits lead",
+    "ref": "N3.3.3"
+  },
+  "C16": {
+    "id": "C16",
+    "domain": "Incident Operations",
+    "subdomain": "Learning and Reliability",
+    "capability": "Live error-budget governance",
+    "ontology": "Service → objective → rolling observation window → burn rate → freeze decision",
+    "task": "Which services are currently over their agreed burn threshold?",
+    "source_system": "**Role / Source System:** SRE / On-Call Engineer / Observability Stack (Datadog/Prometheus) + Paging (PagerDuty) | **Lifecycle:** `Instrumented -> Alerting -> Paged -> Acknowledged -> Resolved/Tuned`",
+    "owner": "Reliability lead",
+    "ref": "N6.1.1"
+  }
+}

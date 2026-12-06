@@ -1,237 +1,298 @@
 # Security
 
-**Candidate business owner:** Security
+**Accountable domain:** Security
 
 **Proposed ontology families:** Identity, security operations, vulnerability and assurance
 
 Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
 
-Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
+### Identity and Access
 
-**Owner:** Chief Information Security Officer. **Adjacent families:** HR (identity lifecycle), Software Delivery (secure development, vulnerabilities), Incident Operations (shared response), Procurement (vendor risk), Sales and Support (customer assurance), Legal (privacy).
-**Owner:** Chief Information Security Officer (CISO) / VP of Security | **Adjacent Families:** Software Delivery, Incident Operations, Human Resources, Procurement, Sales
+**Included work:** Access provisioning, Access review, Joiner, mover, leaver enforcement (shared with HR), Emergency access (exceptional), Compromised Identity Containment & Emergency Offboarding, Service identity and credential lifecycle, Endpoint and device management
 
-## Identity and Access
+**Accountable roles and proposed sources:**
+- Role/system: identity team; identity provider and access-request workflow. Lifecycle: request → approve → provision → review → revoke.
+- Role / Source System: IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | Lifecycle: Requested -> Approved -> Provisioned -> Reviewed -> Revoked
 
-### Access provisioning
+**Adjacent ownership boundary:** Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
 
-*Role/system:* identity team; identity provider and access-request workflow. *Lifecycle:* request → approve → provision → review → revoke.
+#### Access provisioning
 
-**Proposed records and links** — grant ↔ identity, role, system, approver, justification, expiry.
+**Access provisioning** — grant ↔ identity, role, system, approver, justification, expiry. Time-bounded authorization → technical grant → principal and resource. Disclosure policy is a separate requirement.
 
-- **F4.1.1** · approve production database access. [F4.1.1](../discovery/fable.md#L134)
-  - [requester role, justification, data sensitivity, duration]. Now: current entitlements. As-of: who had access to a system on a past date.
-- **SEC-ACC-01** · What systems, roles, and privileged groups can this identity access right now—directly or via inherited groups? (preserved legacy wording).
-  - Required evidence: hr.employment.recorded -> hr:Employee(employee_id); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)
-- **SEC-ACC-02** · Who currently holds admin or production-data access to system X, and on what basis? (preserved legacy wording).
-  - Required evidence: security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)
-- **SEC-ACC-03** · Who requested and approved this access grant, under what justification/ticket, and when does it expire? (preserved legacy wording).
-  - Required evidence: security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on) (only existing grant node; lacks all four requested attributes)
-- **SEC-ACC-14** · Where is my request for read access to the prod analytics DB, and whose approval is it waiting on? (preserved legacy wording).
-  - Required evidence: pre-grant access request record target system and workflow status pending approver assignment
+Candidate accountable role: identity team
 
-### Access review
+- **TASK-F4.1.1** · approve production database access
+  - approve production database access [requester role, justification, data sensitivity, duration]. Now: current entitlements. As-of: who had access to a system on a past date. Proposed records: grant ↔ identity, role, system, approver, justification, expiry.
+- **SEC-ACC-01** · Subject effective-access footprint
+  - What systems, roles, and privileged groups can this identity access right now—directly or via inherited groups? Earlier evidence requirement: hr.employment.recorded -> hr:Employee(employee_id); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)
+- **SEC-ACC-02** · System/resource privilege roster
+  - Who currently holds admin or production-data access to system X, and on what basis? Earlier evidence requirement: security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)
+- **SEC-ACC-03** · Grant approval & expiry provenance
+  - Who requested and approved this access grant, under what justification/ticket, and when does it expire? Earlier evidence requirement: security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on) (only existing grant node; lacks all four requested attributes)
+- **SEC-ACC-12** · Point-in-time access reconstruction
+  - Who had access to customer production store X during window T1–T2, and who authorized it? Earlier evidence requirement: security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)
+- **SEC-ACC-14** · Pending access request status
+  - Where is my request for read access to the prod analytics DB, and whose approval is it waiting on? Earlier evidence requirement: pre-grant access request record target system and workflow status pending approver assignment
 
-*Role/system:* identity team; identity provider and access-request workflow. *Lifecycle:* request → approve → provision → review → revoke.
+#### Access review
 
-**Proposed records and links** — review ↔ system, reviewer, entitlement snapshot, decisions.
+**Access review** — review ↔ system, reviewer, entitlement snapshot, decisions. 
 
-- **F4.1.2** · run a quarterly review of privileged roles. [F4.1.2](../discovery/fable.md#L135)
-  - [snapshot, managers, last use]. Now: live entitlements. As-of: the snapshot reviewed, which must be frozen.
-  - Same job, additional example: Conduct quarterly access recertification for production, ERP, and HRIS systems. [N4.1.2](../discovery/neon.md#L106)
-  - (*Facts:* in-scope user/role snapshot, HRIS active/transfer status, reviewer sign-off, remediation SLA; *Current vs PIT:* Current=open uncertified/revocation items; PIT=immutable entitlement snapshot exported at campaign start and attested disposition at campaign close).
-  - Additional proposed evidence: `UARCampaign -> SystemEntitlement -> ManagerAttestation -> RevocationTicket -> AuditEvidence`.
-- **SEC-ACC-05** · Can one person both approve a purchase and release its payment? (preserved legacy wording).
-  - Required evidence: security:GRANTED_TO(AccessGrant->hr:Employee); procure:APPROVED_BY(Approval->hr:Employee); finance:BILLED_AGAINST(VendorInvoice->procure:PurchaseOrder) and VendorInvoice.settled_on; pdlc:REVIEWS(Review->Change) and pdlc:DEPLOYS(Deployment->Change)
-- **SEC-ACC-06** · Which live entitlements in target systems have no matching approved request (direct manual grant)? (preserved legacy wording).
-  - Required evidence: security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on) (single grant stream; no request/approval or target-system reconciliation model)
-- **SEC-ACC-09a** · Which shared accounts lack a responsible owner? (preserved legacy wording).
-  - Required evidence: Account ownership metadata joined against active HR worker status
-- **SEC-ACC-09b** · Which service credentials have gone unused beyond the permitted interval? (preserved legacy wording).
-  - Required evidence: Last-used authentication/activity timestamps vs inactivity threshold
-- **SEC-ACC-09c** · Which credentials missed their required rotation date? (preserved legacy wording).
-  - Required evidence: Secret/key creation or last-rotation timestamps vs rotation policy
-- **SEC-ACC-11a** · Which access-review campaigns have passed their due dates? (preserved legacy wording).
-  - Required evidence: Recertification campaign schedules, due dates, and reviewer completion state
-- **SEC-ACC-11b** · Which revoke decisions from the last access review were actually carried out? (preserved legacy wording).
-  - Required evidence: Reviewer 'revoke' decisions reconciled against target-system deprovisioning state
-- **SEC-ACC-12** · Who had access to customer production store X during window T1–T2, and who authorized it? (preserved legacy wording).
-  - Required evidence: security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)
+Candidate accountable role: identity team
 
-### Joiner, mover, leaver enforcement (shared with HR)
+- **TASK-F4.1.2** · run a quarterly review of privileged roles
+  - run a quarterly review of privileged roles [snapshot, managers, last use]. Now: live entitlements. As-of: the snapshot reviewed, which must be frozen. Proposed records: review ↔ system, reviewer, entitlement snapshot, decisions.
+  - Conduct quarterly access recertification for production, ERP, and HRIS systems (*Facts:* in-scope user/role snapshot, HRIS active/transfer status, reviewer sign-off, remediation SLA; *Current vs PIT:* Current=open uncertified/revocation items; PIT=immutable entitlement snapshot exported at campaign start and attested disposition at campaign close). Proposed records: `UARCampaign -> SystemEntitlement -> ManagerAttestation -> RevocationTicket -> AuditEvidence`.
+- **SEC-ACC-05** · Segregation-of-duties (SoD) conflict check
+  - Can one person both approve a purchase and release its payment? Earlier evidence requirement: security:GRANTED_TO(AccessGrant->hr:Employee); procure:APPROVED_BY(Approval->hr:Employee); finance:BILLED_AGAINST(VendorInvoice->procure:PurchaseOrder) and VendorInvoice.settled_on; pdlc:REVIEWS(Review->Change) and pdlc:DEPLOYS(Deployment->Change)
+- **SEC-ACC-06** · Out-of-band / unapproved privilege drift
+  - Which live entitlements in target systems have no matching approved request (direct manual grant)? Earlier evidence requirement: security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on) (single grant stream; no request/approval or target-system reconciliation model)
+- **SEC-ACC-11a** · Overdue access recertification campaign status
+  - Which access-review campaigns have passed their due dates? Earlier evidence requirement: Recertification campaign schedules, due dates, and reviewer completion state
+- **SEC-ACC-11b** · Recertification revoke-decision execution check
+  - Which revoke decisions from the last access review were actually carried out? Earlier evidence requirement: Reviewer 'revoke' decisions reconciled against target-system deprovisioning state
 
-*Role/system:* identity team; identity provider and access-request workflow. *Lifecycle:* request → approve → provision → review → revoke.
+#### Joiner, mover, leaver enforcement (shared with HR)
 
-**Proposed records and links** — identity ↔ worker record, status, accounts.
+**Joiner, mover, leaver enforcement (shared with HR)** — identity ↔ worker record, status, accounts. 
 
-- **SEC-ACC-07** · find accounts still active after termination. [F4.1.3](../discovery/fable.md#L136)
-  - [termination list, account states, cut-off times]. Now: orphaned accounts now. As-of: the delay between termination and revocation.
-- **SEC-ACC-07** · Do any separated employees or expired contractors still hold active accounts, SSO sessions, API tokens, or SSH keys past SLA? (preserved legacy wording).
-  - Required evidence: hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.requires hr>=1.0
-- **SEC-ACC-08** · Which employees moved teams in the last 90 days yet still retain entitlements from their prior role? (preserved legacy wording).
-  - Required evidence: hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security:GRANTED_TO(AccessGrant->hr:Employee)
-- **SEC-ACC-10** · Were privileged entitlements suspended for workers on extended leave, and are they tracked for clean restoration? (preserved legacy wording).
-  - Required evidence: hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security:GRANTED_TO(AccessGrant->hr:Employee)
-- **SEC-ACC-13** · Across the audit period, what share of terminations and denied recertifications met our revocation SLA? (preserved legacy wording).
-  - Required evidence: hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, granted_on, revoked_on); security:GRANTED_TO(AccessGrant->hr:Employee)
+Candidate accountable role: identity team
 
-### Emergency access (exceptional)
+- **SEC-ACC-07** · Terminated-worker revocation verification
+  - find accounts still active after termination [termination list, account states, cut-off times]. Now: orphaned accounts now. As-of: the delay between termination and revocation. Proposed records: identity ↔ worker record, status, accounts.
+  - Do any separated employees or expired contractors still hold active accounts, SSO sessions, API tokens, or SSH keys past SLA? Earlier evidence requirement: hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.requires hr>=1.0
+- **SEC-ACC-08** · Role-transfer privilege creep check
+  - Which employees moved teams in the last 90 days yet still retain entitlements from their prior role? Earlier evidence requirement: hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security:GRANTED_TO(AccessGrant->hr:Employee)
+- **SEC-ACC-10** · Leave-of-absence privilege suspension
+  - Were privileged entitlements suspended for workers on extended leave, and are they tracked for clean restoration? Earlier evidence requirement: hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security:GRANTED_TO(AccessGrant->hr:Employee)
+- **SEC-ACC-13** · Revocation SLA compliance history
+  - Across the audit period, what share of terminations and denied recertifications met our revocation SLA? Earlier evidence requirement: hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, granted_on, revoked_on); security:GRANTED_TO(AccessGrant->hr:Employee)
 
-*Role/system:* identity team; identity provider and access-request workflow. *Lifecycle:* request → approve → provision → review → revoke.
+#### Emergency access (exceptional)
 
-**Proposed records and links** — emergency grant ↔ incident, approver, session log, expiry.
+**Emergency access (exceptional)** — emergency grant ↔ incident, approver, session log, expiry. 
 
-- **F4.1.4** · review an emergency session after use. [F4.1.4](../discovery/fable.md#L137)
-  - [session log, incident, actions taken]. Now: active emergency grants. As-of: what was done during the session.
-- **N4.1.1** · Grant time-boxed production admin role via break-glass/JIT workflow. [N4.1.1](../discovery/neon.md#L105)
-  - (*Facts:* requestor identity, ticket/incident link, approver, session TTL, MFA/device posture; *Current vs PIT:* Current=active group memberships and live JIT leases; PIT=who held privileged access to a given production resource at exact timestamp `T`).
-  - Additional proposed evidence: `Identity -> Role/Group -> Application/ProdResource -> AccessRequest -> JITSession`.
-- **SEC-ACC-04a** · When was this emergency privilege actually used, and when did it expire? (preserved legacy wording).
-  - Required evidence: IAM elevation grant logs, usage timestamps, and auto-expiry events
-- **SEC-ACC-04b** · Which declared incident authorized that emergency elevation? (preserved legacy wording).
-  - Required evidence: Cross-check of elevation justification/ticket IDs against valid Incident Ops records
+Candidate accountable role: identity team
 
-### Compromised Identity Containment & Emergency Offboarding
+- **TASK-F4.1.4** · review an emergency session after use
+  - review an emergency session after use [session log, incident, actions taken]. Now: active emergency grants. As-of: what was done during the session. Proposed records: emergency grant ↔ incident, approver, session log, expiry.
+- **TASK-N4.1.1** · Grant time-boxed production admin role via break-glass/JIT workflow
+  - Grant time-boxed production admin role via break-glass/JIT workflow (*Facts:* requestor identity, ticket/incident link, approver, session TTL, MFA/device posture; *Current vs PIT:* Current=active group memberships and live JIT leases; PIT=who held privileged access to a given production resource at exact timestamp `T`). Proposed records: `Identity -> Role/Group -> Application/ProdResource -> AccessRequest -> JITSession`.
+- **SEC-ACC-04a** · Break-glass & JIT elevation usage and expiry check
+  - When was this emergency privilege actually used, and when did it expire? Earlier evidence requirement: IAM elevation grant logs, usage timestamps, and auto-expiry events
+- **SEC-ACC-04b** · Break-glass elevation incident-linkage check
+  - Which declared incident authorized that emergency elevation? Earlier evidence requirement: Cross-check of elevation justification/ticket IDs against valid Incident Ops records
 
-**Role / Source System:** IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | **Lifecycle:** `Requested -> Approved -> Provisioned -> Reviewed -> Revoked`
+#### Compromised Identity Containment & Emergency Offboarding
 
-**Proposed records and links** — `Identity -> Device(MDM) -> ActiveSession/Token -> ContainmentAction -> SecIncident`.
+**Compromised Identity Containment & Emergency Offboarding** — `Identity -> Device(MDM) -> ActiveSession/Token -> ContainmentAction -> SecIncident`. 
 
-- **N4.1.3** · Revoke OAuth/SSO tokens, remote-wipe lost laptop, and rotate exposed credentials. [N4.1.3](../discovery/neon.md#L107)
-  - (*Facts:* device serial/encryption status, active refresh tokens, SSH/API keys, last geolocation; *Current vs PIT:* Current=locked account and wiped device state; PIT=pre-containment active sessions, tokens, and file/API access prior to kill timestamp).
+Candidate accountable role: IAM & CorpSec Lead
 
-## Detection and Security Incident Response
+Single-task capability; further task discrimination is untested.
 
-### Alert triage
+- **TASK-N4.1.3** · Revoke OAuth/SSO tokens, remote-wipe lost laptop, and rotate exposed credentials
+  - Revoke OAuth/SSO tokens, remote-wipe lost laptop, and rotate exposed credentials (*Facts:* device serial/encryption status, active refresh tokens, SSH/API keys, last geolocation; *Current vs PIT:* Current=locked account and wiped device state; PIT=pre-containment active sessions, tokens, and file/API access prior to kill timestamp). Proposed records: `Identity -> Device(MDM) -> ActiveSession/Token -> ContainmentAction -> SecIncident`.
 
-*Role/system:* security operations analyst; log analytics and case tool. *Lifecycle:* alert → triage → investigate → contain → eradicate → recover → lessons.
+#### Service identity and credential lifecycle
 
-**Proposed records and links** — alert ↔ rule, asset, identity, severity, case.
+**Service identity and credential lifecycle** — Non-human identity → owner → credential, expiry, rotation and last use 
 
-- **F4.2.1** · triage an impossible-travel sign-in. [F4.2.1](../discovery/fable.md#L142)
-  - [sign-in events, device, user travel, prior alerts]. Now: the open queue. As-of: the events and rule version at alert time.
-  - Same job, additional example: Triage high-severity impossible-travel or IAM privilege-escalation alert. [N4.3.1](../discovery/neon.md#L119)
-  - (*Facts:* auth logs, EDR process tree, source IP reputation, user travel/change context; *Current vs PIT:* Current=live alert queue and active detection rule version; PIT=raw immutable log events and rule logic active when the alert fired).
-  - Additional proposed evidence: `TelemetryEvent -> DetectionRule -> SecurityAlert -> InvestigationCase -> FalsePositiveTuning`.
+Candidate accountable role: Identity security lead
 
-### Security incident handling (shared with Incident Operations)
+- **SEC-ACC-09a** · Ownerless service/shared account check
+  - Which shared accounts lack a responsible owner? Earlier evidence requirement: Account ownership metadata joined against active HR worker status
+- **SEC-ACC-09b** · Dormant account & token usage check
+  - Which service credentials have gone unused beyond the permitted interval? Earlier evidence requirement: Last-used authentication/activity timestamps vs inactivity threshold
+- **SEC-ACC-09c** · Unrotated credential & key policy check
+  - Which credentials missed their required rotation date? Earlier evidence requirement: Secret/key creation or last-rotation timestamps vs rotation policy
+- **TASK-C09** · Which service credentials lack a current owner or rotation receipt?
+  - Which service credentials lack a current owner or rotation receipt? Proposed records: Non-human identity → owner → credential, expiry, rotation and last use
 
-*Role/system:* security operations analyst; log analytics and case tool. *Lifecycle:* alert → triage → investigate → contain → eradicate → recover → lessons.
+#### Endpoint and device management
 
-**Proposed records and links** — case ↔ timeline, affected assets and data, actions, evidence custody.
+**Endpoint and device management** — Assigned device → inventory → posture, containment action and remediation evidence 
 
-- **F4.2.2** · scope a compromised credential. [F4.2.2](../discovery/fable.md#L143)
-  - [credential, access logs, systems reached, time window]. Now: containment status. As-of: what the credential could reach during the exposure window.
-- **N4.3.2** · Lead suspected tenant data exfiltration response, quantify exposed records, and trigger legal notice clock. [N4.3.2](../discovery/neon.md#L120)
-  - (*Facts:* compromise timeline, accessed tables/logs, affected customer contracts/DPAs, statutory clocks; *Current vs PIT:* Current=containment phase and notification status; PIT=exact tenant data state, access logs, and contractual notification SLA active at breach time).
-  - Additional proposed evidence: `SecurityIncident -> ForensicArtifact -> AffectedTenants -> LegalAssessment -> BreachNotice`.
+Candidate accountable role: Endpoint security lead
 
-### Breach notification decision (exceptional; shared with Legal and Support)
+Single-task capability; further task discrimination is untested.
 
-*Role/system:* security operations analyst; log analytics and case tool. *Lifecycle:* alert → triage → investigate → contain → eradicate → recover → lessons.
+- **TASK-C08** · Which managed device still needs containment confirmation?
+  - Which managed device still needs containment confirmation? Proposed records: Assigned device → inventory → posture, containment action and remediation evidence
 
-**Proposed records and links** — incident ↔ data categories, affected customers, contract and legal deadlines.
+### Detection and Security Incident Response
 
-- **F4.2.3** · determine who must be notified. [F4.2.3](../discovery/fable.md#L144)
-  - [affected tenants, contract clauses, jurisdiction, discovery time]. Now: notification status. As-of: the facts known at each decision point.
+**Included work:** Alert triage, Security incident handling (shared with Incident Operations), Breach notification decision (exceptional; shared with Legal and Support), Historical Log Retention & Threat Retro-Hunting
 
-### Historical Log Retention & Threat Retro-Hunting
+**Accountable roles and proposed sources:**
+- Role/system: security operations analyst; log analytics and case tool. Lifecycle: alert → triage → investigate → contain → eradicate → recover → lessons.
+- Role / Source System: SecOps Lead / SIEM/SOAR + EDR + IR Case Manager | Lifecycle: Detected -> Triaged -> Contained -> Eradicated -> Recovered -> Post-Incident
 
-**Role / Source System:** SecOps Lead / SIEM/SOAR + EDR + IR Case Manager | **Lifecycle:** `Detected -> Triaged -> Contained -> Eradicated -> Recovered -> Post-Incident`
+**Adjacent ownership boundary:** Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
 
-**Proposed records and links** — `ThreatIntelIOC -> LogArchive -> HuntQuery -> HistoricalMatch -> RetroCase`.
+#### Alert triage
 
-- **N4.3.3** · Sweep 180–365 days of immutable cloud/auth logs for newly published adversary IOCs. [N4.3.3](../discovery/neon.md#L121)
-  - (*Facts:* IOC hashes/domains/IPs, log retention coverage, query scope, hit correlation; *Current vs PIT:* Current=known clean/compromised host status; PIT=historical activity recorded months earlier reconstructed under today's threat intelligence).
+**Alert triage** — alert ↔ rule, asset, identity, severity, case. 
 
-## Vulnerability and Asset Management
+Candidate accountable role: security operations analyst
 
-### Asset inventory
+Single-task capability; further task discrimination is untested.
 
-*Role/system:* vulnerability manager; scanners and asset inventory. *Lifecycle:* discover → assess → assign → remediate → verify → accept (exception).
+- **TASK-F4.2.1** · triage an impossible-travel sign-in
+  - triage an impossible-travel sign-in [sign-in events, device, user travel, prior alerts]. Now: the open queue. As-of: the events and rule version at alert time. Proposed records: alert ↔ rule, asset, identity, severity, case.
+  - Triage high-severity impossible-travel or IAM privilege-escalation alert (*Facts:* auth logs, EDR process tree, source IP reputation, user travel/change context; *Current vs PIT:* Current=live alert queue and active detection rule version; PIT=raw immutable log events and rule logic active when the alert fired). Proposed records: `TelemetryEvent -> DetectionRule -> SecurityAlert -> InvestigationCase -> FalsePositiveTuning`.
 
-**Proposed records and links** — asset ↔ owner team, environment, data classification, service.
+#### Security incident handling (shared with Incident Operations)
 
-- **F4.3.1** · find the owner of an unrecognised host. [F4.3.1](../discovery/fable.md#L149)
-  - [host identifiers, cloud account, deployment record]. Now: live assets. As-of: assets that existed on a past date, given that cloud resources are short-lived.
+**Security incident handling (shared with Incident Operations)** — case ↔ timeline, affected assets and data, actions, evidence custody. 
 
-### Vulnerability remediation (shared with Software Delivery)
+Candidate accountable role: security operations analyst
 
-*Role/system:* vulnerability manager; scanners and asset inventory. *Lifecycle:* discover → assess → assign → remediate → verify → accept (exception).
+- **TASK-F4.2.2** · scope a compromised credential
+  - scope a compromised credential [credential, access logs, systems reached, time window]. Now: containment status. As-of: what the credential could reach during the exposure window. Proposed records: case ↔ timeline, affected assets and data, actions, evidence custody.
+- **TASK-N4.3.2** · Lead suspected tenant data exfiltration response, quantify exposed records, and trigger legal notice clock
+  - Lead suspected tenant data exfiltration response, quantify exposed records, and trigger legal notice clock (*Facts:* compromise timeline, accessed tables/logs, affected customer contracts/DPAs, statutory clocks; *Current vs PIT:* Current=containment phase and notification status; PIT=exact tenant data state, access logs, and contractual notification SLA active at breach time). Proposed records: `SecurityIncident -> ForensicArtifact -> AffectedTenants -> LegalAssessment -> BreachNotice`.
 
-**Proposed records and links** — finding ↔ asset, severity, due date, ticket, fix deployment.
+#### Breach notification decision (exceptional; shared with Legal and Support)
 
-- **F4.3.2** · report overdue critical findings. [F4.3.2](../discovery/fable.md#L150)
-  - [findings, policy deadlines, owners]. Now: open findings. As-of: exposure on the date a vulnerability was disclosed.
-- **N4.2.1** · Triage weekly scanner findings, deduplicate by service owner, and escalate overdue criticals. [N4.2.1](../discovery/neon.md#L112)
-  - (*Facts:* CVSS/exploitability, internet exposure, SLA due date, owning repo/team; *Current vs PIT:* Current=live open vulnerability backlog and SLA breach count; PIT=vulnerability exposure window and mean-time-to-remediate for a past quarter/audit period).
-  - Additional proposed evidence: `Vulnerability(CVE) -> Asset/Service -> Severity/EPSS -> RemediationTicket -> CodeOwner`.
+**Breach notification decision (exceptional; shared with Legal and Support)** — incident ↔ data categories, affected customers, contract and legal deadlines. 
 
-### Risk acceptance (exceptional)
+Candidate accountable role: security operations analyst
 
-*Role/system:* vulnerability manager; scanners and asset inventory. *Lifecycle:* discover → assess → assign → remediate → verify → accept (exception).
+Single-task capability; further task discrimination is untested.
 
-**Proposed records and links** — exception ↔ finding, justification, approver, expiry, compensating control.
+- **TASK-F4.2.3** · determine who must be notified
+  - determine who must be notified [affected tenants, contract clauses, jurisdiction, discovery time]. Now: notification status. As-of: the facts known at each decision point. Proposed records: incident ↔ data categories, affected customers, contract and legal deadlines.
 
-- **F4.3.3** · renew an expiring exception. [F4.3.3](../discovery/fable.md#L151)
-  - [original rationale, current exposure, approver]. Now: active exceptions. As-of: whether an exception was valid at audit time.
-- **N4.2.3** · Inventory exposure to a newly disclosed critical library 0-day and issue temporary WAF waiver. [N4.2.3](../discovery/neon.md#L114)
-  - (*Facts:* SBOM package versions, deployed container digests, compensating WAF rule, waiver expiration; *Current vs PIT:* Current=unpatched live workloads and active waivers; PIT=exact fleet exposure at advisory disclosure vs full remediation timestamp).
-  - Additional proposed evidence: `Advisory -> SBOM/AssetInventory -> MitigationControl -> RiskException -> CISOApproval`.
+#### Historical Log Retention & Threat Retro-Hunting
 
-### Threat Modeling, Architecture Review & Penetration Testing
+**Historical Log Retention & Threat Retro-Hunting** — `ThreatIntelIOC -> LogArchive -> HuntQuery -> HistoricalMatch -> RetroCase`. 
 
-**Role / Source System:** AppSec & CloudSec Lead / CNAPP + SAST/DAST/SCA + Vuln Tracker | **Lifecycle:** `Detected -> Triaged -> Assigned -> Remediated/Accepted -> Verified`
+Candidate accountable role: SecOps Lead
 
-**Proposed records and links** — `RFC/Feature -> ThreatModel -> PenTestReport -> Finding -> RetestCertificate`.
+Single-task capability; further task discrimination is untested.
 
-- **N4.2.2** · Review multi-tenant auth architecture change and track annual pen-test retest closure. [N4.2.2](../discovery/neon.md#L113)
-  - (*Facts:* trust boundaries, data flows, pen-test findings, compensating controls, retest proof; *Current vs PIT:* Current=open pen-test findings and latest clean letter of attestation; PIT=design assumptions and accepted residual risks at feature launch date).
+- **TASK-N4.3.3** · Sweep 180–365 days of immutable cloud/auth logs for newly published adversary IOCs
+  - Sweep 180–365 days of immutable cloud/auth logs for newly published adversary IOCs (*Facts:* IOC hashes/domains/IPs, log retention coverage, query scope, hit correlation; *Current vs PIT:* Current=known clean/compromised host status; PIT=historical activity recorded months earlier reconstructed under today's threat intelligence). Proposed records: `ThreatIntelIOC -> LogArchive -> HuntQuery -> HistoricalMatch -> RetroCase`.
 
-## Governance, Risk and Compliance
+### Vulnerability and Asset Management
 
-### Policy management
+**Included work:** Asset inventory, Vulnerability remediation (shared with Software Delivery), Risk acceptance (exceptional), Threat Modeling, Architecture Review & Penetration Testing
 
-*Role/system:* compliance lead; policy and control repository. *Lifecycle:* policy → control → test → evidence → audit → remediate.
+**Accountable roles and proposed sources:**
+- Role/system: vulnerability manager; scanners and asset inventory. Lifecycle: discover → assess → assign → remediate → verify → accept (exception).
+- Role / Source System: AppSec & CloudSec Lead / CNAPP + SAST/DAST/SCA + Vuln Tracker | Lifecycle: Detected -> Triaged -> Assigned -> Remediated/Accepted -> Verified
 
-**Proposed records and links** — policy ↔ version, owner, effective date, acknowledgement.
+**Adjacent ownership boundary:** Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
 
-- **F4.4.1** · publish a revised policy. [F4.4.1](../discovery/fable.md#L156)
-  - [changes, approver, effective date, audience]. Now: the current version. As-of: the version in effect when an event occurred.
+#### Asset inventory
 
-### Control testing and audit
+**Asset inventory** — asset ↔ owner team, environment, data classification, service. 
 
-*Role/system:* compliance lead; policy and control repository. *Lifecycle:* policy → control → test → evidence → audit → remediate.
+Candidate accountable role: vulnerability manager
 
-**Proposed records and links** — control ↔ test, evidence, period, finding, remediation.
+Single-task capability; further task discrimination is untested.
 
-- **F4.4.2** · collect change-management evidence for a sample. [F4.4.2](../discovery/fable.md#L157)
-  - [sampled changes, approvals, deployment records]. Now: control status. As-of: operation of the control throughout the audit period.
-- **N4.4.1** · Monitor control drift and assemble Type II audit evidence package. [N4.4.1](../discovery/neon.md#L126)
-  - (*Facts:* control owner, test pass/fail history, exception explanations, audit observation window; *Current vs PIT:* Current=live control passing rate today; PIT=continuous operating effectiveness evidence across the 12-month Type II audit window).
-  - Additional proposed evidence: `FrameworkRequirement -> InternalControl -> AutomatedTest -> EvidenceArtifact -> AuditReport`.
+- **TASK-F4.3.1** · find the owner of an unrecognised host
+  - find the owner of an unrecognised host [host identifiers, cloud account, deployment record]. Now: live assets. As-of: assets that existed on a past date, given that cloud resources are short-lived. Proposed records: asset ↔ owner team, environment, data classification, service.
 
-### Customer security assurance (shared with Sales)
+#### Vulnerability remediation (shared with Software Delivery)
 
-*Role/system:* compliance lead; policy and control repository. *Lifecycle:* policy → control → test → evidence → audit → remediate.
+**Vulnerability remediation (shared with Software Delivery)** — finding ↔ asset, severity, due date, ticket, fix deployment. 
 
-**Proposed records and links** — questionnaire ↔ answer library, evidence, opportunity, approver.
+Candidate accountable role: vulnerability manager
 
-- **F4.4.3** · answer a prospect's questionnaire. [F4.4.3](../discovery/fable.md#L158)
-  - [approved answers, current certifications, exceptions]. Now: the current posture. As-of: what was stated to a customer at signing.
-  - Same job, additional example: Complete enterprise prospect SIG/CAIQ questionnaire and share pen-test/SOC 2 under NDA. [N4.4.2](../discovery/neon.md#L127)
-  - (*Facts:* verified NDA status, current control answers, architecture/sub-processor list, deal deadline; *Current vs PIT:* Current=latest certified posture and active sub-processors; PIT=exact security representations made to a specific customer at contract signing).
-  - Additional proposed evidence: `Opportunity/Account -> SecurityQuestionnaire -> ApprovedAnswerBank -> NDA -> TrustPortalAccess`.
+- **TASK-F4.3.2** · report overdue critical findings
+  - report overdue critical findings [findings, policy deadlines, owners]. Now: open findings. As-of: exposure on the date a vulnerability was disclosed. Proposed records: finding ↔ asset, severity, due date, ticket, fix deployment.
+- **TASK-N4.2.1** · Triage weekly scanner findings, deduplicate by service owner, and escalate overdue criticals
+  - Triage weekly scanner findings, deduplicate by service owner, and escalate overdue criticals (*Facts:* CVSS/exploitability, internet exposure, SLA due date, owning repo/team; *Current vs PIT:* Current=live open vulnerability backlog and SLA breach count; PIT=vulnerability exposure window and mean-time-to-remediate for a past quarter/audit period). Proposed records: `Vulnerability(CVE) -> Asset/Service -> Severity/EPSS -> RemediationTicket -> CodeOwner`.
 
-### Privacy and data-subject requests (shared with Legal and Support)
+#### Risk acceptance (exceptional)
 
-*Role/system:* compliance lead; policy and control repository. *Lifecycle:* policy → control → test → evidence → audit → remediate.
+**Risk acceptance (exceptional)** — exception ↔ finding, justification, approver, expiry, compensating control. 
 
-**Proposed records and links** — request ↔ subject, systems holding data, deadline, response.
+Candidate accountable role: vulnerability manager
 
-- **F4.4.4** · fulfil a deletion request. [F4.4.4](../discovery/fable.md#L159)
-  - [identity verification, data locations, retention holds]. Now: open requests. As-of: the data held at request time.
-  - Same job, additional example: Fulfill verified GDPR erasure request across SaaS prod DBs, backups, and sub-processors within 30 days. [N4.4.3](../discovery/neon.md#L128)
-  - (*Facts:* requester identity verification, tenant/controller authority, data store inventory, legal-hold conflicts; *Current vs PIT:* Current=open DSR SLA countdown and active data locations; PIT=point-in-time proof of deletion execution and lawful retention exceptions).
-  - Additional proposed evidence: `VendorAssessment/DSRRequest -> DataMap -> SubProcessor -> ExecutionProof -> ClosureNotice`.
+- **TASK-F4.3.3** · renew an expiring exception
+  - renew an expiring exception [original rationale, current exposure, approver]. Now: active exceptions. As-of: whether an exception was valid at audit time. Proposed records: exception ↔ finding, justification, approver, expiry, compensating control.
+- **TASK-N4.2.3** · Inventory exposure to a newly disclosed critical library 0-day and issue temporary WAF waiver
+  - Inventory exposure to a newly disclosed critical library 0-day and issue temporary WAF waiver (*Facts:* SBOM package versions, deployed container digests, compensating WAF rule, waiver expiration; *Current vs PIT:* Current=unpatched live workloads and active waivers; PIT=exact fleet exposure at advisory disclosure vs full remediation timestamp). Proposed records: `Advisory -> SBOM/AssetInventory -> MitigationControl -> RiskException -> CISOApproval`.
 
+#### Threat Modeling, Architecture Review & Penetration Testing
+
+**Threat Modeling, Architecture Review & Penetration Testing** — `RFC/Feature -> ThreatModel -> PenTestReport -> Finding -> RetestCertificate`. 
+
+Candidate accountable role: AppSec & CloudSec Lead
+
+Single-task capability; further task discrimination is untested.
+
+- **TASK-N4.2.2** · Review multi-tenant auth architecture change and track annual pen-test retest closure
+  - Review multi-tenant auth architecture change and track annual pen-test retest closure (*Facts:* trust boundaries, data flows, pen-test findings, compensating controls, retest proof; *Current vs PIT:* Current=open pen-test findings and latest clean letter of attestation; PIT=design assumptions and accepted residual risks at feature launch date). Proposed records: `RFC/Feature -> ThreatModel -> PenTestReport -> Finding -> RetestCertificate`.
+
+### Governance, Risk and Compliance
+
+**Included work:** Policy management, Control testing and audit, Customer security assurance (shared with Sales), Privacy and data-subject requests (shared with Legal and Support), Supplier security assurance
+
+**Accountable roles and proposed sources:**
+- Role/system: compliance lead; policy and control repository. Lifecycle: policy → control → test → evidence → audit → remediate.
+- Role / Source System: Security GRC Manager & DPO / GRC Platform (e.g., Vanta/Drata) + Trust Portal | Lifecycle: Control Mapped -> Monitored -> Evidenced -> Audited -> Certified
+
+**Adjacent ownership boundary:** Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
+
+#### Policy management
+
+**Policy management** — policy ↔ version, owner, effective date, acknowledgement. 
+
+Candidate accountable role: compliance lead
+
+Single-task capability; further task discrimination is untested.
+
+- **TASK-F4.4.1** · publish a revised policy
+  - publish a revised policy [changes, approver, effective date, audience]. Now: the current version. As-of: the version in effect when an event occurred. Proposed records: policy ↔ version, owner, effective date, acknowledgement.
+
+#### Control testing and audit
+
+**Control testing and audit** — control ↔ test, evidence, period, finding, remediation. 
+
+Candidate accountable role: compliance lead
+
+- **TASK-F4.4.2** · collect change-management evidence for a sample
+  - collect change-management evidence for a sample [sampled changes, approvals, deployment records]. Now: control status. As-of: operation of the control throughout the audit period. Proposed records: control ↔ test, evidence, period, finding, remediation.
+- **TASK-N4.4.1** · Monitor control drift and assemble Type II audit evidence package
+  - Monitor control drift and assemble Type II audit evidence package (*Facts:* control owner, test pass/fail history, exception explanations, audit observation window; *Current vs PIT:* Current=live control passing rate today; PIT=continuous operating effectiveness evidence across the 12-month Type II audit window). Proposed records: `FrameworkRequirement -> InternalControl -> AutomatedTest -> EvidenceArtifact -> AuditReport`.
+
+#### Customer security assurance (shared with Sales)
+
+**Customer security assurance (shared with Sales)** — questionnaire ↔ answer library, evidence, opportunity, approver. 
+
+Candidate accountable role: compliance lead
+
+Single-task capability; further task discrimination is untested.
+
+- **TASK-F4.4.3** · answer a prospect's questionnaire
+  - answer a prospect's questionnaire [approved answers, current certifications, exceptions]. Now: the current posture. As-of: what was stated to a customer at signing. Proposed records: questionnaire ↔ answer library, evidence, opportunity, approver.
+  - Complete enterprise prospect SIG/CAIQ questionnaire and share pen-test/SOC 2 under NDA (*Facts:* verified NDA status, current control answers, architecture/sub-processor list, deal deadline; *Current vs PIT:* Current=latest certified posture and active sub-processors; PIT=exact security representations made to a specific customer at contract signing). Proposed records: `Opportunity/Account -> SecurityQuestionnaire -> ApprovedAnswerBank -> NDA -> TrustPortalAccess`.
+
+#### Privacy and data-subject requests (shared with Legal and Support)
+
+**Privacy and data-subject requests (shared with Legal and Support)** — request ↔ subject, systems holding data, deadline, response. 
+
+Candidate accountable role: compliance lead
+
+Single-task capability; further task discrimination is untested.
+
+- **TASK-F4.4.4** · fulfil a deletion request
+  - fulfil a deletion request [identity verification, data locations, retention holds]. Now: open requests. As-of: the data held at request time. Proposed records: request ↔ subject, systems holding data, deadline, response.
+  - Fulfill verified GDPR erasure request across SaaS prod DBs, backups, and sub-processors within 30 days (*Facts:* requester identity verification, tenant/controller authority, data store inventory, legal-hold conflicts; *Current vs PIT:* Current=open DSR SLA countdown and active data locations; PIT=point-in-time proof of deletion execution and lawful retention exceptions). Proposed records: `VendorAssessment/DSRRequest -> DataMap -> SubProcessor -> ExecutionProof -> ClosureNotice`.
+
+#### Supplier security assurance
+
+**Supplier security assurance** — Supplier → data exposure → assessment → findings and risk decision 
+
+Candidate accountable role: Third-party security lead
+
+Single-task capability; further task discrimination is untested.
+
+- **TASK-C10** · Which supplier issue needs a security decision before renewal?
+  - Which supplier issue needs a security decision before renewal? Proposed records: Supplier → data exposure → assessment → findings and risk decision
