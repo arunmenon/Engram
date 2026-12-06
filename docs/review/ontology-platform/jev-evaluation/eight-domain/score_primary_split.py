@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -30,10 +31,15 @@ def compare(split, ledger):
     registry = OntologyRegistry([p for p in frozen_registry().packs if p.name in {"core", "pdlc"}]
                                 + [load_pack_file(p) for p in sorted(ROOT.glob("*.pack.yaml"))])
     matcher = RegistryIntents.for_artifacts(registry)
+    keywords = {keyword.lower() for name in matcher.names for keyword in registry.intents[name].keywords}
+    patterns = [re.compile(r"\b" + re.escape(word) + r"\b") for word in sorted(keywords)]
+    keyword_counts = {}
     native = {}
     for family, row in families.items():
         for variant, history, query in question_views(row):
-            native[family, variant, "with_history" if history else "question_only"] = sorted(matcher.classify(query))
+            key = family, variant, "with_history" if history else "question_only"
+            native[key] = sorted(matcher.classify(query))
+            keyword_counts[key] = sum(bool(pattern.search(query.lower())) for pattern in patterns)
     if labels.keys() != native.keys() or len(labels) != 240:
         raise ValueError("Native or gold views incomplete")
     groups = defaultdict(dict)
@@ -50,7 +56,7 @@ def compare(split, ledger):
         group = groups[families[family]["stratum"], mode, provider]
         group[family, variant, repeat] = (labels[key]["accepted_intent_sets"], native[key],
                                           pred["intents"] if pred else None)
-        outputs.append(dict(obs, native_intents=native[key], gold=labels[key]))
+        outputs.append(dict(obs, native_intents=native[key], gold=labels[key], matched_keyword_count=keyword_counts[key]))
     expected = {(f,v,r) for f,v,m in labels for r in range(3)}
     if len(groups) != 8:
         raise ValueError("Incomplete comparison groups")

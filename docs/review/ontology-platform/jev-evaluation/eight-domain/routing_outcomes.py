@@ -8,6 +8,7 @@ def routing_outcomes(observations):
     by_domain = defaultdict(Counter)
     repeats = defaultdict(set)
     history_groups = defaultdict(dict)
+    keyword_rows = {}
     for row in observations:
         _, family, variant, mode, repeat, provider = row["slot"]
         gold = row["gold"]
@@ -21,6 +22,10 @@ def routing_outcomes(observations):
         history_key = family, variant, repeat, mode
         for candidate, intents in ((provider, pred["intents"] if pred else None),
                                   ("engram", row["native_intents"])):
+            matches = row["matched_keyword_count"]
+            bucket = "0" if matches == 0 else "1" if matches == 1 else "2+"
+            keyword_rows[candidate, stratum, mode, bucket, family, variant, repeat] = intent_error_counts(
+                intents, gold["accepted_intent_sets"])["exact"]
             history_groups[candidate, stratum][history_key] = (gold["accepted_intent_sets"], intents)
         predicted_domains = set(pred["domains"]) if pred else set()
         domain_ok = pred is not None and predicted_domains == domains
@@ -49,7 +54,14 @@ def routing_outcomes(observations):
         predicted_views = {k: pair[1] for k, pair in rows.items()}
         history.append(dict(candidate=candidate, stratum=stratum,
                             groups=history_effect(gold_views, predicted_views)))
-    return {"effect_of_prior_turns": history, "by_condition": [dict(provider=p, stratum=s, mode=m, **v)
+    by_keywords = defaultdict(Counter)
+    for (candidate, stratum, mode, bucket, family, variant, repeat), exact in keyword_rows.items():
+        group = by_keywords[candidate, stratum, mode, bucket]
+        group["observations"] += 1
+        group["exact_intents"] += exact
+    return {"by_distinct_matching_keywords": [
+                dict(candidate=c, stratum=s, mode=m, distinct_keywords=b, **counts)
+                for (c,s,m,b), counts in sorted(by_keywords.items())], "effect_of_prior_turns": history, "by_condition": [dict(provider=p, stratum=s, mode=m, **v)
                              for (p, s, m), v in sorted(groups.items())],
             "by_domain": [dict(provider=p, stratum=s, mode=m, domain=d, **v)
                           for (p, s, m, d), v in sorted(by_domain.items())]}
