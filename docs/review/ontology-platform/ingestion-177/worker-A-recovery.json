@@ -1,0 +1,50 @@
+[
+  {
+    "utc_offset": "+05:30",
+    "timestamp": "2026-12-06 22:45:31",
+    "worker_event": "batch_ingested",
+    "details": "accepted=1 rejected=0 store_failures=0 total=1"
+  },
+  {
+    "utc_offset": "+05:30",
+    "timestamp": "2026-12-06 22:45:32",
+    "worker_event": "event_projected",
+    "details": "edge_count=0 entry_id=2026-12-06T17:15:31.459871000Z/000000/ebe6ef99-4487-591b-99a9-f1d1db03a0db event_id=ebe6ef99-4487-591b-99a9-f1d1db03a0db session_id=synthetic-ebe6ef99-4487-591b-99a9-f1d1db03a0db"
+  },
+  {
+    "utc_offset": "+05:30",
+    "timestamp": "2026-12-06 22:45:45",
+    "worker_event": "pack_extraction_applied",
+    "details": "edges_written=0 event_id=ebe6ef99-4487-591b-99a9-f1d1db03a0db links=0 nodes=0 pack=pdlc rejected=[]"
+  },
+  {
+    "utc_offset": "+05:30",
+    "timestamp": "2026-12-06 22:46:02",
+    "worker_event": "pack_extraction_applied",
+    "details": "edges_written=1 event_id=ebe6ef99-4487-591b-99a9-f1d1db03a0db links=0 nodes=1 pack=procure rejected=[\"links[0]: to 'EMP-719' is not a proposed ref or known id\"]"
+  },
+  {
+    "utc_offset": "+05:30",
+    "timestamp": "2026-12-06 22:46:09",
+    "worker_event": "pack_extraction_applied",
+    "details": "edges_written=0 event_id=ebe6ef99-4487-591b-99a9-f1d1db03a0db links=0 nodes=0 pack=finance rejected=['nodes[0]: missing invoice_id']"
+  },
+  {
+    "utc_offset": "+05:30",
+    "timestamp": "2026-12-06 22:46:10",
+    "worker_event": "batch_ingested",
+    "details": "accepted=1 rejected=0 store_failures=0 total=1"
+  },
+  {
+    "utc_offset": "+05:30",
+    "timestamp": "2026-12-06 22:46:11",
+    "worker_event": "event_projected",
+    "details": "edge_count=0 entry_id=2026-12-06T17:16:10.933551000Z/000000/e5832d3c-8986-5969-b937-99e30a44ebfb event_id=e5832d3c-8986-5969-b937-99e30a44ebfb session_id=synthetic-e5832d3c-8986-5969-b937-99e30a44ebfb"
+  },
+  {
+    "utc_offset": "+05:30",
+    "timestamp": "2026-12-06 22:46:15",
+    "worker_event": "batch_ingested",
+    "details": "accepted=1 rejected=0 store_failures=0 total=1"
+  }
+]
