@@ -15,6 +15,9 @@ def assemble():
     additions = {r["id"]: r for r in amendments["additions"]}
     with (ROOT / "split-evidence.tsv").open() as f:
         splits = {r["id"]:r for r in csv.DictReader(f,delimiter="\t")}
+    with (ROOT / "split-questions.tsv").open() as f:
+        split_questions = {r["id"]: r["question"] for r in csv.DictReader(f, delimiter="\t")}
+    assert split_questions.keys() == splits.keys()
     addition_evidence = json.loads((ROOT / "addition-evidence.json").read_text())
     assert addition_evidence.keys() == additions.keys()
     routes = json.loads((ROOT / "declared-routes.json").read_text())
@@ -35,7 +38,7 @@ def assemble():
             row.update(coverage=patch["coverage"], required_evidence=leaf["evidence_needed"],
                        pack_assessment=patch["available_or_required_difference"],
                        forbidden_evidence=patch["forbidden_evidence"])
-            row.pop("question", None)  # Parent wording is compound; never grade a child on its siblings.
+            row["question"] = split_questions[key]
         elif key in additions:
             add = additions[key]
             row.update(coverage="whole-job gap",required_evidence=add["required_evidence"],
