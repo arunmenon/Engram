@@ -24,7 +24,7 @@ python docs/review/ontology-platform/jev-evaluation/onboarding-taxonomy/verify_d
 python docs/review/ontology-platform/taxonomy-v2-wave-two/verify_wave_two.py
 ```
 
-Fable requested corrections in its first review. Second review is pending. The separate ingestion comparison is tracked under [Pillar 2 issue 177](https://github.com/arunmenon/Engram/issues/177).
+Fable accepted revision b2207e7a with nonblocking limits after two rounds. Use the [scoring guide](scoring-guide.md) and [final review](reviews/fable-round-2.json) for downstream decisions. The separate ingestion comparison is tracked under [Pillar 2 issue 177](https://github.com/arunmenon/Engram/issues/177).
 
 ## Round-one corrections
 
