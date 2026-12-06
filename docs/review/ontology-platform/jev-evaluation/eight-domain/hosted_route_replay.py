@@ -36,6 +36,8 @@ async def replay(client, split, cases, expected, ledger):
             else:
                 disposition, body = artifact_request(text, rows[f,provider]["prediction"], permitted)
             record = {"family": f, "provider": provider, "operation": disposition, "request": body}
+            record["required"] = sorted(expected[f]["required"])
+            record["forbidden"] = sorted(expected[f]["forbidden"])
             if body is not None:
                 response = await client.post("/v1/query/artifacts", json=body)
                 data = response.json()
