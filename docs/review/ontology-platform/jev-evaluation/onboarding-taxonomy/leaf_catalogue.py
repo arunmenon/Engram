@@ -57,6 +57,8 @@ def assemble():
         if key == "SEC-ACC-12":
             row["partial_routes"] = ["security:access_holder"]
         assert all(route in routes for route in row["partial_routes"])
+        if row["coverage"] == "declared subtask; whole job unverified" and not row["partial_routes"]:
+            row["coverage"] = "partial record evidence; no validated task binding"
         row["route_receipts"] = {route: list(observed[route]) for route in row["partial_routes"]}
         row["whole_job_hosted_verification"] = "unverified"
         row["runtime_default"] = "discovery only; no automatic route activation"

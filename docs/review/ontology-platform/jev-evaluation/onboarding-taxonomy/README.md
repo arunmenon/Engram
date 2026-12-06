@@ -23,3 +23,5 @@ Start with the [domain trees](trees.md). Each leaf is a business job. Some leave
 - **Business acceptance.** A named owner has yet to validate the tenant's actual work or exclusions. Use the [owner review](domain-owner-review.md) and record its dated scope decision. Technical tests cannot establish that the chosen questions cover someone's working day.
 
 The [authoring contract](authoring-contract.md) specifies how an onboarding agent discovers jobs, creates levels, links facts to tasks and handles missing evidence. The [37 split-task evidence requirements](split-evidence.tsv) and [eight ordinary jobs added after review](owner-review-additions.md) illustrate how to apply it.
+
+The [generic question facets](task-facets.json) explain how the same declared business task can require a different field, relationship or source when someone asks who, when or why. These are proposed mappings for the onboarding agent.
