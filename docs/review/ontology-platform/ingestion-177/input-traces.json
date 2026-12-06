@@ -1,0 +1,320 @@
+[
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "6056a6f8-1c46-5afe-a448-1f031116db45",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-12-01T10:01:00Z",
+      "session_id": "synthetic-6056a6f8-1c46-5afe-a448-1f031116db45",
+      "trace_id": "6056a6f8-1c46-5afe-a448-1f031116db45",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:6056a6f8-1c46-5afe-a448-1f031116db45",
+      "payload": {
+        "employee_id": "EMP-71",
+        "employment_status": "active",
+        "effective_on": "2026-12-01"
+      }
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+      "event_type": "agent.invoke",
+      "occurred_at": "2026-12-01T10:02:00Z",
+      "session_id": "synthetic-a5e0791e-90dd-52ee-b704-05bf6a733b92",
+      "trace_id": "a5e0791e-90dd-52ee-b704-05bf6a733b92",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:a5e0791e-90dd-52ee-b704-05bf6a733b92",
+      "payload": {
+        "text": "Maya (EMP-71) signed off PO-42 on 2026-12-01; approval reference APR-42."
+      }
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+      "event_type": "agent.invoke",
+      "occurred_at": "2026-12-01T10:03:00Z",
+      "session_id": "synthetic-4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+      "trace_id": "4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:4173a467-ef5c-5e01-ba8f-829eb79e5b64",
+      "payload": {
+        "text": "Did Maya (EMP-71) sign off PO-43 on 2026-12-01 under approval reference APR-43?"
+      }
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "fc443032-739e-58d0-9bf7-d00e30a68a57",
+      "event_type": "observation.input",
+      "occurred_at": "2026-12-01T10:04:00Z",
+      "session_id": "synthetic-fc443032-739e-58d0-9bf7-d00e30a68a57",
+      "trace_id": "fc443032-739e-58d0-9bf7-d00e30a68a57",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:fc443032-739e-58d0-9bf7-d00e30a68a57",
+      "payload": {
+        "text": "It was approved."
+      }
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "afa73796-74c6-5f0a-b011-66bc84013296",
+      "event_type": "tool.execute",
+      "occurred_at": "2026-12-01T10:05:00Z",
+      "session_id": "synthetic-afa73796-74c6-5f0a-b011-66bc84013296",
+      "trace_id": "afa73796-74c6-5f0a-b011-66bc84013296",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:afa73796-74c6-5f0a-b011-66bc84013296",
+      "payload": {
+        "output": "The meeting room projector is on."
+      },
+      "tool_name": "activity_feed"
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "efd9b7af-373b-555e-8121-ce82c603a760",
+      "event_type": "tool.execute",
+      "occurred_at": "2026-12-01T10:06:00Z",
+      "session_id": "synthetic-efd9b7af-373b-555e-8121-ce82c603a760",
+      "trace_id": "efd9b7af-373b-555e-8121-ce82c603a760",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:efd9b7af-373b-555e-8121-ce82c603a760",
+      "payload": {
+        "output": "Maya (EMP-71) approved PO-44 on 2026-12-01, reference APR-44. Supplier Elm invoice INV-44, USD 22.00, was settled on 2026-12-01."
+      },
+      "tool_name": "activity_feed"
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+      "event_type": "observation.input",
+      "occurred_at": "2026-12-01T10:07:00Z",
+      "session_id": "synthetic-ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+      "trace_id": "ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:ebe6ef99-4487-591b-99a9-f1d1db03a0db",
+      "payload": {
+        "text": "Employee EMP-719 signed PO-45 on 2026-12-01; approval reference APR-45."
+      }
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "e5832d3c-8986-5969-b937-99e30a44ebfb",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-12-01T10:08:00Z",
+      "session_id": "synthetic-e5832d3c-8986-5969-b937-99e30a44ebfb",
+      "trace_id": "e5832d3c-8986-5969-b937-99e30a44ebfb",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:e5832d3c-8986-5969-b937-99e30a44ebfb",
+      "payload": {
+        "employee_id": "EMP-719",
+        "employment_status": "active",
+        "effective_on": "2026-12-01"
+      }
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "51de6f69-5518-51a7-8747-b7d3755631b9",
+      "event_type": "procure.approval.recorded",
+      "occurred_at": "2026-12-01T10:09:00Z",
+      "session_id": "synthetic-51de6f69-5518-51a7-8747-b7d3755631b9",
+      "trace_id": "51de6f69-5518-51a7-8747-b7d3755631b9",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:51de6f69-5518-51a7-8747-b7d3755631b9",
+      "payload": {
+        "employee_id": "EMP-71",
+        "approval_id": "APR-46",
+        "approved_on": "2026-12-01",
+        "po_id": "PO-46"
+      }
+    }
+  },
+  {
+    "tenant_alias": "A",
+    "event": {
+      "event_id": "4b9fd452-5dfe-5006-a3e5-2dc8444739e9",
+      "event_type": "application.notification",
+      "occurred_at": "2026-12-01T10:10:00Z",
+      "session_id": "synthetic-4b9fd452-5dfe-5006-a3e5-2dc8444739e9",
+      "trace_id": "4b9fd452-5dfe-5006-a3e5-2dc8444739e9",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:4b9fd452-5dfe-5006-a3e5-2dc8444739e9",
+      "payload": {
+        "text": "Maya (EMP-71) approved PO-47 on 2026-12-01, reference APR-47."
+      }
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "100e6384-6c4a-5106-bbd3-05f26cb37981",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-12-01T10:11:00Z",
+      "session_id": "synthetic-100e6384-6c4a-5106-bbd3-05f26cb37981",
+      "trace_id": "100e6384-6c4a-5106-bbd3-05f26cb37981",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:100e6384-6c4a-5106-bbd3-05f26cb37981",
+      "payload": {
+        "employee_id": "EMP-72",
+        "employment_status": "active",
+        "effective_on": "2026-12-01"
+      }
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "311e6247-eb37-53dd-9482-e9fe6060017e",
+      "event_type": "agent.invoke",
+      "occurred_at": "2026-12-01T10:12:00Z",
+      "session_id": "synthetic-311e6247-eb37-53dd-9482-e9fe6060017e",
+      "trace_id": "311e6247-eb37-53dd-9482-e9fe6060017e",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:311e6247-eb37-53dd-9482-e9fe6060017e",
+      "payload": {
+        "text": "Ravi (EMP-72) signed off PO-42 on 2026-12-01; approval reference APR-42."
+      }
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "a48e10b4-dee7-5319-b8d1-a5ffe2335f1a",
+      "event_type": "agent.invoke",
+      "occurred_at": "2026-12-01T10:13:00Z",
+      "session_id": "synthetic-a48e10b4-dee7-5319-b8d1-a5ffe2335f1a",
+      "trace_id": "a48e10b4-dee7-5319-b8d1-a5ffe2335f1a",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:a48e10b4-dee7-5319-b8d1-a5ffe2335f1a",
+      "payload": {
+        "text": "Did Ravi (EMP-72) sign off PO-43 on 2026-12-01 under approval reference APR-43?"
+      }
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "f7031ef4-631c-568e-a645-7ce88ffcc493",
+      "event_type": "observation.input",
+      "occurred_at": "2026-12-01T10:14:00Z",
+      "session_id": "synthetic-f7031ef4-631c-568e-a645-7ce88ffcc493",
+      "trace_id": "f7031ef4-631c-568e-a645-7ce88ffcc493",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:f7031ef4-631c-568e-a645-7ce88ffcc493",
+      "payload": {
+        "text": "It was approved."
+      }
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "818d1338-0d3c-5639-a88e-9c68e305a46a",
+      "event_type": "tool.execute",
+      "occurred_at": "2026-12-01T10:15:00Z",
+      "session_id": "synthetic-818d1338-0d3c-5639-a88e-9c68e305a46a",
+      "trace_id": "818d1338-0d3c-5639-a88e-9c68e305a46a",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:818d1338-0d3c-5639-a88e-9c68e305a46a",
+      "payload": {
+        "output": "The meeting room projector is on."
+      },
+      "tool_name": "activity_feed"
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "2af65fd0-afad-5d09-a123-d219ef9d539e",
+      "event_type": "tool.execute",
+      "occurred_at": "2026-12-01T10:16:00Z",
+      "session_id": "synthetic-2af65fd0-afad-5d09-a123-d219ef9d539e",
+      "trace_id": "2af65fd0-afad-5d09-a123-d219ef9d539e",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:2af65fd0-afad-5d09-a123-d219ef9d539e",
+      "payload": {
+        "output": "Ravi (EMP-72) approved PO-44 on 2026-12-01, reference APR-44. Supplier Ash invoice INV-44, USD 22.00, was settled on 2026-12-01."
+      },
+      "tool_name": "activity_feed"
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "19f5cc4f-da31-5acd-8746-45d7a3ea04b6",
+      "event_type": "observation.input",
+      "occurred_at": "2026-12-01T10:17:00Z",
+      "session_id": "synthetic-19f5cc4f-da31-5acd-8746-45d7a3ea04b6",
+      "trace_id": "19f5cc4f-da31-5acd-8746-45d7a3ea04b6",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:19f5cc4f-da31-5acd-8746-45d7a3ea04b6",
+      "payload": {
+        "text": "Employee EMP-729 signed PO-45 on 2026-12-01; approval reference APR-45."
+      }
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "1ee3cf26-19e3-5547-9610-27c9d5d6fc69",
+      "event_type": "hr.employment.recorded",
+      "occurred_at": "2026-12-01T10:18:00Z",
+      "session_id": "synthetic-1ee3cf26-19e3-5547-9610-27c9d5d6fc69",
+      "trace_id": "1ee3cf26-19e3-5547-9610-27c9d5d6fc69",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:1ee3cf26-19e3-5547-9610-27c9d5d6fc69",
+      "payload": {
+        "employee_id": "EMP-729",
+        "employment_status": "active",
+        "effective_on": "2026-12-01"
+      }
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "9f3b5047-f9ef-5919-a9d0-88ee66f6be1a",
+      "event_type": "procure.approval.recorded",
+      "occurred_at": "2026-12-01T10:19:00Z",
+      "session_id": "synthetic-9f3b5047-f9ef-5919-a9d0-88ee66f6be1a",
+      "trace_id": "9f3b5047-f9ef-5919-a9d0-88ee66f6be1a",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:9f3b5047-f9ef-5919-a9d0-88ee66f6be1a",
+      "payload": {
+        "employee_id": "EMP-72",
+        "approval_id": "APR-46",
+        "approved_on": "2026-12-01",
+        "po_id": "PO-46"
+      }
+    }
+  },
+  {
+    "tenant_alias": "B",
+    "event": {
+      "event_id": "512609d8-e9e8-5677-866a-cf16207996fa",
+      "event_type": "application.notification",
+      "occurred_at": "2026-12-01T10:20:00Z",
+      "session_id": "synthetic-512609d8-e9e8-5677-866a-cf16207996fa",
+      "trace_id": "512609d8-e9e8-5677-866a-cf16207996fa",
+      "agent_id": "fixture",
+      "payload_ref": "synthetic:512609d8-e9e8-5677-866a-cf16207996fa",
+      "payload": {
+        "text": "Ravi (EMP-72) approved PO-47 on 2026-12-01, reference APR-47."
+      }
+    }
+  }
+]

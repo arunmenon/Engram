@@ -1,0 +1,118 @@
+{
+  "baseline_revision": "7673c2cb",
+  "two_design_tenants": [
+    "tenant-b-20261030",
+    "wb-engram-workbench"
+  ],
+  "deployment_status": "Local preflight only",
+  "packs": [
+    {
+      "ontology": "incops",
+      "version": "1.0.0",
+      "sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "projection_events": [
+        "incops.incident.opened",
+        "incops.incident.resolved",
+        "incops.incident.updated",
+        "incops.associated_deployment.recorded"
+      ],
+      "extraction_sources": []
+    },
+    {
+      "ontology": "procure",
+      "version": "1.0.0",
+      "sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "projection_events": [
+        "procure.approval.recorded",
+        "procure.purchaseorder.recorded"
+      ],
+      "extraction_sources": []
+    },
+    {
+      "ontology": "sales",
+      "version": "1.0.0",
+      "sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "projection_events": [
+        "sales.deal.closed",
+        "sales.deal.created",
+        "sales.deal.updated",
+        "generic.note.recorded",
+        "generic.handoff.logged",
+        "sales.salescommitment.recorded",
+        "sales.fulfilled_by_release.recorded"
+      ],
+      "extraction_sources": []
+    },
+    {
+      "ontology": "support",
+      "version": "1.0.0",
+      "sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "projection_events": [
+        "support.supportticket.recorded",
+        "support.escalated_to.recorded"
+      ],
+      "extraction_sources": []
+    },
+    {
+      "ontology": "security",
+      "version": "1.0.0",
+      "sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "projection_events": [
+        "security.accessgrant.recorded",
+        "security.granted_to.recorded"
+      ],
+      "extraction_sources": []
+    },
+    {
+      "ontology": "hr",
+      "version": "1.0.0",
+      "sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "projection_events": [
+        "hr.employment.recorded"
+      ],
+      "extraction_sources": []
+    },
+    {
+      "ontology": "pdlc",
+      "version": "2.1.0",
+      "sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "projection_events": [
+        "pdlc.spec.changed",
+        "pdlc.requirement.changed",
+        "pdlc.design.section_changed",
+        "pdlc.design.approval_recorded",
+        "pdlc.change.created",
+        "pdlc.change.merged",
+        "pdlc.change.committed",
+        "pdlc.release.published",
+        "pdlc.change.reviewed",
+        "pdlc.testcaserun.finished",
+        "pdlc.service.deployed",
+        "pdlc.incident.detected",
+        "pdlc.ticket.updated",
+        "pdlc.ticket.created",
+        "pdlc.ticket.closed",
+        "pdlc.change.updated",
+        "pdlc.change.abandoned",
+        "pdlc.incident.resolved",
+        "pdlc.spec.approved",
+        "pdlc.decision.recorded"
+      ],
+      "extraction_sources": [
+        "pdlc.design.section_changed",
+        "pdlc.spec.approved",
+        "core:observation.input"
+      ]
+    },
+    {
+      "ontology": "finance",
+      "version": "1.0.0",
+      "sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "projection_events": [
+        "finance.vendorinvoice.recorded",
+        "finance.billed_against.recorded"
+      ],
+      "extraction_sources": []
+    }
+  ]
+}
