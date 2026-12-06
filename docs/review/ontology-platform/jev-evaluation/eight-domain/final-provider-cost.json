@@ -1,0 +1,71 @@
+{
+  "manifest": "f8592cb5d0e08deaae4f4fb65adfd82538830a77eee68c53a734d5df76525eaa",
+  "recorded_calls": 2888,
+  "reserved_usd": 4.7652,
+  "authorized_usd": 5.0,
+  "estimated_usd_for_reported_usage": 0.60880233,
+  "reservation_usd_for_missing_usage": 0.0075,
+  "estimated_usd_including_full_missing_usage_reservations": 0.61630233,
+  "by_provider_and_history": [
+    {
+      "provider": "jev",
+      "mode": "question_only",
+      "calls": 724,
+      "failed": 0,
+      "latency_count": 724,
+      "p50_ms": 296.54,
+      "p95_ms": 335.73,
+      "usage_receipts": 724,
+      "input_tokens": 669642,
+      "output_tokens": 307976,
+      "cached_input": 0,
+      "cache_write_input": 0,
+      "estimated_standard_usd_for_reported_usage": 0.02812496
+    },
+    {
+      "provider": "jev",
+      "mode": "with_history",
+      "calls": 720,
+      "failed": 0,
+      "latency_count": 720,
+      "p50_ms": 296.9,
+      "p95_ms": 332.34,
+      "usage_receipts": 720,
+      "input_tokens": 679197,
+      "output_tokens": 307440,
+      "cached_input": 0,
+      "cache_write_input": 0,
+      "estimated_standard_usd_for_reported_usage": 0.02852627
+    },
+    {
+      "provider": "openai",
+      "mode": "question_only",
+      "calls": 724,
+      "failed": 3,
+      "latency_count": 724,
+      "p50_ms": 386.53,
+      "p95_ms": 791.76,
+      "usage_receipts": 721,
+      "input_tokens": 2752286,
+      "output_tokens": 0,
+      "cached_input": 0,
+      "cache_write_input": 0,
+      "estimated_standard_usd_for_reported_usage": 0.2752286
+    },
+    {
+      "provider": "openai",
+      "mode": "with_history",
+      "calls": 720,
+      "failed": 0,
+      "latency_count": 720,
+      "p50_ms": 380.01,
+      "p95_ms": 764.43,
+      "usage_receipts": 720,
+      "input_tokens": 2769225,
+      "output_tokens": 0,
+      "cached_input": 0,
+      "cache_write_input": 0,
+      "estimated_standard_usd_for_reported_usage": 0.2769225
+    }
+  ]
+}
