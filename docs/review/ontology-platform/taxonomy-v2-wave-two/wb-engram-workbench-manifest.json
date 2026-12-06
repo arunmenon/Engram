@@ -412,5 +412,40 @@
   },
   "historical_cleanup": "verified",
   "control_evidence": "../jev-evaluation/eight-domain/hosted-equal-bundle-isolation.json",
-  "current_live_state": "unverified; historical test data cleaned up"
+  "current_live_state": "unverified; historical test data cleaned up",
+  "shared_core": {
+    "source": "src/context_graph/workbench/fixtures/pdlc/core.pack.yaml",
+    "sha256": "ba9be0e85c621c0dbbc6fa3f7cfdeee6251896b06c3ea2ca994b275ddccaaf3f",
+    "version": "1.1.0"
+  },
+  "design_revision": "d7419391926c2cb6f4b1a0693e889ef6fc23f762",
+  "runtime_default_sources": {
+    "src/context_graph/settings.py": {
+      "default_max_depth": 3,
+      "max_max_depth": 10,
+      "default_max_nodes": 100,
+      "max_max_nodes": 500
+    },
+    "src/context_graph/ports/search.py": {
+      "search_port_default_top_k": 10
+    },
+    "scope": "Code defaults at design revision. Effective per-request values and hosted overrides unverified."
+  },
+  "policy": {
+    "source": "../jev-evaluation/onboarding-taxonomy/permissions.md",
+    "historical_principal": "synthetic authenticated tenant API role",
+    "checks_required": [
+      "start record",
+      "relationship",
+      "target identity",
+      "target fields",
+      "source citation"
+    ],
+    "restricted_cross_pack": "ineligible pending positive and denied tests for all five visibility decisions"
+  },
+  "artifact_sha256": {
+    "taxonomy-v2-wave-one/catalogue.json": "8f4c71eeeb8d8a6fa2e890bf36d9c50b23e646283bca19d0adcfae76a1aae9bf",
+    "taxonomy-v2-wave-two/ontology-bindings-v2.json": "20c9d9883b746795ee9c95b02f69f6bf8ecd33a8705f9acdec8273d6060d076c",
+    "taxonomy-v2-wave-two/ontology-expansion-backlog.json": "4561075d55a03a0cb59b0fe024b3a8b3e68402977764a12bfaf7f8a8362a2aa0"
+  }
 }

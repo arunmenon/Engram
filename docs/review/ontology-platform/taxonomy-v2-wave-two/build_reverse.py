@@ -1,6 +1,7 @@
 """Index exact projection writes and explicit retrieval uses by ontology element."""
 from pathlib import Path
 import json
+import yaml
 
 HERE = Path(__file__).resolve().parent
 
@@ -17,7 +18,7 @@ def build():
             elements["node/" + node] = {"key": spec["key"], "uses": []}
             if node in retrieval.get("seed_types", []):
                 elements["node/" + node]["uses"].append("retrieval seed")
-            for field in spec.get("properties", {}):
+            for field in dict.fromkeys([*spec["key"], *spec.get("properties", {})]):
                 uses = []
                 if field in spec["key"]:
                     uses.append("identity")
@@ -52,6 +53,11 @@ def build():
 
     for row in bindings:
         task = row["task"]
+        for path in row.get("lookups", []):
+            for ref in path["element_refs"]:
+                owner, element = ref.split("/", 1)
+                assert element in result[owner], ref
+                attach(owner, element, task)
         for check in row["prior_checks"]:
             direct = check.get("direct_binding")
             if direct:
@@ -70,11 +76,36 @@ def build():
                     attach(owner, "edge/" + edge, task)
                 if route.get("edge"):
                     attach(owner, "edge/" + route["edge"], task)
-    for elements in result.values():
+    core_source = HERE.parents[3] / "src/context_graph/workbench/fixtures/pdlc/core.pack.yaml"
+    core = yaml.safe_load(core_source.read_text())
+    shared = {}
+    for node, spec in core["types"]["nodes"].items():
+        shared["node/" + node] = {"key": spec["key"]}
+        for field in spec.get("properties", {}):
+            shared[f"field/{node}/{field}"] = {}
+    for name, spec in core["types"]["edges"].items():
+        shared["edge/" + name] = {"declaration": spec}
+        for field in spec.get("properties", {}):
+            shared[f"edge-field/{name}/{field}"] = {}
+    for name, spec in core["interfaces"].items():
+        for field in spec["properties"]:
+            shared[f"interface/{name}/{field}"] = {}
+    for item in shared.values():
+        item["route_audit"] = "Shared engine context outside the task-specific lookup contract"
+    result["core"] = shared
+    for pack_name, elements in result.items():
+        if pack_name == "core":
+            continue
         for item in elements.values():
-            item["route_audit"] = ("Referenced by an explicit lookup or declared task route"
-                                   if item.get("mapped_task_ids") else
-                                   "Unused by the indexed explicit task routes; may provide contextual evidence")
+            if item.get("mapped_task_ids"):
+                disposition = "Referenced by a task"
+            elif item.get("uses"):
+                disposition = "Identity or retrieval configuration only"
+            else:
+                disposition = "Unused by this study's verified lookup paths"
+            item["route_audit"] = disposition
+            item["writer_status"] = ("explicit pack projection" if item.get("projection_writers")
+                                     else "no explicit local projection writer; other mechanisms unverified")
     return result
 
 
