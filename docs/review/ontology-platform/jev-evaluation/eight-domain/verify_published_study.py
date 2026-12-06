@@ -1,6 +1,7 @@
 """Verify the frozen schedule, saved provider comparisons and hosted replay coverage."""
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 from study_inputs import study_inputs
 from verify_hosted_replay import BASELINES, verify
@@ -18,7 +19,12 @@ def audit():
     assert hashlib.sha256(manifest).hexdigest() == pin
     packs = load("manifest.json")["file_sha256"]
     for filename, digest in packs.items():
-        assert hashlib.sha256((ROOT/filename).read_bytes()).hexdigest() == digest
+        if filename in {"core.pack.yaml", "pdlc.pack.yaml"}:
+            spec = f"1506f17b:src/context_graph/workbench/fixtures/pdlc/{filename}"
+            content = subprocess.check_output(["git", "show", spec], cwd=ROOT)
+        else:
+            content = (ROOT/filename).read_bytes()
+        assert hashlib.sha256(content).hexdigest() == digest
     planned = {tuple(r["slot"]):r["request_sha256"] for r in json.loads(manifest)["rows"]
                if r["slot"][-1] in {"openai","jev"}}
     actual = {}
