@@ -4,6 +4,7 @@ import json
 
 from build_job_matrix import build
 from revised_tree import revised_jobs
+from route_runtime import route_observations
 from verify_catalogue import ROOT
 
 
@@ -25,6 +26,7 @@ def assemble():
         "SUP-TKT-06a": ["support:escalation"], "SLS-DL-09a": ["sales:commitment_delivery"],
         "SWD-REL-05a": ["pdlc:trace"], "SWD-REL-05b": ["pdlc:preflight", "pdlc:completeness"],
     }
+    observed = route_observations()
     result = []
     for key, leaf in sorted(leaves.items()):
         row = dict(leaf)
@@ -55,6 +57,7 @@ def assemble():
         if key == "SEC-ACC-12":
             row["partial_routes"] = ["security:access_holder"]
         assert all(route in routes for route in row["partial_routes"])
+        row["route_receipts"] = {route: list(observed[route]) for route in row["partial_routes"]}
         row["whole_job_hosted_verification"] = "unverified"
         row["runtime_default"] = "discovery only; no automatic route activation"
         row["review_decisions"] = [decision["id"] for decision in amendments["dispositions"]
