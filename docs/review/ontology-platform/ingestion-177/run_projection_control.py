@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = "decision-fixture"
 
 
-async def run(configured: bool, extract_pair: bool):
+async def run(configured: bool, extract_pair: bool, route: bool):
     existing_gcloud_credentials(os.environ["GCLOUD_BIN"])
     registry = experiment_registry(configured=configured)
     bundle = resolve_bundle(registry)
@@ -29,6 +29,10 @@ async def run(configured: bool, extract_pair: bool):
     inputs = [r["event"] for r in json.loads((ROOT / "input-traces.json").read_text()) if r["tenant_alias"] == "A"]
     receipt = {"bundle": bundle.identity, "workers": ["projection"], "batches": []}
     output = "hosted-A-configured-projection.json" if configured else "hosted-A-projection-control.json"
+    if route:
+        from jev_routing import score
+        output = "hosted-A-routing.json"
+        receipt["routing"] = {}
     if extract_pair:
         from local_extraction_model import LocalExtractionModel
         from context_graph.domain.pack_extraction import extraction_profiles
@@ -75,6 +79,13 @@ async def run(configured: bool, extract_pair: bool):
                                 if task.done():
                                     await task
                                 await asyncio.sleep(0.5)
+                        if route and phase == "initial":
+                            for row in inputs:
+                                event_id = row["event_id"]
+                                (record,) = await rt.stores.event_log.get_accepted_records([event_id])
+                                receipt["routing"][event_id] = await asyncio.to_thread(
+                                    score, "A", record, registry, Path(os.environ["ENGRAM_JEV_LEDGER"])
+                                )
                         if extract_pair and phase == "initial":
                             profiles = extraction_profiles(registry, max_nodes=10, max_links=10, max_text_chars=4000)
                             worker = PackExtractionConsumer(
@@ -101,5 +112,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--configured", action="store_true")
     parser.add_argument("--extract-pair", action="store_true")
+    parser.add_argument("--route", action="store_true")
     args = parser.parse_args()
-    asyncio.run(run(args.configured or args.extract_pair, args.extract_pair))
+    asyncio.run(run(args.configured or args.extract_pair or args.route, args.extract_pair, args.route))
