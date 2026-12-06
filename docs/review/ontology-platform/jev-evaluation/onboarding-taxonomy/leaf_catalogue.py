@@ -14,6 +14,8 @@ def assemble():
     additions = {r["id"]: r for r in amendments["additions"]}
     with (ROOT / "split-evidence.tsv").open() as f:
         splits = {r["id"]:r for r in csv.DictReader(f,delimiter="\t")}
+    addition_evidence = json.loads((ROOT / "addition-evidence.json").read_text())
+    assert addition_evidence.keys() == additions.keys()
     routes = json.loads((ROOT / "declared-routes.json").read_text())
     manifest = json.loads((ROOT.parent / "eight-domain/manifest.json").read_text())
     reviewed_links = {
@@ -35,7 +37,8 @@ def assemble():
         elif key in additions:
             add = additions[key]
             row.update(coverage="whole-job gap",required_evidence=add["required_evidence"],
-                       pack_assessment="See the keyed evidence and exclusions in owner-review-additions.md.",
+                       available_evidence=addition_evidence[key][0],pack_assessment=addition_evidence[key][1],
+                       forbidden_evidence=addition_evidence[key][2],
                        exclusions=add["exclusions"])
         else:
             proposal = ground[key]
