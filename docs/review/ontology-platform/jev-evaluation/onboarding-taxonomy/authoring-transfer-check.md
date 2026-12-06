@@ -18,3 +18,7 @@ The agent classified the evidence need for all six questions correctly. Four car
 The guide now requires this distinction at the point where the agent names fields and edges. Approval of a discovery card grants no runtime permission. The exercise measured agent authoring on synthetic cases; it did not query these example records on Spanner.
 
 [Original agent response](reviews/onboarding-transfer-neon.md) · [Exact interview prompt](reviews/transfer-brief.txt)
+
+## Retest after the field-level instruction
+
+Neon repeated all six interviews using the amended contract, the same questions and the pack-schema evidence. Both previously failing cards now expressly withhold the cross-pack relationship, target identifier, revealing count and citations from a caller lacking permission. The invoice-to-order card identifies Finance and Procurement as disclosure owners; the approval-to-signer card requires access to the approval as well as the bridge. This verifies that both authoring errors were corrected in this repeat exercise. Runtime authorization is a separate unverified gate. [Full retest response](reviews/neon-transfer-retest.md)
