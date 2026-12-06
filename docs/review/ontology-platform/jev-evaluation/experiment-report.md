@@ -254,3 +254,14 @@ The everyday holdout yielded 20 successful native Spanner responses. Of the 19 q
 ### Restricted choices
 
 In eight supplemental live calls, both providers chose Procurement for the authorized buyer's purchase-order question, while neither selected the specific approval intent. For an invoice question both asked for clarification when Finance was unavailable to the buyer, and again when Finance was pending evaluation. With zero eligible domains Jev returned unsupported and OpenAI requested clarification. Neither selected a hidden domain. These controls exercise the research adapters with restricted catalogues. Server-side tenant and record isolation have separate hosted evidence. [Frozen controls](eight-domain/profile-control-manifest.json) · [Live decisions](eight-domain/profile-control-results.json)
+
+### Development routing results
+
+All 1,440 scheduled provider calls returned HTTP 200. With the supplied conversation history, the percentage selecting an entire acceptable intent set was:
+
+| Development questions | Engram | Jev | OpenAI Decisions |
+|---|---:|---:|---:|
+| Everyday | 58.3% | 69.4% | 30.0% |
+| Challenging | 31.7% | 61.1% | 31.7% |
+
+Each row covers 20 families with three wordings and three runs per provider. The paired Jev advantage on challenging questions was 29.4 percentage points (95% family-bootstrap interval +17.8 to +41.7). The everyday difference was +11.1 points with an interval spanning zero (−3.3 to +26.1). These are development results. Held-out intent accuracy and the resulting source citations are separate decision criteria. [Paired results](eight-domain/dev-paired-intent.json) · [Permission, domain and keyword breakdown](eight-domain/dev-routing-outcomes.json) · [Measured latency and usage](eight-domain/dev-provider-metrics.json)

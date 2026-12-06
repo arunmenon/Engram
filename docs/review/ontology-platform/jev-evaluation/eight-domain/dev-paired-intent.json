@@ -1,0 +1,130 @@
+[
+  {
+    "stratum": "challenging",
+    "mode": "question_only",
+    "provider": "jev",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.3833333333333333,
+    "candidate_exact": 0.6,
+    "paired_difference": 0.21666666666666667,
+    "percentile_95_interval": [
+      0.09444444444444444,
+      0.35000000000000003
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "challenging",
+    "mode": "question_only",
+    "provider": "openai",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.3833333333333333,
+    "candidate_exact": 0.19999999999999998,
+    "paired_difference": -0.18333333333333332,
+    "percentile_95_interval": [
+      -0.3333333333333333,
+      -0.033333333333333326
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "challenging",
+    "mode": "with_history",
+    "provider": "jev",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.31666666666666665,
+    "candidate_exact": 0.611111111111111,
+    "paired_difference": 0.29444444444444445,
+    "percentile_95_interval": [
+      0.17777777777777778,
+      0.4166666666666667
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "challenging",
+    "mode": "with_history",
+    "provider": "openai",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.31666666666666665,
+    "candidate_exact": 0.31666666666666665,
+    "paired_difference": 2.7755575615628915e-18,
+    "percentile_95_interval": [
+      -0.13333333333333333,
+      0.13333333333333336
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "everyday",
+    "mode": "question_only",
+    "provider": "jev",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.6166666666666667,
+    "candidate_exact": 0.7722222222222223,
+    "paired_difference": 0.15555555555555559,
+    "percentile_95_interval": [
+      0.022222222222222233,
+      0.2888888888888889
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "everyday",
+    "mode": "question_only",
+    "provider": "openai",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.6166666666666667,
+    "candidate_exact": 0.18333333333333332,
+    "paired_difference": -0.4333333333333333,
+    "percentile_95_interval": [
+      -0.6,
+      -0.26666666666666666
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "everyday",
+    "mode": "with_history",
+    "provider": "jev",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.5833333333333333,
+    "candidate_exact": 0.6944444444444444,
+    "paired_difference": 0.11111111111111112,
+    "percentile_95_interval": [
+      -0.033333333333333326,
+      0.2611111111111111
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  },
+  {
+    "stratum": "everyday",
+    "mode": "with_history",
+    "provider": "openai",
+    "family_count": 20,
+    "observations": 180,
+    "baseline_exact": 0.5833333333333333,
+    "candidate_exact": 0.3,
+    "paired_difference": -0.2833333333333333,
+    "percentile_95_interval": [
+      -0.45,
+      -0.13333333333333333
+    ],
+    "bootstrap_repetitions": 10000,
+    "bootstrap_seed": 20261205
+  }
+]
