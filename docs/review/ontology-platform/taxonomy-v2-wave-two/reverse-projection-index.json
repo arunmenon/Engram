@@ -1,0 +1,2561 @@
+{
+  "finance": {
+    "edge/BILLED_AGAINST": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "VendorInvoice"
+        ],
+        "to": [
+          "procure:PurchaseOrder"
+        ]
+      },
+      "mapped_task_ids": [
+        "FIN-AP-04",
+        "FIN-AP-05"
+      ],
+      "projection_writers": [
+        "finance.billed_against.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "invoice_order"
+      ]
+    },
+    "field/VendorInvoice/amount_decimal": {
+      "projection_writers": [
+        "finance.vendorinvoice.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/VendorInvoice/currency": {
+      "projection_writers": [
+        "finance.vendorinvoice.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/VendorInvoice/invoice_id": {
+      "projection_writers": [
+        "finance.vendorinvoice.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/VendorInvoice/settled_on": {
+      "projection_writers": [
+        "finance.vendorinvoice.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/VendorInvoice/supplier": {
+      "projection_writers": [
+        "finance.vendorinvoice.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/VendorInvoice": {
+      "key": [
+        "invoice_id"
+      ],
+      "mapped_task_ids": [
+        "FIN-AP-04",
+        "FIN-AP-05"
+      ],
+      "projection_writers": [
+        "finance.vendorinvoice.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    }
+  },
+  "hr": {
+    "field/Employee/effective_on": {
+      "mapped_task_ids": [
+        "HR-EMP-15"
+      ],
+      "projection_writers": [
+        "hr.employment.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": []
+    },
+    "field/Employee/employee_id": {
+      "mapped_task_ids": [
+        "HR-EMP-15"
+      ],
+      "projection_writers": [
+        "hr.employment.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Employee/employment_status": {
+      "mapped_task_ids": [
+        "HR-EMP-15"
+      ],
+      "projection_writers": [
+        "hr.employment.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": []
+    },
+    "node/Employee": {
+      "key": [
+        "employee_id"
+      ],
+      "mapped_task_ids": [
+        "HR-EMP-15",
+        "PRC-PO-11a",
+        "PRC-PO-13"
+      ],
+      "projection_writers": [
+        "hr.employment.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    }
+  },
+  "incops": {
+    "edge/ASSOCIATED_DEPLOYMENT": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "R01Incident"
+        ],
+        "to": [
+          "pdlc:Deployment"
+        ]
+      },
+      "mapped_task_ids": [
+        "INC-OPS-02"
+      ],
+      "projection_writers": [
+        "incops.associated_deployment.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "deployment_history"
+      ]
+    },
+    "field/R01Incident/confirmed_root_cause": {
+      "mapped_task_ids": [
+        "INC-OPS-14"
+      ],
+      "projection_writers": [
+        "incops.incident.resolved"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": []
+    },
+    "field/R01Incident/incident_key": {
+      "mapped_task_ids": [
+        "INC-OPS-14"
+      ],
+      "projection_writers": [
+        "incops.incident.opened",
+        "incops.incident.resolved",
+        "incops.incident.updated"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/R01Incident/message": {
+      "projection_writers": [
+        "incops.incident.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Incident/region": {
+      "projection_writers": [
+        "incops.incident.opened",
+        "incops.incident.resolved",
+        "incops.incident.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Incident/resolution_summary": {
+      "projection_writers": [
+        "incops.incident.resolved"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Incident/root_cause_note": {
+      "projection_writers": [
+        "incops.incident.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Incident/scope": {
+      "mapped_task_ids": [
+        "INC-OPS-14"
+      ],
+      "projection_writers": [
+        "incops.incident.opened",
+        "incops.incident.resolved",
+        "incops.incident.updated"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/R01Incident/service": {
+      "projection_writers": [
+        "incops.incident.opened",
+        "incops.incident.resolved",
+        "incops.incident.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Incident/severity": {
+      "projection_writers": [
+        "incops.incident.opened"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Incident/status": {
+      "projection_writers": [
+        "incops.incident.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Incident/summary": {
+      "projection_writers": [
+        "incops.incident.opened"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Incident/title": {
+      "projection_writers": [
+        "incops.incident.opened"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Incident/update_seq": {
+      "projection_writers": [
+        "incops.incident.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/R01Incident": {
+      "key": [
+        "scope",
+        "incident_key"
+      ],
+      "mapped_task_ids": [
+        "INC-OPS-02",
+        "INC-OPS-14",
+        "SUP-TKT-06a"
+      ],
+      "projection_writers": [
+        "incops.incident.opened",
+        "incops.incident.resolved",
+        "incops.incident.updated"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    }
+  },
+  "pdlc": {
+    "edge/AFFECTS": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Incident"
+        ],
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "Component"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-05b",
+        "SWD-REL-07"
+      ],
+      "projection_writers": [
+        "pdlc.incident.detected"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "impact",
+        "preflight"
+      ]
+    },
+    "edge/AMENDS": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Decision"
+        ],
+        "note": "step 2: OpenDAL RFCs cite earlier RFCs with 'updates', 'builds on', 'changes'; none says 'supersedes'",
+        "properties": {
+          "kind": {
+            "enum": [
+              "builds_on",
+              "updates",
+              "replaces_part"
+            ]
+          }
+        },
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "Decision"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "status"
+      ]
+    },
+    "edge/APPLIES_TO": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Decision"
+        ],
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "Component",
+          "Requirement",
+          "DesignElement",
+          "Change"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01",
+        "SWD-REL-05b",
+        "SWD-REL-07"
+      ],
+      "projection_writers": [
+        "pdlc.decision.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "preflight",
+        "status"
+      ]
+    },
+    "edge/APPROVES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "DesignApproval"
+        ],
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "DesignElement"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.design.approval_recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "status",
+        "trace"
+      ]
+    },
+    "edge/ATTRIBUTED_TO": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Incident"
+        ],
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "Change",
+          "WorkItem"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-05b",
+        "SWD-REL-07"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "preflight"
+      ]
+    },
+    "edge/CITES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Spec",
+          "Change"
+        ],
+        "properties": {
+          "pinned_position": "string"
+        },
+        "to": [
+          "Decision",
+          "Constraint",
+          "DesignElement",
+          "Lesson",
+          "Requirement"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.spec.approved"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "status"
+      ]
+    },
+    "edge/CONSTRAINS": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Constraint"
+        ],
+        "properties": {
+          "scope": "string"
+        },
+        "to": [
+          "Requirement",
+          "DesignElement",
+          "Component",
+          "WorkItem"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-05b",
+        "SWD-REL-07"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "impact",
+        "preflight"
+      ]
+    },
+    "edge/CONTRADICTS": {
+      "declaration": "extends_core_edges",
+      "direction": {
+        "from": [
+          "Decision",
+          "Constraint"
+        ],
+        "to": [
+          "Decision",
+          "Constraint"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "status"
+      ]
+    },
+    "edge/DECIDED_BY": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Decision",
+          "Constraint"
+        ],
+        "to": [
+          "core:Entity"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "status"
+      ]
+    },
+    "edge/DECOMPOSES_INTO": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Spec",
+          "WorkItem"
+        ],
+        "properties": {
+          "order": "int"
+        },
+        "to": [
+          "WorkItem"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.ticket.updated",
+        "pdlc.ticket.created"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "trace"
+      ]
+    },
+    "edge/DEPENDS_ON": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "WorkItem",
+          "Component"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "blocks",
+              "needs"
+            ]
+          }
+        },
+        "to": [
+          "WorkItem",
+          "Component"
+        ]
+      },
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "impact"
+      ]
+    },
+    "edge/DEPLOYED_TO": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Deployment"
+        ],
+        "properties": {
+          "environment": "string"
+        },
+        "to": [
+          "Component"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.service.deployed"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "trace"
+      ]
+    },
+    "edge/DEPLOYS": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Deployment"
+        ],
+        "to": [
+          "Change",
+          "Release"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.change.merged",
+        "pdlc.service.deployed",
+        "pdlc.service.deployed"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "trace"
+      ]
+    },
+    "edge/EXECUTES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "TestRun"
+        ],
+        "to": [
+          "TestCase"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "trace"
+      ]
+    },
+    "edge/IMPLEMENTS": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Change",
+          "WorkItem"
+        ],
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "WorkItem",
+          "Requirement",
+          "DesignElement"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01",
+        "SWD-REL-03",
+        "SWD-REL-04",
+        "SWD-REL-05b"
+      ],
+      "projection_writers": [
+        "pdlc.change.created",
+        "pdlc.change.merged",
+        "pdlc.change.committed",
+        "pdlc.ticket.updated",
+        "pdlc.ticket.updated",
+        "pdlc.ticket.created",
+        "pdlc.ticket.created",
+        "pdlc.change.updated"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "completeness",
+        "trace"
+      ]
+    },
+    "edge/INCLUDES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Release"
+        ],
+        "note": "declared by changelogs",
+        "properties": {
+          "section": {
+            "enum": [
+              "breaking",
+              "added",
+              "fixed",
+              "docs",
+              "ci",
+              "other"
+            ]
+          }
+        },
+        "to": [
+          "Change"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.release.published"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "trace"
+      ]
+    },
+    "edge/LEARNED_FROM": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Lesson"
+        ],
+        "to": [
+          "Incident",
+          "Change"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-05b",
+        "SWD-REL-07"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "preflight"
+      ]
+    },
+    "edge/OCCURRED_ON": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Incident"
+        ],
+        "note": "declared: CDEvents incident subject carries environment and artifactId",
+        "to": [
+          "Deployment"
+        ]
+      },
+      "projection_writers": [
+        "pdlc.incident.detected"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "edge/OWNED_BY": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Component",
+          "WorkItem",
+          "Request",
+          "Incident"
+        ],
+        "to": [
+          "Team",
+          "core:Entity"
+        ]
+      },
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "impact"
+      ]
+    },
+    "edge/RAISES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Incident"
+        ],
+        "to": [
+          "Request"
+        ]
+      },
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "edge/RAN_AGAINST": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "TestRun"
+        ],
+        "properties": {
+          "commit_sha": "string"
+        },
+        "to": [
+          "Change"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01",
+        "SWD-REL-05b",
+        "SWD-REL-07"
+      ],
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "preflight",
+        "trace"
+      ]
+    },
+    "edge/REFERENCES": {
+      "declaration": "extends_core_edges",
+      "direction": {
+        "from": [
+          "core:Event"
+        ],
+        "note": "agent sessions link to the PDLC artifacts they touched (role object|result)",
+        "to": "*"
+      },
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "edge/REFINES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Spec",
+          "Requirement",
+          "DesignElement"
+        ],
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "Request",
+          "Spec",
+          "Requirement",
+          "DesignElement"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01",
+        "SWD-REL-03",
+        "SWD-REL-04",
+        "SWD-REL-05b"
+      ],
+      "projection_writers": [
+        "pdlc.requirement.changed",
+        "pdlc.design.section_changed",
+        "pdlc.design.section_changed",
+        "pdlc.spec.approved"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "completeness",
+        "status",
+        "trace"
+      ]
+    },
+    "edge/REMEDIATES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Change"
+        ],
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "Incident"
+        ]
+      },
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "edge/REVERTS": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Change"
+        ],
+        "note": "declared: 'Revert \"\u2026\"' / 'This reverts #n' in the PR title or body",
+        "to": [
+          "Change"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-05b",
+        "SWD-REL-07"
+      ],
+      "projection_writers": [
+        "pdlc.change.merged",
+        "pdlc.change.merged"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "preflight"
+      ]
+    },
+    "edge/REVIEWS": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Review"
+        ],
+        "to": [
+          "Change"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01",
+        "SWD-REL-03",
+        "SWD-REL-04",
+        "SWD-REL-05b"
+      ],
+      "projection_writers": [
+        "pdlc.change.reviewed"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "completeness",
+        "trace"
+      ]
+    },
+    "edge/SAME_AS": {
+      "declaration": "extends_core_edges",
+      "direction": {
+        "from": [
+          "WorkItem",
+          "Component"
+        ],
+        "note": "cross-tool identity, e.g. GitHub issue == Jira ticket",
+        "to": [
+          "WorkItem",
+          "Component"
+        ]
+      },
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "edge/SUPERSEDES": {
+      "declaration": "extends_core_edges",
+      "direction": {
+        "from": [
+          "Decision",
+          "Spec",
+          "DesignElement"
+        ],
+        "to": [
+          "Decision",
+          "Spec",
+          "DesignElement"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.spec.changed",
+        "pdlc.design.section_changed",
+        "pdlc.decision.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "status",
+        "trace"
+      ]
+    },
+    "edge/TOUCHES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Change"
+        ],
+        "note": "derived: a changed file falls under one of the service's path_prefixes",
+        "to": [
+          "Component"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-05b",
+        "SWD-REL-07"
+      ],
+      "projection_writers": [
+        "pdlc.change.merged"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "preflight"
+      ]
+    },
+    "edge/VERIFIES": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "TestCase"
+        ],
+        "requires": [
+          "confidence",
+          "method",
+          "link_status"
+        ],
+        "to": [
+          "Requirement",
+          "Spec",
+          "Change",
+          "WorkItem"
+        ]
+      },
+      "mapped_task_ids": [
+        "SWD-REL-01",
+        "SWD-REL-03",
+        "SWD-REL-04",
+        "SWD-REL-05b"
+      ],
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "completeness",
+        "trace"
+      ]
+    },
+    "field/Change/body": {
+      "projection_writers": [
+        "pdlc.change.created",
+        "pdlc.change.merged",
+        "pdlc.change.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Change/change_type": {
+      "projection_writers": [
+        "pdlc.change.committed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Change/files": {
+      "projection_writers": [
+        "pdlc.change.created",
+        "pdlc.change.merged",
+        "pdlc.change.committed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Change/head_sha": {
+      "projection_writers": [
+        "pdlc.change.created",
+        "pdlc.change.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Change/merge_sha": {
+      "projection_writers": [
+        "pdlc.change.merged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Change/number": {
+      "projection_writers": [
+        "pdlc.change.created",
+        "pdlc.change.merged",
+        "pdlc.change.committed",
+        "pdlc.change.updated",
+        "pdlc.change.abandoned"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Change/repo": {
+      "projection_writers": [
+        "pdlc.change.created",
+        "pdlc.change.merged",
+        "pdlc.change.committed",
+        "pdlc.change.updated",
+        "pdlc.change.abandoned"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Change/scope": {
+      "projection_writers": [
+        "pdlc.change.committed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Change/ticket_exempt": {
+      "projection_writers": [
+        "pdlc.change.committed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Change/title": {
+      "projection_writers": [
+        "pdlc.change.created",
+        "pdlc.change.merged",
+        "pdlc.change.committed",
+        "pdlc.change.updated",
+        "pdlc.change.abandoned"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Component/catalog_name": {
+      "projection_writers": [
+        "pdlc.service.deployed",
+        "pdlc.incident.detected"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Component/kind": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Component/path_prefixes": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Component/repo": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Component/system": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Component/tier": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Constraint/content_hash": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Constraint/scope": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Constraint/severity": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Constraint/statement": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Decision/alternatives": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Decision/decided_at": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Decision/rationale": {
+      "projection_writers": [
+        "pdlc.decision.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Decision/statement": {
+      "projection_writers": [
+        "pdlc.decision.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Decision/valid_from": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Decision/valid_to": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Deployment/artifact_id": {
+      "projection_writers": [
+        "pdlc.service.deployed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Deployment/environment": {
+      "projection_writers": [
+        "pdlc.service.deployed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Deployment/repo": {
+      "projection_writers": [
+        "pdlc.service.deployed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Deployment/started_at": {
+      "projection_writers": [
+        "pdlc.service.deployed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/DesignApproval/approval_id": {
+      "projection_writers": [
+        "pdlc.design.approval_recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/DesignApproval/recorded_at": {
+      "projection_writers": [
+        "pdlc.design.approval_recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/DesignApproval/reviewer": {
+      "projection_writers": [
+        "pdlc.design.approval_recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/DesignApproval/verdict": {
+      "projection_writers": [
+        "pdlc.design.approval_recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/DesignElement/body": {
+      "projection_writers": [
+        "pdlc.design.section_changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/DesignElement/doc_id": {
+      "projection_writers": [
+        "pdlc.design.section_changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/DesignElement/kind": {
+      "projection_writers": [
+        "pdlc.design.section_changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/DesignElement/section_path": {
+      "projection_writers": [
+        "pdlc.design.section_changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/DesignElement/title": {
+      "projection_writers": [
+        "pdlc.design.section_changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Incident/artifact_id": {
+      "projection_writers": [
+        "pdlc.incident.detected"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Incident/environment": {
+      "projection_writers": [
+        "pdlc.incident.detected"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Incident/incident_id": {
+      "projection_writers": [
+        "pdlc.incident.detected",
+        "pdlc.incident.resolved"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Incident/severity": {
+      "projection_writers": [
+        "pdlc.incident.detected"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Incident/summary": {
+      "projection_writers": [
+        "pdlc.incident.resolved"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Incident/ticket_uri": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Incident/title": {
+      "projection_writers": [
+        "pdlc.incident.detected"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Lesson/content_hash": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Lesson/polarity": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Lesson/statement": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Lesson/support_count": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Release/breaking": {
+      "projection_writers": [
+        "pdlc.release.published"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Release/released_at": {
+      "projection_writers": [
+        "pdlc.release.published"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Release/repo": {
+      "projection_writers": [
+        "pdlc.release.published"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Release/version": {
+      "projection_writers": [
+        "pdlc.release.published"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Request/description": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Request/external_id": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Request/priority": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Request/source_system": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Request/title": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Requirement/local_id": {
+      "projection_writers": [
+        "pdlc.requirement.changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Requirement/priority": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Requirement/spec_id": {
+      "projection_writers": [
+        "pdlc.requirement.changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Requirement/spec_version": {
+      "projection_writers": [
+        "pdlc.requirement.changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Requirement/statement": {
+      "projection_writers": [
+        "pdlc.requirement.changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Review/number": {
+      "projection_writers": [
+        "pdlc.change.committed",
+        "pdlc.change.reviewed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Review/repo": {
+      "projection_writers": [
+        "pdlc.change.committed",
+        "pdlc.change.reviewed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Review/review_id": {
+      "projection_writers": [
+        "pdlc.change.committed",
+        "pdlc.change.reviewed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Review/reviewer": {
+      "projection_writers": [
+        "pdlc.change.reviewed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Review/verdict": {
+      "projection_writers": [
+        "pdlc.change.committed",
+        "pdlc.change.reviewed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Spec/acceptance_criteria": {
+      "projection_writers": [
+        "pdlc.spec.changed",
+        "pdlc.spec.approved"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Spec/doc_id": {
+      "projection_writers": [
+        "pdlc.spec.changed",
+        "pdlc.spec.approved"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Spec/scope": {
+      "projection_writers": [
+        "pdlc.spec.changed",
+        "pdlc.spec.approved"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Spec/title": {
+      "projection_writers": [
+        "pdlc.spec.changed",
+        "pdlc.spec.approved"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/Team/catalog_name": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Team/display_name": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/TestCase/name": {
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/TestCase/path": {
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/TestCase/repo": {
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/TestCase/test_id": {
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/TestRun/commit_sha": {
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/TestRun/finished_at": {
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/TestRun/outcome": {
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/TestRun/run_id": {
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/TestRun/severity": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/TestRun/test_type": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/WorkItem/assignees": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/WorkItem/criticality": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/WorkItem/external_key": {
+      "projection_writers": [
+        "pdlc.ticket.updated",
+        "pdlc.ticket.created",
+        "pdlc.ticket.closed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/WorkItem/labels": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/WorkItem/milestone": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/WorkItem/priority": {
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/WorkItem/resolution": {
+      "projection_writers": [
+        "pdlc.ticket.closed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/WorkItem/title": {
+      "projection_writers": [
+        "pdlc.ticket.updated",
+        "pdlc.ticket.created",
+        "pdlc.ticket.closed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/WorkItem/tracker": {
+      "projection_writers": [
+        "pdlc.ticket.updated",
+        "pdlc.ticket.created",
+        "pdlc.ticket.closed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/WorkItem/work_type": {
+      "projection_writers": [
+        "pdlc.ticket.updated",
+        "pdlc.ticket.created"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/Change": {
+      "key": [
+        "repo",
+        "number"
+      ],
+      "mapped_task_ids": [
+        "SLS-DL-06"
+      ],
+      "projection_writers": [
+        "pdlc.change.created",
+        "pdlc.change.merged",
+        "pdlc.change.committed",
+        "pdlc.change.updated",
+        "pdlc.change.abandoned"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Component": {
+      "key": [
+        "catalog_name"
+      ],
+      "projection_writers": [
+        "pdlc.service.deployed",
+        "pdlc.incident.detected"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Constraint": {
+      "key": [
+        "content_hash"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Decision": {
+      "key": [
+        "content_hash"
+      ],
+      "projection_writers": [
+        "pdlc.decision.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Deployment": {
+      "key": [
+        "environment",
+        "artifact_id",
+        "started_at"
+      ],
+      "mapped_task_ids": [
+        "INC-OPS-02"
+      ],
+      "projection_writers": [
+        "pdlc.service.deployed"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": []
+    },
+    "node/DesignApproval": {
+      "key": [
+        "approval_id"
+      ],
+      "projection_writers": [
+        "pdlc.design.approval_recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/DesignElement": {
+      "key": [
+        "doc_id",
+        "section_path",
+        "version"
+      ],
+      "projection_writers": [
+        "pdlc.design.section_changed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Incident": {
+      "key": [
+        "incident_id"
+      ],
+      "projection_writers": [
+        "pdlc.incident.detected",
+        "pdlc.incident.resolved"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Lesson": {
+      "key": [
+        "content_hash"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Release": {
+      "key": [
+        "repo",
+        "version"
+      ],
+      "mapped_task_ids": [
+        "SLS-DL-09a"
+      ],
+      "projection_writers": [
+        "pdlc.release.published"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Request": {
+      "key": [
+        "source_system",
+        "external_id"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/Requirement": {
+      "key": [
+        "spec_id",
+        "spec_version",
+        "local_id"
+      ],
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.requirement.changed"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Review": {
+      "key": [
+        "repo",
+        "number",
+        "review_id"
+      ],
+      "projection_writers": [
+        "pdlc.change.committed",
+        "pdlc.change.reviewed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Spec": {
+      "key": [
+        "doc_id",
+        "version"
+      ],
+      "mapped_task_ids": [
+        "SWD-REL-01"
+      ],
+      "projection_writers": [
+        "pdlc.spec.changed",
+        "pdlc.spec.approved"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/Team": {
+      "key": [
+        "catalog_name"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/TestCase": {
+      "key": [
+        "repo",
+        "test_id"
+      ],
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/TestRun": {
+      "key": [
+        "run_id"
+      ],
+      "projection_writers": [
+        "pdlc.testcaserun.finished"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/WorkItem": {
+      "key": [
+        "tracker",
+        "external_key"
+      ],
+      "projection_writers": [
+        "pdlc.ticket.updated",
+        "pdlc.ticket.created",
+        "pdlc.ticket.closed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    }
+  },
+  "procure": {
+    "edge/APPROVED_BY": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "Approval"
+        ],
+        "to": [
+          "hr:Employee"
+        ]
+      },
+      "mapped_task_ids": [
+        "PRC-PO-11a",
+        "PRC-PO-13"
+      ],
+      "projection_writers": [
+        "procure.approval.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "approval"
+      ]
+    },
+    "field/Approval/approval_id": {
+      "projection_writers": [
+        "procure.approval.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/Approval/approved_on": {
+      "projection_writers": [
+        "procure.approval.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/Approval/po_id": {
+      "projection_writers": [
+        "procure.approval.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/PurchaseOrder/issued_on": {
+      "projection_writers": [
+        "procure.purchaseorder.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/PurchaseOrder/po_id": {
+      "projection_writers": [
+        "procure.purchaseorder.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/PurchaseOrder/supplier": {
+      "projection_writers": [
+        "procure.purchaseorder.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/Approval": {
+      "key": [
+        "approval_id"
+      ],
+      "mapped_task_ids": [
+        "PRC-PO-11a",
+        "PRC-PO-13"
+      ],
+      "projection_writers": [
+        "procure.approval.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/PurchaseOrder": {
+      "key": [
+        "po_id"
+      ],
+      "mapped_task_ids": [
+        "FIN-AP-04",
+        "FIN-AP-05"
+      ],
+      "projection_writers": [
+        "procure.purchaseorder.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    }
+  },
+  "sales": {
+    "edge/FULFILLED_BY_RELEASE": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "SalesCommitment"
+        ],
+        "to": [
+          "pdlc:Release"
+        ]
+      },
+      "mapped_task_ids": [
+        "SLS-DL-09a"
+      ],
+      "projection_writers": [
+        "sales.fulfilled_by_release.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "commitment_delivery"
+      ]
+    },
+    "edge/LINKED_CHANGE": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "R01Deal"
+        ],
+        "to": [
+          "pdlc:Change"
+        ]
+      },
+      "mapped_task_ids": [
+        "SLS-DL-06"
+      ],
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "dealchange"
+      ]
+    },
+    "field/R01Deal/account": {
+      "projection_writers": [
+        "sales.deal.closed",
+        "sales.deal.created"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Deal/amount_usd": {
+      "projection_writers": [
+        "sales.deal.created",
+        "sales.deal.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Deal/closing_note": {
+      "projection_writers": [
+        "sales.deal.closed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Deal/deal_key": {
+      "projection_writers": [
+        "sales.deal.closed",
+        "sales.deal.created",
+        "sales.deal.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/R01Deal/final_amount_usd": {
+      "projection_writers": [
+        "sales.deal.closed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Deal/note": {
+      "projection_writers": [
+        "sales.deal.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Deal/outcome": {
+      "projection_writers": [
+        "sales.deal.closed"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Deal/region": {
+      "projection_writers": [
+        "sales.deal.closed",
+        "sales.deal.created",
+        "sales.deal.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Deal/scope": {
+      "projection_writers": [
+        "sales.deal.closed",
+        "sales.deal.created",
+        "sales.deal.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/R01Deal/stage": {
+      "projection_writers": [
+        "sales.deal.created",
+        "sales.deal.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Deal/summary": {
+      "projection_writers": [
+        "sales.deal.created"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Deal/territory": {
+      "projection_writers": [
+        "sales.deal.closed",
+        "sales.deal.created",
+        "sales.deal.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Deal/update_seq": {
+      "projection_writers": [
+        "sales.deal.updated"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Handoff/deal_key": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Handoff/deal_scope": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Handoff/from_session": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Handoff/handoff_key": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/R01Handoff/number": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Handoff/repo": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Handoff/scope": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/R01Handoff/summary": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Handoff/to_session": {
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Note/author_role": {
+      "projection_writers": [
+        "generic.note.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/R01Note/note_key": {
+      "projection_writers": [
+        "generic.note.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/R01Note/scope": {
+      "projection_writers": [
+        "generic.note.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/R01Note/summary": {
+      "projection_writers": [
+        "generic.note.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "text matching"
+      ]
+    },
+    "field/R01Note/topic": {
+      "projection_writers": [
+        "generic.note.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/SalesCommitment/account": {
+      "projection_writers": [
+        "sales.salescommitment.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/SalesCommitment/commitment_id": {
+      "projection_writers": [
+        "sales.salescommitment.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/SalesCommitment/promise": {
+      "projection_writers": [
+        "sales.salescommitment.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/SalesCommitment/signed_on": {
+      "projection_writers": [
+        "sales.salescommitment.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/R01Deal": {
+      "key": [
+        "scope",
+        "deal_key"
+      ],
+      "mapped_task_ids": [
+        "SLS-DL-06"
+      ],
+      "projection_writers": [
+        "sales.deal.closed",
+        "sales.deal.created",
+        "sales.deal.updated"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    },
+    "node/R01Handoff": {
+      "key": [
+        "scope",
+        "handoff_key"
+      ],
+      "projection_writers": [
+        "generic.handoff.logged"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/R01Note": {
+      "key": [
+        "scope",
+        "note_key"
+      ],
+      "projection_writers": [
+        "generic.note.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/SalesCommitment": {
+      "key": [
+        "commitment_id"
+      ],
+      "mapped_task_ids": [
+        "SLS-DL-09a"
+      ],
+      "projection_writers": [
+        "sales.salescommitment.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    }
+  },
+  "security": {
+    "edge/GRANTED_TO": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "AccessGrant"
+        ],
+        "to": [
+          "hr:Employee"
+        ]
+      },
+      "projection_writers": [
+        "security.granted_to.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "access_holder"
+      ]
+    },
+    "field/AccessGrant/grant_id": {
+      "projection_writers": [
+        "security.accessgrant.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "field/AccessGrant/granted_on": {
+      "projection_writers": [
+        "security.accessgrant.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/AccessGrant/resource": {
+      "projection_writers": [
+        "security.accessgrant.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/AccessGrant/revoked_on": {
+      "projection_writers": [
+        "security.accessgrant.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "node/AccessGrant": {
+      "key": [
+        "grant_id"
+      ],
+      "projection_writers": [
+        "security.accessgrant.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "retrieval seed"
+      ]
+    }
+  },
+  "support": {
+    "edge/ESCALATED_TO": {
+      "declaration": "edges",
+      "direction": {
+        "from": [
+          "SupportTicket"
+        ],
+        "to": [
+          "incops:R01Incident"
+        ]
+      },
+      "mapped_task_ids": [
+        "SUP-TKT-06a"
+      ],
+      "projection_writers": [
+        "support.escalated_to.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "escalation"
+      ]
+    },
+    "field/SupportTicket/account": {
+      "projection_writers": [
+        "support.supportticket.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/SupportTicket/closed_on": {
+      "projection_writers": [
+        "support.supportticket.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/SupportTicket/opened_on": {
+      "projection_writers": [
+        "support.supportticket.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/SupportTicket/summary": {
+      "projection_writers": [
+        "support.supportticket.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": []
+    },
+    "field/SupportTicket/ticket_id": {
+      "projection_writers": [
+        "support.supportticket.recorded"
+      ],
+      "route_audit": "Unused by the indexed explicit task routes; may provide contextual evidence",
+      "uses": [
+        "identity"
+      ]
+    },
+    "node/SupportTicket": {
+      "key": [
+        "ticket_id"
+      ],
+      "mapped_task_ids": [
+        "SUP-TKT-06a"
+      ],
+      "projection_writers": [
+        "support.supportticket.recorded"
+      ],
+      "route_audit": "Referenced by an explicit lookup or declared task route",
+      "uses": [
+        "retrieval seed"
+      ]
+    }
+  }
+}

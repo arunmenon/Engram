@@ -1,0 +1,2224 @@
+{
+  "scope": "Proposed requirements for later ontology, route or policy work. Each entry requires triage before changing a pack.",
+  "tasks": [
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.1.1",
+      "question_or_activity": "post an accrual for an unbilled vendor service",
+      "available": "unavailable",
+      "evidence_needed": "No service receipt, journal writer or accrual period."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.1.2",
+      "question_or_activity": "reconcile cash to the bank statement",
+      "available": "unavailable",
+      "evidence_needed": "No bank statement lines, ledger entries or reconciliation links."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.1.3",
+      "question_or_activity": "confirm close readiness",
+      "available": "unavailable",
+      "evidence_needed": "No close checklist, dependency state or approval."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.1.4",
+      "question_or_activity": "correct a misclassified expense from a closed quarter",
+      "available": "unavailable",
+      "evidence_needed": "No account coding, reversal or dated adjustment journal."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.2.1",
+      "question_or_activity": "issue a mid-term upgrade invoice",
+      "available": "unavailable",
+      "evidence_needed": "No customer invoice, amendment terms or proration writer."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.2.2",
+      "question_or_activity": "rebuild a schedule after a contract modification",
+      "available": "unavailable",
+      "evidence_needed": "No effective-dated revenue schedule or amendment history."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.2.3",
+      "question_or_activity": "decide whether to escalate an overdue account",
+      "available": "unavailable",
+      "evidence_needed": "No customer receivable balance, due date or collection decision."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.2.4",
+      "question_or_activity": "issue a service credit after an outage",
+      "available": "unavailable",
+      "evidence_needed": "An incident can describe an outage; no customer service-credit entitlement, amount or issuance."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.3.1",
+      "question_or_activity": "resolve a price-mismatch hold",
+      "available": "partial",
+      "evidence_needed": "VendorInvoice.amount_decimal and BILLED_AGAINST identify an amount and order; order lines, matched prices and hold disposition are absent."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.3.2",
+      "question_or_activity": "release the weekly batch",
+      "available": "unavailable",
+      "evidence_needed": "No payment batch, release permission or disbursement writer."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.3.3",
+      "question_or_activity": "approve an over-limit expense",
+      "available": "unavailable",
+      "evidence_needed": "No expense report, spending limit or exception approval."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.4.1",
+      "question_or_activity": "check whether a requisition is funded",
+      "available": "unavailable",
+      "evidence_needed": "No requisition, budget reservation or available funds."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.4.2",
+      "question_or_activity": "explain a cloud-cost overrun",
+      "available": "unavailable",
+      "evidence_needed": "No usage-based billing breakdown or planned spend by service."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.4.3",
+      "question_or_activity": "produce a quarter-end recurring-revenue bridge",
+      "available": "unavailable",
+      "evidence_needed": "No recurring-revenue movements or dated subscription balances."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.5.1",
+      "question_or_activity": "confirm cover for payroll",
+      "available": "unavailable",
+      "evidence_needed": "No dated cash position, payroll obligation or funding release."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.5.2",
+      "question_or_activity": "validate a customer's exemption",
+      "available": "unavailable",
+      "evidence_needed": "No exemption certificate, jurisdiction or validity interval."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-F1.5.3",
+      "question_or_activity": "supply evidence of a quarterly access review of the ERP",
+      "available": "partial",
+      "evidence_needed": "Security AccessGrant can identify a resource and grantee; it supplies no quarterly access-review decision or complete ERP population."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.1.1",
+      "question_or_activity": "route a new software request",
+      "available": "unavailable",
+      "evidence_needed": "No purchase-request intake, routing queue or assignment writer."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.1.2",
+      "question_or_activity": "compare three quotes",
+      "available": "unavailable",
+      "evidence_needed": "No supplier quote lines, normalized comparison or submission dates."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.1.3",
+      "question_or_activity": "regularise a purchase made without a PO",
+      "available": "unavailable",
+      "evidence_needed": "No exception intake, retroactive authorization or reconciliation tying an off-system purchase to an order."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "FIN-AP-10",
+      "question_or_activity": "Vendor bank-detail change verification",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is completely unsupported across finance and handoff packs procure/security: missing vendor remittance-account change writers, out-of-band verification timestamps/attesters, and payment release timestamps to verify temporal order, plus unresolved domain-owner ambiguity over whether AP, Treasury, or Procurement owns verification."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.2.2",
+      "question_or_activity": "decide whether a vendor needs reassessment",
+      "available": "unavailable",
+      "evidence_needed": "A supplier name on an order cannot identify dated risk assessments, reassessment triggers or accountable reviewers."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.2.3",
+      "question_or_activity": "offboard a vendor",
+      "available": "unavailable",
+      "evidence_needed": "No supplier lifecycle, offboarding checklist, access closure or termination writer."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.3.1",
+      "question_or_activity": "answer what cancellation notice applies",
+      "available": "unavailable",
+      "evidence_needed": "No signed contract version, cancellation clause or notice calendar."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.3.2",
+      "question_or_activity": "prepare a renewal decision",
+      "available": "unavailable",
+      "evidence_needed": "No renewal window, utilization evidence or renewal decision."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.3.3",
+      "question_or_activity": "reclaim unused seats",
+      "available": "unavailable",
+      "evidence_needed": "No seat assignments, last-use evidence or reclamation writer."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-F2.4.1",
+      "question_or_activity": "raise a change order",
+      "available": "partial",
+      "evidence_needed": "PurchaseOrder records the original supplier and issuance; no change order, revised lines or amendment approval history."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-07",
+      "question_or_activity": "Goods/service receipt confirmation",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: missing goods/service receipt entity and confirmation events (deliverables, seat counts, receipt status), missing business-owner edge to hr:Employee, missing AP payment-release hold state in finance, and unresolved ambiguity on whether formal receipt applies to recurring software subscriptions."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.1.1",
+      "question_or_activity": "open a backfill",
+      "available": "unavailable",
+      "evidence_needed": "No funded position, vacancy or backfill request is declared."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.1.2",
+      "question_or_activity": "summarise feedback for a hiring decision",
+      "available": "unavailable",
+      "evidence_needed": "No interview feedback, panel membership or decision source."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.1.3",
+      "question_or_activity": "approve an above-band offer",
+      "available": "unavailable",
+      "evidence_needed": "No compensation band, proposed offer or authorized exception."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.2.1",
+      "question_or_activity": "trigger day-one provisioning",
+      "available": "partial",
+      "evidence_needed": "Employee supplies recorded employment status and effective date; start-time, role, required tools and provisioning decision are absent."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.2.2",
+      "question_or_activity": "process a transfer",
+      "available": "unavailable",
+      "evidence_needed": "No dated change of position, team or reporting line."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.2.3",
+      "question_or_activity": "run an involuntary termination",
+      "available": "partial",
+      "evidence_needed": "Employee status and effective date can record a departure. They do not identify an involuntary decision, its authorized source or its execution."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.2.4",
+      "question_or_activity": "extend a contractor",
+      "available": "unavailable",
+      "evidence_needed": "No engagement period, extension or approval source."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.3.1",
+      "question_or_activity": "validate a pay run",
+      "available": "unavailable",
+      "evidence_needed": "No payroll line items, expected total or validation result."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.3.2",
+      "question_or_activity": "check a manager's proposals against the pool",
+      "available": "unavailable",
+      "evidence_needed": "No proposal, budget pool or manager hierarchy."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.3.3",
+      "question_or_activity": "compute back pay for a late-entered raise",
+      "available": "unavailable",
+      "evidence_needed": "No salary rate history, entry timestamp or paid wage ledger."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.3.4",
+      "question_or_activity": "approve extended leave",
+      "available": "unavailable",
+      "evidence_needed": "No leave entitlement, authorized duration or extension approval."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.4.1",
+      "question_or_activity": "identify overdue reviews",
+      "available": "unavailable",
+      "evidence_needed": "No assigned review, due date or completion writer."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.4.2",
+      "question_or_activity": "report non-completion of security training",
+      "available": "unavailable",
+      "evidence_needed": "No required trainee population, due dates or completion records."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-F3.4.3",
+      "question_or_activity": "open an investigation",
+      "available": "unavailable",
+      "evidence_needed": "No investigation intake, case owner or protected case workflow."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.1.1",
+      "question_or_activity": "approve production database access",
+      "available": "partial",
+      "evidence_needed": "AccessGrant identifies a resource, dates and employee. It lacks a request, approval decision and approver authority."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.1.2",
+      "question_or_activity": "run a quarterly review of privileged roles",
+      "available": "partial",
+      "evidence_needed": "A single grant can show resource and holder. No complete privileged-role roster, quarterly campaign or signed review decision."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-07",
+      "question_or_activity": "Terminated-worker revocation verification",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: cross-pack handoff between security:AccessGrant(revoked_on) and hr:Employee(employment_status, effective_on) via GRANTED_TO can flag unrevoked grants for a terminated employee_id, but lacks contractor/worker-type and contract-expiry fields, lacks accounts/SSO sessions/API tokens/SSH keys, lacks revocation SLA thresholds and clock-start rules (voluntary vs involuntary, HR timestamp vs ticket creation), uses string dates unsuitable for sub-day SLA checks, and lacks a cohort exception query plugin (requires inbound GRANTED_TO scan from hr:Employee; hr defines no intents)."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.1.4",
+      "question_or_activity": "review an emergency session after use",
+      "available": "unavailable",
+      "evidence_needed": "No session activity, emergency justification or subsequent review decision."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.2.1",
+      "question_or_activity": "triage an impossible-travel sign-in",
+      "available": "unavailable",
+      "evidence_needed": "No paired sign-in times, locations or resulting alert disposition."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.2.2",
+      "question_or_activity": "scope a compromised credential",
+      "available": "unavailable",
+      "evidence_needed": "No credential-to-service inventory, usage trail or confirmed compromise scope."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.2.3",
+      "question_or_activity": "determine who must be notified",
+      "available": "unavailable",
+      "evidence_needed": "No affected population, governing notification rule or authorized legal determination."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.3.1",
+      "question_or_activity": "find the owner of an unrecognised host",
+      "available": "unavailable",
+      "evidence_needed": "No authoritative host inventory or current host-to-owner mapping."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.3.2",
+      "question_or_activity": "report overdue critical findings",
+      "available": "unavailable",
+      "evidence_needed": "No complete scanner findings, due dates, severity and closure records."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.3.3",
+      "question_or_activity": "renew an expiring exception",
+      "available": "unavailable",
+      "evidence_needed": "No risk exception, expiry, compensating control or authorized renewal."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.4.1",
+      "question_or_activity": "publish a revised policy",
+      "available": "unavailable",
+      "evidence_needed": "No policy approval, publication or effective-date writer."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.4.2",
+      "question_or_activity": "collect change-management evidence for a sample",
+      "available": "partial",
+      "evidence_needed": "Software Delivery can supply recorded change, test and review evidence. Sample membership, control criteria and complete authorization history require additional evidence."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.4.3",
+      "question_or_activity": "answer a prospect's questionnaire",
+      "available": "unavailable",
+      "evidence_needed": "No versioned approved control answers or customer-specific disclosure authority."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-F4.4.4",
+      "question_or_activity": "fulfil a deletion request",
+      "available": "unavailable",
+      "evidence_needed": "No verified subject, retention exceptions, deletion actions or completion receipts."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.1.1",
+      "question_or_activity": "set priority on a new case",
+      "available": "partial",
+      "evidence_needed": "The ticket summary supplies the reported problem; no priority field, prioritization rules or priority-change writer."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.1.2",
+      "question_or_activity": "draft a reply for a known issue",
+      "available": "partial",
+      "evidence_needed": "Ticket summary is available; no verified known-issue match, approved workaround or response article."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.1.3",
+      "question_or_activity": "summarise an account's past six months of cases",
+      "available": "partial",
+      "evidence_needed": "Individual tickets have account, summary and opening date. No declared account-and-period route establishing complete history."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-14",
+      "question_or_activity": "Applicable customer service terms",
+      "available": "unavailable",
+      "evidence_needed": "Support consumes this information for ticket triage. This synthetic bundle lacks a contract revision and a validated source owner. Sales and Incident Operations can need the same evidence."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.2.2",
+      "question_or_activity": "list cases about to breach",
+      "available": "unavailable",
+      "evidence_needed": "No contractual response deadline, first response or paused service clock."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.2.3",
+      "question_or_activity": "prepare a quarterly service review",
+      "available": "partial",
+      "evidence_needed": "Ticket dates and account support individual examples. No complete quarterly population or service commitments for scoring."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.3.1",
+      "question_or_activity": "escalate a suspected defect",
+      "available": "partial",
+      "evidence_needed": "ESCALATED_TO links a ticket to an incident. No verified defect identity, reproduction or engineering acceptance."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.3.2",
+      "question_or_activity": "brief an executive before a customer call",
+      "available": "partial",
+      "evidence_needed": "Ticket summary and its linked incident can inform a briefing. No account-wide risk assessment, approved wording or executive briefing receipt."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.3.3",
+      "question_or_activity": "bulk-update cases tied to an incident",
+      "available": "partial",
+      "evidence_needed": "The declared edge runs from ticket to incident; identifying every affected ticket and confirming bulk updates requires additional evidence."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.4.1",
+      "question_or_activity": "flag articles made stale by a release",
+      "available": "unavailable",
+      "evidence_needed": "No article revision, affected-instructions mapping or publication writer."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.4.2",
+      "question_or_activity": "follow up on a low score",
+      "available": "unavailable",
+      "evidence_needed": "No customer rating, follow-up assignment or contact outcome."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-F5.4.3",
+      "question_or_activity": "quantify demand for a feature",
+      "available": "unavailable",
+      "evidence_needed": "No normalized feature requests, deduplicated population or validated demand counts."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.1.1",
+      "question_or_activity": "tune a noisy alert",
+      "available": "unavailable",
+      "evidence_needed": "No alert samples, false-positive disposition or rule revision."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.1.2",
+      "question_or_activity": "fill a coverage gap",
+      "available": "unavailable",
+      "evidence_needed": "No rotation assignments, override intervals or required staff coverage."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.1.3",
+      "question_or_activity": "review a missed page",
+      "available": "unavailable",
+      "evidence_needed": "No page delivery, acknowledgement deadline or responder timeline."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.2.1",
+      "question_or_activity": "classify severity",
+      "available": "partial",
+      "evidence_needed": "Incident opening can record severity, summary and region. Severity classification criteria, impact measurements and decision authority are absent."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-02",
+      "question_or_activity": "Recent-change correlation",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: handoff to pdlc covers deploys/code changes via inbound DEPLOYED_TO (direction Deployment->Component) and DEPLOYS, but feature-flag flips and config/infra changes do not exist in any pack; no symptom-onset timestamp on R01Incident or pdlc:Incident and no 24h time-window filter in pdlc:trace or incops:deployment_history; pdlc.service.upgraded/rolledback lack projection writers; degraded metric alt-start absent."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.2.3",
+      "question_or_activity": "decide a regional failover",
+      "available": "partial",
+      "evidence_needed": "Incident region, service and status provide context; no regional capacity, failover decision or independently observed traffic shift."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.2.4",
+      "question_or_activity": "assemble a vendor credit claim",
+      "available": "unavailable",
+      "evidence_needed": "No supplier service commitment, measured contractual interruption or claim filing."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.3.1",
+      "question_or_activity": "draft an update",
+      "available": "partial",
+      "evidence_needed": "Incident message, status and summary provide source material; no authorized publication or delivery receipt."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.3.2",
+      "question_or_activity": "list customers who breached contractual uptime this month",
+      "available": "unavailable",
+      "evidence_needed": "No account-specific service window, contractual exclusions or uptime denominator."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.4.1",
+      "question_or_activity": "build a timeline",
+      "available": "partial",
+      "evidence_needed": "Opening, update and resolution events can contribute to a timeline. The current graph row overwrites fields; a complete ordered incident history needs a verified event-history read."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-08",
+      "question_or_activity": "Postmortem action-item rot check",
+      "available": "unavailable",
+      "evidence_needed": "Partially unsupported: handoff to pdlc:WorkItem lacks any edge linking incops:R01Incident or pdlc:Incident to postmortem corrective actions; WorkItem.priority and WorkItem.assignees have no projection writers; no due_date/overdue property or silent-drop detector exists (only cancelled transition from Won't Do); ambiguity unresolved on SRE/incops vs Engineering Manager ownership of transferred action items."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.4.3",
+      "question_or_activity": "report quarterly availability per service",
+      "available": "unavailable",
+      "evidence_needed": "No complete service-time denominator, planned exclusions or availability observations."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-F6.4.4",
+      "question_or_activity": "find services with no current owner after a reorganisation",
+      "available": "unavailable",
+      "evidence_needed": "No complete dated inventory of service owners; an incident service field cannot establish an unowned service."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.1.1",
+      "question_or_activity": "qualify an inbound lead",
+      "available": "unavailable",
+      "evidence_needed": "No inbound lead, qualification criteria or disposition writer."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.1.2",
+      "question_or_activity": "merge duplicate accounts",
+      "available": "unavailable",
+      "evidence_needed": "The account string on deals and commitments cannot establish legal identity, aliases or an approved merge."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.1.3",
+      "question_or_activity": "reassign accounts after a departure",
+      "available": "unavailable",
+      "evidence_needed": "No dated seller ownership or account reassignment record."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.2.1",
+      "question_or_activity": "prepare a deal review",
+      "available": "partial",
+      "evidence_needed": "Scoped deal writers supply stage, amount, notes and outcome when provided. They do not establish a complete decision history, risks or next steps."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.2.2",
+      "question_or_activity": "explain forecast movement since last week",
+      "available": "partial",
+      "evidence_needed": "Stage, amount and update sequence describe one deal. No complete forecast snapshots, week-specific commit or attribution of portfolio movement."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.2.3",
+      "question_or_activity": "analyse losses to one competitor",
+      "available": "partial",
+      "evidence_needed": "A closed deal can have outcome and closing note; there is no normalized competitor, loss reason or complete eligible population."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.3.1",
+      "question_or_activity": "build a renewal quote with uplift",
+      "available": "unavailable",
+      "evidence_needed": "No contract schedule, pricing baseline or uplift terms."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.3.2",
+      "question_or_activity": "route a deep-discount request",
+      "available": "unavailable",
+      "evidence_needed": "No discount request, approval threshold or authorized routing rule."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.3.3",
+      "question_or_activity": "validate a booking",
+      "available": "partial",
+      "evidence_needed": "A closing record may supply outcome and final amount. Signed order, booking policy and validated acceptance are absent."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-04",
+      "question_or_activity": "Customer delivery commitment register",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported and requires domain clarification: SalesCommitment stores only unstructured promise text and signed_on (no go-live dates or feature/integration/certification categories), cannot be seeded by customer X, promised feature/date, or deal_key (no Account seed or R01Deal-to-SalesCommitment edge), lacks a contractual-vs-verbal indicator, and requires owner decision on whether SOW clauses vs RFP answers vs verbal calls qualify as tracked commitments."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.4.1",
+      "question_or_activity": "assess renewal risk",
+      "available": "partial",
+      "evidence_needed": "The signed promise and linked release can inform delivery risk. They do not establish customer acceptance, renewal date or consolidated account health."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.4.2",
+      "question_or_activity": "quote added seats co-termed to the contract end",
+      "available": "unavailable",
+      "evidence_needed": "No seat entitlements, contract end date, prices or proration writer."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.4.3",
+      "question_or_activity": "process a non-renewal",
+      "available": "unavailable",
+      "evidence_needed": "No non-renewal notice, entitlement end date or cancellation effective date."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-F7.4.4",
+      "question_or_activity": "resolve a commission dispute",
+      "available": "unavailable",
+      "evidence_needed": "No effective compensation plan, split credits, payout calculation or dispute decision."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.1.1",
+      "question_or_activity": "assess a customer-committed feature date",
+      "available": "partial",
+      "evidence_needed": "Sales records signed promises and links to releases. A signed date is distinct from a promised delivery date; forecast dates and customer acceptance need their own sources."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.1.2",
+      "question_or_activity": "summarise an epic's progress",
+      "available": "partial",
+      "evidence_needed": "Individual work item updates give some progress evidence; no verified complete epic membership or authoritative roll-up."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.1.3",
+      "question_or_activity": "prioritise a defect",
+      "available": "partial",
+      "evidence_needed": "Ticket creation and updates can describe a reported defect. Prioritization policy, authorized queue and comparative population remain unverified."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.2.1",
+      "question_or_activity": "verify a merged change had independent approval",
+      "available": "partial",
+      "evidence_needed": "Merge and review events establish recorded actions. Missing change-author and merger identities prevent proof of independent approval."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.2.2",
+      "question_or_activity": "diagnose a build that fails intermittently",
+      "available": "partial",
+      "evidence_needed": "Recorded test outcomes support investigation. An intermittent build diagnosis needs repeat observations under comparable configurations and evidence of cause."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.2.3",
+      "question_or_activity": "find all services using a vulnerable library",
+      "available": "unavailable",
+      "evidence_needed": "Dependency declarations alone do not establish a complete runtime installation inventory with observed versions."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-10",
+      "question_or_activity": "Point-in-time production state & change audit",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported for primary historical audit: no config or feature-flag state schema in any pack; Change has no author/committer property; Deployment has no deployer/actor property; pdlc.service.rolledback and pdlc.service.upgraded lack projection writers so active build on date D cannot be reconstructed reliably; no point-in-time/as-of-date retrieval intent exists; pdlc.change.committed omits Review.reviewer and REVIEWS edge; security pack lacks code/deploy audit logs."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.3.2",
+      "question_or_activity": "approve a change during a freeze",
+      "available": "unavailable",
+      "evidence_needed": "No dated freeze policy, exception or authorized release decision."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.3.3",
+      "question_or_activity": "decide rollback versus forward fix",
+      "available": "partial",
+      "evidence_needed": "Recorded deployment and incident facts inform the decision. Rollback safety, live service state and migration compatibility remain unverified."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.3.4",
+      "question_or_activity": "answer whether a customer had a feature enabled when they reported a problem",
+      "available": "unavailable",
+      "evidence_needed": "No customer-level flag exposure history or effective configuration writer."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.3.5",
+      "question_or_activity": "draft notes for a release",
+      "available": "partial",
+      "evidence_needed": "Published release and linked changes can supply facts for notes. Completeness of release scope and customer-facing impact require separate evidence."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.4.1",
+      "question_or_activity": "find resources that drifted from their definition",
+      "available": "unavailable",
+      "evidence_needed": "No desired configuration snapshot, observed infrastructure state or drift comparison."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.4.2",
+      "question_or_activity": "attribute a cost spike",
+      "available": "unavailable",
+      "evidence_needed": "No usage, rate or cost allocation writer."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.4.3",
+      "question_or_activity": "plan a database version upgrade",
+      "available": "unavailable",
+      "evidence_needed": "No database-version inventory, migration compatibility or upgrade plan evidence."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-F8.4.4",
+      "question_or_activity": "report change-failure rate per team",
+      "available": "unavailable",
+      "evidence_needed": "No complete team ownership, change population or verified failure attribution and denominator."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.1.1",
+      "question_or_activity": "Generate monthly/annual invoice batch",
+      "available": "unavailable",
+      "evidence_needed": "No customer billing schedule, invoice batch or issuance writer."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.1.2",
+      "question_or_activity": "Reconcile incoming wires and trigger aged-invoice dunning",
+      "available": "unavailable",
+      "evidence_needed": "No customer remittance, allocation ledger, due date or dunning activity."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.2.1",
+      "question_or_activity": "Allocate transaction price and post monthly rev-rec journals",
+      "available": "unavailable",
+      "evidence_needed": "No performance obligations, allocation basis or revenue journal."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.2.2",
+      "question_or_activity": "Execute close checklist and post material prior-period adjustment",
+      "available": "unavailable",
+      "evidence_needed": "No close checklist, materiality assessment or prior-period journal."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.2.3",
+      "question_or_activity": "Fulfill auditor PBC sample proving revenue/expense cutoff",
+      "available": "partial",
+      "evidence_needed": "VendorInvoice.settled_on dates settlement; recognition, period cutoff, sample population and audit evidence are missing."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.3.1",
+      "question_or_activity": "Publish monthly ARR waterfall and net retention cohorts",
+      "available": "unavailable",
+      "evidence_needed": "No dated recurring-revenue movements or retention cohort assignments."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.3.2",
+      "question_or_activity": "Run monthly budget-vs-actual variance review with department heads",
+      "available": "unavailable",
+      "evidence_needed": "No approved budget revision or department-coded actuals."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.3.3",
+      "question_or_activity": "Model 13-week cash flow and respond to sudden bank/FX shock",
+      "available": "unavailable",
+      "evidence_needed": "No bank balances, cash forecasts or currency exposure."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.4.1",
+      "question_or_activity": "Validate vendor bill against PO and release ACH/wire payment run",
+      "available": "partial",
+      "evidence_needed": "VendorInvoice follows BILLED_AGAINST to PurchaseOrder; no line-level match, bank instruction or payment-run release."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.4.2",
+      "question_or_activity": "Book monthly payroll, bonus, commission amortization, and SBC journals",
+      "available": "unavailable",
+      "evidence_needed": "No payroll journal, equity compensation schedule or ledger posting."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-N1.4.3",
+      "question_or_activity": "Classify quarterly R&D projects into preliminary, application-development, or maintenance phases",
+      "available": "unavailable",
+      "evidence_needed": "No dated capitalization assessment, project stage accounting or authorized decision."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-N2.1.1",
+      "question_or_activity": "Triage new software/service request and confirm funded budget line",
+      "available": "unavailable",
+      "evidence_needed": "No requisition-to-budget link, funding balance or intake decision."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-N2.1.2",
+      "question_or_activity": "Run multi-vendor RFP or approve urgent sole-source exception",
+      "available": "unavailable",
+      "evidence_needed": "No competing bids, selection criteria or sole-source exception authority."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-N2.1.3",
+      "question_or_activity": "Route vendor data-access scope to Security and Legal prior to commercial award",
+      "available": "unavailable",
+      "evidence_needed": "No vendor data-scope assessment, Security and Legal review decisions or award gate."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-N2.2.1",
+      "question_or_activity": "Finalize order form terms and issue matching ERP purchase order",
+      "available": "partial",
+      "evidence_needed": "procure.purchaseorder.recorded writes supplier and issue date; no signed order form, agreed pricing or contract-to-order matching evidence."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-N2.2.2",
+      "question_or_activity": "Review renewals 90\u2013120 days before notice cutoff and issue non-renewal or renegotiation notice",
+      "available": "unavailable",
+      "evidence_needed": "No dated contract terms, service of notice, delivery receipt or revised offer."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-N2.3.1",
+      "question_or_activity": "Audit vendor master for parent-child consolidation and verified tax/banking records",
+      "available": "unavailable",
+      "evidence_needed": "No vendor legal-entity hierarchy, tax verification or bank-change evidence."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.1.1",
+      "question_or_activity": "Open approved requisition and move candidates through structured interview stages",
+      "available": "unavailable",
+      "evidence_needed": "No approved requisition, interview stages or transition events."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.1.2",
+      "question_or_activity": "Assemble offer package, secure comp/board equity approval, and clear background check",
+      "available": "unavailable",
+      "evidence_needed": "No compensation package, board decision or authorized background-check outcome."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.1.3",
+      "question_or_activity": "Classify and extend or convert long-tenured contractor",
+      "available": "unavailable",
+      "evidence_needed": "Current employment status cannot establish classification, tenure or conversion terms."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.2.2",
+      "question_or_activity": "Process promotion/transfer or reconstruct reporting tree for a past audit/commission dispute",
+      "available": "unavailable",
+      "evidence_needed": "No promotion or effective-dated reporting relationships; the employee writer updates one current record."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.3.1",
+      "question_or_activity": "Audit payroll variance report and release biweekly/monthly payroll funding",
+      "available": "unavailable",
+      "evidence_needed": "No payroll variance or release evidence. HR preparation and Finance release require distinct writers."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.3.2",
+      "question_or_activity": "Execute annual merit/promo cycle and run gender/level pay-equity regression",
+      "available": "unavailable",
+      "evidence_needed": "No pay history, level, approved increases or authorized analysis population."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.3.3",
+      "question_or_activity": "Administer intermittent medical leave with state disability coordination and retro-pay true-up",
+      "available": "unavailable",
+      "evidence_needed": "No protected leave episodes, disability benefit coordination or retroactive pay adjustments."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.4.1",
+      "question_or_activity": "Run semi-annual calibration and track 60-day PIP milestones",
+      "available": "unavailable",
+      "evidence_needed": "No calibration decisions, improvement plan, milestones or dated outcomes."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.4.2",
+      "question_or_activity": "Open privileged misconduct investigation and trigger IT/Security mailbox preservation hold",
+      "available": "unavailable",
+      "evidence_needed": "No privileged case, mailbox scope or preservation acknowledgments."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-N3.4.3",
+      "question_or_activity": "Enforce annual policy re-attestation and escalate overdue completions to managers",
+      "available": "unavailable",
+      "evidence_needed": "No covered population, signed attestations, deadlines or manager links."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-N4.1.1",
+      "question_or_activity": "Grant time-boxed production admin role via break-glass/JIT workflow",
+      "available": "partial",
+      "evidence_needed": "Grant and revocation dates record access. They cannot establish emergency purpose, prior approval, intended expiry or actual session use."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-N4.1.3",
+      "question_or_activity": "Revoke OAuth/SSO tokens, remote-wipe lost laptop, and rotate exposed credentials",
+      "available": "unavailable",
+      "evidence_needed": "No token invalidation, remote wipe or rotation acknowledgment. A grant revocation date cannot establish any of these actions."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-N4.2.1",
+      "question_or_activity": "Triage weekly scanner findings, deduplicate by service owner, and escalate overdue criticals",
+      "available": "unavailable",
+      "evidence_needed": "No scanner observation, deduplication identity, due date or escalation receipt."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-N4.2.2",
+      "question_or_activity": "Review multi-tenant auth architecture change and track annual pen-test retest closure",
+      "available": "unavailable",
+      "evidence_needed": "No security design decision linked to a penetration-test retest and signed closure."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-N4.2.3",
+      "question_or_activity": "Inventory exposure to a newly disclosed critical library 0-day and issue temporary WAF waiver",
+      "available": "unavailable",
+      "evidence_needed": "No complete runtime dependency inventory, exposure verification or firewall waiver."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-N4.3.2",
+      "question_or_activity": "Lead suspected tenant data exfiltration response, quantify exposed records, and trigger legal notice clock",
+      "available": "unavailable",
+      "evidence_needed": "An incident declaration does not establish disclosed records, affected tenants or the start of a statutory notification period."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-N4.3.3",
+      "question_or_activity": "Sweep 180\u2013365 days of immutable cloud/auth logs for newly published adversary IOCs",
+      "available": "unavailable",
+      "evidence_needed": "No immutable authentication log population with verified retention and searchable indicator observations."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-N4.4.1",
+      "question_or_activity": "Monitor control drift and assemble Type II audit evidence package",
+      "available": "unavailable",
+      "evidence_needed": "No dated control population, operating effectiveness observations or continuous drift evidence."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-N5.1.1",
+      "question_or_activity": "Classify incoming ticket, verify premium-support entitlement, and enforce first-response timer",
+      "available": "partial",
+      "evidence_needed": "The ticket carries account and opening date. Premium entitlement, first response and contractual deadline are missing."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-N5.1.2",
+      "question_or_activity": "Diagnose customer config issue using time-limited, customer-authorized workspace impersonation",
+      "available": "unavailable",
+      "evidence_needed": "No consent interval, scoped impersonation session or audit receipt."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-N5.1.3",
+      "question_or_activity": "Trigger red-account escalation bridge uniting Support, Engineering, and Account Executive",
+      "available": "partial",
+      "evidence_needed": "The ticket can point to an incident; no executive escalation roster, bridge activation or participation evidence."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-N5.2.2",
+      "question_or_activity": "Link 200+ outage tickets to master incident, publish macros, and flag contractually eligible credit claims",
+      "available": "partial",
+      "evidence_needed": "ESCALATED_TO establishes a single link. Coverage of the entire ticket population, macro publication and contractual credit eligibility need separate sources."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-N5.2.3",
+      "question_or_activity": "Analyze quarter-over-quarter top contact drivers post-major UI release",
+      "available": "partial",
+      "evidence_needed": "Ticket text and dates support individual examples; no normalized driver, complete population or causal connection to a release."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-N5.3.1",
+      "question_or_activity": "Publish updated troubleshooting guide alongside breaking API/UI release",
+      "available": "unavailable",
+      "evidence_needed": "No troubleshooting guide revision, release-specific applicability or publication record."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-N5.3.2",
+      "question_or_activity": "Generate quarterly enterprise QBR support scorecard and calibrate agent QA rubric",
+      "available": "partial",
+      "evidence_needed": "Opened and closed dates exist for one ticket. No verified account population, agent QA scores or rubric revisions."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-N5.3.3",
+      "question_or_activity": "Permanently redact accidentally uploaded API keys/PII and alert customer to rotate secrets",
+      "available": "unavailable",
+      "evidence_needed": "No sensitive attachment redaction receipt, rotation request or confirmation of customer notification."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.1.1",
+      "question_or_activity": "Evaluate rolling 28-day error-budget burn and trigger reliability freeze if exhausted",
+      "available": "unavailable",
+      "evidence_needed": "No SLI samples, error-budget target or dated reliability-freeze decision."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.1.2",
+      "question_or_activity": "Audit weekly noisy alerts, maintain follow-the-sun overrides, and verify escalation paths",
+      "available": "unavailable",
+      "evidence_needed": "No weekly alert sample, on-call override schedule or page-path verification."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.1.3",
+      "question_or_activity": "Detect broken metrics ingestion or silence cascading downstream alerts to isolate root symptom",
+      "available": "unavailable",
+      "evidence_needed": "No heartbeat, observed sampling gaps or alert dependency and suppression records."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.2.1",
+      "question_or_activity": "Declare Sev-1 outage, assign Tech/Comms leads, correlate recent deploys, and execute traffic shift/rollback",
+      "available": "partial",
+      "evidence_needed": "The incident can record severity and a link to a deployment; no command roles, executed regional traffic shift or verified rollback outcome."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.2.2",
+      "question_or_activity": "Publish 30-minute external status updates and issue RFO (Reason for Outage) summary to enterprise accounts",
+      "available": "partial",
+      "evidence_needed": "Status updates and the recorded resolution provide content. External publication, delivery cadence and enterprise recipients have no declared evidence."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.2.3",
+      "question_or_activity": "Restrict incident channel access, preserve volatile memory/logs, and transfer command to Security IR",
+      "available": "unavailable",
+      "evidence_needed": "No channel access change, preservation receipt or authorized transfer of command."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.3.1",
+      "question_or_activity": "Facilitate blameless review within 5 business days and track high-priority preventive actions to closure",
+      "available": "partial",
+      "evidence_needed": "Resolution summary and recorded cause can inform review. No scheduled review, preventive-action deadlines or linked closure receipts."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.3.2",
+      "question_or_activity": "Certify monthly uptime percentage per region/tier and validate enterprise SLA breach claim",
+      "available": "unavailable",
+      "evidence_needed": "No complete customer uptime measurements, agreed exclusions or validated breach claim."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-N6.3.3",
+      "question_or_activity": "Execute semi-annual production backup restore and regional failover game day",
+      "available": "unavailable",
+      "evidence_needed": "No game-day run, restored backup identity, observed recovery point or regional failover verification."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-N7.1.1",
+      "question_or_activity": "Route inbound enterprise demo request, resolve account hierarchy conflicts, and qualify Stage-2 pipeline",
+      "available": "unavailable",
+      "evidence_needed": "No demo-request intake, account hierarchy, assignment rules or qualification decision."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-N7.1.2",
+      "question_or_activity": "Run weekly forecast call and compare current commit against historical stage-conversion benchmarks",
+      "available": "partial",
+      "evidence_needed": "Individual deal stage and amount are available. Forecast commitments and dated conversion cohorts are missing."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-N7.2.1",
+      "question_or_activity": "Configure multi-year tiered subscription quote and route >25% discount to VP Sales/Finance",
+      "available": "unavailable",
+      "evidence_needed": "No tiered subscription quote, price schedule or discount approval record."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-N7.2.2",
+      "question_or_activity": "Route custom 99.99% SLA and committed SSO feature delivery clause for cross-functional approval",
+      "available": "partial",
+      "evidence_needed": "SalesCommitment.promise and signed_on can capture the promise; formal SLA clauses and departmental approval decisions have no declared writer."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-N7.3.2",
+      "question_or_activity": "Execute executive save offer or process mid-term cancellation waiver for insolvent customer",
+      "available": "unavailable",
+      "evidence_needed": "No save offer, credit decision, cancellation terms or approved waiver."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-N7.3.3",
+      "question_or_activity": "Calculate monthly commission payout with accelerator tiers and apply clawback for early customer default",
+      "available": "unavailable",
+      "evidence_needed": "No accelerator schedule, credited attainment, customer default or dated clawback."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.1.1",
+      "question_or_activity": "Lock quarterly roadmap balancing enterprise feature commitments against reliability/security backlog",
+      "available": "partial",
+      "evidence_needed": "Signed promises and individual work items supply inputs. No capacity allocation, complete competing backlog or approved roadmap snapshot."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.1.2",
+      "question_or_activity": "Approve multi-tenant schema migration RFC and announce 6-month v1 API deprecation",
+      "available": "partial",
+      "evidence_needed": "Design approvals and decisions are recorded. No verified migration rollout, dated API retirement schedule or customer notification receipt."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.1.3",
+      "question_or_activity": "Reallocate squad mid-sprint to remediate critical multi-tenant bug and renegotiate slipped customer dates",
+      "available": "partial",
+      "evidence_needed": "Work item events and promises supply individual facts. Staffing reallocation and renegotiated customer dates require separate evidence."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.2.1",
+      "question_or_activity": "Merge peer-reviewed PR after passing unit/integration/SAST/SCA checks into immutable container image",
+      "available": "partial",
+      "evidence_needed": "Review, merge and test-run events provide evidence. Specific required checks, immutable image digest and artifact provenance are missing from this proof."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.2.2",
+      "question_or_activity": "Produce quarterly change-management population proving 100% peer review and CI gate enforcement",
+      "available": "partial",
+      "evidence_needed": "One change can have linked review and test evidence. Complete quarterly population, independent reviewers and historical gate enforcement are unproven."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.2.3",
+      "question_or_activity": "Bypass standard staging soak window to deploy Sev-1 hotfix and complete mandatory 24-hour audit review",
+      "available": "partial",
+      "evidence_needed": "Deployment, change and review records can exist. No emergency bypass event, policy exception or deadline-specific post-deployment audit writer."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.3.1",
+      "question_or_activity": "Roll out new billing/analytics module via 5% canary -> beta tenants -> general availability",
+      "available": "partial",
+      "evidence_needed": "Publication and deployment evidence exist. No staged rollout percentage, tenant cohort or general availability decision."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.3.2",
+      "question_or_activity": "Trigger automated rollback on p99 latency spike and verify backward-compatible DB schema state",
+      "available": "partial",
+      "evidence_needed": "A recorded deployment anchors an investigation. No projected rollback outcome tied to latency trigger, prior revision and validated database migration state."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.4.1",
+      "question_or_activity": "Provision new regional EU cluster via Terraform with KMS encryption and residency policies",
+      "available": "unavailable",
+      "evidence_needed": "No infrastructure apply result, encryption-key binding or verified residency policy."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.4.2",
+      "question_or_activity": "Attribute monthly cloud spend to COGS vs R&D and recommend annual cloud commit sizing to Procurement/Finance",
+      "available": "unavailable",
+      "evidence_needed": "No metered cost population, accounting allocation or approved procurement commitment."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "TASK-N8.4.3",
+      "question_or_activity": "Rebuild and roll patched base container images across all services within 48 hours of critical runtime CVE",
+      "available": "partial",
+      "evidence_needed": "Individual deployments can be recorded. No verified complete service inventory, vulnerable base-image lineage, patch digest or fleet-wide deadline check."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-01",
+      "question_or_activity": "Invoice status & routing lookup",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is largely unsupported: finance lacks lifecycle states, exception/hold blockers, assignee/routing, scheduled payment date, and received-date definition (domain ambiguity); seed_types only index VendorInvoice by INV-\\d+ so alt-starts by vendor, bank ref, or cost center are unsupported, and BILLED_AGAINST is outbound from VendorInvoice to procure:PurchaseOrder with no inbound PO-to-invoice intent."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-02",
+      "question_or_activity": "GL & cost-center coding verification",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is completely unsupported across finance and handoff pack hr: missing writers and fields for chart-of-accounts/GL expense account, cost center, department hierarchy, service period, and pre-approval invoice workflow; no Finance GL pack exists in the supplied schemas."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-03",
+      "question_or_activity": "Duplicate & resubmitted bill check",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is unsupported: missing vendor master/alias equivalence, missing received-date and payment-schedule writers, no text_fields/embed_fields on VendorInvoice, and no duplicate-detection or cross-invoice aggregation plugin in finance."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-04",
+      "question_or_activity": "3-way match (PO / receipt / invoice)",
+      "available": "partial",
+      "evidence_needed": "Primary question is unsupported beyond basic invoice-to-PO linkage and PO approval lookup: handoff pack procure lacks PO amounts/line items/quantities/tax and any goods/service receipt writer; procure:Approval links to PurchaseOrder only via string property po_id rather than a graph edge; variance tolerance thresholds and receipt-chasing ownership are also unresolved domain-owner questions."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-05",
+      "question_or_activity": "Non-PO & orphan invoice triage",
+      "available": "partial",
+      "evidence_needed": "Primary question is unsupported: finance has no missing_links completeness plugin to enumerate VendorInvoice nodes without BILLED_AGAINST, no writer for PO validity/open balance, no internal owner/requestor relation, and no role/spending-limit hierarchy in procure or hr to identify who may authorize or reject non-PO bills."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-06",
+      "question_or_activity": "Vendor billing dispute & short-pay tracking",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is completely unsupported: missing writers, lifecycle states, and schema fields for disputed invoices, short-pay/contested amounts, partial payments, and awaited vendor/internal evidence, plus no list/filter retrieval intent."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-07",
+      "question_or_activity": "Payment-run prioritization & cash timing",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is completely unsupported: missing writers for invoice-level approval, due dates, payment/discount/late-fee terms, and payment-run batches, plus no time-window filtering or prioritization query capability in finance."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-08",
+      "question_or_activity": "Payment return & remittance tracing",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is completely unsupported: missing payment/remittance execution and bank-return writers, missing vendor bank-detail history, and no seed pattern for bank reference or vendor non-receipt inquiry (VendorInvoice seeds only on INV-\\d+)."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-09",
+      "question_or_activity": "Unapplied credit memos & overpayments",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is completely unsupported: missing credit-memo and payment-overpayment writers, open-balance tracking, offset linkage to invoices/disbursements, and vendor-level retrieval seed/intent."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-11",
+      "question_or_activity": "Unbilled period-end accrual estimation",
+      "available": "unavailable",
+      "evidence_needed": "Primary question is unsupported across finance and handoff pack procure: missing writers for recurring contracts, PO active status/amounts, and service consumption/receipts; BILLED_AGAINST is outbound from VendorInvoice with no inbound PO-to-invoice missing_links plugin or period-scoped accrual query."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-12a",
+      "question_or_activity": "Point-in-time AP aging reconstruction",
+      "available": "partial",
+      "evidence_needed": "VendorInvoice has one amount and settlement date. Historical balances need dated postings, due dates, allocations and reversals."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-12b",
+      "question_or_activity": "Disbursement approver audit",
+      "available": "unavailable",
+      "evidence_needed": "No payment-disbursement approval record or linkage. Procurement Approval describes orders."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-12c",
+      "question_or_activity": "Post-close AP changes audit",
+      "available": "unavailable",
+      "evidence_needed": "No AP close marker or adjustment ledger tied to accounting period."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-13a",
+      "question_or_activity": "Unauthorized payment authority check",
+      "available": "unavailable",
+      "evidence_needed": "Requires payment authority, policy versions and approval amount."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-13b",
+      "question_or_activity": "Split-payment threshold evasion check",
+      "available": "unavailable",
+      "evidence_needed": "Requires complete disbursements, vendor identities and applicable thresholds."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "FIN-AP-14",
+      "question_or_activity": "Current open payables & aging view",
+      "available": "unavailable",
+      "evidence_needed": "Missing due date, open balance and applied payments across a verified vendor population."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-01",
+      "question_or_activity": "Worker classification lookup",
+      "available": "unavailable",
+      "evidence_needed": "The Employee record has employment status and effective date; worker classification is missing."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-02a",
+      "question_or_activity": "Manager reporting-tree lookup",
+      "available": "unavailable",
+      "evidence_needed": "Employee.employee_id identifies the worker. No manager edge or reporting hierarchy is declared."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "HR-EMP-02b",
+      "question_or_activity": "Cost-center budget authority lookup",
+      "available": "unavailable",
+      "evidence_needed": "Requires Finance budget policy plus ownership of cost centers; HR has no budget authority source."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-03",
+      "question_or_activity": "Managerless or unallocated worker check",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: missing manager edge/field, missing cost-center attribute and validity reference, unconstrained employment_status string (no active/on-leave/departed enum), and no cohort scan or exception plugin in hr."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-04",
+      "question_or_activity": "Upcoming start-date & onboarding readiness",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported (and unmodeled handoff to security): missing pre-hire lifecycle state, role, manager, legal entity, provisioning-readiness flags, 14-day future time-window scan, and any HR-to-Security provisioning trigger/writer."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-05",
+      "question_or_activity": "Role, team, or classification transfer tracking",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported (and unmodeled handoff to security/finance): missing department, role, worker type, transfer event/writer, time-windowed change scan, Employee-seeded reverse traversal into security:AccessGrant, and employee cost-allocation types in finance."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-06",
+      "question_or_activity": "Separation effective-time & urgency handoff",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported (and blocked hr->security handoff): effective_on is an untyped date-style string with unresolved time-zone/cutoff semantics (last working day vs payroll end vs access cutoff), involuntary urgency/termination cause is missing and access-restricted (no urgent pre-batch signal), hr has no retrieval intent, and security:GRANTED_TO is directed AccessGrant->hr:Employee seeded only by AccessGrant(GRT-\\d+)."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-07",
+      "question_or_activity": "No-show, rescinded offer, or start-date slip",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: missing pre-hire and rescinded/no-show states, missing start-date change history (upsert overwrites prior effective_on), missing provisioning-kickoff and downstream halt/reversal event writers, and no hr retrieval intent."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-08",
+      "question_or_activity": "Contingent/contractor engagement-end tracking",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported (plus domain ambiguity and unmodeled handoff to procure/security): authoritative system for contingent/agency workers is unresolved (HRIS vs Procurement vs IT), and no pack models worker type, contract end date, extension events/writers, or monthly missing-extension cohort queries."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-09a",
+      "question_or_activity": "Leave of absence (LOA) state & return date",
+      "available": "unavailable",
+      "evidence_needed": "Requires authorized leave status and expected return date. Employee only has employment_status and effective_on."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "HR-EMP-09b",
+      "question_or_activity": "Active approval-delegate lookup",
+      "available": "unavailable",
+      "evidence_needed": "Requires delegated approver, effective interval and authorized scope from the approvals system."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-10",
+      "question_or_activity": "Mandatory employment record completeness",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: missing compliance/onboarding document nodes, signing/verification events and writers, active-worker cohort filter, and a set-difference completeness plugin in hr."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-11",
+      "question_or_activity": "Point-in-time employment & org reconstruction",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: missing HR team membership and manager edges, missing effective-dated temporal intervals/versioned employment history (upsert overwrites prior state), missing team/manager seed types, and missing point-in-time/as-of retrieval capability."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-12",
+      "question_or_activity": "Audit late entries against HR effective dates",
+      "available": "partial",
+      "evidence_needed": "Unsupported: hr collapses lifecycle updates into one overwriting hr.employment.recorded upsert, does not project event entry timestamp onto Employee, lacks transfer events and historical versions, lacks a recorded-after-effective-date drift plugin, and lacks downstream system sync-lag modeling across packs."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-13",
+      "question_or_activity": "Rehire & contractor-to-FTE identity linkage",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported (plus domain ambiguity): unresolved whether contractor-to-FTE conversion preserves or replaces employee_id, and hr lacks worker type, rehire/conversion events, prior-history preservation, person-level identity keys, and an Employee SAME_AS/lineage edge and writer."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "HR-EMP-14",
+      "question_or_activity": "Current headcount & roster by org dimension",
+      "available": "unavailable",
+      "evidence_needed": "No legal entity, department or worker type; complete authorized roster not established."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-01",
+      "question_or_activity": "Active incident state & blast-radius view",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: primary question asks for all active incidents (unseeded set query; R01Incident requires composite key scope+incident_key, has no lifecycle or active-list intent, and opened/resolved do not write status); no IC/commander field or edge (pdlc:OWNED_BY has no projection writer); no customer capability degradation model (pdlc:DEPENDS_ON has no writer); no mitigation plan field/node; pdlc:Incident mitigated state has no writer and is unlinked to R01Incident; alert alt-start absent."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-03",
+      "question_or_activity": "Cross-team paging & comms alignment",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported across handoff packs (pdlc, support, security): no projection writer for pdlc:Team or pdlc:OWNED_BY and no paging/on-call/engagement tracking; incops:R01Incident.service is a plain string unlinked to pdlc:Component; support has no external messaging or comms-sync schema; security has no security-incident indicators, escalation rules, or links to incops/pdlc; domain-owner question unresolved on incident-to-security command transfer."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-04",
+      "question_or_activity": "Recorded mitigation options and actions taken",
+      "available": "partial",
+      "evidence_needed": "Incident narrative can mention actions. The pack lacks a structured mitigation-options log."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-05a",
+      "question_or_activity": "Unacknowledged critical alert check",
+      "available": "unavailable",
+      "evidence_needed": "Requires alert identity, severity, routing deadline and acknowledgement. R01Incident captures declared incidents."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-05b",
+      "question_or_activity": "Undeclared customer-visible outage check",
+      "available": "unavailable",
+      "evidence_needed": "Needs customer-impact telemetry plus a complete incident-declaration window."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-06a",
+      "question_or_activity": "Enterprise uptime SLA exposure check",
+      "available": "unavailable",
+      "evidence_needed": "Needs the contract's uptime definition and an independently supported impairment timeline."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-06b",
+      "question_or_activity": "Incident status-update cadence check",
+      "available": "partial",
+      "evidence_needed": "Incident updates contain message and update_seq; require actual outbound communications timestamps and cadence policy."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-07",
+      "question_or_activity": "Postmortem completion & timeliness check",
+      "available": "unavailable",
+      "evidence_needed": "Partially unsupported: pdlc:Incident declares postmortem_done in lifecycle but has no event/projection writer transitioning to postmortem_done and no postmortem document/review entity; incops:R01Incident has no postmortem field, lifecycle, or timestamp for 30-day filtering and is unlinked to pdlc:Incident (no SAME_AS); no severity+time-windowed completeness query; domain-owner questions unresolved on completion SLA and whether third-party outages require postmortems."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-09",
+      "question_or_activity": "Near-miss & partial-degradation capture",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: no near-miss or self-healed degradation entity, event, severity class, or follow-up fix tracking exists in incops, pdlc, or any other pack."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-10",
+      "question_or_activity": "Exact incident timeline & impact audit",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: INC-X matches R01Incident key_pattern INC-\\d+ but requires composite key (scope, incident_key); incops.incident.updated overwrites status/message/root_cause_note/update_seq in-place with no per-update timeline nodes, stored timestamps, or timeline-replay intent/plugin; no detection-vs-declaration split, no mitigation writer in incops or pdlc, no customer-impact window, and no SAME_AS link between R01Incident and pdlc:Incident; domain-owner questions unresolved on pre-alert detection timestamps and security command-transfer timeline continuity."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-11",
+      "question_or_activity": "Repeat-incident & systemic-cause trend",
+      "available": "unavailable",
+      "evidence_needed": "Partially unsupported: handoff across incops and pdlc lacks a structured failure-mode taxonomy, lacks any repeat-incident/recurrence edge or unfinished-action-item causality link, lacks projection writers for pdlc:ATTRIBUTED_TO and pdlc:LEARNED_FROM (direction Lesson->Incident), lacks timestamps on R01Incident and any two-quarter aggregation/trend query plugin, and leaves incops:R01Incident unlinked to pdlc:Incident and pdlc:Component."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-12",
+      "question_or_activity": "Change-triggered vs external outage split",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: handoff to pdlc only associates incidents with deployments/code changes (DEPLOYS->Release and ATTRIBUTED_TO have no projection writers); no config-change entity/event, no third-party/vendor dependency outage classification in any pack, no timestamp on R01Incident for defining recent, and no ratio/aggregation query plugin; ambiguity unresolved on whether third-party outages count in internal reliability metrics."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "INC-OPS-13",
+      "question_or_activity": "On-call & service-owner lookup",
+      "available": "unavailable",
+      "evidence_needed": "No authoritative on-call assignment, rotation interval or escalation contact."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-01",
+      "question_or_activity": "Purchase request status & bottleneck lookup",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: missing purchase requisition entity/events, missing lifecycle/pending states and multi-gate stages (budget, security, legal, executive), missing edge linking Approval to PurchaseOrder (Approval.po_id is only a string property), no seed types for requestor, vendor/supplier, or cost center, and unresolved leave/escalation behavior."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-02a",
+      "question_or_activity": "Required PO approval matrix lookup",
+      "available": "partial",
+      "evidence_needed": "Approval and APPROVED_BY describe an observed approval. The required approval matrix and policy dates are absent."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "PRC-PO-02b",
+      "question_or_activity": "Approver current active-role verification",
+      "available": "partial",
+      "evidence_needed": "Approval.approval_id \u2192 APPROVED_BY \u2192 hr:Employee gives employee and present employment_status. Job role and delegated authority are absent."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-03",
+      "question_or_activity": "Vendor compliance prerequisite check",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: missing vendor entity/seed (supplier is only a string property on PurchaseOrder and VendorInvoice), missing vendor security review events/status in security, missing legal/DPA and tax onboarding packs/writers, and unresolved policy on who can grant expiring exceptions past failed gates."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-04",
+      "question_or_activity": "Open PO commitment & burn-down view",
+      "available": "unavailable",
+      "evidence_needed": "Primary question partially unsupported: PurchaseOrder lacks total budget/cap amount, blanket-PO indicator, term/quarter-end dates, and cost center; BILLED_AGAINST direction is VendorInvoice->PurchaseOrder with no inbound summation/currency-normalization or burn-forecasting plugin; alt-start vendor and cost center lack seed types; variable usage-based commitment tracking against PO caps is unresolved."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-05",
+      "question_or_activity": "PO change order & amendment lineage",
+      "available": "unavailable",
+      "evidence_needed": "Primary question partially unsupported: PurchaseOrder lacks value/amount, scope, term dates, versioned history, and change-order/amendment events (upsert overwrites properties); no edge connects PurchaseOrder to Approval (only string property Approval.po_id); no delta tracking or re-approval verification exists; unresolved whether renewals are amendments or net-new POs."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-06",
+      "question_or_activity": "Split-requisition threshold bypass check",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: missing requisition entity/events (requestor, supplier, amount, submitted timestamp), missing spend/security/executive review threshold definitions (also an open domain ambiguity), no vendor/supplier seed type, and no temporal clustering/aggregation query plugin to detect split requisitions."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-08",
+      "question_or_activity": "Retroactive / shadow-IT maverick spend triage",
+      "available": "unavailable",
+      "evidence_needed": "Primary question partially unsupported: missing corporate card charge entity/events, missing informal-commitment actor/team events (cannot identify who agreed), missing retroactive-PO flag and escalation policy/workflow, no missing_links scan plugin in finance to list unlinked invoices, and unresolved threshold ambiguity for when POs are optional."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-09",
+      "question_or_activity": "Auto-renewal & opt-out notice tracking",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: missing contract/subscription entity and events (term dates, auto-renewal flag, cancellation notice window), missing renewal decision-owner link to hr:Employee, missing date-window query/scan plugin for next-60-day deadlines, and unresolved ambiguities on renewal calendar ownership and amendment vs net-new PO modeling."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-10",
+      "question_or_activity": "Stale open PO & encumbrance cleanup",
+      "available": "unavailable",
+      "evidence_needed": "Primary question partially unsupported: missing PO lifecycle status (open/fulfilled/closed/cancelled), missing PO budget and open-encumbrance balance, missing work-completion/receipt status, missing invoice billing dates, BILLED_AGAINST direction is VendorInvoice->PurchaseOrder, and no collection-scan/inactivity query plugin exists in procure or finance."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-11a",
+      "question_or_activity": "Historical vendor spend approver audit",
+      "available": "partial",
+      "evidence_needed": "Approval.po_id and approved_on identify a single approval. Vendor-wide historical spend and complete approvals require additional linkage and amounts."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-11b",
+      "question_or_activity": "Historical vendor contract version lineage",
+      "available": "unavailable",
+      "evidence_needed": "Procurement needs a contract owner's version history with effective dates. The pack records purchase orders."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-11c",
+      "question_or_activity": "Historical PO unit-rate pricing audit",
+      "available": "partial",
+      "evidence_needed": "PurchaseOrder.po_id, supplier and issued_on exist; effective-dated order lines and unit prices are absent."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-12",
+      "question_or_activity": "Duplicate tool / category overlap check",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: missing vendor master/approved-vendor entity and onboarding status, missing spend category and capability taxonomy/edges, and no seed type or catalog search intent for spend category or capability."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-13",
+      "question_or_activity": "Single PO approval provenance",
+      "available": "partial",
+      "evidence_needed": "No approved order amount; no declared PO-to-Approval edge. Separately verify a lookup by po_id."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "PRC-PO-14",
+      "question_or_activity": "Historical approval authority",
+      "available": "partial",
+      "evidence_needed": "The approval-to-employee link supplies an ID. The pinned pack lacks the historical authority policy and delegation evidence."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-01",
+      "question_or_activity": "Subject effective-access footprint",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: only direct AccessGrant.resource strings linked to hr:Employee(employee_id) with unset revoked_on are declared. Missing roles, privileged groups, group membership/inheritance hierarchy, person-name/email lookup on hr:Employee, and service-account identities; direction requires inbound traversal of GRANTED_TO from hr:Employee while security.retrieval.seed_types only declares AccessGrant(GRT-\\d+)."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-02",
+      "question_or_activity": "System/resource privilege roster",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: no System or Resource node/seed type exists (AccessGrant.resource is a non-key string without key_patterns or text_fields, so answering by system X requires scanning AccessGrant rather than seeding on system X; only AccessGrant(grant_id) is seeded). Missing privilege level/role (admin vs standard), data classification (production-data), and authorization basis (approval, ticket, justification, or birthright policy); active status relies only on unset AccessGrant.revoked_on."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-03",
+      "question_or_activity": "Grant approval & expiry provenance",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: although security:AccessGrant(grant_id) is a declared seed (GRT-\\d+), direct evidence for every part of the primary question is absent\u2014no requester, approver, approval event/edge, business justification, linked request ticket, or scheduled expiration date/writer exists in security. Also depends on unclarified policy for whether birthright role grants are exempt from individual approvals."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-04a",
+      "question_or_activity": "Break-glass & JIT elevation usage and expiry check",
+      "available": "partial",
+      "evidence_needed": "AccessGrant identifies grant, resource and dates but has no emergency use, session or expiry record."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-04b",
+      "question_or_activity": "Break-glass elevation incident-linkage check",
+      "available": "unavailable",
+      "evidence_needed": "Requires an explicit link between emergency elevation and an Incident Operations incident."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-05",
+      "question_or_activity": "Segregation-of-duties (SoD) conflict check",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: security lacks action-level permissions and an SoD policy/conflict rule catalog. Even for ex-post cross-pack handoff checks, finance:VendorInvoice has no payment-releaser actor/edge to hr:Employee, pdlc:Change has no author field, pdlc:Deployment has no deployer actor, and pdlc:Review.reviewer is an unlinked string rather than an hr:Employee reference."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-06",
+      "question_or_activity": "Out-of-band / unapproved privilege drift",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: missing separate writers for live target-system entitlement inventory vs approved access requests, missing access-request and approval entities/events/edges in security, and missing set-difference/drift query plugin in security. Also requires clarification on birthright role-based grant exemptions and fine-grained in-app SaaS vs IdP entitlement scope."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-08",
+      "question_or_activity": "Role-transfer privilege creep check",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: hr:Employee has no team, department, role, or transfer-history fields/events (hr.employment.recorded upserts only employment_status and effective_on in place), and security:AccessGrant has no role-bundle or prior-role entitlement provenance to distinguish retained prior-role access from current-role access."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-09a",
+      "question_or_activity": "Ownerless service/shared account check",
+      "available": "unavailable",
+      "evidence_needed": "Requires classified account population, expected ownership and current owners. GRANTED_TO relates a grant to an employee."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-09b",
+      "question_or_activity": "Dormant account & token usage check",
+      "available": "unavailable",
+      "evidence_needed": "Requires last-use logs for accounts and tokens plus inactivity policy."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-09c",
+      "question_or_activity": "Unrotated credential & key policy check",
+      "available": "unavailable",
+      "evidence_needed": "Requires credential rotation events and key-specific rotation policy."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-10",
+      "question_or_activity": "Leave-of-absence privilege suspension",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: hr:Employee has no defined leave-of-absence enum, leave start/end/duration, or extended-leave classification; security:AccessGrant has no privilege tier, no suspended lifecycle state distinct from revoked_on, and no restoration-tracking record or workflow writer."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-11a",
+      "question_or_activity": "Overdue access recertification campaign status",
+      "available": "unavailable",
+      "evidence_needed": "Requires campaign schedule, roster and review status. An individual grant record cannot establish campaign coverage."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-11b",
+      "question_or_activity": "Recertification revoke-decision execution check",
+      "available": "partial",
+      "evidence_needed": "AccessGrant.revoked_on can describe one grant; needs certification decision, target and execution linkage."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-12",
+      "question_or_activity": "Point-in-time access reconstruction",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: AccessGrant(resource, granted_on, revoked_on) plus GRANTED_TO -> hr:Employee can partially test interval overlap with [T1, T2] for a matching resource string, but 'who authorized it' is completely unsupported (no approver/authorizer entity, event, or edge in security). Also missing a Resource/Store seed type (must scan AccessGrant.resource), customer/production-store classification, typed datetime fields, and historical version retention because security.accessgrant.recorded upserts AccessGrant in place."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-13",
+      "question_or_activity": "Revocation SLA compliance history",
+      "available": "partial",
+      "evidence_needed": "Unsupported (partially observable for single-snapshot termination vs revocation dates only): denied recertifications have no schema in security; revocation SLA rules (voluntary vs involuntary exits, SLA duration, and clock start\u2014HR termination timestamp vs ticket creation) are absent from schema and unclarified; hr.employment.recorded overwrites Employee in place (losing historical terminations over an audit period); string dates lack sub-day precision; and no aggregation/compliance-rate query plugin exists."
+    },
+    {
+      "ontology": "security",
+      "task_id": "SEC-ACC-14",
+      "question_or_activity": "Pending access request status",
+      "available": "unavailable",
+      "evidence_needed": "No access-request state, approval queue or corresponding request ID."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-01",
+      "question_or_activity": "Active deal state & close-blocker lookup",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: R01Deal provides basic stage/outcome only (requiring composite key scope and deal_key; alt-starts account, AE, close quarter, and ARR tier are not seedable). Missing non-standard commercial terms, Deal Desk/commercial approval entities and edges, close date/quarter, close-blocker status, and a deal-status retrieval intent."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-02",
+      "question_or_activity": "Non-standard commercial & SLA term gate",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: missing quote entity and seed, structured custom discount/payment-term/uptime-SLA/opt-out fields, approval-gate rules and sign-off writers for Deal Desk/Legal/Finance/Support, a Legal pack, Finance AR schema, and Support SLA schema."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-03",
+      "question_or_activity": "Slipped & stalled commit-deal review",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: no portfolio/quarter scan seed, no commit forecast category, no close date or close-date push history (sales.deal.updated overwrites fields and projects no timestamps), no technical/buyer sign-off entity or edge, and no missing-link completeness plugin in sales."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-05",
+      "question_or_activity": "Unbacked / unapproved commitment check",
+      "available": "unavailable",
+      "evidence_needed": "Partially unsupported cross-pack handoff (sales -> pdlc): no portfolio scan seed, no edge linking R01Deal to SalesCommitment, LINKED_CHANGE links only to pdlc:Change (not WorkItem/Requirement) and only when generic.handoff.logged sets deal_scope, FULFILLED_BY_RELEASE records shipped releases only, pdlc:OWNED_BY has no projection writer, no Engineering/Product commitment-approval schema exists (owner question unresolved on who approves delivery dates), and sales has no missing-links plugin."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-06",
+      "question_or_activity": "Post-close handoff completeness",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported cross-pack handoff (sales -> pdlc, support): R01Deal requires composite key scope and deal_key; R01Handoff is not a seed_type and has no edge to R01Deal or support:SupportTicket; dealchange traverses only R01Deal->pdlc:Change when deal_scope is populated; no custom SLA fields, delivery dates, structured scope, Support handoff events/edges, or transfer acknowledgments exist (post-close ownership split and SLA flow to Support/IncOps remain unresolved)."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-07",
+      "question_or_activity": "Commitment-slip revenue/churn alert",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported across sales, pdlc, and finance: no engineering schedule/due-date/delay fields, missing projection writers for pdlc:WorkItem.milestone and DEPENDS_ON, direction gap with no reverse traversal from delayed engineering work to SalesCommitment or R01Deal (and FULFILLED_BY_RELEASE is post-release only), and no contractual milestone, customer acceptance-payment (Finance AR absent), or renewal-date/churn-risk schema."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-08",
+      "question_or_activity": "Side-channel / RFP promise capture",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported and requires domain clarification: no email/call-note/RFP ingestion or seed types, R01Note is not a seed_type and lacks account/deal/channel links, no Deal Desk approval or contract-capture schema exists to detect bypass, no link connects R01Note to R01Deal or SalesCommitment, and domain owners have not defined whether RFP answers or informal email promises count as formal tracked commitments."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-09a",
+      "question_or_activity": "Pre-renewal delivery-promise fulfillment check",
+      "available": "partial",
+      "evidence_needed": "SalesCommitment.commitment_id \u2192 FULFILLED_BY_RELEASE \u2192 pdlc:Release can verify a single promise-release link. Renewal date, contractual deadline and customer's acceptance need other sources."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "SLS-DL-09b",
+      "question_or_activity": "Pre-renewal customer outage impact summary",
+      "available": "unavailable",
+      "evidence_needed": "Needs account-specific impact intervals and authorized Incident Operations sources."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SLS-DL-09c",
+      "question_or_activity": "Pre-renewal open escalation impact check",
+      "available": "unavailable",
+      "evidence_needed": "Requires complete authorized account tickets/escalations and their open state from Support."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-10",
+      "question_or_activity": "Contingent billing / acceptance-clause tracking",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: no closed-deal portfolio/filter seed, no go-live/feature-acceptance condition or opt-out clause fields/entities, no edge linking R01Deal to SalesCommitment or customer billing schedules, and finance pack models AP (VendorInvoice) rather than customer AR or contingent billing."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-11",
+      "question_or_activity": "Historical contract & commitment lineage",
+      "available": "unavailable",
+      "evidence_needed": "Primary question unsupported: no Account/Customer seed (SalesCommitment seeds only by CMT-\\d+, R01Deal only by scope and DEAL-\\d+), no edge linking R01Deal to SalesCommitment, no contract/order-form/amendment/renewal entity or deal type, no supersession/amendment lineage edge on sales types, no exception-approver entity or edge, and unresolved ambiguity over authoritative source when CRM fields conflict with countersigned PDF order form/MSA."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-12a",
+      "question_or_activity": "Closed-lost win/loss reason analysis",
+      "available": "partial",
+      "evidence_needed": "R01Deal has closing_note and outcome for a scoped deal. Cross-deal reason analysis needs a defined population, consistent reasons and evidence for omissions."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-12b",
+      "question_or_activity": "Missed-commitment churn pattern analysis",
+      "available": "unavailable",
+      "evidence_needed": "Requires late/missed commitments, renewal outcomes and attributable churn causes."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "SLS-DL-13",
+      "question_or_activity": "Upcoming renewal pipeline",
+      "available": "unavailable",
+      "evidence_needed": "No renewal date, recurring value or owning seller sufficient for this population."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-01",
+      "question_or_activity": "Account & ticket operational lookup",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: support only seeds on support:SupportTicket(ticket_id) (pattern TKT-\\d+) with account as an unindexed string and optional closed_on; missing Customer/Account seed and account-listing intent/plugin, missing lifecycle status, missing sla_tier/bespoke contractual SLA store, missing ticket owner/assignee or OWNED_BY edge, and missing user_email/product_area/support_tier alt-start fields."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-02",
+      "question_or_activity": "SLA breach & at-risk triage",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: no first-response timestamp, SLA tier/deadline/policy, SLA clock-pause events (Pending Customer or Waiting on Engineering), bespoke SLA location, blocker reason/state, or time-threshold scan plugin; SLA clock-pause policy and custom SLA storage are also unresolved ambiguities."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-03",
+      "question_or_activity": "Unassigned, bouncing, or stalled-ticket check",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: support:SupportTicket lacks owner/assignee, queue/routing history or bounce events, workflow status ('waiting on engineering'), last-updated timestamp, and any staleness/unassigned-queue query plugin."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-04",
+      "question_or_activity": "Defect escalation tracking",
+      "available": "unavailable",
+      "evidence_needed": "Partially unsupported cross-pack handoff (support->pdlc): support does not require pdlc and has no edge linking SupportTicket to pdlc:WorkItem(work_type=bug) or 'waiting on engineering' state; in pdlc, WorkItem.priority and WorkItem.milestone have missing projection writers in pdlc.ticket.created/updated/closed, no priority-change history exists to detect silent deprioritization, and pdlc:Release only records published releases."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-05",
+      "question_or_activity": "Multi-account symptom clustering & incident trigger",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported cross-pack handoff trigger (support->incops): support:SupportTicket has no text_fields, embed_fields, severity, service/product_area, or symptom taxonomy, and no clustering or spike-detection plugin exists; paging threshold and Tier-3 bug vs production incident boundary also require domain-owner clarification."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-06a",
+      "question_or_activity": "Active-incident ticket linkage lookup",
+      "available": "partial",
+      "evidence_needed": "SupportTicket.ticket_id \u2192 ESCALATED_TO \u2192 incops:R01Incident supports a single ticket-to-incident lookup. Enumerating all tickets from the incident needs separately verified inbound scope."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "SUP-TKT-06b",
+      "question_or_activity": "Impacted-customer incident update delivery check",
+      "available": "unavailable",
+      "evidence_needed": "Requires message deliveries or acknowledgements per affected customer."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-07",
+      "question_or_activity": "VIP & renewal-risk escalation alert",
+      "available": "unavailable",
+      "evidence_needed": "Partially unsupported cross-pack handoff (support->sales): no edge links support:SupportTicket or incops:R01Incident to sales:R01Deal; sales:R01Deal lacks renewal_date, strategic/VIP tier, and CSM owner; support:SupportTicket lacks severity and escalation status outside incops:R01Incident; no account-level scan or cross-pack alert intent/plugin exists."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-08",
+      "question_or_activity": "Reopened & premature-closure review",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: support:SupportTicket has no lifecycle state machine, reopen event/counter, closure reason (auto-closed on timeout vs resolved), or underlying-issue resolution tracking, and ambiguity remains on whether merged duplicates count toward ticket metrics."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-09",
+      "question_or_activity": "Back-channel / untracked escalation capture",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: no Slack Connect, DM, or AE-channel ingestion events/nodes exist in any pack, no enterprise customer tier or SLA clock schema exists, and no edge or plugin detects communications lacking a tracked support:SupportTicket; policy ambiguity also exists on whether Slack threads count toward volume/SLA."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-10",
+      "question_or_activity": "Promised workaround & follow-up closure",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: support has no workaround, temporary limit override, check-in, follow-up, or customer fix-notification entity/fields/events, and SupportTicket lacks text_fields/embed_fields; ownership of fix-shipped customer notifications (Support vs CSM vs Product) is also an open domain-owner question."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-11",
+      "question_or_activity": "Historical account support & SLA attainment",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported cross-pack handoff (support->sales): SupportTicket has account, summary, opened_on, closed_on, but lacks severity, SLA targets/clock pauses/attainment, impact/root-cause categorization, Customer/Account seed, time-windowed aggregation plugin, and any link to sales; bespoke SLA storage and duplicate/Slack counting rules are also unresolved."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-12",
+      "question_or_activity": "Repeat-defect & escalation-driver trend",
+      "available": "unavailable",
+      "evidence_needed": "Partially unsupported cross-pack handoff (support->pdlc): no direct edge links support:SupportTicket to pdlc:Component or pdlc:WorkItem(bug), and incops:R01Incident has no edge to pdlc:Incident, pdlc:Component, or pdlc:WorkItem (only to pdlc:Deployment via ASSOCIATED_DEPLOYMENT); no engineering-interrupt tracking or quarterly aggregation/ranking plugin exists."
+    },
+    {
+      "ontology": "support",
+      "task_id": "SUP-TKT-13",
+      "question_or_activity": "Known-issue & prior-resolution match",
+      "available": "unavailable",
+      "evidence_needed": "No verified symptom-matching route or linkage from earlier fix to current case."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-01",
+      "question_or_activity": "Requirement-to-production status lookup",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: no feature-flag, canary/GA rollout, or tenant/customer enablement schema exists in any pack; explicit domain ambiguity between deployed and enabled for customers; direct Change->Requirement IMPLEMENTS has no deterministic writer (extraction proposed-only) so confirmed trace requires WorkItem hop and may hit trace max_depth:5 on deep DECOMPOSES_INTO chains; pdlc.service.rolledback has no projection writer so rolled-back deploys stay succeeded; Deployment.environment has no standardized prod enum; Deployment->Release DEPLOYS has no projection writer."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-02",
+      "question_or_activity": "External demand & commitment alignment",
+      "available": "unavailable",
+      "evidence_needed": "Partially unsupported cross-pack handoff: no due_date, target_date, SLA, or slippage fields in any pack; SalesCommitment only links to pdlc:Release (not active WorkItem/Requirement) and R01Deal only links to pdlc:Change; SupportTicket only links to incops:R01Incident (no edge to pdlc:WorkItem bugs or pdlc:Incident); incops:R01Incident only links to pdlc:Deployment (no edge to postmortem WorkItems); pdlc REMEDIATES and RAISES edges and Incident.postmortem_done state have no projection writers; WorkItem.milestone and priority have no projection writers; fleet query has no single seed."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-03",
+      "question_or_activity": "Orphaned code / unlinked change check",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported: Change->Incident REMEDIATES is declared in pdlc types.edges but has no projection writer (and incops:R01Incident has no edge to pdlc:Change); direct Change->Requirement IMPLEMENTS has no deterministic writer (extraction proposed-only), so confirmed requirement justification requires a 2-hop Change->WorkItem->Requirement check beyond 1-hop missing_links; Change.ticket_exempt is only written by git-only pdlc.change.committed (not change.created/merged); change.merged regex only parses jira keys matching fixes/closes/resolves."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-04",
+      "question_or_activity": "Blocked work & cross-team dependency triage",
+      "available": "partial",
+      "evidence_needed": "Partially unsupported with missing writers: DEPENDS_ON, OWNED_BY, and Team have no projection writers in pdlc; WorkItem lifecycle lacks a blocked state and stall/wait timestamps; no schema exists for DB/infra migrations or security reviews across pdlc or security packs; pdlc:impact traverses inbound dependencies rather than outbound blockers; only unreviewed PRs are checkable via completeness/missing_links, so direct evidence for the full stalled-deliverable question is absent."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-05a",
+      "question_or_activity": "Release candidate scope & change-set lookup",
+      "available": "partial",
+      "evidence_needed": "Release identity and graph relationships can support published scope; verify candidate membership and expected change list for the release in question."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-05b",
+      "question_or_activity": "Release test & approval gate readiness check",
+      "available": "partial",
+      "evidence_needed": "Trace exact Change, TestRun, Review and DesignApproval where projected. Need checks tied to the candidate commit, gating policy and completeness."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-05c",
+      "question_or_activity": "Release stakeholder briefing handoff check",
+      "available": "unavailable",
+      "evidence_needed": "Requires release-specific stakeholders and delivery of briefings."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-06",
+      "question_or_activity": "Change-control & SoD compliance check",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported for primary compliance/SoD question: Change has no author/committer/merger property (pdlc.change.created|merged|committed omit author) so author self-approval cannot be detected; Deployment has no deployer/actor property and is not in pdlc.retrieval.seed_types; no branch-protection or direct-push event exists; no CI pipeline/required-check gate schema exists (pdlc.testcaserun.skipped has no writer; TestRun retain_days:30); security pack models only AccessGrant->hr:Employee with no link to pdlc; Deployment.environment has no standardized prod enum; approval/bypass policy is unresolved."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-07",
+      "question_or_activity": "Emergency hotfix & post-hoc review tracking",
+      "available": "partial",
+      "evidence_needed": "Unsupported across pdlc and incops: no hotfix, emergency, or release-gate bypass flag/event exists on Change, WorkItem, Release, or Deployment; Change->Incident REMEDIATES is declared in pdlc types.edges with no projection writer; incops:R01Incident is disconnected from pdlc:Incident and pdlc:Change; Review lacks a reviewed_at timestamp and Change lacks a merged_at timestamp to distinguish retrospective reviews/tests from pre-deploy ones; TestRun retain_days:30; emergency bypass criteria remain ambiguous."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-08",
+      "question_or_activity": "Feature-flag, config & infra change visibility",
+      "available": "unavailable",
+      "evidence_needed": "Completely unsupported: missing entity, event, and projection schemas for feature flags, environment configuration changes, infrastructure/IaC changes, and database migrations; out-of-band production behavior changes occurring outside pdlc.service.deployed and pdlc.release.published are unrepresented across all packs."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-09",
+      "question_or_activity": "Rollback & partial-rollout drift check",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: pdlc.service.rolledback and pdlc.service.upgraded have payload contracts in pdlc events but no projection rules (Deployment never transitions to rolled_back); Deployment->Release DEPLOYS has no projection writer; Deployment and Component have no region, tenant, customer, migration-state, or fleet-health properties in any pack; Deployment is not in pdlc.retrieval.seed_types."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-11",
+      "question_or_activity": "Silent deferral & scope-drop check",
+      "available": "unavailable",
+      "evidence_needed": "Unsupported: WorkItem.milestone has no event payload field or projection writer and no historical milestone-change log; Release only records published PRs at pdlc.release.published (no planned vs actual release scope); SalesCommitment links only post-hoc to pdlc:Release (not planned WorkItems/Requirements); Requirement.retired has no projection writer; no Sales/Support notification events, edges, or delivery receipts exist in pdlc, sales, or support."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-12a",
+      "question_or_activity": "Release hotfix & rollback rework trend",
+      "available": "unavailable",
+      "evidence_needed": "Requires reliable release-to-hotfix/rollback identity, selected time interval and denominator."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-12b",
+      "question_or_activity": "Delivery lead-time bottleneck analysis",
+      "available": "unavailable",
+      "evidence_needed": "Requires joined stage timestamps and full eligible population with consistently measured wait time."
+    },
+    {
+      "ontology": "pdlc",
+      "task_id": "SWD-REL-13",
+      "question_or_activity": "Standard deployment history by service",
+      "available": "partial",
+      "evidence_needed": "The Deployment type lacks a deployer actor. Service, release and deployment evidence cannot establish who deployed it."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-C01",
+      "question_or_activity": "Which incoming payments remain unapplied as of the reconciliation date?",
+      "available": "unavailable",
+      "evidence_needed": "No customer receipts, allocations or reversal history; VendorInvoice is supplier-side."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-C02",
+      "question_or_activity": "Which bills were outstanding at period close?",
+      "available": "partial",
+      "evidence_needed": "VendorInvoice.amount_decimal and settled_on describe one invoice; no complete as-of payable population, postings or partial settlements."
+    },
+    {
+      "ontology": "finance",
+      "task_id": "TASK-C03",
+      "question_or_activity": "Which entity filings lack an acknowledgement for this tax period?",
+      "available": "unavailable",
+      "evidence_needed": "No expected filing population, authority receipts or acknowledgement writer."
+    },
+    {
+      "ontology": "procure",
+      "task_id": "TASK-C04",
+      "question_or_activity": "Who held signing authority for this amendment on its effective date?",
+      "available": "unavailable",
+      "evidence_needed": "An order approval names the signer of an order. The pinned definition lacks an amendment, dated delegation and its scope for signing contract changes."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-C05",
+      "question_or_activity": "Which earlier service intervals count for this returning worker?",
+      "available": "unavailable",
+      "evidence_needed": "No service intervals, predecessor identity linkage or effective rehire policy."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-C06",
+      "question_or_activity": "Which grant version governed vesting on the transfer date?",
+      "available": "unavailable",
+      "evidence_needed": "No versioned equity grants, vesting provisions or dated transfer relationship."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-C07",
+      "question_or_activity": "Which custodians acknowledged the hold for the case?",
+      "available": "unavailable",
+      "evidence_needed": "No case custodians, hold identity or dated acknowledgments."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-C08",
+      "question_or_activity": "Which managed device still needs containment confirmation?",
+      "available": "unavailable",
+      "evidence_needed": "No managed-device containment command, execution acknowledgment or current device state."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-C09",
+      "question_or_activity": "Which service credentials lack a current owner or rotation receipt?",
+      "available": "unavailable",
+      "evidence_needed": "No service credential inventory, accountable owner or rotation receipts. Employee grant holders do not prove credential ownership."
+    },
+    {
+      "ontology": "security",
+      "task_id": "TASK-C10",
+      "question_or_activity": "Which supplier issue needs a security decision before renewal?",
+      "available": "unavailable",
+      "evidence_needed": "No linked supplier security issue, renewal deadline or authorized security disposition."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-C11",
+      "question_or_activity": "Which shifts lack enough coverage for forecast demand?",
+      "available": "unavailable",
+      "evidence_needed": "No staffing roster, required skills or demand forecast."
+    },
+    {
+      "ontology": "support",
+      "task_id": "TASK-C12",
+      "question_or_activity": "Which responses require coaching under the agreed rubric?",
+      "available": "unavailable",
+      "evidence_needed": "No scored agent response, rubric version or coaching decision."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-C13",
+      "question_or_activity": "Did the latest restore drill meet its recovery objectives?",
+      "available": "unavailable",
+      "evidence_needed": "No restore drill evidence, agreed recovery targets or observed recovery times."
+    },
+    {
+      "ontology": "sales",
+      "task_id": "TASK-C14",
+      "question_or_activity": "Who accepted the customer handoff and which milestones remain open?",
+      "available": "partial",
+      "evidence_needed": "R01Handoff records summary and source and destination sessions. Session IDs do not establish a named accepting person or outstanding onboarding milestones."
+    },
+    {
+      "ontology": "hr",
+      "task_id": "TASK-C15",
+      "question_or_activity": "Which approved adjustment is due for confidential review?",
+      "available": "unavailable",
+      "evidence_needed": "No protected adjustment approval, owner or review due date."
+    },
+    {
+      "ontology": "incops",
+      "task_id": "TASK-C16",
+      "question_or_activity": "Which services are currently over their agreed burn threshold?",
+      "available": "unavailable",
+      "evidence_needed": "No dated reliability objectives, budget consumption or complete service population."
+    }
+  ]
+}

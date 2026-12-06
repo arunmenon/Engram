@@ -1,0 +1,2312 @@
+{
+  "source": "jev-evaluation/onboarding-taxonomy/catalogue.json",
+  "scope": "Legacy evidence for reuse. Each Wave Two task, including merged or expanded tasks, requires its own mapping decision.",
+  "rows": [
+    {
+      "task_id": "FIN-AP-10",
+      "legacy_id": "FIN-AP-10",
+      "question": "Was this vendor's remittance-account change verified out-of-band before releasing funds?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is completely unsupported across finance and handoff packs procure/security: missing vendor remittance-account change writers, out-of-band verification timestamps/attesters, and payment release timestamps to verify temporal order, plus unresolved domain-owner ambiguity over whether AP, Treasury, or Procurement owns verification.",
+      "required_evidence": [
+        "No vendor master, bank-account change, out-of-band verification, or payment-release gating event/node/edge exists in finance, procure, or security; security only models security.accessgrant.recorded (AccessGrant.grant_id, resource, granted_on, revoked_on) and security.granted_to.recorded (GRANTED_TO -> hr:Employee, intent access_holder)."
+      ],
+      "forbidden_evidence": "security:AccessGrant, security:GRANTED_TO, or access_holder (employee resource access) as vendor bank-change verification; procure:Approval (PO approval) or finance:VendorInvoice.settled_on as pre-release verification.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-07",
+      "legacy_id": "PRC-PO-07",
+      "question": "Did the business owner confirm deliverables or seat counts were received so AP can release payment?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: missing goods/service receipt entity and confirmation events (deliverables, seat counts, receipt status), missing business-owner edge to hr:Employee, missing AP payment-release hold state in finance, and unresolved ambiguity on whether formal receipt applies to recurring software subscriptions.",
+      "required_evidence": [
+        "No receipt-confirmation, deliverable, seat-count, business-owner, or AP payment-hold schema exists in procure or finance; finance.vendorinvoice.recorded/finance.billed_against.recorded only store VendorInvoice(invoice_id, supplier, settled_on, currency, amount_decimal)-[BILLED_AGAINST]->procure:PurchaseOrder (intent finance:invoice_order)."
+      ],
+      "forbidden_evidence": "finance:VendorInvoice.settled_on (optional post-payment settlement date, not goods/service receipt confirmation or AP release gate); procure:Approval (pre-PO purchase approval, not post-delivery receipt sign-off); pdlc:OWNED_BY (PDLC-only edge, not procurement business owner).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-07",
+      "legacy_id": "SEC-ACC-07",
+      "question": "Do any separated employees or expired contractors still hold active accounts, SSO sessions, API tokens, or SSH keys past SLA?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": "hr:Employee(employee_id)",
+      "assessment": "Partially unsupported: cross-pack handoff between security:AccessGrant(revoked_on) and hr:Employee(employment_status, effective_on) via GRANTED_TO can flag unrevoked grants for a terminated employee_id, but lacks contractor/worker-type and contract-expiry fields, lacks accounts/SSO sessions/API tokens/SSH keys, lacks revocation SLA thresholds and clock-start rules (voluntary vs involuntary, HR timestamp vs ticket creation), uses string dates unsuitable for sub-day SLA checks, and lacks a cohort exception query plugin (requires inbound GRANTED_TO scan from hr:Employee; hr defines no intents).",
+      "required_evidence": [
+        "hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.requires hr>=1.0"
+      ],
+      "forbidden_evidence": "Assuming hr:Employee.employment_status enumerates contractors/contract expiry without a schema enum; treating AccessGrant.resource as SSO sessions, API tokens, or SSH keys; applying pdlc missing_links plugin to security/hr",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-14",
+      "legacy_id": "SUP-TKT-14",
+      "question": "Which contractual response deadline applied to this customer when the ticket was opened?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Support consumes this information for ticket triage. This synthetic bundle lacks a contract revision and a validated source owner. Sales and Incident Operations can need the same evidence.",
+      "required_evidence": [
+        "The applicable signed agreement or amendment, account, covered service, effective period and deadline definition."
+      ],
+      "forbidden_evidence": "Ticket priority, a target for the internal team or a current agreement used for a past ticket.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-02",
+      "legacy_id": "INC-OPS-02",
+      "question": "What deploys, feature-flag flips, or config/infra changes hit service X in the 24 hours before symptoms began?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": "pdlc:Component(catalog_name)",
+      "assessment": "Partially unsupported: handoff to pdlc covers deploys/code changes via inbound DEPLOYED_TO (direction Deployment->Component) and DEPLOYS, but feature-flag flips and config/infra changes do not exist in any pack; no symptom-onset timestamp on R01Incident or pdlc:Incident and no 24h time-window filter in pdlc:trace or incops:deployment_history; pdlc.service.upgraded/rolledback lack projection writers; degraded metric alt-start absent.",
+      "required_evidence": [
+        "pdlc.service.deployed -> pdlc:Deployment(environment,artifact_id,started_at) -[DEPLOYED_TO]-> pdlc:Component(catalog_name) and -[DEPLOYS]-> pdlc:Change(repo,number); incops.associated_deployment.recorded -> incops:R01Incident -[ASSOCIATED_DEPLOYMENT]-> pdlc:Deployment (incops:deployment_history); pdlc.incident.detected -> pdlc:Incident -[AFFECTS]-> pdlc:Component and -[OCCURRED_ON]-> pdlc:Deployment"
+      ],
+      "forbidden_evidence": "pdlc:Change as feature-flag flips or infra/config changes; pdlc.service.upgraded/rolledback as projected (no projection rules); incops:deployment_history from a Component seed (only traverses ASSOCIATED_DEPLOYMENT from R01Incident); pdlc:WorkItem(work_type:production_change) as linked to Component/Deployment (no projection edge)",
+      "prior_partial_routes": [
+        "incops:deployment_history"
+      ],
+      "prior_route_receipts": {
+        "incops:deployment_history": {
+          "hosted-controls.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-reworded-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-distractors-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-near-miss.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "INC-OPS-08",
+      "legacy_id": "INC-OPS-08",
+      "question": "Which high-priority corrective actions are overdue, unassigned, or silently dropped from engineering backlogs?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Partially unsupported: handoff to pdlc:WorkItem lacks any edge linking incops:R01Incident or pdlc:Incident to postmortem corrective actions; WorkItem.priority and WorkItem.assignees have no projection writers; no due_date/overdue property or silent-drop detector exists (only cancelled transition from Won't Do); ambiguity unresolved on SRE/incops vs Engineering Manager ownership of transferred action items.",
+      "required_evidence": [
+        "pdlc.ticket.created/updated/closed -> pdlc:WorkItem(tracker,external_key,title,work_type,resolution,lifecycle:open|in_progress|done|cancelled); declared WorkItem.priority and WorkItem.assignees (no projection writers)"
+      ],
+      "forbidden_evidence": "pdlc:WorkItem.priority/assignees as populated (omitted from pdlc.ticket.* payload contracts and projection set rules); pdlc:ATTRIBUTED_TO (Incident->WorkItem for causing production_change, no writer) or pdlc:RAISES (Incident->Request, no writer) as postmortem corrective-action links; pdlc:completeness/missing_links plugin for overdue/unassigned backlog items",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-04",
+      "legacy_id": "SLS-DL-04",
+      "question": "What features, integrations, certifications, or go-live dates did we promise customer X, and are they contractual or verbal?",
+      "prior_disposition": "clarification",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Partially unsupported and requires domain clarification: SalesCommitment stores only unstructured promise text and signed_on (no go-live dates or feature/integration/certification categories), cannot be seeded by customer X, promised feature/date, or deal_key (no Account seed or R01Deal-to-SalesCommitment edge), lacks a contractual-vs-verbal indicator, and requires owner decision on whether SOW clauses vs RFP answers vs verbal calls qualify as tracked commitments.",
+      "required_evidence": [
+        "sales.salescommitment.recorded -> SalesCommitment(commitment_id){account, promise, signed_on} (seed pattern CMT-\\d+ only); generic.note.recorded -> R01Note(scope, note_key){summary, author_role, topic} (not in retrieval.seed_types, unlinked)"
+      ],
+      "forbidden_evidence": "Treating SalesCommitment.signed_on as a promised go-live date; using sales:commitment_delivery (FULFILLED_BY_RELEASE) as a customer promise register; treating unlinked R01Note rows as verified verbal commitments for an account; assuming all SalesCommitment entries are contractual",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-10",
+      "legacy_id": "SWD-REL-10",
+      "question": "What exact build, config, and feature-flag state ran for service X on date D, and who authored, reviewed, and deployed each change?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Unsupported for primary historical audit: no config or feature-flag state schema in any pack; Change has no author/committer property; Deployment has no deployer/actor property; pdlc.service.rolledback and pdlc.service.upgraded lack projection writers so active build on date D cannot be reconstructed reliably; no point-in-time/as-of-date retrieval intent exists; pdlc.change.committed omits Review.reviewer and REVIEWS edge; security pack lacks code/deploy audit logs.",
+      "required_evidence": [
+        "Partial build/reviewer fields only: pdlc.service.deployed (Component(catalog_name), Deployment(environment, artifact_id, started_at), DEPLOYED_TO, DEPLOYS Deployment->Change); pdlc.change.reviewed (Review.reviewer, Review.verdict, REVIEWS Review->Change); no config, feature-flag, Change author, Deployment deployer, or point-in-time query intent in pdlc, security, or incops"
+      ],
+      "forbidden_evidence": "Inferring Change author or Deployment deployer from Review.reviewer, security:AccessGrant, or pdlc:Component ownership; assuming latest Deployment.started_at<=D reflects active state when pdlc.service.rolledback and pdlc.service.upgraded have no projection writers; treating pdlc.change.committed as populating Review.reviewer or REVIEWS",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-01",
+      "legacy_id": "FIN-AP-01",
+      "question": "Where is this vendor's invoice right now, what is blocking it, and when will it pay?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is largely unsupported: finance lacks lifecycle states, exception/hold blockers, assignee/routing, scheduled payment date, and received-date definition (domain ambiguity); seed_types only index VendorInvoice by INV-\\d+ so alt-starts by vendor, bank ref, or cost center are unsupported, and BILLED_AGAINST is outbound from VendorInvoice to procure:PurchaseOrder with no inbound PO-to-invoice intent.",
+      "required_evidence": [
+        "No event, field, or edge in finance models invoice workflow state, blockers, or scheduled payment date; only partial existing symbols are finance.vendorinvoice.recorded (VendorInvoice.invoice_id, supplier, settled_on, currency, amount_decimal) and finance.billed_against.recorded (BILLED_AGAINST -> procure:PurchaseOrder, intent invoice_order)."
+      ],
+      "forbidden_evidence": "finance:VendorInvoice.settled_on as current routing status, blocker, or future payment date; finance:BILLED_AGAINST or invoice_order as approval/payment status; pdlc:WorkItem or support:SupportTicket lifecycle states.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-02",
+      "legacy_id": "FIN-AP-02",
+      "question": "Is this bill coded to the right expense account, department, and service period before approval?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is completely unsupported across finance and handoff pack hr: missing writers and fields for chart-of-accounts/GL expense account, cost center, department hierarchy, service period, and pre-approval invoice workflow; no Finance GL pack exists in the supplied schemas.",
+      "required_evidence": [
+        "No event, node, edge, or field in finance or hr records GL/expense accounts, cost centers, departments, service periods, or invoice pre-approval states; existing symbols finance.vendorinvoice.recorded (VendorInvoice) and hr.employment.recorded (Employee.employee_id, employment_status, effective_on) omit all coding and org fields."
+      ],
+      "forbidden_evidence": "finance:VendorInvoice.supplier, currency, amount_decimal, or settled_on; procure:PurchaseOrder.issued_on; hr:Employee.employment_status or effective_on as department/cost-center proof.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-03",
+      "legacy_id": "FIN-AP-03",
+      "question": "Have we already received, scheduled, or paid this bill under a slightly different invoice number or vendor alias?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is unsupported: missing vendor master/alias equivalence, missing received-date and payment-schedule writers, no text_fields/embed_fields on VendorInvoice, and no duplicate-detection or cross-invoice aggregation plugin in finance.",
+      "required_evidence": [
+        "No event, edge, field, or plugin in finance supports vendor alias resolution, duplicate/fuzzy invoice matching, or received/scheduled payment states; finance.vendorinvoice.recorded only upserts VendorInvoice keyed strictly by invoice_id with supplier, settled_on, currency, and amount_decimal."
+      ],
+      "forbidden_evidence": "Exact finance:VendorInvoice.invoice_id non-match or supplier string inequality as proof of non-duplication; missing VendorInvoice.settled_on as proof an invoice was not received or scheduled; pdlc SAME_AS (scoped only to WorkItem and Component).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-04",
+      "legacy_id": "FIN-AP-04",
+      "question": "Do billed prices, quantities, and tax match the approved PO and confirmed receipt within tolerance?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is unsupported beyond basic invoice-to-PO linkage and PO approval lookup: handoff pack procure lacks PO amounts/line items/quantities/tax and any goods/service receipt writer; procure:Approval links to PurchaseOrder only via string property po_id rather than a graph edge; variance tolerance thresholds and receipt-chasing ownership are also unresolved domain-owner questions.",
+      "required_evidence": [
+        "No event, node, edge, or field in finance or procure models line-item prices, quantities, tax, PO amounts, goods/service receipts, or variance tolerances; only partial existing linkage is finance.billed_against.recorded (BILLED_AGAINST -> procure:PurchaseOrder, intent invoice_order), procure.purchaseorder.recorded (PurchaseOrder.po_id, supplier, issued_on), and procure.approval.recorded (Approval.approval_id, po_id, approved_on; APPROVED_BY -> hr:Employee, intent approval)."
+      ],
+      "forbidden_evidence": "finance:BILLED_AGAINST plus finance:VendorInvoice.amount_decimal, procure:PurchaseOrder, and procure:Approval as proof of 3-way match or tolerance compliance.",
+      "prior_partial_routes": [
+        "finance:invoice_order"
+      ],
+      "prior_route_receipts": {
+        "finance:invoice_order": {
+          "hosted-controls.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-reworded-only.json": {
+            "passed": false,
+            "missing": [
+              "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+            ],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-distractors-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-near-miss.json": {
+            "passed": false,
+            "missing": [
+              "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+            ],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "FIN-AP-05",
+      "legacy_id": "FIN-AP-05",
+      "question": "Which bills arrived without a valid PO or internal owner, and who can authorize or reject them?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is unsupported: finance has no missing_links completeness plugin to enumerate VendorInvoice nodes without BILLED_AGAINST, no writer for PO validity/open balance, no internal owner/requestor relation, and no role/spending-limit hierarchy in procure or hr to identify who may authorize or reject non-PO bills.",
+      "required_evidence": [
+        "No missing-link plugin, PO validity field, internal owner edge, or authorization/rejection workflow exists in finance, procure, or hr; finance only declares finance.vendorinvoice.recorded (VendorInvoice) and finance.billed_against.recorded (BILLED_AGAINST -> procure:PurchaseOrder)."
+      ],
+      "forbidden_evidence": "finance:invoice_order (outbound BILLED_AGAINST traversal) as a set-difference orphan detector; procure:Approval or hr:Employee.employment_status as invoice authorization authority; assuming pdlc completeness (plugin: missing_links) applies to finance.",
+      "prior_partial_routes": [
+        "finance:invoice_order"
+      ],
+      "prior_route_receipts": {
+        "finance:invoice_order": {
+          "hosted-controls.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-reworded-only.json": {
+            "passed": false,
+            "missing": [
+              "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+            ],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-distractors-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-near-miss.json": {
+            "passed": false,
+            "missing": [
+              "f4ee592b-90e3-56ac-bcd1-e669b5d15180"
+            ],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "FIN-AP-06",
+      "legacy_id": "FIN-AP-06",
+      "question": "Which invoices are held in dispute, what amount is contested, and what evidence are we waiting on?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is completely unsupported: missing writers, lifecycle states, and schema fields for disputed invoices, short-pay/contested amounts, partial payments, and awaited vendor/internal evidence, plus no list/filter retrieval intent.",
+      "required_evidence": [
+        "No dispute state, contested/short-pay amount, or pending-evidence event/node/field exists in finance; finance.vendorinvoice.recorded only writes invoice_id, supplier, settled_on, currency, and amount_decimal."
+      ],
+      "forbidden_evidence": "Null/absent finance:VendorInvoice.settled_on as dispute hold; support:SupportTicket (support.supportticket.recorded) or incops:R01Incident as AP vendor billing disputes.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-07",
+      "legacy_id": "FIN-AP-07",
+      "question": "Which approved invoices must enter this week's payment batch to avoid late fees or capture early-pay discounts?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is completely unsupported: missing writers for invoice-level approval, due dates, payment/discount/late-fee terms, and payment-run batches, plus no time-window filtering or prioritization query capability in finance.",
+      "required_evidence": [
+        "No invoice approval, due date, payment terms, late-fee rule, early-pay discount term, or payment batch event/node/field exists in finance; finance.vendorinvoice.recorded only captures invoice_id, supplier, settled_on, currency, and amount_decimal."
+      ],
+      "forbidden_evidence": "finance:VendorInvoice.settled_on or procure:PurchaseOrder.issued_on as due/discount dates; procure:Approval (procure.approval.recorded, PO approval) as invoice payment approval.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-08",
+      "legacy_id": "FIN-AP-08",
+      "question": "A vendor says funds never arrived\u2014was payment released, bounced, or routed to stale bank details?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is completely unsupported: missing payment/remittance execution and bank-return writers, missing vendor bank-detail history, and no seed pattern for bank reference or vendor non-receipt inquiry (VendorInvoice seeds only on INV-\\d+).",
+      "required_evidence": [
+        "No payment disbursement, bank return/bounce, remittance reference, or vendor bank-detail event/node/field exists in finance; only finance.vendorinvoice.recorded exposes optional VendorInvoice.settled_on."
+      ],
+      "forbidden_evidence": "finance:VendorInvoice.settled_on as proof of payment release vs bank return or bank-account accuracy; support:SupportTicket as bank remittance trace.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-09",
+      "legacy_id": "FIN-AP-09",
+      "question": "What open vendor credits or overpayments should we offset before disbursing fresh cash?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is completely unsupported: missing credit-memo and payment-overpayment writers, open-balance tracking, offset linkage to invoices/disbursements, and vendor-level retrieval seed/intent.",
+      "required_evidence": [
+        "No credit memo, overpayment, unapplied balance, or offset event/node/edge/field exists in finance; the pack defines only VendorInvoice and BILLED_AGAINST."
+      ],
+      "forbidden_evidence": "finance:VendorInvoice.amount_decimal (e.g., inferring negative values) or settled_on as credit-memo/overpayment ledger proof.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-11",
+      "legacy_id": "FIN-AP-11",
+      "question": "Which services were consumed this month under active POs or recurring contracts where no invoice arrived yet?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Primary question is unsupported across finance and handoff pack procure: missing writers for recurring contracts, PO active status/amounts, and service consumption/receipts; BILLED_AGAINST is outbound from VendorInvoice with no inbound PO-to-invoice missing_links plugin or period-scoped accrual query.",
+      "required_evidence": [
+        "No service-consumption/receipt, active PO status/balance, recurring contract, or unbilled-accrual event/node/plugin exists in finance or procure; existing symbols are limited to procure.purchaseorder.recorded (PurchaseOrder.po_id, supplier, issued_on) and finance.billed_against.recorded (BILLED_AGAINST: VendorInvoice -> procure:PurchaseOrder)."
+      ],
+      "forbidden_evidence": "procure:PurchaseOrder.issued_on alone or absence of an observed finance:BILLED_AGAINST edge as proof of active PO status, recurring contract obligation, or consumed unbilled services.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-12a",
+      "legacy_id": "FIN-AP-12a",
+      "question": "How much did we owe this vendor at the end of March, by aging bucket?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "VendorInvoice has one amount and settlement date. Historical balances need dated postings, due dates, allocations and reversals.",
+      "required_evidence": [
+        "As-of-date AP subledger snapshot and open balances per vendor"
+      ],
+      "forbidden_evidence": "Current settled_on as an as-of balance.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-12b",
+      "legacy_id": "FIN-AP-12b",
+      "question": "Who approved this disbursement before the money was released?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "No payment-disbursement approval record or linkage. Procurement Approval describes orders.",
+      "required_evidence": [
+        "Payment approval records linked to settled disbursements"
+      ],
+      "forbidden_evidence": "Order approver as payment authorizer.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-12c",
+      "legacy_id": "FIN-AP-12c",
+      "question": "Which adjustments changed March payables after we closed the books?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "No AP close marker or adjustment ledger tied to accounting period.",
+      "required_evidence": [
+        "Audit log of AP ledger edits/reversals recorded after period close"
+      ],
+      "forbidden_evidence": "Event arrival time as accounting close.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-13a",
+      "legacy_id": "FIN-AP-13a",
+      "question": "Did the person approving this payment have authority for that amount on that date?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Requires payment authority, policy versions and approval amount.",
+      "required_evidence": [
+        "Payment records compared against required approval-policy thresholds"
+      ],
+      "forbidden_evidence": "Invoice amount as authorization.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-13b",
+      "legacy_id": "FIN-AP-13b",
+      "question": "Were related payments divided into smaller amounts below the approval threshold?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Requires complete disbursements, vendor identities and applicable thresholds.",
+      "required_evidence": [
+        "Multi-payment aggregation by vendor, time window, and amount vs threshold"
+      ],
+      "forbidden_evidence": "Two similar invoices as proof of evasion.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "FIN-AP-14",
+      "legacy_id": "FIN-AP-14",
+      "question": "What do we owe vendor X today, which invoices are open, and which are past due?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "starting_record": null,
+      "assessment": "Missing due date, open balance and applied payments across a verified vendor population.",
+      "required_evidence": [
+        "open AP invoice subledger",
+        "unpaid balances and due dates",
+        "vendor and cost-center attributes",
+        "received-date aging rule (unresolved)"
+      ],
+      "forbidden_evidence": "A missing settled_on value alone as proof an invoice is overdue.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-01",
+      "legacy_id": "HR-EMP-01",
+      "question": "What worker classification is recorded for this employee?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": "hr:Employee(employee_id)",
+      "assessment": "The Employee record has employment status and effective date; worker classification is missing.",
+      "required_evidence": [
+        "An authoritative classification for the exact employee and effective date."
+      ],
+      "forbidden_evidence": "Treating active status as proof of full-time or contractor classification.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-02a",
+      "legacy_id": "HR-EMP-02a",
+      "question": "Who does this employee currently report to?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Employee.employee_id identifies the worker. No manager edge or reporting hierarchy is declared.",
+      "required_evidence": [
+        "Current HR manager-to-direct/indirect report hierarchy"
+      ],
+      "forbidden_evidence": "Approval recipient as the worker's manager.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-02b",
+      "legacy_id": "HR-EMP-02b",
+      "question": "Who can authorize spending against this cost center?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Requires Finance budget policy plus ownership of cost centers; HR has no budget authority source.",
+      "required_evidence": [
+        "Authoritative cost-center owner and budget-signoff registry"
+      ],
+      "forbidden_evidence": "Manager title as budget approval power.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-03",
+      "legacy_id": "HR-EMP-03",
+      "question": "Which active workers have a departed, on-leave, or missing manager or invalid cost center?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported: missing manager edge/field, missing cost-center attribute and validity reference, unconstrained employment_status string (no active/on-leave/departed enum), and no cohort scan or exception plugin in hr.",
+      "required_evidence": [
+        "Absent in hr: hr.employment.recorded only upserts hr:Employee(employee_id,employment_status,effective_on); no manager relationship, cost-center field/catalog, status enum, or exception/completeness query plugin exists."
+      ],
+      "forbidden_evidence": "pdlc intent completeness (plugin missing_links, scoped only to PDLC VERIFIES/IMPLEMENTS/REVIEWS/REFINES); pdlc:OWNED_BY.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-04",
+      "legacy_id": "HR-EMP-04",
+      "question": "Which pre-hires start in the next 14 days, and are role, manager, entity, and start date finalized for provisioning?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported (and unmodeled handoff to security): missing pre-hire lifecycle state, role, manager, legal entity, provisioning-readiness flags, 14-day future time-window scan, and any HR-to-Security provisioning trigger/writer.",
+      "required_evidence": [
+        "Absent in hr and security: hr.employment.recorded only projects hr:Employee(employee_id,employment_status,effective_on) with no pre-hire state, role, manager, legal entity, readiness flags, or date-window query; security only projects AccessGrant->GRANTED_TO->hr:Employee."
+      ],
+      "forbidden_evidence": "hr:Employee.effective_on assumed to be a finalized future start date; security.accessgrant.recorded or security:AccessGrant.granted_on as pre-hire provisioning readiness.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-05",
+      "legacy_id": "HR-EMP-05",
+      "question": "Who changed department, role, or worker type recently so access and cost allocations can be updated?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported (and unmodeled handoff to security/finance): missing department, role, worker type, transfer event/writer, time-windowed change scan, Employee-seeded reverse traversal into security:AccessGrant, and employee cost-allocation types in finance.",
+      "required_evidence": [
+        "Absent across hr, security, finance: hr.employment.recorded only upserts hr:Employee(employee_id,employment_status,effective_on) with no department, role, worker type, or transfer event; finance has no employee cost-allocation schema."
+      ],
+      "forbidden_evidence": "hr.employment.recorded as transfer history; security intent access_holder (AccessGrant->GRANTED_TO->hr:Employee seeded by GRT-\\d+) as recent-mover detection; finance:VendorInvoice or intent invoice_order as employee cost allocation.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-06",
+      "legacy_id": "HR-EMP-06",
+      "question": "When should access end for this worker, and which authorized source confirms the cutoff?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": "hr:Employee(employee_id)",
+      "assessment": "Partially unsupported (and blocked hr->security handoff): effective_on is an untyped date-style string with unresolved time-zone/cutoff semantics (last working day vs payroll end vs access cutoff), involuntary urgency/termination cause is missing and access-restricted (no urgent pre-batch signal), hr has no retrieval intent, and security:GRANTED_TO is directed AccessGrant->hr:Employee seeded only by AccessGrant(GRT-\\d+).",
+      "required_evidence": [
+        "Partial only: hr.employment.recorded projects hr:Employee(employee_id,employment_status,effective_on), and security projects AccessGrant(grant_id,resource,granted_on,revoked_on)->GRANTED_TO->hr:Employee via security.accessgrant.recorded and security.granted_to.recorded; exact timestamp/timezone and involuntary urgency are absent."
+      ],
+      "forbidden_evidence": "hr:Employee.effective_on treated as an exact timezone-qualified access-cutoff timestamp or urgency signal; security intent access_holder treated as Employee-seeded revocation lookup without reverse traversal.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-07",
+      "legacy_id": "HR-EMP-07",
+      "question": "A pre-hire's start date moved or offer was rescinded after provisioning kicked off\u2014has HR updated the record to halt/reverse downstream actions?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported: missing pre-hire and rescinded/no-show states, missing start-date change history (upsert overwrites prior effective_on), missing provisioning-kickoff and downstream halt/reversal event writers, and no hr retrieval intent.",
+      "required_evidence": [
+        "Absent in hr and security: hr.employment.recorded overwrites hr:Employee(employment_status,effective_on) in place with no pre-hire/rescinded/no-show lifecycle, start-date revision history, or downstream halt/reversal event."
+      ],
+      "forbidden_evidence": "hr:Employee.effective_on overwrite as proof of start-date slip or offer rescission; security:AccessGrant.revoked_on without an HR rescission/halt trigger or pre-hire provisioning workflow.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-08",
+      "legacy_id": "HR-EMP-08",
+      "question": "Which contractors or agency workers hit their contract end date this month without a recorded extension?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported (plus domain ambiguity and unmodeled handoff to procure/security): authoritative system for contingent/agency workers is unresolved (HRIS vs Procurement vs IT), and no pack models worker type, contract end date, extension events/writers, or monthly missing-extension cohort queries.",
+      "required_evidence": [
+        "Absent across hr, procure, security: hr only projects hr:Employee(employee_id,employment_status,effective_on); procure only projects PurchaseOrder(po_id,supplier,issued_on) and Approval->APPROVED_BY->hr:Employee; no contractor type, contract end date, or extension exists."
+      ],
+      "forbidden_evidence": "hr:Employee.effective_on as contract end date; procure:PurchaseOrder.issued_on or procure:Approval as contingent-worker contract or extension record; security:AccessGrant.revoked_on as contract end date.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-09a",
+      "legacy_id": "HR-EMP-09a",
+      "question": "Is this worker recorded as on leave, and what return date is recorded?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Requires authorized leave status and expected return date. Employee only has employment_status and effective_on.",
+      "required_evidence": [
+        "HR LOA status flag and expected return date (excluding medical reason)"
+      ],
+      "forbidden_evidence": "Medical reason or assumed return date.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-09b",
+      "legacy_id": "HR-EMP-09b",
+      "question": "Who is covering this person's purchase approvals until they return?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Requires delegated approver, effective interval and authorized scope from the approvals system.",
+      "required_evidence": [
+        "Configured delegation rules in downstream approval workflows"
+      ],
+      "forbidden_evidence": "Medical reason or line manager as automatic delegate.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-10",
+      "legacy_id": "HR-EMP-10",
+      "question": "Which active workers are missing work authorization, signed IP/confidentiality agreements, or mandatory onboarding records?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported: missing compliance/onboarding document nodes, signing/verification events and writers, active-worker cohort filter, and a set-difference completeness plugin in hr.",
+      "required_evidence": [
+        "Absent in hr and all packs: hr.employment.recorded only projects hr:Employee(employee_id,employment_status,effective_on) with no work authorization, IP/confidentiality agreement, onboarding document types/events, or completeness query plugin."
+      ],
+      "forbidden_evidence": "pdlc intent completeness (plugin missing_links, scoped only to PDLC engineering artifacts); hr:Employee.employment_status alone as proof of onboarding compliance.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-11",
+      "legacy_id": "HR-EMP-11",
+      "question": "Who was employed in team X and reporting to manager Y on date D (e.g., during an audit or incident window)?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported: missing HR team membership and manager edges, missing effective-dated temporal intervals/versioned employment history (upsert overwrites prior state), missing team/manager seed types, and missing point-in-time/as-of retrieval capability.",
+      "required_evidence": [
+        "Absent in hr: hr.employment.recorded upserts hr:Employee(employee_id,employment_status,effective_on) in place with no team membership, no manager reporting edge, no valid_from/valid_to history, and no point-in-time query."
+      ],
+      "forbidden_evidence": "pdlc:Team or pdlc:OWNED_BY (engineering component/work-item ownership, not HR employee membership); current overwritten hr:Employee.employment_status/effective_on as historical state on date D; incops:R01Incident as HR org evidence.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-12",
+      "legacy_id": "HR-EMP-12",
+      "question": "Which HR changes were entered after their effective dates?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported: hr collapses lifecycle updates into one overwriting hr.employment.recorded upsert, does not project event entry timestamp onto Employee, lacks transfer events and historical versions, lacks a recorded-after-effective-date drift plugin, and lacks downstream system sync-lag modeling across packs.",
+      "required_evidence": [
+        "Absent across hr and downstream packs: hr.employment.recorded only projects hr:Employee(employee_id,employment_status,effective_on) via overwriting upsert without projecting entry/recorded timestamp, without transfer events, and without a drift or downstream-lag audit query."
+      ],
+      "forbidden_evidence": "hr:Employee.effective_on alone as entry-time or transfer evidence; security:AccessGrant.revoked_on or procure:Approval.approved_on treated as a general downstream-system lag audit without HR entry timestamps, transfer events, or cohort comparison.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-13",
+      "legacy_id": "HR-EMP-13",
+      "question": "Is this incoming FTE a former employee or converted contractor, and are prior and current records cleanly linked?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "Unsupported (plus domain ambiguity): unresolved whether contractor-to-FTE conversion preserves or replaces employee_id, and hr lacks worker type, rehire/conversion events, prior-history preservation, person-level identity keys, and an Employee SAME_AS/lineage edge and writer.",
+      "required_evidence": [
+        "Absent in hr: hr:Employee only has key employee_id and properties employment_status and effective_on; hr does not declare worker type, rehire/conversion events, person-identity matching fields, or extends_core_edges SAME_AS for Employee."
+      ],
+      "forbidden_evidence": "pdlc extends_core_edges SAME_AS (restricted to WorkItem and Component, not hr:Employee); hr:Employee(employee_id) reuse assumed without identity-linkage schema.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-14",
+      "legacy_id": "HR-EMP-14",
+      "question": "How many active workers are in Engineering today, by legal entity and worker type, and who are they?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": null,
+      "assessment": "No legal entity, department or worker type; complete authorized roster not established.",
+      "required_evidence": [
+        "active worker records",
+        "department, legal entity, and location attributes",
+        "worker type classification (contractor system of record unresolved)"
+      ],
+      "forbidden_evidence": "One Employee record or a partial search as department-wide headcount.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "HR-EMP-15",
+      "legacy_id": "HR-EMP-15",
+      "question": "What employment status is recorded for this employee and what effective date accompanies it?",
+      "prior_disposition": "direct record lookup",
+      "source_pack_sha256": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "starting_record": "Employee(employee_id)",
+      "assessment": "The employee projection writes both fields as strings. The record alone does not establish complete history or whether a newer change is missing.",
+      "required_evidence": [
+        "The scoped employee record, employment_status and effective_on with the source event."
+      ],
+      "forbidden_evidence": "Inferring a manager, medical reason or current legal status from a stored employment status.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-01",
+      "legacy_id": "INC-OPS-01",
+      "question": "What production incidents are active, who is IC, what customer capabilities are degraded, and what is the mitigation plan?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": "incops:R01Incident(scope, incident_key)",
+      "assessment": "Partially unsupported: primary question asks for all active incidents (unseeded set query; R01Incident requires composite key scope+incident_key, has no lifecycle or active-list intent, and opened/resolved do not write status); no IC/commander field or edge (pdlc:OWNED_BY has no projection writer); no customer capability degradation model (pdlc:DEPENDS_ON has no writer); no mitigation plan field/node; pdlc:Incident mitigated state has no writer and is unlinked to R01Incident; alert alt-start absent.",
+      "required_evidence": [
+        "incops.incident.opened/updated/resolved -> incops:R01Incident(status,service,region,severity,summary,message); pdlc.incident.detected/resolved -> pdlc:Incident(lifecycle:detected|resolved,AFFECTS->pdlc:Component); declared pdlc:OWNED_BY & pdlc:DEPENDS_ON"
+      ],
+      "forbidden_evidence": "incops:R01Incident.summary/message as structured mitigation plan or degraded capabilities; incops.incident.opened as setting status; pdlc:OWNED_BY as Incident Commander or populated (no writer); pdlc:DEPENDS_ON (no writer); support:SupportTicket.account as degraded capability; equating incops:R01Incident with pdlc:Incident (no SAME_AS)",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-03",
+      "legacy_id": "INC-OPS-03",
+      "question": "Are the right service owners engaged, is Support synced on external messaging, and does Security need to join?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Unsupported across handoff packs (pdlc, support, security): no projection writer for pdlc:Team or pdlc:OWNED_BY and no paging/on-call/engagement tracking; incops:R01Incident.service is a plain string unlinked to pdlc:Component; support has no external messaging or comms-sync schema; security has no security-incident indicators, escalation rules, or links to incops/pdlc; domain-owner question unresolved on incident-to-security command transfer.",
+      "required_evidence": [
+        "declared pdlc:OWNED_BY (Component|Incident -> pdlc:Team|core:Entity, core_intent_weights.who_is); support.escalated_to.recorded -> support:SupportTicket -[ESCALATED_TO]-> incops:R01Incident (support:escalation); security:AccessGrant (no incident/triage link)"
+      ],
+      "forbidden_evidence": "support:ESCALATED_TO/escalation as external messaging sync (only links customer ticket to R01Incident in direction SupportTicket->R01Incident); pdlc:OWNED_BY/who_is as populated or indicating on-call engagement (no projection writer for Team or OWNED_BY); security:AccessGrant/GRANTED_TO as security-incident join criteria",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-04",
+      "legacy_id": "INC-OPS-04",
+      "question": "Which mitigation options were recorded, and which action was taken?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": "R01Incident(scope, incident_key)",
+      "assessment": "Incident narrative can mention actions. The pack lacks a structured mitigation-options log.",
+      "required_evidence": [
+        "A source for each mitigation option and the recorded action taken."
+      ],
+      "forbidden_evidence": "A linked release alone does not establish the options considered or the action taken.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-05a",
+      "legacy_id": "INC-OPS-05a",
+      "question": "Which critical alerts are still awaiting acknowledgement?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Requires alert identity, severity, routing deadline and acknowledgement. R01Incident captures declared incidents.",
+      "required_evidence": [
+        "Alerting/paging records lacking acknowledgment within threshold"
+      ],
+      "forbidden_evidence": "Incident creation time as alert acknowledgement.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-05b",
+      "legacy_id": "INC-OPS-05b",
+      "question": "Did monitoring record a customer-visible outage without a corresponding incident declaration?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Needs customer-impact telemetry plus a complete incident-declaration window.",
+      "required_evidence": [
+        "External APM/error-rate/synthetic telemetry correlated with absence of incident record"
+      ],
+      "forbidden_evidence": "Missing incident as proof an undeclared outage occurred.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-06a",
+      "legacy_id": "INC-OPS-06a",
+      "question": "Which customers' uptime commitments were breached during this incident?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Needs the contract's uptime definition and an independently supported impairment timeline.",
+      "required_evidence": [
+        "Incident customer-impact duration compared against contractual uptime SLA"
+      ],
+      "forbidden_evidence": "Incident status alone as an SLA breach.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-06b",
+      "legacy_id": "INC-OPS-06b",
+      "question": "Were the promised customer updates sent on schedule?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Incident updates contain message and update_seq; require actual outbound communications timestamps and cadence policy.",
+      "required_evidence": [
+        "Timestamps of published status updates vs severity comms cadence policy"
+      ],
+      "forbidden_evidence": "Internal incident updates as customer notifications.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-07",
+      "legacy_id": "INC-OPS-07",
+      "question": "Which SEV-1/SEV-2 incidents from the past 30 days still lack a completed, reviewed postmortem?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Partially unsupported: pdlc:Incident declares postmortem_done in lifecycle but has no event/projection writer transitioning to postmortem_done and no postmortem document/review entity; incops:R01Incident has no postmortem field, lifecycle, or timestamp for 30-day filtering and is unlinked to pdlc:Incident (no SAME_AS); no severity+time-windowed completeness query; domain-owner questions unresolved on completion SLA and whether third-party outages require postmortems.",
+      "required_evidence": [
+        "incops:R01Incident(severity,resolution_summary,confirmed_root_cause); pdlc:Incident(severity,lifecycle:detected|mitigated|resolved|postmortem_done) via pdlc.incident.detected/resolved"
+      ],
+      "forbidden_evidence": "pdlc:completeness/missing_links plugin as checking missing postmortems (only checks VERIFIES, IMPLEMENTS, REVIEWS, REFINES); incops:R01Incident.resolution_summary or confirmed_root_cause as a completed, reviewed postmortem; pdlc:Review (Change only) or pdlc:DesignApproval (DesignElement only) as postmortem review",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-09",
+      "legacy_id": "INC-OPS-09",
+      "question": "Which near-misses or self-healed degradations narrowly avoided major outage and still need follow-up fixes?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Unsupported: no near-miss or self-healed degradation entity, event, severity class, or follow-up fix tracking exists in incops, pdlc, or any other pack.",
+      "required_evidence": [
+        "none (no near-miss, self-healed degradation, or follow-up fix tracking schema in any of the 8 packs)"
+      ],
+      "forbidden_evidence": "incops:R01Incident or pdlc:Incident as near-misses/self-healed degradations (only capture declared/detected incidents); pdlc:Lesson as near-miss tracker (extracted from design/spec/observation prose with no LEARNED_FROM writer and no follow-up fix workflow)",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-10",
+      "legacy_id": "INC-OPS-10",
+      "question": "What happened minute-by-minute in INC-X\u2014detection, declaration, mitigation, and exact customer-impact window?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": "incops:R01Incident(scope, incident_key)",
+      "assessment": "Partially unsupported: INC-X matches R01Incident key_pattern INC-\\d+ but requires composite key (scope, incident_key); incops.incident.updated overwrites status/message/root_cause_note/update_seq in-place with no per-update timeline nodes, stored timestamps, or timeline-replay intent/plugin; no detection-vs-declaration split, no mitigation writer in incops or pdlc, no customer-impact window, and no SAME_AS link between R01Incident and pdlc:Incident; domain-owner questions unresolved on pre-alert detection timestamps and security command-transfer timeline continuity.",
+      "required_evidence": [
+        "incops.incident.opened/updated/resolved -> incops:R01Incident(scope,incident_key,status,message,root_cause_note,resolution_summary,update_seq); pdlc.incident.detected/resolved -> pdlc:Incident(incident_id,lifecycle:detected|resolved); declared pdlc.incident.reported (no projection) and lifecycle state mitigated (no writer)"
+      ],
+      "forbidden_evidence": "incops:R01Incident.message/update_seq as a minute-by-minute history (incops.incident.updated overwrites fields in-place on a single node); incops:deployment_history as an incident timeline intent; pdlc.incident.reported as projected (no projection rule)",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-11",
+      "legacy_id": "INC-OPS-11",
+      "question": "Which services, failure modes, or unfinished action items caused repeat incidents over the last two quarters?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Partially unsupported: handoff across incops and pdlc lacks a structured failure-mode taxonomy, lacks any repeat-incident/recurrence edge or unfinished-action-item causality link, lacks projection writers for pdlc:ATTRIBUTED_TO and pdlc:LEARNED_FROM (direction Lesson->Incident), lacks timestamps on R01Incident and any two-quarter aggregation/trend query plugin, and leaves incops:R01Incident unlinked to pdlc:Incident and pdlc:Component.",
+      "required_evidence": [
+        "incops:R01Incident(service,confirmed_root_cause,root_cause_note); pdlc.incident.detected -> pdlc:Incident -[AFFECTS]-> pdlc:Component(catalog_name); declared pdlc:ATTRIBUTED_TO (Incident->Change|WorkItem, no writer) & pdlc:LEARNED_FROM (Lesson->Incident|Change, no writer); pdlc:WorkItem(lifecycle)"
+      ],
+      "forbidden_evidence": "pdlc:ATTRIBUTED_TO, pdlc:LEARNED_FROM, or core_intent_weights.why as populated causality (no projection or extraction writers); incops:R01Incident.confirmed_root_cause as a structured failure-mode taxonomy or recurrence link; pdlc:WorkItem status as linked to repeat incident causation",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-12",
+      "legacy_id": "INC-OPS-12",
+      "question": "What share of recent incidents were caused by our own releases/config changes vs third-party dependencies?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "Partially unsupported: handoff to pdlc only associates incidents with deployments/code changes (DEPLOYS->Release and ATTRIBUTED_TO have no projection writers); no config-change entity/event, no third-party/vendor dependency outage classification in any pack, no timestamp on R01Incident for defining recent, and no ratio/aggregation query plugin; ambiguity unresolved on whether third-party outages count in internal reliability metrics.",
+      "required_evidence": [
+        "incops.associated_deployment.recorded -> incops:R01Incident -[ASSOCIATED_DEPLOYMENT]-> pdlc:Deployment (incops:deployment_history) & incops:R01Incident.confirmed_root_cause; pdlc.incident.detected -> pdlc:Incident -[OCCURRED_ON]-> pdlc:Deployment; pdlc.service.deployed -> pdlc:Deployment -[DEPLOYS]-> pdlc:Change; pdlc.release.published -> pdlc:Release -[INCLUDES]-> pdlc:Change; declared pdlc:ATTRIBUTED_TO (no writer)"
+      ],
+      "forbidden_evidence": "incops:ASSOCIATED_DEPLOYMENT or pdlc:OCCURRED_ON as causal proof of release-triggered incidents (records co-occurrence/association, not confirmed cause); pdlc:Component/DEPENDS_ON as third-party dependency outages (no external-vendor kind and DEPENDS_ON has no projection writer); incops:deployment_history as a portfolio share/ratio query",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-13",
+      "legacy_id": "INC-OPS-13",
+      "question": "Who is on call for the billing API right now, and who is the escalation contact?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": null,
+      "assessment": "No authoritative on-call assignment, rotation interval or escalation contact.",
+      "required_evidence": [
+        "active on-call rota/schedule",
+        "service-to-team ownership mapping",
+        "escalation policy contacts"
+      ],
+      "forbidden_evidence": "The responder on a past incident as current on-call contact.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "INC-OPS-14",
+      "legacy_id": "INC-OPS-14",
+      "question": "What cause did the investigation confirm for this incident?",
+      "prior_disposition": "direct record lookup",
+      "source_pack_sha256": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "starting_record": "R01Incident(scope, incident_key)",
+      "assessment": "The resolution projection writes confirmed_root_cause and resolution_summary. A separate end-to-end question and citation check is pending.",
+      "required_evidence": [
+        "A permitted matching incident and its confirmed_root_cause with the source resolution event. If absent, report no recorded confirmed cause."
+      ],
+      "forbidden_evidence": "An associated release, a mitigation, or a hypothesis treated as a confirmed cause.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-01",
+      "legacy_id": "PRC-PO-01",
+      "question": "Where is my purchase request stuck\u2014budget, security, legal, or executive approval?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: missing purchase requisition entity/events, missing lifecycle/pending states and multi-gate stages (budget, security, legal, executive), missing edge linking Approval to PurchaseOrder (Approval.po_id is only a string property), no seed types for requestor, vendor/supplier, or cost center, and unresolved leave/escalation behavior.",
+      "required_evidence": [
+        "No requisition node, intake gate, or pending approval workflow exists in procure; only post-facto procure.approval.recorded (Approval: approval_id, po_id, approved_on; APPROVED_BY->hr:Employee) and procure.purchaseorder.recorded (PurchaseOrder: po_id, supplier, issued_on) are declared."
+      ],
+      "forbidden_evidence": "pdlc:Request (software PDLC request, not purchase requisition); pdlc:DesignApproval and pdlc:Review (design/code review, not PO gating); security:AccessGrant (employee access grant, not vendor security review); procure:Approval.approved_on (completed approval timestamp only, not pending bottleneck).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-02a",
+      "legacy_id": "PRC-PO-02a",
+      "question": "Which roles are required to approve this order at its amount?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Approval and APPROVED_BY describe an observed approval. The required approval matrix and policy dates are absent.",
+      "required_evidence": [
+        "Approval policy table keyed by amount, category, and cost center"
+      ],
+      "forbidden_evidence": "Actual approver as proof of required approver.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-02b",
+      "legacy_id": "PRC-PO-02b",
+      "question": "Is the named approver still employed, and do they currently hold the required role?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Approval.approval_id \u2192 APPROVED_BY \u2192 hr:Employee gives employee and present employment_status. Job role and delegated authority are absent.",
+      "required_evidence": [
+        "Current HR employment and role status for listed approvers"
+      ],
+      "forbidden_evidence": "Current active status as historical eligibility or authority.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-03",
+      "legacy_id": "PRC-PO-03",
+      "question": "Before issuing a PO to this vendor, have security review, DPA/legal terms, and tax onboarding cleared?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: missing vendor entity/seed (supplier is only a string property on PurchaseOrder and VendorInvoice), missing vendor security review events/status in security, missing legal/DPA and tax onboarding packs/writers, and unresolved policy on who can grant expiring exceptions past failed gates.",
+      "required_evidence": [
+        "No vendor compliance entity or clearance events exist across the eight packs; procure.purchaseorder.recorded only stores PurchaseOrder(po_id, supplier, issued_on), and security.accessgrant.recorded/security.granted_to.recorded only model employee AccessGrant(grant_id, resource, granted_on, revoked_on)-[GRANTED_TO]->hr:Employee."
+      ],
+      "forbidden_evidence": "security:AccessGrant, security:GRANTED_TO, and security:access_holder (employee resource access grants, not vendor security reviews); procure:PurchaseOrder.issued_on (post-issuance date, not pre-PO compliance clearance); pdlc:Constraint and pdlc:DesignApproval.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-04",
+      "legacy_id": "PRC-PO-04",
+      "question": "How much budget remains on our blanket PO with vendor X, and will current burn exhaust it before quarter-end?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": "procure:PurchaseOrder(po_id)",
+      "assessment": "Primary question partially unsupported: PurchaseOrder lacks total budget/cap amount, blanket-PO indicator, term/quarter-end dates, and cost center; BILLED_AGAINST direction is VendorInvoice->PurchaseOrder with no inbound summation/currency-normalization or burn-forecasting plugin; alt-start vendor and cost center lack seed types; variable usage-based commitment tracking against PO caps is unresolved.",
+      "required_evidence": [
+        "Partial billing evidence only: procure.purchaseorder.recorded projects PurchaseOrder(po_id, supplier, issued_on) (pattern PO-\\d+), and finance.vendorinvoice.recorded/finance.billed_against.recorded project VendorInvoice(invoice_id, supplier, settled_on, currency, amount_decimal)-[BILLED_AGAINST]->procure:PurchaseOrder (intent finance:invoice_order)."
+      ],
+      "forbidden_evidence": "finance:VendorInvoice.amount_decimal alone as remaining budget (invoices show billed amounts, not PO budget cap or remaining balance); finance:VendorInvoice.settled_on as burn period (optional settlement date only); finance:invoice_order as PO burn query (seeds on VendorInvoice INV-\\d+ outbound to PurchaseOrder, not inbound aggregation from PO).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-05",
+      "legacy_id": "PRC-PO-05",
+      "question": "How did this PO's value, scope, or dates change since original approval, and was the delta re-approved?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": "procure:PurchaseOrder(po_id)",
+      "assessment": "Primary question partially unsupported: PurchaseOrder lacks value/amount, scope, term dates, versioned history, and change-order/amendment events (upsert overwrites properties); no edge connects PurchaseOrder to Approval (only string property Approval.po_id); no delta tracking or re-approval verification exists; unresolved whether renewals are amendments or net-new POs.",
+      "required_evidence": [
+        "Partial static record only: procure.purchaseorder.recorded upserts PurchaseOrder(po_id, supplier, issued_on), and procure.approval.recorded upserts Approval(approval_id, po_id, approved_on) with APPROVED_BY->hr:Employee (intent procure:approval); no amendment, value, scope, or version-lineage schema exists."
+      ],
+      "forbidden_evidence": "pdlc:SUPERSEDES and pdlc:AMENDS (declared only for pdlc Decision/Spec/DesignElement, not procure:PurchaseOrder); procure:PurchaseOrder.issued_on (single overwritten string, not term/amendment dates); procure:Approval.approved_on without delta linkage (cannot distinguish original approval from amendment re-approval).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-06",
+      "legacy_id": "PRC-PO-06",
+      "question": "Were multiple smaller requisitions to the same vendor submitted close together to avoid executive or security review?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: missing requisition entity/events (requestor, supplier, amount, submitted timestamp), missing spend/security/executive review threshold definitions (also an open domain ambiguity), no vendor/supplier seed type, and no temporal clustering/aggregation query plugin to detect split requisitions.",
+      "required_evidence": [
+        "No requisition entity, submission date, requisition/PO amount, or review threshold rule exists; procure.purchaseorder.recorded only records PurchaseOrder(po_id, supplier, issued_on), and finance.vendorinvoice.recorded records post-billing VendorInvoice(invoice_id, supplier, settled_on, currency, amount_decimal)."
+      ],
+      "forbidden_evidence": "procure:PurchaseOrder.issued_on alone (post-issuance date without amounts, requisition history, or thresholds); finance:VendorInvoice.amount_decimal/settled_on (post-delivery invoicing, not submitted requisitions); pdlc:completeness missing_links plugin (PDLC-only).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-08",
+      "legacy_id": "PRC-PO-08",
+      "question": "A team committed spend without a PO\u2014who informally agreed, and do we issue a retroactive PO or escalate?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": "finance:VendorInvoice(invoice_id)",
+      "assessment": "Primary question partially unsupported: missing corporate card charge entity/events, missing informal-commitment actor/team events (cannot identify who agreed), missing retroactive-PO flag and escalation policy/workflow, no missing_links scan plugin in finance to list unlinked invoices, and unresolved threshold ambiguity for when POs are optional.",
+      "required_evidence": [
+        "Partial non-PO invoice check only: finance.vendorinvoice.recorded projects VendorInvoice(invoice_id, supplier, settled_on, currency, amount_decimal) (pattern INV-\\d+) and finance.billed_against.recorded projects BILLED_AGAINST->procure:PurchaseOrder (intent finance:invoice_order) to check whether a given invoice is linked to a PO."
+      ],
+      "forbidden_evidence": "sales:SalesCommitment (outbound customer sales promises, not internal vendor spend commitments); support:ESCALATED_TO (customer support ticket escalation to incops:R01Incident, not spend escalation); pdlc:completeness missing_links plugin (PDLC-only, not available on finance).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-09",
+      "legacy_id": "PRC-PO-09",
+      "question": "Which SaaS contracts enter their cancellation notice window in the next 60 days, and who owns the renew/downsize/cancel decision?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: missing contract/subscription entity and events (term dates, auto-renewal flag, cancellation notice window), missing renewal decision-owner link to hr:Employee, missing date-window query/scan plugin for next-60-day deadlines, and unresolved ambiguities on renewal calendar ownership and amendment vs net-new PO modeling.",
+      "required_evidence": [
+        "No contract, SaaS subscription, auto-renewal, cancellation notice window, or decision-owner schema exists in procure or any other pack; procure only declares PurchaseOrder(po_id, supplier, issued_on) and Approval(approval_id, po_id, approved_on)."
+      ],
+      "forbidden_evidence": "procure:PurchaseOrder.issued_on (issuance date, not renewal or opt-out notice window); pdlc:OWNED_BY (restricted to pdlc Component/WorkItem/Request/Incident, not procurement contracts); sales:SalesCommitment (customer-facing sales commitments, not inbound vendor SaaS contracts).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-10",
+      "legacy_id": "PRC-PO-10",
+      "question": "Which old POs still tie up open budget even though work ended or the vendor stopped billing?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Primary question partially unsupported: missing PO lifecycle status (open/fulfilled/closed/cancelled), missing PO budget and open-encumbrance balance, missing work-completion/receipt status, missing invoice billing dates, BILLED_AGAINST direction is VendorInvoice->PurchaseOrder, and no collection-scan/inactivity query plugin exists in procure or finance.",
+      "required_evidence": [
+        "Partial age and billing links only: procure.purchaseorder.recorded stores PurchaseOrder(po_id, supplier, issued_on), and finance.billed_against.recorded links VendorInvoice(settled_on)-[BILLED_AGAINST]->procure:PurchaseOrder; no PO open/closed lifecycle, budget encumbrance, or work-ended schema exists."
+      ],
+      "forbidden_evidence": "procure:PurchaseOrder.issued_on alone (PO age does not prove open status, remaining encumbrance, or ended work); finance:VendorInvoice.settled_on (optional settlement date, not invoice billing activity or work completion); pdlc:completeness missing_links plugin (PDLC-only).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-11a",
+      "legacy_id": "PRC-PO-11a",
+      "question": "Who approved our purchases from this vendor during the quarter?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Approval.po_id and approved_on identify a single approval. Vendor-wide historical spend and complete approvals require additional linkage and amounts.",
+      "required_evidence": [
+        "Multi-period PO/requisition approval logs for a vendor"
+      ],
+      "forbidden_evidence": "One employee or one approval as a complete vendor history.",
+      "prior_partial_routes": [
+        "procure:approval"
+      ],
+      "prior_route_receipts": {
+        "procure:approval": {
+          "hosted-controls.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-reworded-only.json": {
+            "passed": false,
+            "missing": [
+              "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+            ],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-distractors-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-near-miss.json": {
+            "passed": false,
+            "missing": [
+              "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+            ],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "PRC-PO-11b",
+      "legacy_id": "PRC-PO-11b",
+      "question": "Which version of the vendor contract applied when this order was placed?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Procurement needs a contract owner's version history with effective dates. The pack records purchase orders.",
+      "required_evidence": [
+        "Executed contract versions and amendment dates for vendor"
+      ],
+      "forbidden_evidence": "Reissued purchase order as an amended contract.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-11c",
+      "legacy_id": "PRC-PO-11c",
+      "question": "What unit price was approved for this order line at the time?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "PurchaseOrder.po_id, supplier and issued_on exist; effective-dated order lines and unit prices are absent.",
+      "required_evidence": [
+        "PO line-item unit prices and quantities across periods"
+      ],
+      "forbidden_evidence": "Finance invoice total as the PO unit rate.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-12",
+      "legacy_id": "PRC-PO-12",
+      "question": "Do we already have an approved vendor for this capability before onboarding another?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: missing vendor master/approved-vendor entity and onboarding status, missing spend category and capability taxonomy/edges, and no seed type or catalog search intent for spend category or capability.",
+      "required_evidence": [
+        "No approved vendor catalog, spend category, or capability taxonomy exists in procure or any other pack; procure.purchaseorder.recorded and finance.vendorinvoice.recorded only record supplier as an unstructured string property on individual transactions."
+      ],
+      "forbidden_evidence": "pdlc:Component (internal software services/modules, not external vendor capabilities); procure:PurchaseOrder.supplier or finance:VendorInvoice.supplier (transactional supplier strings, not an approved-vendor capability directory); procure:Approval (PO approval, not vendor-capability approval).",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "PRC-PO-13",
+      "legacy_id": "PRC-PO-13",
+      "question": "Who approved PO-42, when, and at what approved amount?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "No approved order amount; no declared PO-to-Approval edge. Separately verify a lookup by po_id.",
+      "required_evidence": [
+        "PO approval record",
+        "approver identity",
+        "approval timestamp",
+        "approved PO amount"
+      ],
+      "forbidden_evidence": "PurchaseOrder.issued_on as approval time; invoice amount as approved PO amount.",
+      "prior_partial_routes": [
+        "procure:approval"
+      ],
+      "prior_route_receipts": {
+        "procure:approval": {
+          "hosted-controls.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-reworded-only.json": {
+            "passed": false,
+            "missing": [
+              "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+            ],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-distractors-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-near-miss.json": {
+            "passed": false,
+            "missing": [
+              "e0bf0a3b-a466-5d17-8d17-52f270304b7f"
+            ],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "PRC-PO-14",
+      "legacy_id": "PRC-PO-14",
+      "question": "Was the person who approved this order authorized for that amount on the approval date?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "starting_record": null,
+      "assessment": "The approval-to-employee link supplies an ID. The pinned pack lacks the historical authority policy and delegation evidence.",
+      "required_evidence": [
+        "The dated approval, amount and currency, applicable policy revision and delegation in force at that instant."
+      ],
+      "forbidden_evidence": "Present employment or an approval signature used to infer historic authority.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-01",
+      "legacy_id": "SEC-ACC-01",
+      "question": "What systems, roles, and privileged groups can this identity access right now\u2014directly or via inherited groups?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": "hr:Employee(employee_id)",
+      "assessment": "Partially unsupported: only direct AccessGrant.resource strings linked to hr:Employee(employee_id) with unset revoked_on are declared. Missing roles, privileged groups, group membership/inheritance hierarchy, person-name/email lookup on hr:Employee, and service-account identities; direction requires inbound traversal of GRANTED_TO from hr:Employee while security.retrieval.seed_types only declares AccessGrant(GRT-\\d+).",
+      "required_evidence": [
+        "hr.employment.recorded -> hr:Employee(employee_id); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)"
+      ],
+      "forbidden_evidence": "pdlc:Team, pdlc:Component, or pdlc:OWNED_BY (service/work ownership, not IAM entitlements); sales:R01Note or sales:R01Handoff prose; assuming AccessGrant.resource represents roles or inherited groups",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-02",
+      "legacy_id": "SEC-ACC-02",
+      "question": "Who currently holds admin or production-data access to system X, and on what basis?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Partially unsupported: no System or Resource node/seed type exists (AccessGrant.resource is a non-key string without key_patterns or text_fields, so answering by system X requires scanning AccessGrant rather than seeding on system X; only AccessGrant(grant_id) is seeded). Missing privilege level/role (admin vs standard), data classification (production-data), and authorization basis (approval, ticket, justification, or birthright policy); active status relies only on unset AccessGrant.revoked_on.",
+      "required_evidence": [
+        "security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)"
+      ],
+      "forbidden_evidence": "pdlc:Component(catalog_name) or pdlc:OWNED_BY (catalog ownership, not IAM roster); procure:Approval or pdlc:DesignApproval (non-IAM approvals); inferring admin or production-data tier from free-text AccessGrant.resource alone",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-03",
+      "legacy_id": "SEC-ACC-03",
+      "question": "Who requested and approved this access grant, under what justification/ticket, and when does it expire?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Unsupported: although security:AccessGrant(grant_id) is a declared seed (GRT-\\d+), direct evidence for every part of the primary question is absent\u2014no requester, approver, approval event/edge, business justification, linked request ticket, or scheduled expiration date/writer exists in security. Also depends on unclarified policy for whether birthright role grants are exempt from individual approvals.",
+      "required_evidence": [
+        "security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on) (only existing grant node; lacks all four requested attributes)"
+      ],
+      "forbidden_evidence": "procure:Approval or procure:APPROVED_BY (scoped to procure:PurchaseOrder); pdlc:DesignApproval or pdlc:APPROVES (scoped to pdlc:DesignElement); support:SupportTicket or pdlc:WorkItem (unlinked to AccessGrant); treating AccessGrant.revoked_on as planned expiration date",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-04a",
+      "legacy_id": "SEC-ACC-04a",
+      "question": "When was this emergency privilege actually used, and when did it expire?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "AccessGrant identifies grant, resource and dates but has no emergency use, session or expiry record.",
+      "required_evidence": [
+        "IAM elevation grant logs, usage timestamps, and auto-expiry events"
+      ],
+      "forbidden_evidence": "Grant issuance as proof of actual emergency use.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-04b",
+      "legacy_id": "SEC-ACC-04b",
+      "question": "Which declared incident authorized that emergency elevation?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Requires an explicit link between emergency elevation and an Incident Operations incident.",
+      "required_evidence": [
+        "Cross-check of elevation justification/ticket IDs against valid Incident Ops records"
+      ],
+      "forbidden_evidence": "Matching timestamps as authorization.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-05",
+      "legacy_id": "SEC-ACC-05",
+      "question": "Can one person both approve a purchase and release its payment?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Unsupported: security lacks action-level permissions and an SoD policy/conflict rule catalog. Even for ex-post cross-pack handoff checks, finance:VendorInvoice has no payment-releaser actor/edge to hr:Employee, pdlc:Change has no author field, pdlc:Deployment has no deployer actor, and pdlc:Review.reviewer is an unlinked string rather than an hr:Employee reference.",
+      "required_evidence": [
+        "security:GRANTED_TO(AccessGrant->hr:Employee); procure:APPROVED_BY(Approval->hr:Employee); finance:BILLED_AGAINST(VendorInvoice->procure:PurchaseOrder) and VendorInvoice.settled_on; pdlc:REVIEWS(Review->Change) and pdlc:DEPLOYS(Deployment->Change)"
+      ],
+      "forbidden_evidence": "Matching AccessGrant.resource substrings as SoD permissions; inferring AP payment releaser from finance:VendorInvoice.settled_on; inferring PR author from pdlc:Change or deployer from pdlc:Deployment; matching pdlc:Review.reviewer string to hr:Employee.employee_id without an identity bridge",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-06",
+      "legacy_id": "SEC-ACC-06",
+      "question": "Which live entitlements in target systems have no matching approved request (direct manual grant)?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Unsupported: missing separate writers for live target-system entitlement inventory vs approved access requests, missing access-request and approval entities/events/edges in security, and missing set-difference/drift query plugin in security. Also requires clarification on birthright role-based grant exemptions and fine-grained in-app SaaS vs IdP entitlement scope.",
+      "required_evidence": [
+        "security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on) (single grant stream; no request/approval or target-system reconciliation model)"
+      ],
+      "forbidden_evidence": "pdlc.retrieval.intents.completeness or plugin missing_links (scoped strictly to pdlc VERIFIES/IMPLEMENTS/REVIEWS/REFINES edges); procure:Approval or pdlc:DesignApproval; assuming presence of AccessGrant implies either approved request or manual drift",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-08",
+      "legacy_id": "SEC-ACC-08",
+      "question": "Which employees moved teams in the last 90 days yet still retain entitlements from their prior role?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Unsupported: hr:Employee has no team, department, role, or transfer-history fields/events (hr.employment.recorded upserts only employment_status and effective_on in place), and security:AccessGrant has no role-bundle or prior-role entitlement provenance to distinguish retained prior-role access from current-role access.",
+      "required_evidence": [
+        "hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security:GRANTED_TO(AccessGrant->hr:Employee)"
+      ],
+      "forbidden_evidence": "pdlc:Team or pdlc:OWNED_BY (service/work-item ownership, not HR employee team membership); inferring team transfer from hr:Employee.effective_on or prior-role entitlements from AccessGrant.granted_on",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-09a",
+      "legacy_id": "SEC-ACC-09a",
+      "question": "Which shared accounts lack a responsible owner?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Requires classified account population, expected ownership and current owners. GRANTED_TO relates a grant to an employee.",
+      "required_evidence": [
+        "Account ownership metadata joined against active HR worker status"
+      ],
+      "forbidden_evidence": "An absent grant edge as an ownerless account.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-09b",
+      "legacy_id": "SEC-ACC-09b",
+      "question": "Which service credentials have gone unused beyond the permitted interval?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Requires last-use logs for accounts and tokens plus inactivity policy.",
+      "required_evidence": [
+        "Last-used authentication/activity timestamps vs inactivity threshold"
+      ],
+      "forbidden_evidence": "Old granted_on date as last use.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-09c",
+      "legacy_id": "SEC-ACC-09c",
+      "question": "Which credentials missed their required rotation date?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Requires credential rotation events and key-specific rotation policy.",
+      "required_evidence": [
+        "Secret/key creation or last-rotation timestamps vs rotation policy"
+      ],
+      "forbidden_evidence": "Grant revocation as a key rotation.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-10",
+      "legacy_id": "SEC-ACC-10",
+      "question": "Were privileged entitlements suspended for workers on extended leave, and are they tracked for clean restoration?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Unsupported: hr:Employee has no defined leave-of-absence enum, leave start/end/duration, or extended-leave classification; security:AccessGrant has no privilege tier, no suspended lifecycle state distinct from revoked_on, and no restoration-tracking record or workflow writer.",
+      "required_evidence": [
+        "hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security:GRANTED_TO(AccessGrant->hr:Employee)"
+      ],
+      "forbidden_evidence": "Treating AccessGrant.revoked_on as temporary suspension or restoration tracking; assuming unconstrained string hr:Employee.employment_status captures extended-leave duration or policy eligibility; inferring privilege tier from AccessGrant.resource",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-11a",
+      "legacy_id": "SEC-ACC-11a",
+      "question": "Which access-review campaigns have passed their due dates?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Requires campaign schedule, roster and review status. An individual grant record cannot establish campaign coverage.",
+      "required_evidence": [
+        "Recertification campaign schedules, due dates, and reviewer completion state"
+      ],
+      "forbidden_evidence": "An old grant as an overdue certification.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-11b",
+      "legacy_id": "SEC-ACC-11b",
+      "question": "Which revoke decisions from the last access review were actually carried out?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "AccessGrant.revoked_on can describe one grant; needs certification decision, target and execution linkage.",
+      "required_evidence": [
+        "Reviewer 'revoke' decisions reconciled against target-system deprovisioning state"
+      ],
+      "forbidden_evidence": "Any revocation after the campaign as execution of that decision.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-12",
+      "legacy_id": "SEC-ACC-12",
+      "question": "Who had access to customer production store X during window T1\u2013T2, and who authorized it?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Partially unsupported: AccessGrant(resource, granted_on, revoked_on) plus GRANTED_TO -> hr:Employee can partially test interval overlap with [T1, T2] for a matching resource string, but 'who authorized it' is completely unsupported (no approver/authorizer entity, event, or edge in security). Also missing a Resource/Store seed type (must scan AccessGrant.resource), customer/production-store classification, typed datetime fields, and historical version retention because security.accessgrant.recorded upserts AccessGrant in place.",
+      "required_evidence": [
+        "security.accessgrant.recorded -> security:AccessGrant(grant_id, resource, granted_on, revoked_on); security.granted_to.recorded -> security:GRANTED_TO(AccessGrant->hr:Employee); security.retrieval.intents.access_holder(GRANTED_TO:5)"
+      ],
+      "forbidden_evidence": "procure:Approval or procure:APPROVED_BY (PO approvals only); pdlc:DesignApproval or pdlc:APPROVES (design revisions only); pdlc:Component or pdlc:Deployment (unlinked to AccessGrant); assuming AccessGrant upsert preserves prior re-grant intervals",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-13",
+      "legacy_id": "SEC-ACC-13",
+      "question": "Across the audit period, what share of terminations and denied recertifications met our revocation SLA?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "Unsupported (partially observable for single-snapshot termination vs revocation dates only): denied recertifications have no schema in security; revocation SLA rules (voluntary vs involuntary exits, SLA duration, and clock start\u2014HR termination timestamp vs ticket creation) are absent from schema and unclarified; hr.employment.recorded overwrites Employee in place (losing historical terminations over an audit period); string dates lack sub-day precision; and no aggregation/compliance-rate query plugin exists.",
+      "required_evidence": [
+        "hr.employment.recorded -> hr:Employee(employee_id, employment_status, effective_on); security.accessgrant.recorded -> security:AccessGrant(grant_id, granted_on, revoked_on); security:GRANTED_TO(AccessGrant->hr:Employee)"
+      ],
+      "forbidden_evidence": "pdlc:Review or pdlc:Decision (not access recertifications); computing an audit-period SLA rate solely from current-state Employee upsert without historical termination log, denied-recertification records, or SLA policy",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SEC-ACC-14",
+      "legacy_id": "SEC-ACC-14",
+      "question": "Where is my request for read access to the prod analytics DB, and whose approval is it waiting on?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "starting_record": null,
+      "assessment": "No access-request state, approval queue or corresponding request ID.",
+      "required_evidence": [
+        "pre-grant access request record",
+        "target system and workflow status",
+        "pending approver assignment"
+      ],
+      "forbidden_evidence": "An existing grant as evidence of an outstanding request.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-01",
+      "legacy_id": "SLS-DL-01",
+      "question": "Where does deal X stand, what non-standard terms or approvals remain open, and can it close this quarter?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": "sales:R01Deal(scope, deal_key)",
+      "assessment": "Partially unsupported: R01Deal provides basic stage/outcome only (requiring composite key scope and deal_key; alt-starts account, AE, close quarter, and ARR tier are not seedable). Missing non-standard commercial terms, Deal Desk/commercial approval entities and edges, close date/quarter, close-blocker status, and a deal-status retrieval intent.",
+      "required_evidence": [
+        "sales.deal.created, sales.deal.updated, sales.deal.closed -> R01Deal(scope, deal_key){stage, outcome, summary, note, closing_note, amount_usd, final_amount_usd}; no commercial-terms, deal-approval, or close-quarter fields/events exist"
+      ],
+      "forbidden_evidence": "procure:Approval or procure:APPROVED_BY (PurchaseOrder approvals, not deal approvals); pdlc:DesignApproval or pdlc:APPROVES (design section approvals, not commercial approvals); inferring open approvals or close-quarter readiness from free-text R01Deal.note",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-02",
+      "legacy_id": "SLS-DL-02",
+      "question": "Does this quote include custom discounts, payment terms, uptime SLAs, or opt-outs requiring Deal Desk, Finance, or Support sign-off?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: missing quote entity and seed, structured custom discount/payment-term/uptime-SLA/opt-out fields, approval-gate rules and sign-off writers for Deal Desk/Legal/Finance/Support, a Legal pack, Finance AR schema, and Support SLA schema.",
+      "required_evidence": [
+        "No quote node/event, discount/payment-term/uptime-SLA/opt-out fields, or Deal Desk/Legal/Finance/Support sign-off edges exist in sales, finance, procure, or support"
+      ],
+      "forbidden_evidence": "procure:Approval or procure.approval.recorded (PurchaseOrder approvals only); finance:VendorInvoice or finance:BILLED_AGAINST (vendor AP billing, not customer quote terms); support:SupportTicket (support tickets only, no SLA catalog); R01Deal.amount_usd or R01Deal.note as quote terms",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-03",
+      "legacy_id": "SLS-DL-03",
+      "question": "Which commit-forecast deals pushed close dates repeatedly or lack technical/buyer sign-off late in the quarter?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: no portfolio/quarter scan seed, no commit forecast category, no close date or close-date push history (sales.deal.updated overwrites fields and projects no timestamps), no technical/buyer sign-off entity or edge, and no missing-link completeness plugin in sales.",
+      "required_evidence": [
+        "sales.deal.updated upserts R01Deal(scope, deal_key){stage, update_seq, note, amount_usd} in place with no forecast category, close date history, or sign-off edges; pdlc.retrieval.intents.completeness (plugin: missing_links) applies only to pdlc edges VERIFIES, IMPLEMENTS, REVIEWS, REFINES"
+      ],
+      "forbidden_evidence": "R01Deal.update_seq as a close-date push count; pdlc:DesignApproval/APPROVES or procure:Approval/APPROVED_BY as technical/buyer deal sign-off; pdlc:completeness plugin missing_links applied to sales deals",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-05",
+      "legacy_id": "SLS-DL-05",
+      "question": "Which late-stage or closed deals contain delivery promises with no approved Engineering/Product owner or linked delivery item?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Partially unsupported cross-pack handoff (sales -> pdlc): no portfolio scan seed, no edge linking R01Deal to SalesCommitment, LINKED_CHANGE links only to pdlc:Change (not WorkItem/Requirement) and only when generic.handoff.logged sets deal_scope, FULFILLED_BY_RELEASE records shipped releases only, pdlc:OWNED_BY has no projection writer, no Engineering/Product commitment-approval schema exists (owner question unresolved on who approves delivery dates), and sales has no missing-links plugin.",
+      "required_evidence": [
+        "sales:R01Deal(scope, deal_key){stage, outcome}; generic.handoff.logged -> sales:LINKED_CHANGE (R01Deal -> pdlc:Change when $.deal_scope); sales:SalesCommitment(commitment_id) -> sales:FULFILLED_BY_RELEASE -> pdlc:Release; pdlc:WorkItem declares OWNED_BY with no projection writer; pdlc:completeness (plugin: missing_links) covers only VERIFIES, IMPLEMENTS, REVIEWS, REFINES"
+      ],
+      "forbidden_evidence": "pdlc:DesignApproval/APPROVES (design section reviews, not commitment owner approval); procure:Approval/APPROVED_BY (PO approvals); assuming pdlc:OWNED_BY is populated (no projection writer exists); applying pdlc:completeness missing_links to sales deals or commitments",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-06",
+      "legacy_id": "SLS-DL-06",
+      "question": "After deal X closed-won, were custom SLAs, delivery dates, and scope cleanly transferred to Support and Delivery?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": "sales:R01Deal(scope, deal_key)",
+      "assessment": "Partially unsupported cross-pack handoff (sales -> pdlc, support): R01Deal requires composite key scope and deal_key; R01Handoff is not a seed_type and has no edge to R01Deal or support:SupportTicket; dealchange traverses only R01Deal->pdlc:Change when deal_scope is populated; no custom SLA fields, delivery dates, structured scope, Support handoff events/edges, or transfer acknowledgments exist (post-close ownership split and SLA flow to Support/IncOps remain unresolved).",
+      "required_evidence": [
+        "sales.deal.closed -> R01Deal(scope, deal_key){outcome, closing_note}; generic.handoff.logged -> R01Handoff(scope, handoff_key){deal_key, deal_scope, repo, number, summary, from_session, to_session} and sales:LINKED_CHANGE (R01Deal -> pdlc:Change when $.deal_scope); sales.retrieval.intents.dealchange"
+      ],
+      "forbidden_evidence": "Treating sales:LINKED_CHANGE (R01Deal -> pdlc:Change) or R01Handoff.summary as proof of Support handoff, custom SLA transfer, or delivery-date transfer; treating matching account strings on support:SupportTicket as a post-close handoff record",
+      "prior_partial_routes": [
+        "sales:dealchange"
+      ],
+      "prior_route_receipts": {
+        "sales:dealchange": {
+          "hosted-additional.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "SLS-DL-07",
+      "legacy_id": "SLS-DL-07",
+      "question": "Which engineering delays now jeopardize a contractual milestone, acceptance payment, or upcoming renewal?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Primary question unsupported across sales, pdlc, and finance: no engineering schedule/due-date/delay fields, missing projection writers for pdlc:WorkItem.milestone and DEPENDS_ON, direction gap with no reverse traversal from delayed engineering work to SalesCommitment or R01Deal (and FULFILLED_BY_RELEASE is post-release only), and no contractual milestone, customer acceptance-payment (Finance AR absent), or renewal-date/churn-risk schema.",
+      "required_evidence": [
+        "sales:FULFILLED_BY_RELEASE (SalesCommitment -> pdlc:Release) records already-shipped releases only; sales:LINKED_CHANGE (R01Deal -> pdlc:Change) links deals to code changes; pdlc:WorkItem declares milestone and DEPENDS_ON but neither has a projection writer in pdlc; no delay, due-date, acceptance-payment, or renewal fields exist in pdlc, sales, or finance"
+      ],
+      "forbidden_evidence": "finance:VendorInvoice (AP vendor invoices, not customer acceptance payments); pdlc:WorkItem.milestone or pdlc:DEPENDS_ON (declared in pdlc types without any projection writer); pdlc:Release.released_at (post-release timestamp, not a pre-delivery slip signal); using forward sales:commitment_delivery as a reverse engineering-delay impact query",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-08",
+      "legacy_id": "SLS-DL-08",
+      "question": "Did an AE or SE make an RFP answer or email promise ('coming in Q3') that bypassed Deal Desk and contract capture?",
+      "prior_disposition": "clarification",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Primary question unsupported and requires domain clarification: no email/call-note/RFP ingestion or seed types, R01Note is not a seed_type and lacks account/deal/channel links, no Deal Desk approval or contract-capture schema exists to detect bypass, no link connects R01Note to R01Deal or SalesCommitment, and domain owners have not defined whether RFP answers or informal email promises count as formal tracked commitments.",
+      "required_evidence": [
+        "generic.note.recorded -> sales:R01Note(scope, note_key){summary, author_role, topic} (not in retrieval.seed_types, no account/deal link); sales.salescommitment.recorded -> SalesCommitment(commitment_id){account, promise, signed_on}; no email/call/RFP ingestion, Deal Desk workflow, or contract-capture edges exist"
+      ],
+      "forbidden_evidence": "Using unlinked R01Note rows as proof of Deal Desk bypass; assuming SalesCommitment captures RFP answers or emails; invoking pdlc.extraction.propose (scoped only to pdlc.design.section_changed, pdlc.spec.approved, and core:observation.input, not sales emails or RFPs)",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-09a",
+      "legacy_id": "SLS-DL-09a",
+      "question": "Which commitments on this renewal have a linked release, and were they fulfilled on time?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "SalesCommitment.commitment_id \u2192 FULFILLED_BY_RELEASE \u2192 pdlc:Release can verify a single promise-release link. Renewal date, contractual deadline and customer's acceptance need other sources.",
+      "required_evidence": [
+        "Closed-deal commitments reconciled with Software Delivery completion status"
+      ],
+      "forbidden_evidence": "Release with same version in a different repo.",
+      "prior_partial_routes": [
+        "sales:commitment_delivery"
+      ],
+      "prior_route_receipts": {
+        "sales:commitment_delivery": {
+          "hosted-controls.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-reworded-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-distractors-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-near-miss.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "SLS-DL-09b",
+      "legacy_id": "SLS-DL-09b",
+      "question": "Which outages affected this customer in the period before renewal?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Needs account-specific impact intervals and authorized Incident Operations sources.",
+      "required_evidence": [
+        "Incident Ops historical outage impact records for renewing account"
+      ],
+      "forbidden_evidence": "Region-wide incident as evidence every customer was impacted.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-09c",
+      "legacy_id": "SLS-DL-09c",
+      "question": "Which unresolved escalations should the renewal owner follow up?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Requires complete authorized account tickets/escalations and their open state from Support.",
+      "required_evidence": [
+        "Customer Support high-severity escalation list consumed for renewal judgement"
+      ],
+      "forbidden_evidence": "Single recent ticket as full renewal risk.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-10",
+      "legacy_id": "SLS-DL-10",
+      "question": "Which closed deals carry go-live or feature-acceptance conditions gating billing or allowing customer opt-out?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: no closed-deal portfolio/filter seed, no go-live/feature-acceptance condition or opt-out clause fields/entities, no edge linking R01Deal to SalesCommitment or customer billing schedules, and finance pack models AP (VendorInvoice) rather than customer AR or contingent billing.",
+      "required_evidence": [
+        "sales.deal.closed -> R01Deal(scope, deal_key){outcome, final_amount_usd, closing_note} and sales.salescommitment.recorded -> SalesCommitment(commitment_id){account, promise, signed_on}; no acceptance-clause, billing-gate, opt-out, or Finance AR schema exists"
+      ],
+      "forbidden_evidence": "finance:VendorInvoice or finance:BILLED_AGAINST (Accounts Payable vendor invoices against PurchaseOrders, not customer AR billing or RevRec); treating R01Deal.closing_note or SalesCommitment.promise free text as structured billing-gate or opt-out clauses",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-11",
+      "legacy_id": "SLS-DL-11",
+      "question": "What was promised at initial sale vs added in amendments/renewals for account X, and who approved each exception?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Primary question unsupported: no Account/Customer seed (SalesCommitment seeds only by CMT-\\d+, R01Deal only by scope and DEAL-\\d+), no edge linking R01Deal to SalesCommitment, no contract/order-form/amendment/renewal entity or deal type, no supersession/amendment lineage edge on sales types, no exception-approver entity or edge, and unresolved ambiguity over authoritative source when CRM fields conflict with countersigned PDF order form/MSA.",
+      "required_evidence": [
+        "sales.salescommitment.recorded -> SalesCommitment(commitment_id){account, promise, signed_on} and sales.deal.created/updated/closed -> R01Deal(scope, deal_key){account, outcome, closing_note}; core:SUPERSEDES is extended only to pdlc Decision/Spec/DesignElement (not sales types); no amendment/renewal lineage or exception-approval schema exists in sales"
+      ],
+      "forbidden_evidence": "procure:Approval or procure:APPROVED_BY (PurchaseOrder approvals, not deal exception approvals); pdlc:DesignApproval/APPROVES (design approvals); pdlc:AMENDS or pdlc:SUPERSEDES (scoped to Decision/Spec/DesignElement, not deals or commitments); treating SalesCommitment.signed_on timestamps as initial-vs-amendment lineage",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-12a",
+      "legacy_id": "SLS-DL-12a",
+      "question": "What reasons did sellers record for losses this quarter?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "R01Deal has closing_note and outcome for a scoped deal. Cross-deal reason analysis needs a defined population, consistent reasons and evidence for omissions.",
+      "required_evidence": [
+        "CRM closed-lost reason codes citing missing roadmap items"
+      ],
+      "forbidden_evidence": "One loss note as a trend.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-12b",
+      "legacy_id": "SLS-DL-12b",
+      "question": "Which renewals were lost because a delivery commitment was missed?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "Requires late/missed commitments, renewal outcomes and attributable churn causes.",
+      "required_evidence": [
+        "Churned accounts linked to missed delivery commitments and churn reasons"
+      ],
+      "forbidden_evidence": "Temporal correlation as proof of churn cause.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SLS-DL-13",
+      "legacy_id": "SLS-DL-13",
+      "question": "Which customer renewals are due in the next 90 days, at what ARR, and who owns each?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "starting_record": null,
+      "assessment": "No renewal date, recurring value or owning seller sufficient for this population.",
+      "required_evidence": [
+        "renewal opportunity/contract dates",
+        "ARR amounts",
+        "account/renewal owner (AE vs CSM ownership unresolved)"
+      ],
+      "forbidden_evidence": "Booked deal amount as recurring revenue.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-01",
+      "legacy_id": "SUP-TKT-01",
+      "question": "What open tickets does customer X have right now, what is their SLA tier, and who owns each?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Partially unsupported: support only seeds on support:SupportTicket(ticket_id) (pattern TKT-\\d+) with account as an unindexed string and optional closed_on; missing Customer/Account seed and account-listing intent/plugin, missing lifecycle status, missing sla_tier/bespoke contractual SLA store, missing ticket owner/assignee or OWNED_BY edge, and missing user_email/product_area/support_tier alt-start fields.",
+      "required_evidence": [
+        "support.supportticket.recorded -> support:SupportTicket(ticket_id,account,summary,opened_on,closed_on)"
+      ],
+      "forbidden_evidence": "Do not treat support:SupportTicket.account as a seed key; do not use pdlc:WorkItem(assignees,priority) or pdlc:OWNED_BY or hr:Employee or sales:R01Deal.account as proxy for customer support SLA tier or ticket ownership",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-02",
+      "legacy_id": "SUP-TKT-02",
+      "question": "Which open tickets are nearing or past first-response or resolution SLA, and what is blocking movement?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Unsupported: no first-response timestamp, SLA tier/deadline/policy, SLA clock-pause events (Pending Customer or Waiting on Engineering), bespoke SLA location, blocker reason/state, or time-threshold scan plugin; SLA clock-pause policy and custom SLA storage are also unresolved ambiguities.",
+      "required_evidence": [
+        "support.supportticket.recorded -> support:SupportTicket(ticket_id,opened_on,closed_on)"
+      ],
+      "forbidden_evidence": "Do not compute SLA breaches from support:SupportTicket.opened_on alone without SLA targets or clock-pause state; do not use pdlc:DEPENDS_ON(kind=blocks) on pdlc:WorkItem as support ticket blockers",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-03",
+      "legacy_id": "SUP-TKT-03",
+      "question": "Which tickets sit unassigned, bounced across queues, or stalled in 'waiting on engineering' with no update?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Unsupported: support:SupportTicket lacks owner/assignee, queue/routing history or bounce events, workflow status ('waiting on engineering'), last-updated timestamp, and any staleness/unassigned-queue query plugin.",
+      "required_evidence": [
+        "support.supportticket.recorded -> support:SupportTicket(ticket_id,account,summary,opened_on,closed_on)"
+      ],
+      "forbidden_evidence": "Do not use pdlc:completeness(plugin=missing_links), pdlc:WorkItem(assignees,status), or hr:Employee to infer unassigned, bounced, or stalled support tickets",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-04",
+      "legacy_id": "SUP-TKT-04",
+      "question": "Which customer tickets wait on a linked engineering bug, what release targets the fix, and was any silently deprioritized?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Partially unsupported cross-pack handoff (support->pdlc): support does not require pdlc and has no edge linking SupportTicket to pdlc:WorkItem(work_type=bug) or 'waiting on engineering' state; in pdlc, WorkItem.priority and WorkItem.milestone have missing projection writers in pdlc.ticket.created/updated/closed, no priority-change history exists to detect silent deprioritization, and pdlc:Release only records published releases.",
+      "required_evidence": [
+        "support:SupportTicket(ticket_id,closed_on); pdlc:WorkItem(tracker,external_key,work_type,priority,milestone), pdlc:IMPLEMENTS(Change->WorkItem), pdlc:Release(repo,version), pdlc:INCLUDES(Release->Change via pdlc.release.published), pdlc:trace"
+      ],
+      "forbidden_evidence": "Do not use support:ESCALATED_TO(SupportTicket->incops:R01Incident) or sales:LINKED_CHANGE(R01Deal->pdlc:Change) as a SupportTicket-to-pdlc:WorkItem link; do not treat pdlc.release.published(pdlc:INCLUDES) as a planned/target release or declared WorkItem.priority/milestone as populated fields",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-05",
+      "legacy_id": "SUP-TKT-05",
+      "question": "Are these incoming tickets across multiple customers actually an undeclared production incident requiring Incident Ops?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Unsupported cross-pack handoff trigger (support->incops): support:SupportTicket has no text_fields, embed_fields, severity, service/product_area, or symptom taxonomy, and no clustering or spike-detection plugin exists; paging threshold and Tier-3 bug vs production incident boundary also require domain-owner clarification.",
+      "required_evidence": [
+        "support.supportticket.recorded -> support:SupportTicket(ticket_id,account,summary,opened_on); support.escalated_to.recorded -> support:ESCALATED_TO(SupportTicket->incops:R01Incident); incops.incident.opened -> incops:R01Incident(scope,incident_key,service,severity)"
+      ],
+      "forbidden_evidence": "Do not use support:ESCALATED_TO or incops:R01Incident to detect undeclared incidents (they only represent already-opened/linked incidents); do not substitute pdlc:Incident(pdlc.incident.detected) for incops:R01Incident",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-06a",
+      "legacy_id": "SUP-TKT-06a",
+      "question": "Which incident was this support ticket escalated to?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "SupportTicket.ticket_id \u2192 ESCALATED_TO \u2192 incops:R01Incident supports a single ticket-to-incident lookup. Enumerating all tickets from the incident needs separately verified inbound scope.",
+      "required_evidence": [
+        "Open tickets linked to active incident ID"
+      ],
+      "forbidden_evidence": "A similar incident_key from a different scope.",
+      "prior_partial_routes": [
+        "support:escalation"
+      ],
+      "prior_route_receipts": {
+        "support:escalation": {
+          "hosted-controls.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-reworded-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-distractors-only.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          },
+          "hosted-near-miss.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "SUP-TKT-06b",
+      "legacy_id": "SUP-TKT-06b",
+      "question": "Which affected customers received the incident update?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Requires message deliveries or acknowledgements per affected customer.",
+      "required_evidence": [
+        "Outbound customer message logs compared against latest incident update timestamp"
+      ],
+      "forbidden_evidence": "An incident update as proof that every customer received it.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-07",
+      "legacy_id": "SUP-TKT-07",
+      "question": "Which strategic or up-for-renewal accounts carry unresolved high-severity escalations Sales/CSM must know about?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Partially unsupported cross-pack handoff (support->sales): no edge links support:SupportTicket or incops:R01Incident to sales:R01Deal; sales:R01Deal lacks renewal_date, strategic/VIP tier, and CSM owner; support:SupportTicket lacks severity and escalation status outside incops:R01Incident; no account-level scan or cross-pack alert intent/plugin exists.",
+      "required_evidence": [
+        "support:SupportTicket(ticket_id,account,closed_on) -> support:ESCALATED_TO -> incops:R01Incident(scope,incident_key,severity,status); sales:R01Deal(scope,deal_key,account,stage,outcome,amount_usd,final_amount_usd)"
+      ],
+      "forbidden_evidence": "Do not assume string equality on SupportTicket.account and sales:R01Deal.account is a graph edge; do not treat sales:R01Deal.stage/amount_usd as strategic-tier or renewal-date fields; do not treat incops:R01Incident.severity as coverage for unescalated high-severity support tickets",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-08",
+      "legacy_id": "SUP-TKT-08",
+      "question": "Which tickets reopened or auto-closed on timeout while the underlying issue remained unresolved?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Unsupported: support:SupportTicket has no lifecycle state machine, reopen event/counter, closure reason (auto-closed on timeout vs resolved), or underlying-issue resolution tracking, and ambiguity remains on whether merged duplicates count toward ticket metrics.",
+      "required_evidence": [
+        "support.supportticket.recorded -> support:SupportTicket(ticket_id,opened_on,closed_on)"
+      ],
+      "forbidden_evidence": "Do not infer reopen or auto-close history from SupportTicket.closed_on upserts (overwrites in place without lifecycle transitions or closure reason); do not use pdlc:Change reopen transition(pdlc.change.created only_from=[abandoned]) or pdlc:WorkItem.resolution",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-09",
+      "legacy_id": "SUP-TKT-09",
+      "question": "Are enterprise customers routing urgent issues through shared Slack or AEs without a tracked ticket or SLA clock?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Unsupported: no Slack Connect, DM, or AE-channel ingestion events/nodes exist in any pack, no enterprise customer tier or SLA clock schema exists, and no edge or plugin detects communications lacking a tracked support:SupportTicket; policy ambiguity also exists on whether Slack threads count toward volume/SLA.",
+      "required_evidence": [
+        "support:SupportTicket(ticket_id,account,summary,opened_on,closed_on); sales:R01Note(scope,note_key,summary,author_role,topic) via generic.note.recorded; sales:R01Handoff(scope,handoff_key,deal_key,summary,from_session,to_session) via generic.handoff.logged"
+      ],
+      "forbidden_evidence": "Do not treat sales:R01Note or sales:R01Handoff as Slack Connect/DM capture or untracked support-issue detection; do not use pdlc:completeness(plugin=missing_links) to find untracked back-channel issues",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-10",
+      "legacy_id": "SUP-TKT-10",
+      "question": "Did support promise a customer a temporary limit override, check-in, or fix notification that hasn't been closed out?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Unsupported: support has no workaround, temporary limit override, check-in, follow-up, or customer fix-notification entity/fields/events, and SupportTicket lacks text_fields/embed_fields; ownership of fix-shipped customer notifications (Support vs CSM vs Product) is also an open domain-owner question.",
+      "required_evidence": [
+        "support.supportticket.recorded -> support:SupportTicket(ticket_id,account,summary,opened_on,closed_on)"
+      ],
+      "forbidden_evidence": "Do not use sales:SalesCommitment(commitment_id,account,promise,signed_on), sales:FULFILLED_BY_RELEASE, or sales intent commitment_delivery (those model signed commercial sales commitments fulfilled by pdlc:Release, not support temporary limit overrides, check-ins, or fix notifications); do not use security:AccessGrant(hr:Employee grants) for customer limit overrides",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-11",
+      "legacy_id": "SUP-TKT-11",
+      "question": "Over the past 12 months, how many high-severity tickets did customer X file, what was actual SLA attainment, and what hurt most?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Partially unsupported cross-pack handoff (support->sales): SupportTicket has account, summary, opened_on, closed_on, but lacks severity, SLA targets/clock pauses/attainment, impact/root-cause categorization, Customer/Account seed, time-windowed aggregation plugin, and any link to sales; bespoke SLA storage and duplicate/Slack counting rules are also unresolved.",
+      "required_evidence": [
+        "support.supportticket.recorded -> support:SupportTicket(ticket_id,account,summary,opened_on,closed_on); support:ESCALATED_TO -> incops:R01Incident(severity,resolution_summary,confirmed_root_cause)"
+      ],
+      "forbidden_evidence": "Do not use incops:R01Incident.severity as a substitute for SupportTicket severity across all customer tickets; do not approximate SLA attainment from opened_on and closed_on alone without SLA targets and pause rules",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-12",
+      "legacy_id": "SUP-TKT-12",
+      "question": "Which product modules or lingering bugs drove the most escalations and engineering interrupts last quarter?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "Partially unsupported cross-pack handoff (support->pdlc): no direct edge links support:SupportTicket to pdlc:Component or pdlc:WorkItem(bug), and incops:R01Incident has no edge to pdlc:Incident, pdlc:Component, or pdlc:WorkItem (only to pdlc:Deployment via ASSOCIATED_DEPLOYMENT); no engineering-interrupt tracking or quarterly aggregation/ranking plugin exists.",
+      "required_evidence": [
+        "support:SupportTicket -> support:ESCALATED_TO -> incops:R01Incident(service) -> incops:ASSOCIATED_DEPLOYMENT -> pdlc:Deployment -> pdlc:DEPLOYED_TO/DEPLOYS -> pdlc:Component(kind)/Change -> pdlc:IMPLEMENTS -> pdlc:WorkItem(work_type=bug)"
+      ],
+      "forbidden_evidence": "Do not assume the indirect incident-deployment chain(ESCALATED_TO->ASSOCIATED_DEPLOYMENT->DEPLOYS->IMPLEMENTS) covers non-deployment bug escalations or all product modules; do not equate incops:R01Incident with pdlc:Incident(AFFECTS->Component,ATTRIBUTED_TO->WorkItem)",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SUP-TKT-13",
+      "legacy_id": "SUP-TKT-13",
+      "question": "Has this SSO login error been reported before, and what resolved it last time?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "starting_record": null,
+      "assessment": "No verified symptom-matching route or linkage from earlier fix to current case.",
+      "required_evidence": [
+        "historical resolved tickets",
+        "symptom/error text and product area",
+        "recorded resolution or workaround notes"
+      ],
+      "forbidden_evidence": "Similar title alone as evidence a prior remedy resolved the present fault.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-01",
+      "legacy_id": "SWD-REL-01",
+      "question": "Where is requirement X\u2014what code implements it, is it deployed to production, and is it enabled for customers?",
+      "prior_disposition": "clarification",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": "pdlc:Requirement(spec_id, spec_version, local_id)",
+      "assessment": "Partially unsupported: no feature-flag, canary/GA rollout, or tenant/customer enablement schema exists in any pack; explicit domain ambiguity between deployed and enabled for customers; direct Change->Requirement IMPLEMENTS has no deterministic writer (extraction proposed-only) so confirmed trace requires WorkItem hop and may hit trace max_depth:5 on deep DECOMPOSES_INTO chains; pdlc.service.rolledback has no projection writer so rolled-back deploys stay succeeded; Deployment.environment has no standardized prod enum; Deployment->Release DEPLOYS has no projection writer.",
+      "required_evidence": [
+        "pdlc:trace (max_depth:5); pdlc.requirement.changed; pdlc.ticket.created|pdlc.ticket.updated (IMPLEMENTS WorkItem->Requirement); pdlc.change.created|pdlc.change.updated|pdlc.change.merged|pdlc.change.committed (IMPLEMENTS Change->WorkItem); pdlc.service.deployed|pdlc.change.merged (DEPLOYS Deployment->Change, DEPLOYED_TO Deployment->Component, Deployment.environment); pdlc.release.published (INCLUDES Release->Change)"
+      ],
+      "forbidden_evidence": "Treating Deployment lifecycle=succeeded or Deployment.environment as customer enablement; counting LLM-extracted proposed Change->Requirement IMPLEMENTS links as confirmed (admission.proposed_links.never_counted_as:confirmed); assuming Deployment->Release DEPLOYS is projected",
+      "prior_partial_routes": [
+        "pdlc:trace",
+        "pdlc:status"
+      ],
+      "prior_route_receipts": {
+        "pdlc:trace": {
+          "hosted-additional.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        },
+        "pdlc:status": {
+          "hosted-additional.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false
+          }
+        }
+      }
+    },
+    {
+      "task_id": "SWD-REL-02",
+      "legacy_id": "SWD-REL-02",
+      "question": "Which active engineering items back Sales commitments, escalated Support bugs, or SEV-1 postmortem actions\u2014and are any slipping?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Partially unsupported cross-pack handoff: no due_date, target_date, SLA, or slippage fields in any pack; SalesCommitment only links to pdlc:Release (not active WorkItem/Requirement) and R01Deal only links to pdlc:Change; SupportTicket only links to incops:R01Incident (no edge to pdlc:WorkItem bugs or pdlc:Incident); incops:R01Incident only links to pdlc:Deployment (no edge to postmortem WorkItems); pdlc REMEDIATES and RAISES edges and Incident.postmortem_done state have no projection writers; WorkItem.milestone and priority have no projection writers; fleet query has no single seed.",
+      "required_evidence": [
+        "sales:commitment_delivery (sales.fulfilled_by_release.recorded, FULFILLED_BY_RELEASE SalesCommitment->pdlc:Release); sales:dealchange (generic.handoff.logged, LINKED_CHANGE R01Deal->pdlc:Change); support:escalation (support.escalated_to.recorded, ESCALATED_TO SupportTicket->incops:R01Incident); incops:deployment_history (incops.associated_deployment.recorded, ASSOCIATED_DEPLOYMENT incops:R01Incident->pdlc:Deployment); pdlc.ticket.created|pdlc.ticket.updated (WorkItem lifecycle, work_type)"
+      ],
+      "forbidden_evidence": "Treating post-hoc SalesCommitment->Release fulfillment as active in-flight WorkItem backing; equating incops:R01Incident with pdlc:Incident or assuming SupportTicket links directly to pdlc:WorkItem bugs; inferring slippage from SalesCommitment.signed_on or SupportTicket.opened_on without due dates",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-03",
+      "legacy_id": "SWD-REL-03",
+      "question": "Which merged PRs or deployed changes lack a linked requirement, bug, or incident justifying why they exist?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": "pdlc:Change(repo, number)",
+      "assessment": "Partially unsupported: Change->Incident REMEDIATES is declared in pdlc types.edges but has no projection writer (and incops:R01Incident has no edge to pdlc:Change); direct Change->Requirement IMPLEMENTS has no deterministic writer (extraction proposed-only), so confirmed requirement justification requires a 2-hop Change->WorkItem->Requirement check beyond 1-hop missing_links; Change.ticket_exempt is only written by git-only pdlc.change.committed (not change.created/merged); change.merged regex only parses jira keys matching fixes/closes/resolves.",
+      "required_evidence": [
+        "pdlc:completeness (plugin:missing_links, weights IMPLEMENTS:5); pdlc.change.merged (Change lifecycle=merged, IMPLEMENTS Change->WorkItem via jira regex); pdlc.change.created|pdlc.change.updated (IMPLEMENTS Change->WorkItem via work_items); pdlc.service.deployed (DEPLOYS Deployment->Change); pdlc.ticket.created|pdlc.ticket.updated (WorkItem.work_type=bug, IMPLEMENTS WorkItem->Requirement)"
+      ],
+      "forbidden_evidence": "Counting extraction-proposed Change->Requirement IMPLEMENTS links as confirmed justification (admission.proposed_links.never_counted_as:confirmed); treating incops:ASSOCIATED_DEPLOYMENT as incident justification for a Change; assuming Change.ticket_exempt is set by PR webhook events",
+      "prior_partial_routes": [
+        "pdlc:completeness"
+      ],
+      "prior_route_receipts": {
+        "pdlc:completeness": {
+          "hosted-explicit.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false,
+            "mode": "explicit seeds and intent"
+          }
+        }
+      }
+    },
+    {
+      "task_id": "SWD-REL-04",
+      "legacy_id": "SWD-REL-04",
+      "question": "Which in-flight deliverables are stalled on upstream services, migrations, security reviews, or unreviewed PRs?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Partially unsupported with missing writers: DEPENDS_ON, OWNED_BY, and Team have no projection writers in pdlc; WorkItem lifecycle lacks a blocked state and stall/wait timestamps; no schema exists for DB/infra migrations or security reviews across pdlc or security packs; pdlc:impact traverses inbound dependencies rather than outbound blockers; only unreviewed PRs are checkable via completeness/missing_links, so direct evidence for the full stalled-deliverable question is absent.",
+      "required_evidence": [
+        "Declared only for dependencies/ownership: pdlc DEPENDS_ON (WorkItem|Component->WorkItem|Component, kind:blocks|needs), OWNED_BY, Team, pdlc:impact (direction:inbound, DEPENDS_ON:5); projected partial evidence only for unreviewed PRs: pdlc:completeness (plugin:missing_links, REVIEWS:4), pdlc.change.created (Change lifecycle=open), pdlc.change.reviewed (REVIEWS Review->Change), pdlc.ticket.created|pdlc.ticket.updated (WorkItem lifecycle=in_progress)"
+      ],
+      "forbidden_evidence": "Using pdlc:impact (inbound direction) as an outbound blocker query when DEPENDS_ON has no writer; treating generic Review or DesignApproval as a security review; using security:AccessGrant as a security-review gate",
+      "prior_partial_routes": [
+        "pdlc:completeness"
+      ],
+      "prior_route_receipts": {
+        "pdlc:completeness": {
+          "hosted-explicit.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false,
+            "mode": "explicit seeds and intent"
+          }
+        }
+      }
+    },
+    {
+      "task_id": "SWD-REL-05a",
+      "legacy_id": "SWD-REL-05a",
+      "question": "Which changes are included in the proposed release candidate?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Release identity and graph relationships can support published scope; verify candidate membership and expected change list for the release in question.",
+      "required_evidence": [
+        "Commits, PRs, and linked issues included in release candidate R"
+      ],
+      "forbidden_evidence": "All changes in a repo as release contents.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-05b",
+      "legacy_id": "SWD-REL-05b",
+      "question": "Did the exact candidate commit pass every required test and approval?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Trace exact Change, TestRun, Review and DesignApproval where projected. Need checks tied to the candidate commit, gating policy and completeness.",
+      "required_evidence": [
+        "CI test pass status and required release/change approvals"
+      ],
+      "forbidden_evidence": "Passing tests on a different commit or source assertion as cryptographic proof.",
+      "prior_partial_routes": [
+        "pdlc:preflight",
+        "pdlc:completeness"
+      ],
+      "prior_route_receipts": {
+        "pdlc:preflight": {
+          "hosted-explicit.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false,
+            "mode": "explicit seeds and intent"
+          }
+        },
+        "pdlc:completeness": {
+          "hosted-explicit.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false,
+            "mode": "explicit seeds and intent"
+          }
+        }
+      }
+    },
+    {
+      "task_id": "SWD-REL-05c",
+      "legacy_id": "SWD-REL-05c",
+      "question": "Who needed to be briefed before cutover, and who received the briefing?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Requires release-specific stakeholders and delivery of briefings.",
+      "required_evidence": [
+        "Customer-facing change flags and Support/Sales briefing readiness"
+      ],
+      "forbidden_evidence": "Change ownership as proof of stakeholder notification.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-06",
+      "legacy_id": "SWD-REL-06",
+      "question": "Did any production deploy bypass peer review, CI checks, or separation of duties (e.g., author self-approved or pushed directly)?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Unsupported for primary compliance/SoD question: Change has no author/committer/merger property (pdlc.change.created|merged|committed omit author) so author self-approval cannot be detected; Deployment has no deployer/actor property and is not in pdlc.retrieval.seed_types; no branch-protection or direct-push event exists; no CI pipeline/required-check gate schema exists (pdlc.testcaserun.skipped has no writer; TestRun retain_days:30); security pack models only AccessGrant->hr:Employee with no link to pdlc; Deployment.environment has no standardized prod enum; approval/bypass policy is unresolved.",
+      "required_evidence": [
+        "Partial review/test/deploy links only: pdlc.service.deployed (Deployment, DEPLOYS Deployment->Change); pdlc.change.reviewed (Review.reviewer, Review.verdict, REVIEWS Review->Change); pdlc.testcaserun.finished (TestRun.outcome, TestRun.commit_sha, RAN_AGAINST TestRun->Change); pdlc:completeness (plugin:missing_links, REVIEWS:4); no SoD, author, deployer, CI-gate, or direct-push schema in pdlc or security"
+      ],
+      "forbidden_evidence": "Inferring separation of duties from Review.reviewer without Change author or Deployment deployer; equating TestRun records with required CI check gates; citing security:AccessGrant (GRANTED_TO hr:Employee) as repo or deployment SoD evidence; treating pdlc.change.committed as direct-push detection",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-07",
+      "legacy_id": "SWD-REL-07",
+      "question": "Which hotfixes bypassed normal release gates during an incident, and were retrospective reviews and tests completed?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Unsupported across pdlc and incops: no hotfix, emergency, or release-gate bypass flag/event exists on Change, WorkItem, Release, or Deployment; Change->Incident REMEDIATES is declared in pdlc types.edges with no projection writer; incops:R01Incident is disconnected from pdlc:Incident and pdlc:Change; Review lacks a reviewed_at timestamp and Change lacks a merged_at timestamp to distinguish retrospective reviews/tests from pre-deploy ones; TestRun retain_days:30; emergency bypass criteria remain ambiguous.",
+      "required_evidence": [
+        "Partial incident/deploy/review links only: incops:deployment_history (incops.associated_deployment.recorded, ASSOCIATED_DEPLOYMENT incops:R01Incident->pdlc:Deployment); pdlc.incident.detected (OCCURRED_ON Incident->Deployment); pdlc.service.deployed (DEPLOYS Deployment->Change); pdlc.change.reviewed (REVIEWS Review->Change); pdlc.testcaserun.finished (TestRun.finished_at, RAN_AGAINST TestRun->Change); declared REMEDIATES (Change->Incident) has no writer"
+      ],
+      "forbidden_evidence": "Treating incops:ASSOCIATED_DEPLOYMENT or pdlc:OCCURRED_ON as a remediation hotfix link rather than incident-associated deployment; inferring retrospective review without Review or Change merge timestamps; using Change.change_type or WorkItem.work_type=production_change as emergency gate-bypass proof",
+      "prior_partial_routes": [
+        "pdlc:preflight"
+      ],
+      "prior_route_receipts": {
+        "pdlc:preflight": {
+          "hosted-explicit.json": {
+            "passed": true,
+            "missing": [],
+            "forbidden_hits": [],
+            "truncated": false,
+            "mode": "explicit seeds and intent"
+          }
+        }
+      }
+    },
+    {
+      "task_id": "SWD-REL-08",
+      "legacy_id": "SWD-REL-08",
+      "question": "What production behavior changed via feature-flag flips, env config, or DB migrations outside a standard app release?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Completely unsupported: missing entity, event, and projection schemas for feature flags, environment configuration changes, infrastructure/IaC changes, and database migrations; out-of-band production behavior changes occurring outside pdlc.service.deployed and pdlc.release.published are unrepresented across all packs.",
+      "required_evidence": [
+        "None: no feature-flag, runtime/env config, IaC, or DB migration node, edge, event, or field exists in pdlc, incops, or any of the eight supplied packs"
+      ],
+      "forbidden_evidence": "Using pdlc:Change.files, pdlc:Deployment, or incops:R01Incident.root_cause_note/summary as a substitute for feature-flag flips, env config changes, or DB migrations outside a standard release",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-09",
+      "legacy_id": "SWD-REL-09",
+      "question": "Was release R cleanly rolled back across all regions/tenants, or are some customers stuck on a half-migrated or broken state?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Unsupported: pdlc.service.rolledback and pdlc.service.upgraded have payload contracts in pdlc events but no projection rules (Deployment never transitions to rolled_back); Deployment->Release DEPLOYS has no projection writer; Deployment and Component have no region, tenant, customer, migration-state, or fleet-health properties in any pack; Deployment is not in pdlc.retrieval.seed_types.",
+      "required_evidence": [
+        "Declared without writers: pdlc.service.rolledback (no projection rule), Deployment lifecycle state rolled_back (no transition writer), DEPLOYS Deployment->Release (no projection writer); projected partial symbols only: pdlc.release.published (Release INCLUDES Change), pdlc.change.merged (REVERTS Change->Change); no region, tenant, customer, or migration-state schema on Deployment/Release"
+      ],
+      "forbidden_evidence": "Treating code-level Change REVERTS edges as runtime production rollback across regions/tenants; using incops:R01Incident.region as Deployment regional rollout coverage; assuming pdlc.service.rolledback updates Deployment lifecycle",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-11",
+      "legacy_id": "SWD-REL-11",
+      "question": "Which committed items were silently de-scoped or pushed across releases without notifying Sales or Support?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Unsupported: WorkItem.milestone has no event payload field or projection writer and no historical milestone-change log; Release only records published PRs at pdlc.release.published (no planned vs actual release scope); SalesCommitment links only post-hoc to pdlc:Release (not planned WorkItems/Requirements); Requirement.retired has no projection writer; no Sales/Support notification events, edges, or delivery receipts exist in pdlc, sales, or support.",
+      "required_evidence": [
+        "None for scope-drop history or stakeholder notifications; partial schemas only: sales.salescommitment.recorded (SalesCommitment), sales.fulfilled_by_release.recorded (FULFILLED_BY_RELEASE SalesCommitment->pdlc:Release), pdlc.ticket.closed (WorkItem.resolution, lifecycle=cancelled), pdlc.release.published (Release INCLUDES Change)"
+      ],
+      "forbidden_evidence": "Inferring cross-release deferral from WorkItem.milestone (declared property with no writer), WorkItem lifecycle=cancelled, missing FULFILLED_BY_RELEASE links, or absence of sales:R01Handoff/R01Note entries as proof of unnotified scope drops",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-12a",
+      "legacy_id": "SWD-REL-12a",
+      "question": "How often did releases require a hotfix or rollback last quarter?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Requires reliable release-to-hotfix/rollback identity, selected time interval and denominator.",
+      "required_evidence": [
+        "Historical release records linked to subsequent hotfixes or rollbacks"
+      ],
+      "forbidden_evidence": "A later release as proof of rollback.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-12b",
+      "legacy_id": "SWD-REL-12b",
+      "question": "At which delivery stage did work wait longest across this quarter's releases?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "Requires joined stage timestamps and full eligible population with consistently measured wait time.",
+      "required_evidence": [
+        "Stage timestamps across dev, review, test, and deploy showing queue delays"
+      ],
+      "forbidden_evidence": "One long-running change as the system bottleneck.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    },
+    {
+      "task_id": "SWD-REL-13",
+      "legacy_id": "SWD-REL-13",
+      "question": "What was deployed to the checkout service in the last 7 days, in which release, and who deployed it?",
+      "prior_disposition": "unsupported",
+      "source_pack_sha256": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "starting_record": null,
+      "assessment": "The Deployment type lacks a deployer actor. Service, release and deployment evidence cannot establish who deployed it.",
+      "required_evidence": [
+        "deployment logs by service",
+        "release tag/version link",
+        "deployer identity and timestamp"
+      ],
+      "forbidden_evidence": "A change author as proof of who deployed it.",
+      "prior_partial_routes": [],
+      "prior_route_receipts": {}
+    }
+  ]
+}

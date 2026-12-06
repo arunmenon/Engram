@@ -1,0 +1,188 @@
+task	status	start	evidence_or_gap
+TASK-F1.1.1	unavailable	service or journal ID	No service receipt, journal writer or accrual period.
+TASK-F1.1.2	unavailable	bank account and statement date	No bank statement lines, ledger entries or reconciliation links.
+TASK-F1.1.3	unavailable	entity and period	No close checklist, dependency state or approval.
+TASK-F1.1.4	unavailable	expense and closed period	No account coding, reversal or dated adjustment journal.
+TASK-F1.2.1	unavailable	customer contract ID	No customer invoice, amendment terms or proration writer.
+TASK-F1.2.2	unavailable	contract amendment ID	No effective-dated revenue schedule or amendment history.
+TASK-F1.2.3	unavailable	customer account ID	No customer receivable balance, due date or collection decision.
+TASK-F1.2.4	unavailable	incident and customer contract IDs	An incident can describe an outage; no customer service-credit entitlement, amount or issuance.
+TASK-F1.3.1	partial	vendor invoice ID	VendorInvoice.amount_decimal and BILLED_AGAINST identify an amount and order; order lines, matched prices and hold disposition are absent.
+TASK-F1.3.2	unavailable	payment batch ID	No payment batch, release permission or disbursement writer.
+TASK-F1.3.3	unavailable	expense report ID	No expense report, spending limit or exception approval.
+TASK-F1.4.1	unavailable	requisition ID	No requisition, budget reservation or available funds.
+TASK-F1.4.2	unavailable	service and cost period	No usage-based billing breakdown or planned spend by service.
+TASK-F1.4.3	unavailable	quarter and customer cohort	No recurring-revenue movements or dated subscription balances.
+TASK-F1.5.1	unavailable	payroll run and treasury account	No dated cash position, payroll obligation or funding release.
+TASK-F1.5.2	unavailable	customer and tax jurisdiction	No exemption certificate, jurisdiction or validity interval.
+TASK-F1.5.3	partial	grant ID	Security AccessGrant can identify a resource and grantee; it supplies no quarterly access-review decision or complete ERP population.
+TASK-N1.1.1	unavailable	customer billing period	No customer billing schedule, invoice batch or issuance writer.
+TASK-N1.1.2	unavailable	incoming wire or customer account	No customer remittance, allocation ledger, due date or dunning activity.
+TASK-N1.2.1	unavailable	customer contract ID	No performance obligations, allocation basis or revenue journal.
+TASK-N1.2.2	unavailable	entity and period	No close checklist, materiality assessment or prior-period journal.
+TASK-N1.2.3	partial	vendor invoice ID	VendorInvoice.settled_on dates settlement; recognition, period cutoff, sample population and audit evidence are missing.
+TASK-N1.3.1	unavailable	period and customer cohort	No dated recurring-revenue movements or retention cohort assignments.
+TASK-N1.3.2	unavailable	department and period	No approved budget revision or department-coded actuals.
+TASK-N1.3.3	unavailable	treasury account and forecast start	No bank balances, cash forecasts or currency exposure.
+TASK-N1.4.1	partial	vendor invoice ID	VendorInvoice follows BILLED_AGAINST to PurchaseOrder; no line-level match, bank instruction or payment-run release.
+TASK-N1.4.2	unavailable	payroll period	No payroll journal, equity compensation schedule or ledger posting.
+TASK-N1.4.3	unavailable	project and quarter	No dated capitalization assessment, project stage accounting or authorized decision.
+TASK-C01	unavailable	customer payment ID or account and date	No customer receipts, allocations or reversal history; VendorInvoice is supplier-side.
+TASK-C02	partial	vendor invoice ID and cutoff	VendorInvoice.amount_decimal and settled_on describe one invoice; no complete as-of payable population, postings or partial settlements.
+TASK-C03	unavailable	entity and tax period	No expected filing population, authority receipts or acknowledgement writer.
+TASK-F2.1.1	unavailable	request ID	No purchase-request intake, routing queue or assignment writer.
+TASK-F2.1.2	unavailable	sourcing case and quote IDs	No supplier quote lines, normalized comparison or submission dates.
+TASK-F2.1.3	unavailable	off-system purchase reference	No exception intake, retroactive authorization or reconciliation tying an off-system purchase to an order.
+TASK-F2.2.2	unavailable	supplier ID and review date	A supplier name on an order cannot identify dated risk assessments, reassessment triggers or accountable reviewers.
+TASK-F2.2.3	unavailable	supplier ID	No supplier lifecycle, offboarding checklist, access closure or termination writer.
+TASK-F2.3.1	unavailable	contract ID and effective date	No signed contract version, cancellation clause or notice calendar.
+TASK-F2.3.2	unavailable	contract or subscription ID	No renewal window, utilization evidence or renewal decision.
+TASK-F2.3.3	unavailable	license agreement and user ID	No seat assignments, last-use evidence or reclamation writer.
+TASK-F2.4.1	partial	purchase order ID	PurchaseOrder records the original supplier and issuance; no change order, revised lines or amendment approval history.
+TASK-N2.1.1	unavailable	request or budget line ID	No requisition-to-budget link, funding balance or intake decision.
+TASK-N2.1.2	unavailable	sourcing case ID	No competing bids, selection criteria or sole-source exception authority.
+TASK-N2.1.3	unavailable	vendor onboarding case	No vendor data-scope assessment, Security and Legal review decisions or award gate.
+TASK-N2.2.1	partial	purchase order ID	procure.purchaseorder.recorded writes supplier and issue date; no signed order form, agreed pricing or contract-to-order matching evidence.
+TASK-N2.2.2	unavailable	contract ID and notice date	No dated contract terms, service of notice, delivery receipt or revised offer.
+TASK-N2.3.1	unavailable	vendor master ID	No vendor legal-entity hierarchy, tax verification or bank-change evidence.
+TASK-C04	unavailable	amendment ID and effective date	An order approval names the signer of an order. The pinned definition lacks an amendment, dated delegation and its scope for signing contract changes.
+TASK-F3.1.1	unavailable	position ID	No funded position, vacancy or backfill request is declared.
+TASK-F3.1.2	unavailable	candidate and interview IDs	No interview feedback, panel membership or decision source.
+TASK-F3.1.3	unavailable	offer ID	No compensation band, proposed offer or authorized exception.
+TASK-F3.2.1	partial	employee ID	Employee supplies recorded employment status and effective date; start-time, role, required tools and provisioning decision are absent.
+TASK-F3.2.2	unavailable	transfer or employee ID	No dated change of position, team or reporting line.
+TASK-F3.2.3	partial	employee ID	Employee status and effective date can record a departure. They do not identify an involuntary decision, its authorized source or its execution.
+TASK-F3.2.4	unavailable	contractor engagement ID	No engagement period, extension or approval source.
+TASK-F3.3.1	unavailable	payroll run ID	No payroll line items, expected total or validation result.
+TASK-F3.3.2	unavailable	manager and compensation cycle	No proposal, budget pool or manager hierarchy.
+TASK-F3.3.3	unavailable	employee and pay period	No salary rate history, entry timestamp or paid wage ledger.
+TASK-F3.3.4	unavailable	leave case ID	No leave entitlement, authorized duration or extension approval.
+TASK-F3.4.1	unavailable	review cycle and employee ID	No assigned review, due date or completion writer.
+TASK-F3.4.2	unavailable	course and reporting period	No required trainee population, due dates or completion records.
+TASK-F3.4.3	unavailable	case ID	No investigation intake, case owner or protected case workflow.
+TASK-N3.1.1	unavailable	requisition and candidate IDs	No approved requisition, interview stages or transition events.
+TASK-N3.1.2	unavailable	offer or candidate ID	No compensation package, board decision or authorized background-check outcome.
+TASK-N3.1.3	unavailable	engagement or worker ID	Current employment status cannot establish classification, tenure or conversion terms.
+TASK-N3.2.2	unavailable	employee ID and audit date	No promotion or effective-dated reporting relationships; the employee writer updates one current record.
+TASK-N3.3.1	unavailable	payroll run and funding batch	No payroll variance or release evidence. HR preparation and Finance release require distinct writers.
+TASK-N3.3.2	unavailable	compensation cycle and employee cohort	No pay history, level, approved increases or authorized analysis population.
+TASK-N3.3.3	unavailable	leave case and pay period	No protected leave episodes, disability benefit coordination or retroactive pay adjustments.
+TASK-N3.4.1	unavailable	review cycle and worker ID	No calibration decisions, improvement plan, milestones or dated outcomes.
+TASK-N3.4.2	unavailable	investigation case ID	No privileged case, mailbox scope or preservation acknowledgments.
+TASK-N3.4.3	unavailable	policy revision and review period	No covered population, signed attestations, deadlines or manager links.
+TASK-C05	unavailable	returning employee ID and rehire date	No service intervals, predecessor identity linkage or effective rehire policy.
+TASK-C06	unavailable	employee or equity grant ID and transfer date	No versioned equity grants, vesting provisions or dated transfer relationship.
+TASK-C07	unavailable	hold or case ID	No case custodians, hold identity or dated acknowledgments.
+TASK-C15	unavailable	adjustment ID and review date	No protected adjustment approval, owner or review due date.
+TASK-F4.1.1	partial	grant ID	AccessGrant identifies a resource, dates and employee. It lacks a request, approval decision and approver authority.
+TASK-F4.1.2	partial	grant ID or review cycle	A single grant can show resource and holder. No complete privileged-role roster, quarterly campaign or signed review decision.
+TASK-F4.1.4	unavailable	emergency session ID	No session activity, emergency justification or subsequent review decision.
+TASK-F4.2.1	unavailable	sign-in event or identity ID	No paired sign-in times, locations or resulting alert disposition.
+TASK-F4.2.2	unavailable	credential ID	No credential-to-service inventory, usage trail or confirmed compromise scope.
+TASK-F4.2.3	unavailable	breach case and jurisdiction	No affected population, governing notification rule or authorized legal determination.
+TASK-F4.3.1	unavailable	host or asset ID	No authoritative host inventory or current host-to-owner mapping.
+TASK-F4.3.2	unavailable	finding ID or reporting period	No complete scanner findings, due dates, severity and closure records.
+TASK-F4.3.3	unavailable	exception ID	No risk exception, expiry, compensating control or authorized renewal.
+TASK-F4.4.1	unavailable	policy version	No policy approval, publication or effective-date writer.
+TASK-F4.4.2	partial	change ID	Software Delivery can supply recorded change, test and review evidence. Sample membership, control criteria and complete authorization history require additional evidence.
+TASK-F4.4.3	unavailable	questionnaire and customer IDs	No versioned approved control answers or customer-specific disclosure authority.
+TASK-F4.4.4	unavailable	deletion request ID	No verified subject, retention exceptions, deletion actions or completion receipts.
+TASK-N4.1.1	partial	grant ID	Grant and revocation dates record access. They cannot establish emergency purpose, prior approval, intended expiry or actual session use.
+TASK-N4.1.3	unavailable	device or credential ID	No token invalidation, remote wipe or rotation acknowledgment. A grant revocation date cannot establish any of these actions.
+TASK-N4.2.1	unavailable	finding ID and scan period	No scanner observation, deduplication identity, due date or escalation receipt.
+TASK-N4.2.2	unavailable	architecture decision or test finding ID	No security design decision linked to a penetration-test retest and signed closure.
+TASK-N4.2.3	unavailable	library version and waiver ID	No complete runtime dependency inventory, exposure verification or firewall waiver.
+TASK-N4.3.2	unavailable	incident and exposure case IDs	An incident declaration does not establish disclosed records, affected tenants or the start of a statutory notification period.
+TASK-N4.3.3	unavailable	indicator and time window	No immutable authentication log population with verified retention and searchable indicator observations.
+TASK-N4.4.1	unavailable	control ID and audit period	No dated control population, operating effectiveness observations or continuous drift evidence.
+TASK-C08	unavailable	device ID	No managed-device containment command, execution acknowledgment or current device state.
+TASK-C09	unavailable	service credential ID	No service credential inventory, accountable owner or rotation receipts. Employee grant holders do not prove credential ownership.
+TASK-C10	unavailable	supplier and renewal IDs	No linked supplier security issue, renewal deadline or authorized security disposition.
+TASK-F7.1.1	unavailable	lead ID	No inbound lead, qualification criteria or disposition writer.
+TASK-F7.1.2	unavailable	two account IDs	The account string on deals and commitments cannot establish legal identity, aliases or an approved merge.
+TASK-F7.1.3	unavailable	departing employee and account IDs	No dated seller ownership or account reassignment record.
+TASK-F7.2.1	partial	scope and deal key	Scoped deal writers supply stage, amount, notes and outcome when provided. They do not establish a complete decision history, risks or next steps.
+TASK-F7.2.2	partial	scope and deal key with comparison dates	Stage, amount and update sequence describe one deal. No complete forecast snapshots, week-specific commit or attribution of portfolio movement.
+TASK-F7.2.3	partial	scope and deal key	A closed deal can have outcome and closing note; there is no normalized competitor, loss reason or complete eligible population.
+TASK-F7.3.1	unavailable	subscription contract and renewal date	No contract schedule, pricing baseline or uplift terms.
+TASK-F7.3.2	unavailable	quote ID	No discount request, approval threshold or authorized routing rule.
+TASK-F7.3.3	partial	scope and deal key	A closing record may supply outcome and final amount. Signed order, booking policy and validated acceptance are absent.
+TASK-F7.4.1	partial	commitment ID	The signed promise and linked release can inform delivery risk. They do not establish customer acceptance, renewal date or consolidated account health.
+TASK-F7.4.2	unavailable	subscription ID and change date	No seat entitlements, contract end date, prices or proration writer.
+TASK-F7.4.3	unavailable	contract ID and notice date	No non-renewal notice, entitlement end date or cancellation effective date.
+TASK-F7.4.4	unavailable	seller and deal ID	No effective compensation plan, split credits, payout calculation or dispute decision.
+TASK-N7.1.1	unavailable	lead and account IDs	No demo-request intake, account hierarchy, assignment rules or qualification decision.
+TASK-N7.1.2	partial	scope and deal key with forecast period	Individual deal stage and amount are available. Forecast commitments and dated conversion cohorts are missing.
+TASK-N7.2.1	unavailable	quote ID and pricing period	No tiered subscription quote, price schedule or discount approval record.
+TASK-N7.2.2	partial	commitment ID	SalesCommitment.promise and signed_on can capture the promise; formal SLA clauses and departmental approval decisions have no declared writer.
+TASK-N7.3.2	unavailable	contract ID and waiver date	No save offer, credit decision, cancellation terms or approved waiver.
+TASK-N7.3.3	unavailable	seller and compensation period	No accelerator schedule, credited attainment, customer default or dated clawback.
+TASK-C14	partial	scope and handoff key	R01Handoff records summary and source and destination sessions. Session IDs do not establish a named accepting person or outstanding onboarding milestones.
+TASK-F5.1.1	partial	ticket ID	The ticket summary supplies the reported problem; no priority field, prioritization rules or priority-change writer.
+TASK-F5.1.2	partial	ticket ID	Ticket summary is available; no verified known-issue match, approved workaround or response article.
+TASK-F5.1.3	partial	ticket ID or account and date range	Individual tickets have account, summary and opening date. No declared account-and-period route establishing complete history.
+TASK-F5.2.2	unavailable	service queue and deadline	No contractual response deadline, first response or paused service clock.
+TASK-F5.2.3	partial	ticket ID and review quarter	Ticket dates and account support individual examples. No complete quarterly population or service commitments for scoring.
+TASK-F5.3.1	partial	ticket ID	ESCALATED_TO links a ticket to an incident. No verified defect identity, reproduction or engineering acceptance.
+TASK-F5.3.2	partial	ticket ID	Ticket summary and its linked incident can inform a briefing. No account-wide risk assessment, approved wording or executive briefing receipt.
+TASK-F5.3.3	partial	ticket ID or incident composite key	The declared edge runs from ticket to incident; identifying every affected ticket and confirming bulk updates requires additional evidence.
+TASK-F5.4.1	unavailable	release and article IDs	No article revision, affected-instructions mapping or publication writer.
+TASK-F5.4.2	unavailable	survey response ID	No customer rating, follow-up assignment or contact outcome.
+TASK-F5.4.3	unavailable	feature and reporting period	No normalized feature requests, deduplicated population or validated demand counts.
+TASK-N5.1.1	partial	ticket ID	The ticket carries account and opening date. Premium entitlement, first response and contractual deadline are missing.
+TASK-N5.1.2	unavailable	authorized workspace session ID	No consent interval, scoped impersonation session or audit receipt.
+TASK-N5.1.3	partial	ticket ID	The ticket can point to an incident; no executive escalation roster, bridge activation or participation evidence.
+TASK-N5.2.2	partial	ticket ID and incident key	ESCALATED_TO establishes a single link. Coverage of the entire ticket population, macro publication and contractual credit eligibility need separate sources.
+TASK-N5.2.3	partial	ticket ID and reporting quarter	Ticket text and dates support individual examples; no normalized driver, complete population or causal connection to a release.
+TASK-N5.3.1	unavailable	guide and release IDs	No troubleshooting guide revision, release-specific applicability or publication record.
+TASK-N5.3.2	partial	ticket ID and account period	Opened and closed dates exist for one ticket. No verified account population, agent QA scores or rubric revisions.
+TASK-N5.3.3	unavailable	ticket attachment ID	No sensitive attachment redaction receipt, rotation request or confirmation of customer notification.
+TASK-C11	unavailable	shift and forecast interval	No staffing roster, required skills or demand forecast.
+TASK-C12	unavailable	response ID and rubric revision	No scored agent response, rubric version or coaching decision.
+TASK-F6.1.1	unavailable	alert rule and observation window	No alert samples, false-positive disposition or rule revision.
+TASK-F6.1.2	unavailable	on-call schedule and shift	No rotation assignments, override intervals or required staff coverage.
+TASK-F6.1.3	unavailable	page ID	No page delivery, acknowledgement deadline or responder timeline.
+TASK-F6.2.1	partial	scope and incident key	Incident opening can record severity, summary and region. Severity classification criteria, impact measurements and decision authority are absent.
+TASK-F6.2.3	partial	scope and incident key	Incident region, service and status provide context; no regional capacity, failover decision or independently observed traffic shift.
+TASK-F6.2.4	unavailable	vendor contract and incident IDs	No supplier service commitment, measured contractual interruption or claim filing.
+TASK-F6.3.1	partial	scope and incident key	Incident message, status and summary provide source material; no authorized publication or delivery receipt.
+TASK-F6.3.2	unavailable	customer and measurement month	No account-specific service window, contractual exclusions or uptime denominator.
+TASK-F6.4.1	partial	scope and incident key	Opening, update and resolution events can contribute to a timeline. The current graph row overwrites fields; a complete ordered incident history needs a verified event-history read.
+TASK-F6.4.3	unavailable	service and quarter	No complete service-time denominator, planned exclusions or availability observations.
+TASK-F6.4.4	unavailable	service and reorganization date	No complete dated inventory of service owners; an incident service field cannot establish an unowned service.
+TASK-N6.1.1	unavailable	service and rolling interval	No SLI samples, error-budget target or dated reliability-freeze decision.
+TASK-N6.1.2	unavailable	alert rule and rotation ID	No weekly alert sample, on-call override schedule or page-path verification.
+TASK-N6.1.3	unavailable	metric stream and alert IDs	No heartbeat, observed sampling gaps or alert dependency and suppression records.
+TASK-N6.2.1	partial	scope and incident key	The incident can record severity and a link to a deployment; no command roles, executed regional traffic shift or verified rollback outcome.
+TASK-N6.2.2	partial	scope and incident key	Status updates and the recorded resolution provide content. External publication, delivery cadence and enterprise recipients have no declared evidence.
+TASK-N6.2.3	unavailable	incident and security handoff IDs	No channel access change, preservation receipt or authorized transfer of command.
+TASK-N6.3.1	partial	scope and incident key	Resolution summary and recorded cause can inform review. No scheduled review, preventive-action deadlines or linked closure receipts.
+TASK-N6.3.2	unavailable	region, service tier and month	No complete customer uptime measurements, agreed exclusions or validated breach claim.
+TASK-N6.3.3	unavailable	restore drill ID and region	No game-day run, restored backup identity, observed recovery point or regional failover verification.
+TASK-C13	unavailable	drill ID and recovery service	No restore drill evidence, agreed recovery targets or observed recovery times.
+TASK-C16	unavailable	service and evaluation interval	No dated reliability objectives, budget consumption or complete service population.
+TASK-F8.1.1	partial	commitment ID or release key	Sales records signed promises and links to releases. A signed date is distinct from a promised delivery date; forecast dates and customer acceptance need their own sources.
+TASK-F8.1.2	partial	work item key	Individual work item updates give some progress evidence; no verified complete epic membership or authoritative roll-up.
+TASK-F8.1.3	partial	work item key	Ticket creation and updates can describe a reported defect. Prioritization policy, authorized queue and comparative population remain unverified.
+TASK-F8.2.1	partial	repository and change number	Merge and review events establish recorded actions. Missing change-author and merger identities prevent proof of independent approval.
+TASK-F8.2.2	partial	change and test run identifiers	Recorded test outcomes support investigation. An intermittent build diagnosis needs repeat observations under comparable configurations and evidence of cause.
+TASK-F8.2.3	unavailable	library version and service population	Dependency declarations alone do not establish a complete runtime installation inventory with observed versions.
+TASK-F8.3.2	unavailable	change and freeze period	No dated freeze policy, exception or authorized release decision.
+TASK-F8.3.3	partial	deployment or incident key	Recorded deployment and incident facts inform the decision. Rollback safety, live service state and migration compatibility remain unverified.
+TASK-F8.3.4	unavailable	customer ID, feature and report time	No customer-level flag exposure history or effective configuration writer.
+TASK-F8.3.5	partial	release key	Published release and linked changes can supply facts for notes. Completeness of release scope and customer-facing impact require separate evidence.
+TASK-F8.4.1	unavailable	resource ID and configuration revision	No desired configuration snapshot, observed infrastructure state or drift comparison.
+TASK-F8.4.2	unavailable	service and billing period	No usage, rate or cost allocation writer.
+TASK-F8.4.3	unavailable	database and engine version	No database-version inventory, migration compatibility or upgrade plan evidence.
+TASK-F8.4.4	unavailable	team and measurement interval	No complete team ownership, change population or verified failure attribution and denominator.
+TASK-N8.1.1	partial	commitment ID or work item key	Signed promises and individual work items supply inputs. No capacity allocation, complete competing backlog or approved roadmap snapshot.
+TASK-N8.1.2	partial	design or decision ID	Design approvals and decisions are recorded. No verified migration rollout, dated API retirement schedule or customer notification receipt.
+TASK-N8.1.3	partial	work item or commitment ID	Work item events and promises supply individual facts. Staffing reallocation and renegotiated customer dates require separate evidence.
+TASK-N8.2.1	partial	repository and change number	Review, merge and test-run events provide evidence. Specific required checks, immutable image digest and artifact provenance are missing from this proof.
+TASK-N8.2.2	partial	repository and change number	One change can have linked review and test evidence. Complete quarterly population, independent reviewers and historical gate enforcement are unproven.
+TASK-N8.2.3	partial	deployment or change key	Deployment, change and review records can exist. No emergency bypass event, policy exception or deadline-specific post-deployment audit writer.
+TASK-N8.3.1	partial	release or deployment key	Publication and deployment evidence exist. No staged rollout percentage, tenant cohort or general availability decision.
+TASK-N8.3.2	partial	deployment key	A recorded deployment anchors an investigation. No projected rollback outcome tied to latency trigger, prior revision and validated database migration state.
+TASK-N8.4.1	unavailable	cluster ID and region	No infrastructure apply result, encryption-key binding or verified residency policy.
+TASK-N8.4.2	unavailable	service and cost period	No metered cost population, accounting allocation or approved procurement commitment.
+TASK-N8.4.3	partial	service and deployment key	Individual deployments can be recorded. No verified complete service inventory, vulnerable base-image lineage, patch digest or fleet-wide deadline check.

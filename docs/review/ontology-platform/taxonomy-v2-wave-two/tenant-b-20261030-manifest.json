@@ -1,0 +1,416 @@
+{
+  "tenant": "tenant-b-20261030",
+  "purpose": "Equal ontology definitions, isolated tenant records",
+  "historical_bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+  "shared_core_version": "1.1.0",
+  "ontologies": {
+    "finance": {
+      "definition": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+      "taxonomy_id": "tenant-b-20261030/finance",
+      "taxonomy_sha256": "94f9951135576345132638c3eeb757654bc1050f834156f16137e57fbf7b6c62"
+    },
+    "hr": {
+      "definition": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+      "taxonomy_id": "tenant-b-20261030/hr",
+      "taxonomy_sha256": "02eea0d930356720733b0c3a551864b81fcb88dbd34b4a733c2e442d55e7d514"
+    },
+    "incops": {
+      "definition": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+      "taxonomy_id": "tenant-b-20261030/incops",
+      "taxonomy_sha256": "5cfd4dc411ab6e9d08e4558856e6d03221559ffaebb4026d7c6ad463b2ab9c33"
+    },
+    "pdlc": {
+      "definition": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+      "taxonomy_id": "tenant-b-20261030/pdlc",
+      "taxonomy_sha256": "e89e772e2b914db2c7d26614ae59dada172fdd2b72085c08d8c8005133bc9c79"
+    },
+    "procure": {
+      "definition": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+      "taxonomy_id": "tenant-b-20261030/procure",
+      "taxonomy_sha256": "48c2fe9aa62a2d43fbd83ebc7eed90e13ea4f59a9052511f70a91a0902ad5e58"
+    },
+    "sales": {
+      "definition": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+      "taxonomy_id": "tenant-b-20261030/sales",
+      "taxonomy_sha256": "e3ac91aa70e413ec4f78b9fabc807b609329374c72f783bcecd7176868dc0e74"
+    },
+    "security": {
+      "definition": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+      "taxonomy_id": "tenant-b-20261030/security",
+      "taxonomy_sha256": "ee4fd6247d897cc8f77997fbcb6cfeb3a0482c8c50862e4ff948ab767d8050a9"
+    },
+    "support": {
+      "definition": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+      "taxonomy_id": "tenant-b-20261030/support",
+      "taxonomy_sha256": "ccf2f5e3009567a43ba0eed987c9edbc4e9bbc3f0b80af370c23278f8421969d"
+    }
+  },
+  "settings": {
+    "declared_retrieval_by_ontology": {
+      "finance": {
+        "intents": {
+          "invoice_order": {
+            "description": "Identify the purchase order billed by an invoice",
+            "keywords": [
+              "billed",
+              "invoice"
+            ],
+            "weights": {
+              "BILLED_AGAINST": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "VendorInvoice": "INV-\\d+"
+        },
+        "seed_types": [
+          "VendorInvoice"
+        ]
+      },
+      "hr": {
+        "key_patterns": {
+          "Employee": "EMP-[0-9]+"
+        },
+        "seed_types": [
+          "Employee"
+        ]
+      },
+      "incops": {
+        "intents": {
+          "deployment_history": {
+            "description": "Find the deployment linked to a service incident",
+            "keywords": [
+              "deployment",
+              "rollout"
+            ],
+            "weights": {
+              "ASSOCIATED_DEPLOYMENT": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "R01Incident": "INC-\\d+"
+        },
+        "seed_types": [
+          "R01Incident"
+        ]
+      },
+      "pdlc": {
+        "admission": {
+          "proposed_links": {
+            "default": "show_with_confidence",
+            "never_counted_as": "confirmed"
+          },
+          "superseded_or_reversed": {
+            "default": "exclude",
+            "include_for_intents": [
+              "status",
+              "why"
+            ],
+            "label_as": "superseded"
+          },
+          "untrusted_uncorroborated": {
+            "available_via": "lookup_untrusted",
+            "default": "exclude_from_action_context"
+          }
+        },
+        "core_intent_weights": {
+          "who_is": {
+            "DECIDED_BY": 4,
+            "OWNED_BY": 5
+          },
+          "why": {
+            "APPLIES_TO": 4,
+            "ATTRIBUTED_TO": 3,
+            "CITES": 3,
+            "DECIDED_BY": 3,
+            "IMPLEMENTS": 4,
+            "RAISES": 3,
+            "REFINES": 4
+          }
+        },
+        "intents": {
+          "completeness": {
+            "description": "Find artifacts missing an expected link (requirement without test, change without review)",
+            "examples": [
+              "which requirements have no tests",
+              "unreviewed merges last week"
+            ],
+            "keywords": [
+              "missing",
+              "without",
+              "no tests",
+              "no test",
+              "untested",
+              "unreviewed",
+              "unlinked",
+              "not linked",
+              "have no",
+              "has no",
+              "lack",
+              "lacks",
+              "lacking",
+              "nobody",
+              "uncovered",
+              "no review",
+              "no reviews"
+            ],
+            "plugin": "missing_links",
+            "weights": {
+              "IMPLEMENTS": 5,
+              "REFINES": 3,
+              "REVIEWS": 4,
+              "VERIFIES": 5
+            }
+          },
+          "impact": {
+            "description": "What is affected if this changes",
+            "direction": "inbound",
+            "examples": [
+              "what depends on the ledger service",
+              "what breaks if we change the refunds API"
+            ],
+            "keywords": [
+              "depends",
+              "depend",
+              "dependent",
+              "affected",
+              "impact",
+              "breaks",
+              "break",
+              "blast radius"
+            ],
+            "weights": {
+              "AFFECTS": 3,
+              "CONSTRAINS": 4,
+              "DEPENDS_ON": 5,
+              "OWNED_BY": 2
+            }
+          },
+          "preflight": {
+            "description": "Before acting on an artifact, surface lessons, open incidents, failing tests and constraints",
+            "examples": [
+              "anything I should know before editing refund/retry.py"
+            ],
+            "keywords": [
+              "before i",
+              "should know",
+              "before editing",
+              "before i edit",
+              "lessons",
+              "risks",
+              "warnings",
+              "gotchas"
+            ],
+            "weights": {
+              "AFFECTS": 4,
+              "APPLIES_TO": 4,
+              "ATTRIBUTED_TO": 3,
+              "CONSTRAINS": 5,
+              "LEARNED_FROM": 5,
+              "RAN_AGAINST": 3,
+              "REVERTS": 4,
+              "TOUCHES": 5
+            }
+          },
+          "status": {
+            "description": "Current, non-superseded state of a decision, spec or design",
+            "examples": [
+              "is the idempotency decision still current",
+              "latest version of the refunds HLD"
+            ],
+            "keywords": [
+              "still",
+              "current",
+              "latest",
+              "valid",
+              "superseded",
+              "replaced",
+              "reversed",
+              "amended",
+              "contradict",
+              "contradicts",
+              "approved version"
+            ],
+            "prefer_types": [
+              "Spec"
+            ],
+            "weights": {
+              "AMENDS": 4,
+              "APPLIES_TO": 3,
+              "APPROVES": 5,
+              "CITES": 4,
+              "CONTRADICTS": 4,
+              "DECIDED_BY": 2,
+              "REFINES": 3,
+              "SUPERSEDES": 5
+            }
+          },
+          "trace": {
+            "description": "Follow a requirement or request through design, code, tests and deployment",
+            "examples": [
+              "where is PAY-341 deployed",
+              "trace the refund retry requirement",
+              "what implements REQ-12"
+            ],
+            "keywords": [
+              "trace",
+              "deployed",
+              "implements",
+              "implemented",
+              "delivered",
+              "deliver",
+              "shipped",
+              "ship",
+              "release"
+            ],
+            "max_depth": 5,
+            "weights": {
+              "APPROVES": 4,
+              "DECOMPOSES_INTO": 3,
+              "DEPLOYED_TO": 3,
+              "DEPLOYS": 4,
+              "EXECUTES": 4,
+              "IMPLEMENTS": 5,
+              "INCLUDES": 4,
+              "RAN_AGAINST": 4,
+              "REFINES": 5,
+              "REVIEWS": 4,
+              "SUPERSEDES": 4,
+              "VERIFIES": 4
+            }
+          }
+        },
+        "seed_types": [
+          "Requirement",
+          "Decision",
+          "Constraint",
+          "Change",
+          "Component",
+          "Incident",
+          "WorkItem",
+          "Spec",
+          "DesignElement",
+          "Lesson",
+          "Release",
+          "TestCase",
+          "TestRun",
+          "Review",
+          "DesignApproval"
+        ]
+      },
+      "procure": {
+        "intents": {
+          "approval": {
+            "description": "Identify who approved a purchase and when",
+            "keywords": [
+              "approved",
+              "approval",
+              "approver"
+            ],
+            "weights": {
+              "APPROVED_BY": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "Approval": "APR-[0-9]+",
+          "PurchaseOrder": "PO-\\d+"
+        },
+        "seed_types": [
+          "Approval",
+          "PurchaseOrder"
+        ]
+      },
+      "sales": {
+        "intents": {
+          "commitment_delivery": {
+            "description": "Find the release that delivered a customer commitment",
+            "keywords": [
+              "commitment",
+              "promised"
+            ],
+            "weights": {
+              "FULFILLED_BY_RELEASE": 5
+            }
+          },
+          "dealchange": {
+            "description": "software change",
+            "keywords": [
+              "software change"
+            ],
+            "weights": {
+              "LINKED_CHANGE": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "R01Deal": "DEAL-\\d+",
+          "SalesCommitment": "CMT-\\d+"
+        },
+        "seed_types": [
+          "R01Deal",
+          "SalesCommitment"
+        ]
+      },
+      "security": {
+        "intents": {
+          "access_holder": {
+            "description": "Identify the employee holding a resource grant",
+            "keywords": [
+              "access",
+              "granted"
+            ],
+            "weights": {
+              "GRANTED_TO": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "AccessGrant": "GRT-\\d+"
+        },
+        "seed_types": [
+          "AccessGrant"
+        ]
+      },
+      "support": {
+        "intents": {
+          "escalation": {
+            "description": "Find the incident associated with a customer report",
+            "keywords": [
+              "escalated",
+              "escalation"
+            ],
+            "weights": {
+              "ESCALATED_TO": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "SupportTicket": "TKT-\\d+"
+        },
+        "seed_types": [
+          "SupportTicket"
+        ]
+      }
+    },
+    "historical_dev_request_field_sets": [
+      "intent,query",
+      "query"
+    ],
+    "request_evidence": "../jev-evaluation/eight-domain/hosted-routed-dev-receipt.json",
+    "active_server_overrides": "unverified"
+  },
+  "historical_isolation_control": {
+    "tenant": "tenant-b-20261030",
+    "approval": "APR-42",
+    "employee_status": "active",
+    "cited": [
+      "32643791-c770-58f9-bb2e-c8ff04021293",
+      "ffaffe94-8ffa-5b50-8c96-5f85b4d215aa"
+    ]
+  },
+  "historical_cleanup": "verified",
+  "control_evidence": "../jev-evaluation/eight-domain/hosted-equal-bundle-isolation.json",
+  "current_live_state": "unverified; historical test data cleaned up"
+}

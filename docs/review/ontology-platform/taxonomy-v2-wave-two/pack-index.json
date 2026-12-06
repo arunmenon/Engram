@@ -1,0 +1,5318 @@
+{
+  "definitions": {
+    "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e": {
+      "additional_sections": {},
+      "event_writers": [
+        {
+          "event": "incops.incident.opened",
+          "upsert": [
+            {
+              "key": {
+                "incident_key": "$.incident_key",
+                "scope": "$.scope"
+              },
+              "set": {
+                "region": "$.region",
+                "service": "$.service",
+                "severity": "$.severity",
+                "summary": "$.summary",
+                "title": "$.title"
+              },
+              "type": "R01Incident"
+            }
+          ]
+        },
+        {
+          "event": "incops.incident.resolved",
+          "upsert": [
+            {
+              "key": {
+                "incident_key": "$.incident_key",
+                "scope": "$.scope"
+              },
+              "set": {
+                "confirmed_root_cause": "$.confirmed_root_cause",
+                "region": "$.region",
+                "resolution_summary": "$.resolution_summary",
+                "service": "$.service"
+              },
+              "type": "R01Incident"
+            }
+          ]
+        },
+        {
+          "event": "incops.incident.updated",
+          "upsert": [
+            {
+              "key": {
+                "incident_key": "$.incident_key",
+                "scope": "$.scope"
+              },
+              "set": {
+                "message": "$.message",
+                "region": "$.region",
+                "root_cause_note": "$.root_cause_note",
+                "service": "$.service",
+                "status": "$.status",
+                "update_seq": "$.update_seq"
+              },
+              "type": "R01Incident"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "incident_key": "$.incident_key",
+                  "scope": "$.incident_scope"
+                },
+                "type": "R01Incident"
+              },
+              "to": {
+                "key": {
+                  "artifact_id": "$.artifact_id",
+                  "environment": "$.environment",
+                  "started_at": "$.started_at"
+                },
+                "type": "pdlc:Deployment"
+              },
+              "type": "ASSOCIATED_DEPLOYMENT"
+            }
+          ],
+          "event": "incops.associated_deployment.recorded"
+        }
+      ],
+      "events": {
+        "incops.associated_deployment.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "artifact_id": {
+                "required": true,
+                "type": "string"
+              },
+              "environment": {
+                "required": true,
+                "type": "string"
+              },
+              "incident_key": {
+                "required": true,
+                "type": "string"
+              },
+              "incident_scope": {
+                "required": true,
+                "type": "string"
+              },
+              "started_at": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "incops.incident.opened": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "incident_key": {
+                "required": true,
+                "type": "string"
+              },
+              "region": {
+                "required": false,
+                "type": "string"
+              },
+              "scope": {
+                "required": true,
+                "type": "string"
+              },
+              "service": {
+                "required": false,
+                "type": "string"
+              },
+              "severity": {
+                "required": false,
+                "type": "string"
+              },
+              "summary": {
+                "required": false,
+                "type": "string"
+              },
+              "title": {
+                "required": false,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "incops.incident.resolved": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "confirmed_root_cause": {
+                "required": false,
+                "type": "string"
+              },
+              "incident_key": {
+                "required": true,
+                "type": "string"
+              },
+              "region": {
+                "required": false,
+                "type": "string"
+              },
+              "resolution_summary": {
+                "required": false,
+                "type": "string"
+              },
+              "scope": {
+                "required": true,
+                "type": "string"
+              },
+              "service": {
+                "required": false,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "incops.incident.updated": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "incident_key": {
+                "required": true,
+                "type": "string"
+              },
+              "message": {
+                "required": false,
+                "type": "string"
+              },
+              "region": {
+                "required": false,
+                "type": "string"
+              },
+              "root_cause_note": {
+                "required": false,
+                "type": "string"
+              },
+              "scope": {
+                "required": true,
+                "type": "string"
+              },
+              "service": {
+                "required": false,
+                "type": "string"
+              },
+              "status": {
+                "required": false,
+                "type": "string"
+              },
+              "update_seq": {
+                "required": false,
+                "type": "integer"
+              }
+            },
+            "version": 1
+          }
+        }
+      },
+      "extraction": {},
+      "pack": {
+        "name": "incops",
+        "owner": "r01",
+        "requires": [
+          "core>=1.1",
+          "pdlc>=1.0"
+        ],
+        "version": "1.0.0"
+      },
+      "retrieval": {
+        "intents": {
+          "deployment_history": {
+            "description": "Find the deployment linked to a service incident",
+            "keywords": [
+              "deployment",
+              "rollout"
+            ],
+            "weights": {
+              "ASSOCIATED_DEPLOYMENT": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "R01Incident": "INC-\\d+"
+        },
+        "seed_types": [
+          "R01Incident"
+        ]
+      },
+      "source": "docs/review/ontology-platform/jev-evaluation/eight-domain/incops.pack.yaml",
+      "types": {
+        "edges": {
+          "ASSOCIATED_DEPLOYMENT": {
+            "from": [
+              "R01Incident"
+            ],
+            "to": [
+              "pdlc:Deployment"
+            ]
+          }
+        },
+        "nodes": {
+          "R01Incident": {
+            "key": [
+              "scope",
+              "incident_key"
+            ],
+            "properties": {
+              "confirmed_root_cause": "string",
+              "incident_key": "string",
+              "message": "string",
+              "region": "string",
+              "resolution_summary": "string",
+              "root_cause_note": "string",
+              "scope": "string",
+              "service": "string",
+              "severity": "string",
+              "status": "string",
+              "summary": "string",
+              "title": "string",
+              "update_seq": "int"
+            },
+            "text_fields": [
+              "title",
+              "summary",
+              "message",
+              "resolution_summary"
+            ]
+          }
+        }
+      }
+    },
+    "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd": {
+      "additional_sections": {},
+      "event_writers": [
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "approval_id": "$.approval_id"
+                },
+                "type": "Approval"
+              },
+              "to": {
+                "key": {
+                  "employee_id": "$.employee_id"
+                },
+                "type": "hr:Employee"
+              },
+              "type": "APPROVED_BY"
+            }
+          ],
+          "event": "procure.approval.recorded",
+          "upsert": [
+            {
+              "key": {
+                "approval_id": "$.approval_id"
+              },
+              "set": {
+                "approved_on": "$.approved_on",
+                "po_id": "$.po_id"
+              },
+              "type": "Approval"
+            }
+          ]
+        },
+        {
+          "event": "procure.purchaseorder.recorded",
+          "upsert": [
+            {
+              "key": {
+                "po_id": "$.po_id"
+              },
+              "set": {
+                "issued_on": "$.issued_on",
+                "supplier": "$.supplier"
+              },
+              "type": "PurchaseOrder"
+            }
+          ]
+        }
+      ],
+      "events": {
+        "procure.approval.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "approval_id": {
+                "required": true,
+                "type": "string"
+              },
+              "approved_on": {
+                "required": true,
+                "type": "string"
+              },
+              "employee_id": {
+                "required": true,
+                "type": "string"
+              },
+              "po_id": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "procure.purchaseorder.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "issued_on": {
+                "required": true,
+                "type": "string"
+              },
+              "po_id": {
+                "required": true,
+                "type": "string"
+              },
+              "supplier": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        }
+      },
+      "extraction": {},
+      "pack": {
+        "name": "procure",
+        "owner": "decision-evaluation",
+        "requires": [
+          "core>=1.1",
+          "hr>=1.0"
+        ],
+        "version": "1.0.0"
+      },
+      "retrieval": {
+        "intents": {
+          "approval": {
+            "description": "Identify who approved a purchase and when",
+            "keywords": [
+              "approved",
+              "approval",
+              "approver"
+            ],
+            "weights": {
+              "APPROVED_BY": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "Approval": "APR-[0-9]+",
+          "PurchaseOrder": "PO-\\d+"
+        },
+        "seed_types": [
+          "Approval",
+          "PurchaseOrder"
+        ]
+      },
+      "source": "docs/review/ontology-platform/jev-evaluation/eight-domain/procure.pack.yaml",
+      "types": {
+        "edges": {
+          "APPROVED_BY": {
+            "from": [
+              "Approval"
+            ],
+            "to": [
+              "hr:Employee"
+            ]
+          }
+        },
+        "nodes": {
+          "Approval": {
+            "key": [
+              "approval_id"
+            ],
+            "properties": {
+              "approval_id": "string",
+              "approved_on": "string",
+              "po_id": "string"
+            }
+          },
+          "PurchaseOrder": {
+            "key": [
+              "po_id"
+            ],
+            "properties": {
+              "issued_on": "string",
+              "po_id": "string",
+              "supplier": "string"
+            }
+          }
+        }
+      }
+    },
+    "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c": {
+      "additional_sections": {},
+      "event_writers": [
+        {
+          "event": "sales.deal.closed",
+          "upsert": [
+            {
+              "key": {
+                "deal_key": "$.deal_key",
+                "scope": "$.scope"
+              },
+              "set": {
+                "account": "$.account",
+                "closing_note": "$.closing_note",
+                "final_amount_usd": "$.final_amount_usd",
+                "outcome": "$.outcome",
+                "region": "$.region",
+                "territory": "$.territory"
+              },
+              "type": "R01Deal"
+            }
+          ]
+        },
+        {
+          "event": "sales.deal.created",
+          "upsert": [
+            {
+              "key": {
+                "deal_key": "$.deal_key",
+                "scope": "$.scope"
+              },
+              "set": {
+                "account": "$.account",
+                "amount_usd": "$.amount_usd",
+                "region": "$.region",
+                "stage": "$.stage",
+                "summary": "$.summary",
+                "territory": "$.territory"
+              },
+              "type": "R01Deal"
+            }
+          ]
+        },
+        {
+          "event": "sales.deal.updated",
+          "upsert": [
+            {
+              "key": {
+                "deal_key": "$.deal_key",
+                "scope": "$.scope"
+              },
+              "set": {
+                "amount_usd": "$.amount_usd",
+                "note": "$.note",
+                "region": "$.region",
+                "stage": "$.stage",
+                "territory": "$.territory",
+                "update_seq": "$.update_seq"
+              },
+              "type": "R01Deal"
+            }
+          ]
+        },
+        {
+          "event": "generic.note.recorded",
+          "upsert": [
+            {
+              "key": {
+                "note_key": "$.note_key",
+                "scope": "$.scope"
+              },
+              "set": {
+                "author_role": "$.author_role",
+                "summary": "$.summary",
+                "topic": "$.topic"
+              },
+              "type": "R01Note"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "deal_key": "$.deal_key",
+                  "scope": "$.deal_scope"
+                },
+                "type": "R01Deal"
+              },
+              "to": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "pdlc:Change"
+              },
+              "type": "LINKED_CHANGE",
+              "when": "$.deal_scope"
+            }
+          ],
+          "event": "generic.handoff.logged",
+          "upsert": [
+            {
+              "key": {
+                "handoff_key": "$.handoff_key",
+                "scope": "$.scope"
+              },
+              "set": {
+                "deal_key": "$.deal_key",
+                "deal_scope": "$.deal_scope",
+                "from_session": "$.from_session",
+                "number": "$.number",
+                "repo": "$.repo",
+                "summary": "$.summary",
+                "to_session": "$.to_session"
+              },
+              "type": "R01Handoff"
+            }
+          ]
+        },
+        {
+          "event": "sales.salescommitment.recorded",
+          "upsert": [
+            {
+              "key": {
+                "commitment_id": "$.commitment_id"
+              },
+              "set": {
+                "account": "$.account",
+                "promise": "$.promise",
+                "signed_on": "$.signed_on"
+              },
+              "type": "SalesCommitment"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "commitment_id": "$.commitment_id"
+                },
+                "type": "SalesCommitment"
+              },
+              "to": {
+                "key": {
+                  "repo": "$.repo",
+                  "version": "$.version"
+                },
+                "type": "pdlc:Release"
+              },
+              "type": "FULFILLED_BY_RELEASE"
+            }
+          ],
+          "event": "sales.fulfilled_by_release.recorded"
+        }
+      ],
+      "events": {
+        "generic.handoff.logged": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "deal_key": {
+                "required": false,
+                "type": "string"
+              },
+              "deal_scope": {
+                "required": false,
+                "type": "string"
+              },
+              "from_session": {
+                "required": false,
+                "type": "string"
+              },
+              "handoff_key": {
+                "required": true,
+                "type": "string"
+              },
+              "number": {
+                "required": false,
+                "type": "integer"
+              },
+              "repo": {
+                "required": false,
+                "type": "string"
+              },
+              "scope": {
+                "required": true,
+                "type": "string"
+              },
+              "summary": {
+                "required": false,
+                "type": "string"
+              },
+              "to_session": {
+                "required": false,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "generic.note.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "author_role": {
+                "required": false,
+                "type": "string"
+              },
+              "note_key": {
+                "required": true,
+                "type": "string"
+              },
+              "scope": {
+                "required": true,
+                "type": "string"
+              },
+              "summary": {
+                "required": false,
+                "type": "string"
+              },
+              "topic": {
+                "required": false,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "sales.deal.closed": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "account": {
+                "required": false,
+                "type": "string"
+              },
+              "closing_note": {
+                "required": false,
+                "type": "string"
+              },
+              "deal_key": {
+                "required": true,
+                "type": "string"
+              },
+              "final_amount_usd": {
+                "required": false,
+                "type": "integer"
+              },
+              "outcome": {
+                "required": false,
+                "type": "string"
+              },
+              "region": {
+                "required": false,
+                "type": "string"
+              },
+              "scope": {
+                "required": true,
+                "type": "string"
+              },
+              "territory": {
+                "required": false,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "sales.deal.created": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "account": {
+                "required": false,
+                "type": "string"
+              },
+              "amount_usd": {
+                "required": false,
+                "type": "integer"
+              },
+              "deal_key": {
+                "required": true,
+                "type": "string"
+              },
+              "region": {
+                "required": false,
+                "type": "string"
+              },
+              "scope": {
+                "required": true,
+                "type": "string"
+              },
+              "stage": {
+                "required": false,
+                "type": "string"
+              },
+              "summary": {
+                "required": false,
+                "type": "string"
+              },
+              "territory": {
+                "required": false,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "sales.deal.updated": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "amount_usd": {
+                "required": false,
+                "type": "integer"
+              },
+              "deal_key": {
+                "required": true,
+                "type": "string"
+              },
+              "note": {
+                "required": false,
+                "type": "string"
+              },
+              "region": {
+                "required": false,
+                "type": "string"
+              },
+              "scope": {
+                "required": true,
+                "type": "string"
+              },
+              "stage": {
+                "required": false,
+                "type": "string"
+              },
+              "territory": {
+                "required": false,
+                "type": "string"
+              },
+              "update_seq": {
+                "required": false,
+                "type": "integer"
+              }
+            },
+            "version": 1
+          }
+        },
+        "sales.fulfilled_by_release.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "commitment_id": {
+                "required": true,
+                "type": "string"
+              },
+              "repo": {
+                "required": true,
+                "type": "string"
+              },
+              "version": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "sales.salescommitment.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "account": {
+                "required": true,
+                "type": "string"
+              },
+              "commitment_id": {
+                "required": true,
+                "type": "string"
+              },
+              "promise": {
+                "required": true,
+                "type": "string"
+              },
+              "signed_on": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        }
+      },
+      "extraction": {},
+      "pack": {
+        "name": "sales",
+        "owner": "r01",
+        "requires": [
+          "core>=1.1",
+          "pdlc>=1.0"
+        ],
+        "version": "1.0.0"
+      },
+      "retrieval": {
+        "intents": {
+          "commitment_delivery": {
+            "description": "Find the release that delivered a customer commitment",
+            "keywords": [
+              "commitment",
+              "promised"
+            ],
+            "weights": {
+              "FULFILLED_BY_RELEASE": 5
+            }
+          },
+          "dealchange": {
+            "description": "software change",
+            "keywords": [
+              "software change"
+            ],
+            "weights": {
+              "LINKED_CHANGE": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "R01Deal": "DEAL-\\d+",
+          "SalesCommitment": "CMT-\\d+"
+        },
+        "seed_types": [
+          "R01Deal",
+          "SalesCommitment"
+        ]
+      },
+      "source": "docs/review/ontology-platform/jev-evaluation/eight-domain/sales.pack.yaml",
+      "types": {
+        "edges": {
+          "FULFILLED_BY_RELEASE": {
+            "from": [
+              "SalesCommitment"
+            ],
+            "to": [
+              "pdlc:Release"
+            ]
+          },
+          "LINKED_CHANGE": {
+            "from": [
+              "R01Deal"
+            ],
+            "to": [
+              "pdlc:Change"
+            ]
+          }
+        },
+        "nodes": {
+          "R01Deal": {
+            "key": [
+              "scope",
+              "deal_key"
+            ],
+            "properties": {
+              "account": "string",
+              "amount_usd": "int",
+              "closing_note": "string",
+              "deal_key": "string",
+              "final_amount_usd": "int",
+              "note": "string",
+              "outcome": "string",
+              "region": "string",
+              "scope": "string",
+              "stage": "string",
+              "summary": "string",
+              "territory": "string",
+              "update_seq": "int"
+            },
+            "text_fields": [
+              "summary",
+              "note",
+              "closing_note"
+            ]
+          },
+          "R01Handoff": {
+            "key": [
+              "scope",
+              "handoff_key"
+            ],
+            "properties": {
+              "deal_key": "string",
+              "deal_scope": "string",
+              "from_session": "string",
+              "handoff_key": "string",
+              "number": "int",
+              "repo": "string",
+              "scope": "string",
+              "summary": "string",
+              "to_session": "string"
+            },
+            "text_fields": [
+              "summary"
+            ]
+          },
+          "R01Note": {
+            "key": [
+              "scope",
+              "note_key"
+            ],
+            "properties": {
+              "author_role": "string",
+              "note_key": "string",
+              "scope": "string",
+              "summary": "string",
+              "topic": "string"
+            },
+            "text_fields": [
+              "summary"
+            ]
+          },
+          "SalesCommitment": {
+            "key": [
+              "commitment_id"
+            ],
+            "properties": {
+              "account": "string",
+              "commitment_id": "string",
+              "promise": "string",
+              "signed_on": "string"
+            }
+          }
+        }
+      }
+    },
+    "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9": {
+      "additional_sections": {},
+      "event_writers": [
+        {
+          "event": "support.supportticket.recorded",
+          "upsert": [
+            {
+              "key": {
+                "ticket_id": "$.ticket_id"
+              },
+              "set": {
+                "account": "$.account",
+                "closed_on": "$.closed_on",
+                "opened_on": "$.opened_on",
+                "summary": "$.summary"
+              },
+              "type": "SupportTicket"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "ticket_id": "$.ticket_id"
+                },
+                "type": "SupportTicket"
+              },
+              "to": {
+                "key": {
+                  "incident_key": "$.incident_key",
+                  "scope": "$.incident_scope"
+                },
+                "type": "incops:R01Incident"
+              },
+              "type": "ESCALATED_TO"
+            }
+          ],
+          "event": "support.escalated_to.recorded"
+        }
+      ],
+      "events": {
+        "support.escalated_to.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "incident_key": {
+                "required": true,
+                "type": "string"
+              },
+              "incident_scope": {
+                "required": true,
+                "type": "string"
+              },
+              "ticket_id": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "support.supportticket.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "account": {
+                "required": true,
+                "type": "string"
+              },
+              "closed_on": {
+                "required": false,
+                "type": "string"
+              },
+              "opened_on": {
+                "required": true,
+                "type": "string"
+              },
+              "summary": {
+                "required": true,
+                "type": "string"
+              },
+              "ticket_id": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        }
+      },
+      "extraction": {},
+      "pack": {
+        "name": "support",
+        "owner": "decision-evaluation",
+        "requires": [
+          "core>=1.1",
+          "incops>=1.0"
+        ],
+        "version": "1.0.0"
+      },
+      "retrieval": {
+        "intents": {
+          "escalation": {
+            "description": "Find the incident associated with a customer report",
+            "keywords": [
+              "escalated",
+              "escalation"
+            ],
+            "weights": {
+              "ESCALATED_TO": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "SupportTicket": "TKT-\\d+"
+        },
+        "seed_types": [
+          "SupportTicket"
+        ]
+      },
+      "source": "docs/review/ontology-platform/jev-evaluation/eight-domain/support.pack.yaml",
+      "types": {
+        "edges": {
+          "ESCALATED_TO": {
+            "from": [
+              "SupportTicket"
+            ],
+            "to": [
+              "incops:R01Incident"
+            ]
+          }
+        },
+        "nodes": {
+          "SupportTicket": {
+            "key": [
+              "ticket_id"
+            ],
+            "properties": {
+              "account": "string",
+              "closed_on": "string",
+              "opened_on": "string",
+              "summary": "string",
+              "ticket_id": "string"
+            }
+          }
+        }
+      }
+    },
+    "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3": {
+      "additional_sections": {},
+      "event_writers": [
+        {
+          "event": "security.accessgrant.recorded",
+          "upsert": [
+            {
+              "key": {
+                "grant_id": "$.grant_id"
+              },
+              "set": {
+                "granted_on": "$.granted_on",
+                "resource": "$.resource",
+                "revoked_on": "$.revoked_on"
+              },
+              "type": "AccessGrant"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "grant_id": "$.grant_id"
+                },
+                "type": "AccessGrant"
+              },
+              "to": {
+                "key": {
+                  "employee_id": "$.employee_id"
+                },
+                "type": "hr:Employee"
+              },
+              "type": "GRANTED_TO"
+            }
+          ],
+          "event": "security.granted_to.recorded"
+        }
+      ],
+      "events": {
+        "security.accessgrant.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "grant_id": {
+                "required": true,
+                "type": "string"
+              },
+              "granted_on": {
+                "required": true,
+                "type": "string"
+              },
+              "resource": {
+                "required": true,
+                "type": "string"
+              },
+              "revoked_on": {
+                "required": false,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "security.granted_to.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "employee_id": {
+                "required": true,
+                "type": "string"
+              },
+              "grant_id": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        }
+      },
+      "extraction": {},
+      "pack": {
+        "name": "security",
+        "owner": "decision-evaluation",
+        "requires": [
+          "core>=1.1",
+          "hr>=1.0"
+        ],
+        "version": "1.0.0"
+      },
+      "retrieval": {
+        "intents": {
+          "access_holder": {
+            "description": "Identify the employee holding a resource grant",
+            "keywords": [
+              "access",
+              "granted"
+            ],
+            "weights": {
+              "GRANTED_TO": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "AccessGrant": "GRT-\\d+"
+        },
+        "seed_types": [
+          "AccessGrant"
+        ]
+      },
+      "source": "docs/review/ontology-platform/jev-evaluation/eight-domain/security.pack.yaml",
+      "types": {
+        "edges": {
+          "GRANTED_TO": {
+            "from": [
+              "AccessGrant"
+            ],
+            "to": [
+              "hr:Employee"
+            ]
+          }
+        },
+        "nodes": {
+          "AccessGrant": {
+            "key": [
+              "grant_id"
+            ],
+            "properties": {
+              "grant_id": "string",
+              "granted_on": "string",
+              "resource": "string",
+              "revoked_on": "string"
+            }
+          }
+        }
+      }
+    },
+    "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b": {
+      "additional_sections": {},
+      "event_writers": [
+        {
+          "event": "hr.employment.recorded",
+          "upsert": [
+            {
+              "key": {
+                "employee_id": "$.employee_id"
+              },
+              "set": {
+                "effective_on": "$.effective_on",
+                "employment_status": "$.employment_status"
+              },
+              "type": "Employee"
+            }
+          ]
+        }
+      ],
+      "events": {
+        "hr.employment.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "effective_on": {
+                "required": true,
+                "type": "string"
+              },
+              "employee_id": {
+                "required": true,
+                "type": "string"
+              },
+              "employment_status": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        }
+      },
+      "extraction": {},
+      "pack": {
+        "name": "hr",
+        "owner": "decision-evaluation",
+        "requires": [
+          "core>=1.1"
+        ],
+        "version": "1.0.0"
+      },
+      "retrieval": {
+        "key_patterns": {
+          "Employee": "EMP-[0-9]+"
+        },
+        "seed_types": [
+          "Employee"
+        ]
+      },
+      "source": "docs/review/ontology-platform/jev-evaluation/eight-domain/hr.pack.yaml",
+      "types": {
+        "nodes": {
+          "Employee": {
+            "key": [
+              "employee_id"
+            ],
+            "properties": {
+              "effective_on": "string",
+              "employee_id": "string",
+              "employment_status": "string"
+            }
+          }
+        }
+      }
+    },
+    "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549": {
+      "additional_sections": {
+        "interfaces": {
+          "Owned": {
+            "edges": [
+              "OWNED_BY"
+            ]
+          }
+        },
+        "lifecycle": {
+          "decay": {
+            "Constraint": {
+              "class": "pinned",
+              "compressible": false
+            },
+            "Decision": {
+              "class": "slow"
+            },
+            "Requirement": {
+              "class": "slow"
+            },
+            "Review": {
+              "class": "medium"
+            },
+            "TestRun": {
+              "class": "fast",
+              "retain_days": 30
+            },
+            "default": {
+              "class": "medium"
+            }
+          },
+          "terminal_states_reduce_importance": [
+            "retired",
+            "cancelled",
+            "abandoned",
+            "deprecated",
+            "superseded"
+          ]
+        },
+        "mappings": {
+          "backstage": {
+            "Component": "Component",
+            "DEPENDS_ON": "dependsOn",
+            "OWNED_BY": "ownedBy",
+            "Team": "Group"
+          },
+          "essence": {
+            "Component": "SoftwareSystem",
+            "Request": "Opportunity",
+            "Requirement": "Requirements",
+            "Team": "Team",
+            "WorkItem": "Work"
+          },
+          "oslc": {
+            "DECOMPOSES_INTO": "inverse of oslc_cm:parent",
+            "EXECUTES": "oslc_qm:reportsOnTestCase",
+            "IMPLEMENTS": "oslc_cm:implementsRequirement (WorkItem->Requirement); inverse of oslc_cm:tracksChangeSet (Change->WorkItem)",
+            "Requirement": "oslc_rm:Requirement",
+            "Spec": "oslc_rm:RequirementCollection",
+            "TestCase": "oslc_qm:TestCase",
+            "TestRun": "oslc_qm:TestResult",
+            "VERIFIES": "oslc_qm:validatesRequirement (->Requirement); oslc_qm:testsChangeRequest (->WorkItem)",
+            "WorkItem": "oslc_cm:ChangeRequest"
+          },
+          "prov": {
+            "Change": "prov:Entity",
+            "DECIDED_BY": "prov:wasAttributedTo",
+            "Decision": "prov:Entity",
+            "Deployment": "prov:Activity",
+            "SUPERSEDES": "prov:wasRevisionOf",
+            "TestRun": "prov:Activity"
+          },
+          "synonyms": {
+            "Change": [
+              "pull request",
+              "PR",
+              "merge request",
+              "MR",
+              "changeset"
+            ],
+            "Decision": [
+              "ADR",
+              "architecture decision"
+            ],
+            "Incident": [
+              "outage",
+              "sev",
+              "page"
+            ],
+            "WorkItem": [
+              "ticket",
+              "issue",
+              "story",
+              "task",
+              "bug"
+            ]
+          }
+        }
+      },
+      "event_writers": [
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "version": "$.version"
+                },
+                "type": "Spec"
+              },
+              "to": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "version": "$.supersedes_version"
+                },
+                "type": "Spec"
+              },
+              "type": "SUPERSEDES",
+              "when": "$.supersedes_version"
+            }
+          ],
+          "event": "pdlc.spec.changed",
+          "upsert": [
+            {
+              "key": {
+                "doc_id": "$.doc_id",
+                "version": "$.version"
+              },
+              "set": {
+                "acceptance_criteria": "$.acceptance_criteria",
+                "content_hash": "$.content_hash",
+                "scope": "$.scope",
+                "source_uri": "$.source_uri",
+                "title": "$.title"
+              },
+              "type": "Spec"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "local_id": "$.local_id",
+                  "spec_id": "$.spec_id",
+                  "spec_version": "$.spec_version"
+                },
+                "type": "Requirement"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to": {
+                "key": {
+                  "doc_id": "$.spec_id",
+                  "version": "$.spec_version"
+                },
+                "type": "Spec"
+              },
+              "type": "REFINES"
+            }
+          ],
+          "event": "pdlc.requirement.changed",
+          "upsert": [
+            {
+              "key": {
+                "local_id": "$.local_id",
+                "spec_id": "$.spec_id",
+                "spec_version": "$.spec_version"
+              },
+              "set": {
+                "source_uri": "$.source_uri",
+                "statement": "$.statement"
+              },
+              "type": "Requirement"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "section_path": "$.section_path",
+                  "version": "$.version"
+                },
+                "type": "DesignElement"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "local_id": "$.requirements[*].local_id",
+                  "spec_id": "$.requirements[*].spec_id",
+                  "spec_version": "$.requirements[*].spec_version"
+                },
+                "type": "Requirement"
+              },
+              "type": "REFINES"
+            },
+            {
+              "from": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "section_path": "$.section_path",
+                  "version": "$.version"
+                },
+                "type": "DesignElement"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "doc_id": "$.refines_designs[*].doc_id",
+                  "section_path": "$.refines_designs[*].section_path",
+                  "version": "$.refines_designs[*].version"
+                },
+                "type": "DesignElement"
+              },
+              "type": "REFINES"
+            },
+            {
+              "from": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "section_path": "$.section_path",
+                  "version": "$.version"
+                },
+                "type": "DesignElement"
+              },
+              "to": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "section_path": "$.section_path",
+                  "version": "$.supersedes_version"
+                },
+                "type": "DesignElement"
+              },
+              "type": "SUPERSEDES",
+              "when": "$.supersedes_version"
+            }
+          ],
+          "event": "pdlc.design.section_changed",
+          "upsert": [
+            {
+              "key": {
+                "doc_id": "$.doc_id",
+                "section_path": "$.section_path",
+                "version": "$.version"
+              },
+              "set": {
+                "body": "$.body",
+                "kind": "$.kind",
+                "source_uri": "$.source_uri",
+                "title": "$.title"
+              },
+              "type": "DesignElement"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "approval_id": "$.approval_id"
+                },
+                "type": "DesignApproval"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "section_path": "$.section_path",
+                  "version": "$.version"
+                },
+                "type": "DesignElement"
+              },
+              "type": "APPROVES"
+            }
+          ],
+          "event": "pdlc.design.approval_recorded",
+          "upsert": [
+            {
+              "key": {
+                "approval_id": "$.approval_id"
+              },
+              "set": {
+                "recorded_at": "$event.occurred_at",
+                "reviewer": "$.reviewer",
+                "verdict": "$.verdict"
+              },
+              "type": "DesignApproval"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "external_key": "$.work_items[*].external_key",
+                  "tracker": "$.work_items[*].tracker"
+                },
+                "type": "WorkItem"
+              },
+              "type": "IMPLEMENTS"
+            }
+          ],
+          "event": "pdlc.change.created",
+          "transition": {
+            "only_from": [
+              "abandoned"
+            ],
+            "to": "open",
+            "type": "Change"
+          },
+          "upsert": [
+            {
+              "key": {
+                "number": "$.number",
+                "repo": "$.repo"
+              },
+              "set": {
+                "body": "$.body",
+                "files": "$.files",
+                "head_sha": "$.head_sha",
+                "title": "$.title"
+              },
+              "type": "Change"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "external_key": "regex($.body, '(?i)(?:fixes|closes|resolves)\\s+([A-Z][A-Z0-9]+-\\d+)')",
+                  "tracker": "jira"
+                },
+                "type": "WorkItem"
+              },
+              "type": "IMPLEMENTS"
+            },
+            {
+              "from": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "to_each": {
+                "key": {
+                  "number": "regex($.title + ' ' + $.body, '(?i)(?:revert(?:s)?\\s+#|this reverts #)(\\d+)')",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "type": "REVERTS"
+            },
+            {
+              "from": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "to_each": {
+                "key": {
+                  "number": "regex_all($.title + ' ' + $.body, '(?i)(?:\\brevert\\s+\"[^\"\\n]*\\(#|\\breverts\\s+[\\w.-]+/[\\w.-]+#)(\\d+)')",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "type": "REVERTS"
+            },
+            {
+              "from": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "to_each": {
+                "match_any_prefix": {
+                  "path_prefixes": "$.files",
+                  "repo": "$.repo"
+                },
+                "type": "Component"
+              },
+              "type": "TOUCHES"
+            },
+            {
+              "from": {
+                "match": {
+                  "artifact_id": "$.merge_sha",
+                  "repo": "$.repo"
+                },
+                "type": "Deployment"
+              },
+              "to": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "type": "DEPLOYS",
+              "when": "$.merge_sha"
+            }
+          ],
+          "event": "pdlc.change.merged",
+          "transition": {
+            "to": "merged",
+            "type": "Change"
+          },
+          "upsert": [
+            {
+              "key": {
+                "number": "$.number",
+                "repo": "$.repo"
+              },
+              "set": {
+                "body": "$.body",
+                "files": "$.files",
+                "merge_sha": "$.merge_sha",
+                "title": "$.title"
+              },
+              "type": "Change"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "number": "regex($.subject, '\\(#(\\d+)\\)$')",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "external_key": "regex_all($.subject + ' ' + $.body, '([A-Z][A-Z0-9]+-\\d+)')",
+                  "tracker": "jira"
+                },
+                "type": "WorkItem"
+              },
+              "type": "IMPLEMENTS"
+            }
+          ],
+          "event": "pdlc.change.committed",
+          "upsert": [
+            {
+              "key": {
+                "number": "regex($.subject, '\\(#(\\d+)\\)$')",
+                "repo": "$.repo"
+              },
+              "set": {
+                "change_type": "regex($.subject, '^(\\w+)')",
+                "files": "$.files",
+                "scope": "regex($.subject, '^\\w+\\(([^)]+)\\)')",
+                "ticket_exempt": "match($.subject, '(?i)^MINOR')",
+                "title": "$.subject"
+              },
+              "type": "Change"
+            },
+            {
+              "key": {
+                "number": "regex($.subject, '\\(#(\\d+)\\)$')",
+                "repo": "$.repo",
+                "review_id": "each(regex_all($.body, '(?im)^reviewers?:\\s*(.+)$'))"
+              },
+              "set": {
+                "verdict": "approved"
+              },
+              "type": "Review"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "repo": "$.repo",
+                  "version": "$.version"
+                },
+                "type": "Release"
+              },
+              "set": {
+                "section": "$.entries[*].section"
+              },
+              "to_each": {
+                "key": {
+                  "number": "$.entries[*].pr_number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "type": "INCLUDES"
+            }
+          ],
+          "event": "pdlc.release.published",
+          "upsert": [
+            {
+              "key": {
+                "repo": "$.repo",
+                "version": "$.version"
+              },
+              "set": {
+                "breaking": "$.has_breaking",
+                "released_at": "$event.occurred_at"
+              },
+              "type": "Release"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo",
+                  "review_id": "$.review_id"
+                },
+                "type": "Review"
+              },
+              "to": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "type": "REVIEWS"
+            }
+          ],
+          "event": "pdlc.change.reviewed",
+          "transition": {
+            "only_from": [
+              "open"
+            ],
+            "to": "reviewed",
+            "type": "Change"
+          },
+          "upsert": [
+            {
+              "key": {
+                "number": "$.number",
+                "repo": "$.repo",
+                "review_id": "$.review_id"
+              },
+              "set": {
+                "reviewer": "$.reviewer",
+                "verdict": "$.verdict"
+              },
+              "type": "Review"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "run_id": "$.run_id"
+                },
+                "type": "TestRun"
+              },
+              "to": {
+                "key": {
+                  "repo": "$.repo",
+                  "test_id": "$.test_id"
+                },
+                "type": "TestCase"
+              },
+              "type": "EXECUTES"
+            },
+            {
+              "from": {
+                "key": {
+                  "run_id": "$.run_id"
+                },
+                "type": "TestRun"
+              },
+              "set": {
+                "commit_sha": "$.commit_sha"
+              },
+              "to": {
+                "key": {
+                  "number": "$.change_number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "type": "RAN_AGAINST",
+              "when": "$.change_number"
+            },
+            {
+              "from": {
+                "key": {
+                  "repo": "$.repo",
+                  "test_id": "$.test_id"
+                },
+                "type": "TestCase"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "local_id": "$.requirements[*].local_id",
+                  "spec_id": "$.requirements[*].spec_id",
+                  "spec_version": "$.requirements[*].spec_version"
+                },
+                "type": "Requirement"
+              },
+              "type": "VERIFIES"
+            }
+          ],
+          "event": "pdlc.testcaserun.finished",
+          "upsert": [
+            {
+              "key": {
+                "repo": "$.repo",
+                "test_id": "$.test_id"
+              },
+              "set": {
+                "name": "$.name",
+                "path": "$.path"
+              },
+              "type": "TestCase"
+            },
+            {
+              "key": {
+                "run_id": "$.run_id"
+              },
+              "set": {
+                "commit_sha": "$.commit_sha",
+                "finished_at": "$event.occurred_at",
+                "outcome": "$.outcome"
+              },
+              "type": "TestRun"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "artifact_id": "$.artifact_id",
+                  "environment": "$.environment",
+                  "started_at": "$event.occurred_at"
+                },
+                "type": "Deployment"
+              },
+              "set": {
+                "environment": "$.environment"
+              },
+              "to": {
+                "key": {
+                  "catalog_name": "$.service"
+                },
+                "type": "Component"
+              },
+              "type": "DEPLOYED_TO"
+            },
+            {
+              "from": {
+                "key": {
+                  "artifact_id": "$.artifact_id",
+                  "environment": "$.environment",
+                  "started_at": "$event.occurred_at"
+                },
+                "type": "Deployment"
+              },
+              "to_each": {
+                "key": {
+                  "number": "$.change_numbers[*]",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "type": "DEPLOYS"
+            },
+            {
+              "from": {
+                "key": {
+                  "artifact_id": "$.artifact_id",
+                  "environment": "$.environment",
+                  "started_at": "$event.occurred_at"
+                },
+                "type": "Deployment"
+              },
+              "to_each": {
+                "match": {
+                  "merge_sha": "$.artifact_id",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "type": "DEPLOYS",
+              "when": "$.artifact_id"
+            }
+          ],
+          "event": "pdlc.service.deployed",
+          "transition": {
+            "to": "succeeded",
+            "type": "Deployment"
+          },
+          "upsert": [
+            {
+              "key": {
+                "catalog_name": "$.service"
+              },
+              "type": "Component"
+            },
+            {
+              "key": {
+                "artifact_id": "$.artifact_id",
+                "environment": "$.environment",
+                "started_at": "$event.occurred_at"
+              },
+              "set": {
+                "repo": "$.repo"
+              },
+              "type": "Deployment"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "incident_id": "$.incident_id"
+                },
+                "type": "Incident"
+              },
+              "to": {
+                "key": {
+                  "catalog_name": "$.service"
+                },
+                "type": "Component"
+              },
+              "type": "AFFECTS"
+            },
+            {
+              "from": {
+                "key": {
+                  "incident_id": "$.incident_id"
+                },
+                "type": "Incident"
+              },
+              "to_latest": {
+                "match": {
+                  "artifact_id": "$.artifact_id",
+                  "environment": "$.environment"
+                },
+                "type": "Deployment"
+              },
+              "type": "OCCURRED_ON",
+              "when": "$.artifact_id"
+            }
+          ],
+          "event": "pdlc.incident.detected",
+          "transition": {
+            "to": "detected",
+            "type": "Incident"
+          },
+          "upsert": [
+            {
+              "key": {
+                "incident_id": "$.incident_id"
+              },
+              "set": {
+                "artifact_id": "$.artifact_id",
+                "environment": "$.environment",
+                "severity": "$.severity",
+                "title": "$.description"
+              },
+              "type": "Incident"
+            },
+            {
+              "key": {
+                "catalog_name": "$.service"
+              },
+              "type": "Component"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "external_key": "$.parent_key",
+                  "tracker": "$.tracker"
+                },
+                "type": "WorkItem"
+              },
+              "to": {
+                "key": {
+                  "external_key": "$.key",
+                  "tracker": "$.tracker"
+                },
+                "type": "WorkItem"
+              },
+              "type": "DECOMPOSES_INTO",
+              "when": "$.parent_key"
+            },
+            {
+              "from": {
+                "key": {
+                  "external_key": "$.key",
+                  "tracker": "$.tracker"
+                },
+                "type": "WorkItem"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "local_id": "$.requirements[*].local_id",
+                  "spec_id": "$.requirements[*].spec_id",
+                  "spec_version": "$.requirements[*].spec_version"
+                },
+                "type": "Requirement"
+              },
+              "type": "IMPLEMENTS"
+            },
+            {
+              "from": {
+                "key": {
+                  "external_key": "$.key",
+                  "tracker": "$.tracker"
+                },
+                "type": "WorkItem"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "doc_id": "$.designs[*].doc_id",
+                  "section_path": "$.designs[*].section_path",
+                  "version": "$.designs[*].version"
+                },
+                "type": "DesignElement"
+              },
+              "type": "IMPLEMENTS"
+            }
+          ],
+          "event": "pdlc.ticket.updated",
+          "transition": {
+            "to": "map($.status, {'To Do': open, 'In Progress': in_progress, 'Done': done, 'Won''t Do': cancelled})",
+            "type": "WorkItem"
+          },
+          "upsert": [
+            {
+              "key": {
+                "external_key": "$.key",
+                "tracker": "$.tracker"
+              },
+              "set": {
+                "title": "$.title",
+                "work_type": "$.work_type"
+              },
+              "type": "WorkItem"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "external_key": "$.parent_key",
+                  "tracker": "$.tracker"
+                },
+                "type": "WorkItem"
+              },
+              "to": {
+                "key": {
+                  "external_key": "$.key",
+                  "tracker": "$.tracker"
+                },
+                "type": "WorkItem"
+              },
+              "type": "DECOMPOSES_INTO",
+              "when": "$.parent_key"
+            },
+            {
+              "from": {
+                "key": {
+                  "external_key": "$.key",
+                  "tracker": "$.tracker"
+                },
+                "type": "WorkItem"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "local_id": "$.requirements[*].local_id",
+                  "spec_id": "$.requirements[*].spec_id",
+                  "spec_version": "$.requirements[*].spec_version"
+                },
+                "type": "Requirement"
+              },
+              "type": "IMPLEMENTS"
+            },
+            {
+              "from": {
+                "key": {
+                  "external_key": "$.key",
+                  "tracker": "$.tracker"
+                },
+                "type": "WorkItem"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "doc_id": "$.designs[*].doc_id",
+                  "section_path": "$.designs[*].section_path",
+                  "version": "$.designs[*].version"
+                },
+                "type": "DesignElement"
+              },
+              "type": "IMPLEMENTS"
+            }
+          ],
+          "event": "pdlc.ticket.created",
+          "transition": {
+            "to": "map($.status, {'To Do': open, 'In Progress': in_progress, 'Done': done, 'Won''t Do': cancelled})",
+            "type": "WorkItem"
+          },
+          "upsert": [
+            {
+              "key": {
+                "external_key": "$.key",
+                "tracker": "$.tracker"
+              },
+              "set": {
+                "title": "$.title",
+                "work_type": "$.work_type"
+              },
+              "type": "WorkItem"
+            }
+          ]
+        },
+        {
+          "event": "pdlc.ticket.closed",
+          "transition": {
+            "to": "map($.status, {'Done': done, 'Won''t Do': cancelled})",
+            "type": "WorkItem"
+          },
+          "upsert": [
+            {
+              "key": {
+                "external_key": "$.key",
+                "tracker": "$.tracker"
+              },
+              "set": {
+                "resolution": "$.resolution",
+                "title": "$.title"
+              },
+              "type": "WorkItem"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "number": "$.number",
+                  "repo": "$.repo"
+                },
+                "type": "Change"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "external_key": "$.work_items[*].external_key",
+                  "tracker": "$.work_items[*].tracker"
+                },
+                "type": "WorkItem"
+              },
+              "type": "IMPLEMENTS"
+            }
+          ],
+          "event": "pdlc.change.updated",
+          "upsert": [
+            {
+              "key": {
+                "number": "$.number",
+                "repo": "$.repo"
+              },
+              "set": {
+                "body": "$.body",
+                "head_sha": "$.head_sha",
+                "title": "$.title"
+              },
+              "type": "Change"
+            }
+          ]
+        },
+        {
+          "event": "pdlc.change.abandoned",
+          "transition": {
+            "only_from": [
+              "open",
+              "reviewed"
+            ],
+            "to": "abandoned",
+            "type": "Change"
+          },
+          "upsert": [
+            {
+              "key": {
+                "number": "$.number",
+                "repo": "$.repo"
+              },
+              "set": {
+                "title": "$.title"
+              },
+              "type": "Change"
+            }
+          ]
+        },
+        {
+          "event": "pdlc.incident.resolved",
+          "transition": {
+            "to": "resolved",
+            "type": "Incident"
+          },
+          "upsert": [
+            {
+              "key": {
+                "incident_id": "$.incident_id"
+              },
+              "set": {
+                "summary": "$.summary"
+              },
+              "type": "Incident"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "version": "$.version"
+                },
+                "type": "Spec"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "key": {
+                  "external_id": "$.request_ids[*]",
+                  "source_system": "$.request_system"
+                },
+                "type": "Request"
+              },
+              "type": "REFINES"
+            },
+            {
+              "from": {
+                "key": {
+                  "doc_id": "$.doc_id",
+                  "version": "$.version"
+                },
+                "type": "Spec"
+              },
+              "set": {
+                "pinned_position": "$event.global_position"
+              },
+              "to_each": {
+                "node_id": "$.cited_node_ids[*]"
+              },
+              "type": "CITES"
+            }
+          ],
+          "event": "pdlc.spec.approved",
+          "transition": {
+            "to": "approved",
+            "type": "Spec"
+          },
+          "upsert": [
+            {
+              "key": {
+                "doc_id": "$.doc_id",
+                "version": "$.version"
+              },
+              "set": {
+                "acceptance_criteria": "$.acceptance_criteria",
+                "content_hash": "$.content_hash",
+                "scope": "$.scope",
+                "source_uri": "$.source_uri",
+                "title": "$.title"
+              },
+              "type": "Spec"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "content_hash": "sha256($.statement)"
+                },
+                "type": "Decision"
+              },
+              "to": {
+                "key": {
+                  "content_hash": "$.supersedes_hash"
+                },
+                "type": "Decision"
+              },
+              "type": "SUPERSEDES",
+              "when": "$.supersedes_hash"
+            },
+            {
+              "from": {
+                "key": {
+                  "content_hash": "sha256($.statement)"
+                },
+                "type": "Decision"
+              },
+              "set": {
+                "confidence": 1.0,
+                "link_status": "confirmed",
+                "method": "declared"
+              },
+              "to_each": {
+                "node_id": "$.applies_to_node_ids[*]"
+              },
+              "type": "APPLIES_TO",
+              "when": "$.applies_to_node_ids"
+            }
+          ],
+          "event": "pdlc.decision.recorded",
+          "transition": {
+            "to": "accepted",
+            "type": "Decision"
+          },
+          "upsert": [
+            {
+              "key": {
+                "content_hash": "sha256($.statement)"
+              },
+              "set": {
+                "content_hash": "sha256($.statement)",
+                "rationale": "$.rationale",
+                "source_uri": "$.source_uri",
+                "statement": "$.statement"
+              },
+              "type": "Decision"
+            }
+          ]
+        }
+      ],
+      "events": {
+        "pdlc.change.abandoned": {
+          "aliases": {
+            "cdevents": "dev.cdevents.change.abandoned"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "body": {
+                "nullable": true,
+                "type": "string"
+              },
+              "number": {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "required": true,
+                "type": "integer"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.change.committed": {
+          "note": "git-only fallback when no PR webhook is available",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "files": {
+                "items": {
+                  "type": "string"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "subject": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.change.created": {
+          "aliases": {
+            "cdevents": "dev.cdevents.change.created"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "body": {
+                "nullable": true,
+                "type": "string"
+              },
+              "files": {
+                "items": {
+                  "type": "string"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "head_sha": {
+                "nullable": true,
+                "type": "string"
+              },
+              "number": {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "required": true,
+                "type": "integer"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              },
+              "work_items": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "external_key": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "tracker": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.change.merged": {
+          "aliases": {
+            "cdevents": "dev.cdevents.change.merged"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "body": {
+                "nullable": true,
+                "type": "string"
+              },
+              "files": {
+                "items": {
+                  "type": "string"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "merge_sha": {
+                "nullable": true,
+                "type": "string"
+              },
+              "number": {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "required": true,
+                "type": "integer"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.change.reviewed": {
+          "aliases": {
+            "cdevents": "dev.cdevents.change.reviewed"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "number": {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "required": true,
+                "type": "integer"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "review_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "reviewer": {
+                "min_length": 1,
+                "type": "string"
+              },
+              "verdict": {
+                "enum": [
+                  "approved",
+                  "commented",
+                  "changes_requested"
+                ],
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.change.updated": {
+          "aliases": {
+            "cdevents": "dev.cdevents.change.updated"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "body": {
+                "nullable": true,
+                "type": "string"
+              },
+              "head_sha": {
+                "nullable": true,
+                "type": "string"
+              },
+              "number": {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "required": true,
+                "type": "integer"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              },
+              "work_items": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "external_key": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "tracker": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.decision.recorded": {
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "applies_to_node_ids": {
+                "items": {
+                  "min_length": 1,
+                  "type": "string"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "rationale": {
+                "nullable": true,
+                "type": "string"
+              },
+              "source_uri": {
+                "nullable": true,
+                "type": "string"
+              },
+              "statement": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "supersedes_hash": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.design.approval_recorded": {
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "approval_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "doc_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "reviewer": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "section_path": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "verdict": {
+                "enum": [
+                  "approved"
+                ],
+                "required": true,
+                "type": "string"
+              },
+              "version": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.design.section_changed": {
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "body": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "doc_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "hld",
+                  "lld"
+                ],
+                "required": true,
+                "type": "string"
+              },
+              "refines_designs": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "doc_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "section_path": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              },
+              "requirements": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "local_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spec_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spec_version": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              },
+              "section_path": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "source_uri": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "supersedes_version": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "title": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "version": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.incident.detected": {
+          "aliases": {
+            "cdevents": "dev.cdevents.incident.detected"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "artifact_id": {
+                "nullable": true,
+                "type": "string"
+              },
+              "description": {
+                "nullable": true,
+                "type": "string"
+              },
+              "environment": {
+                "nullable": true,
+                "type": "string"
+              },
+              "incident_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "service": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "severity": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.incident.reported": {
+          "aliases": {
+            "cdevents": "dev.cdevents.incident.reported"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "description": {
+                "nullable": true,
+                "type": "string"
+              },
+              "incident_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.incident.resolved": {
+          "aliases": {
+            "cdevents": "dev.cdevents.incident.resolved"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "incident_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "summary": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.release.published": {
+          "aliases": {
+            "cdevents": "dev.cdevents.artifact.published"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "entries": {
+                "items": {
+                  "properties": {
+                    "pr_number": {
+                      "maximum": 9223372036854775807,
+                      "minimum": 1,
+                      "required": true,
+                      "type": "integer"
+                    },
+                    "section": {
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "has_breaking": {
+                "type": "boolean"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "version": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.request.created": {
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "description": {
+                "nullable": true,
+                "type": "string"
+              },
+              "external_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "source_system": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.requirement.changed": {
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "local_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "source_uri": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "spec_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "spec_version": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "statement": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.service.deployed": {
+          "aliases": {
+            "cdevents": "dev.cdevents.service.deployed"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "artifact_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "change_numbers": {
+                "items": {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "environment": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "service": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.service.rolledback": {
+          "aliases": {
+            "cdevents": "dev.cdevents.service.rolledback"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "artifact_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "change_numbers": {
+                "items": {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "environment": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "service": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.service.upgraded": {
+          "aliases": {
+            "cdevents": "dev.cdevents.service.upgraded"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "artifact_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "change_numbers": {
+                "items": {
+                  "maximum": 9223372036854775807,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "environment": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "service": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.spec.approved": {
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "acceptance_criteria": {
+                "nullable": true,
+                "type": "string"
+              },
+              "cited_node_ids": {
+                "items": {
+                  "min_length": 1,
+                  "type": "string"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "content_hash": {
+                "nullable": true,
+                "type": "string"
+              },
+              "doc_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "request_ids": {
+                "items": {
+                  "min_length": 1,
+                  "type": "string"
+                },
+                "max_length": 1000,
+                "type": "array"
+              },
+              "request_system": {
+                "type": "string"
+              },
+              "scope": {
+                "nullable": true,
+                "type": "string"
+              },
+              "source_uri": {
+                "nullable": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              },
+              "version": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.spec.changed": {
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "acceptance_criteria": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "content_hash": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "doc_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "scope": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "source_uri": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "supersedes_version": {
+                "min_length": 1,
+                "required": false,
+                "type": "string"
+              },
+              "title": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "version": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.testcaserun.finished": {
+          "aliases": {
+            "cdevents": "dev.cdevents.testcaserun.finished"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "change_number": {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "nullable": true,
+                "type": "integer"
+              },
+              "commit_sha": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "outcome": {
+                "enum": [
+                  "success",
+                  "failure",
+                  "cancel",
+                  "error",
+                  "skipped"
+                ],
+                "required": true,
+                "type": "string"
+              },
+              "path": {
+                "nullable": true,
+                "type": "string"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "requirements": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "local_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spec_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spec_version": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              },
+              "run_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "test_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.testcaserun.skipped": {
+          "aliases": {
+            "cdevents": "dev.cdevents.testcaserun.skipped"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "change_number": {
+                "maximum": 9223372036854775807,
+                "minimum": 1,
+                "nullable": true,
+                "type": "integer"
+              },
+              "commit_sha": {
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "nullable": true,
+                "type": "string"
+              },
+              "outcome": {
+                "enum": [
+                  "success",
+                  "failure",
+                  "cancel",
+                  "error",
+                  "skipped"
+                ],
+                "required": true,
+                "type": "string"
+              },
+              "path": {
+                "nullable": true,
+                "type": "string"
+              },
+              "repo": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "run_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "test_id": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.ticket.closed": {
+          "aliases": {
+            "cdevents": "dev.cdevents.ticket.closed"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "key": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "parent_key": {
+                "nullable": true,
+                "type": "string"
+              },
+              "resolution": {
+                "nullable": true,
+                "type": "string"
+              },
+              "status": {
+                "nullable": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              },
+              "tracker": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "work_type": {
+                "enum": [
+                  "epic",
+                  "story",
+                  "task",
+                  "bug",
+                  "production_change"
+                ],
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.ticket.created": {
+          "aliases": {
+            "cdevents": "dev.cdevents.ticket.created"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "designs": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "doc_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "section_path": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              },
+              "key": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "parent_key": {
+                "nullable": true,
+                "type": "string"
+              },
+              "requirements": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "local_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spec_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spec_version": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              },
+              "resolution": {
+                "nullable": true,
+                "type": "string"
+              },
+              "status": {
+                "nullable": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              },
+              "tracker": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "work_type": {
+                "enum": [
+                  "epic",
+                  "story",
+                  "task",
+                  "bug",
+                  "production_change"
+                ],
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "pdlc.ticket.updated": {
+          "aliases": {
+            "cdevents": "dev.cdevents.ticket.updated"
+          },
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "designs": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "doc_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "section_path": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "version": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              },
+              "key": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "parent_key": {
+                "nullable": true,
+                "type": "string"
+              },
+              "requirements": {
+                "items": {
+                  "additional_fields": "preserve",
+                  "properties": {
+                    "local_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spec_id": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    },
+                    "spec_version": {
+                      "min_length": 1,
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "max_length": 100,
+                "type": "array"
+              },
+              "resolution": {
+                "nullable": true,
+                "type": "string"
+              },
+              "status": {
+                "nullable": true,
+                "type": "string"
+              },
+              "title": {
+                "nullable": true,
+                "type": "string"
+              },
+              "tracker": {
+                "min_length": 1,
+                "required": true,
+                "type": "string"
+              },
+              "work_type": {
+                "enum": [
+                  "epic",
+                  "story",
+                  "task",
+                  "bug",
+                  "production_change"
+                ],
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        }
+      },
+      "extraction": {
+        "derived_proposals": {
+          "VERIFIES": {
+            "confidence": 0.3,
+            "link_status": "proposed",
+            "method": "co_change",
+            "rule": "a test file changed in the same commit as the change"
+          }
+        },
+        "never_propose": [
+          "Change",
+          "TestRun",
+          "Deployment",
+          "Incident",
+          "WorkItem",
+          "Release"
+        ],
+        "propose": {
+          "AMENDS": {
+            "description": "How a decision changes an earlier one: builds on it, updates part of it, or replaces part of it",
+            "link_status": "proposed",
+            "method": "inferred",
+            "scoring_question": "Does decision A change decision B? yes/no; then: builds_on, updates or replaces_part"
+          },
+          "APPLIES_TO": {
+            "description": "Which service, requirement, design section or change a decision is about",
+            "link_status": "proposed",
+            "method": "inferred",
+            "scoring_question": "Is this decision about this item? yes/no"
+          },
+          "Constraint": {
+            "description": "A rule that limits future work, e.g. 'Refunds must never exceed the captured amount'",
+            "max_confidence": 0.8
+          },
+          "Decision": {
+            "description": "A choice that was made, with its rationale, e.g. 'We will use idempotency keys on refund retries because\u2026'",
+            "max_confidence": 0.8
+          },
+          "IMPLEMENTS": {
+            "description": "An undeclared link from a change to the requirement it serves",
+            "link_status": "proposed",
+            "max_confidence": 0.7,
+            "method": "inferred",
+            "scoring_question": "Does this change implement this requirement? yes/no"
+          },
+          "Lesson": {
+            "description": "Something learned from an outcome, phrased as apply or avoid",
+            "max_confidence": 0.6
+          },
+          "VERIFIES": {
+            "description": "An undeclared link from a test to the requirement it checks",
+            "link_status": "proposed",
+            "method": "inferred",
+            "scoring_question": "Does this test check this requirement? yes/no"
+          }
+        },
+        "sources": [
+          "pdlc.design.section_changed",
+          "pdlc.spec.approved",
+          "core:observation.input"
+        ]
+      },
+      "pack": {
+        "description": "Requests, specs, requirements, decisions, work, changes, verification, deployment and operations.",
+        "name": "pdlc",
+        "owner": "TBD",
+        "requires": [
+          "core>=1.1"
+        ],
+        "version": "2.1.0"
+      },
+      "retrieval": {
+        "admission": {
+          "proposed_links": {
+            "default": "show_with_confidence",
+            "never_counted_as": "confirmed"
+          },
+          "superseded_or_reversed": {
+            "default": "exclude",
+            "include_for_intents": [
+              "status",
+              "why"
+            ],
+            "label_as": "superseded"
+          },
+          "untrusted_uncorroborated": {
+            "available_via": "lookup_untrusted",
+            "default": "exclude_from_action_context"
+          }
+        },
+        "core_intent_weights": {
+          "who_is": {
+            "DECIDED_BY": 4,
+            "OWNED_BY": 5
+          },
+          "why": {
+            "APPLIES_TO": 4,
+            "ATTRIBUTED_TO": 3,
+            "CITES": 3,
+            "DECIDED_BY": 3,
+            "IMPLEMENTS": 4,
+            "RAISES": 3,
+            "REFINES": 4
+          }
+        },
+        "intents": {
+          "completeness": {
+            "description": "Find artifacts missing an expected link (requirement without test, change without review)",
+            "examples": [
+              "which requirements have no tests",
+              "unreviewed merges last week"
+            ],
+            "keywords": [
+              "missing",
+              "without",
+              "no tests",
+              "no test",
+              "untested",
+              "unreviewed",
+              "unlinked",
+              "not linked",
+              "have no",
+              "has no",
+              "lack",
+              "lacks",
+              "lacking",
+              "nobody",
+              "uncovered",
+              "no review",
+              "no reviews"
+            ],
+            "plugin": "missing_links",
+            "weights": {
+              "IMPLEMENTS": 5,
+              "REFINES": 3,
+              "REVIEWS": 4,
+              "VERIFIES": 5
+            }
+          },
+          "impact": {
+            "description": "What is affected if this changes",
+            "direction": "inbound",
+            "examples": [
+              "what depends on the ledger service",
+              "what breaks if we change the refunds API"
+            ],
+            "keywords": [
+              "depends",
+              "depend",
+              "dependent",
+              "affected",
+              "impact",
+              "breaks",
+              "break",
+              "blast radius"
+            ],
+            "weights": {
+              "AFFECTS": 3,
+              "CONSTRAINS": 4,
+              "DEPENDS_ON": 5,
+              "OWNED_BY": 2
+            }
+          },
+          "preflight": {
+            "description": "Before acting on an artifact, surface lessons, open incidents, failing tests and constraints",
+            "examples": [
+              "anything I should know before editing refund/retry.py"
+            ],
+            "keywords": [
+              "before i",
+              "should know",
+              "before editing",
+              "before i edit",
+              "lessons",
+              "risks",
+              "warnings",
+              "gotchas"
+            ],
+            "weights": {
+              "AFFECTS": 4,
+              "APPLIES_TO": 4,
+              "ATTRIBUTED_TO": 3,
+              "CONSTRAINS": 5,
+              "LEARNED_FROM": 5,
+              "RAN_AGAINST": 3,
+              "REVERTS": 4,
+              "TOUCHES": 5
+            }
+          },
+          "status": {
+            "description": "Current, non-superseded state of a decision, spec or design",
+            "examples": [
+              "is the idempotency decision still current",
+              "latest version of the refunds HLD"
+            ],
+            "keywords": [
+              "still",
+              "current",
+              "latest",
+              "valid",
+              "superseded",
+              "replaced",
+              "reversed",
+              "amended",
+              "contradict",
+              "contradicts",
+              "approved version"
+            ],
+            "prefer_types": [
+              "Spec"
+            ],
+            "weights": {
+              "AMENDS": 4,
+              "APPLIES_TO": 3,
+              "APPROVES": 5,
+              "CITES": 4,
+              "CONTRADICTS": 4,
+              "DECIDED_BY": 2,
+              "REFINES": 3,
+              "SUPERSEDES": 5
+            }
+          },
+          "trace": {
+            "description": "Follow a requirement or request through design, code, tests and deployment",
+            "examples": [
+              "where is PAY-341 deployed",
+              "trace the refund retry requirement",
+              "what implements REQ-12"
+            ],
+            "keywords": [
+              "trace",
+              "deployed",
+              "implements",
+              "implemented",
+              "delivered",
+              "deliver",
+              "shipped",
+              "ship",
+              "release"
+            ],
+            "max_depth": 5,
+            "weights": {
+              "APPROVES": 4,
+              "DECOMPOSES_INTO": 3,
+              "DEPLOYED_TO": 3,
+              "DEPLOYS": 4,
+              "EXECUTES": 4,
+              "IMPLEMENTS": 5,
+              "INCLUDES": 4,
+              "RAN_AGAINST": 4,
+              "REFINES": 5,
+              "REVIEWS": 4,
+              "SUPERSEDES": 4,
+              "VERIFIES": 4
+            }
+          }
+        },
+        "seed_types": [
+          "Requirement",
+          "Decision",
+          "Constraint",
+          "Change",
+          "Component",
+          "Incident",
+          "WorkItem",
+          "Spec",
+          "DesignElement",
+          "Lesson",
+          "Release",
+          "TestCase",
+          "TestRun",
+          "Review",
+          "DesignApproval"
+        ]
+      },
+      "source": "docs/research/2026-10/ontology/pdlc.pack.yaml",
+      "types": {
+        "edges": {
+          "AFFECTS": {
+            "from": [
+              "Incident"
+            ],
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "Component"
+            ]
+          },
+          "AMENDS": {
+            "from": [
+              "Decision"
+            ],
+            "note": "step 2: OpenDAL RFCs cite earlier RFCs with 'updates', 'builds on', 'changes'; none says 'supersedes'",
+            "properties": {
+              "kind": {
+                "enum": [
+                  "builds_on",
+                  "updates",
+                  "replaces_part"
+                ]
+              }
+            },
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "Decision"
+            ]
+          },
+          "APPLIES_TO": {
+            "from": [
+              "Decision"
+            ],
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "Component",
+              "Requirement",
+              "DesignElement",
+              "Change"
+            ]
+          },
+          "APPROVES": {
+            "from": [
+              "DesignApproval"
+            ],
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "DesignElement"
+            ]
+          },
+          "ATTRIBUTED_TO": {
+            "from": [
+              "Incident"
+            ],
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "Change",
+              "WorkItem"
+            ]
+          },
+          "CITES": {
+            "from": [
+              "Spec",
+              "Change"
+            ],
+            "properties": {
+              "pinned_position": "string"
+            },
+            "to": [
+              "Decision",
+              "Constraint",
+              "DesignElement",
+              "Lesson",
+              "Requirement"
+            ]
+          },
+          "CONSTRAINS": {
+            "from": [
+              "Constraint"
+            ],
+            "properties": {
+              "scope": "string"
+            },
+            "to": [
+              "Requirement",
+              "DesignElement",
+              "Component",
+              "WorkItem"
+            ]
+          },
+          "DECIDED_BY": {
+            "from": [
+              "Decision",
+              "Constraint"
+            ],
+            "to": [
+              "core:Entity"
+            ]
+          },
+          "DECOMPOSES_INTO": {
+            "from": [
+              "Spec",
+              "WorkItem"
+            ],
+            "properties": {
+              "order": "int"
+            },
+            "to": [
+              "WorkItem"
+            ]
+          },
+          "DEPENDS_ON": {
+            "from": [
+              "WorkItem",
+              "Component"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "blocks",
+                  "needs"
+                ]
+              }
+            },
+            "to": [
+              "WorkItem",
+              "Component"
+            ]
+          },
+          "DEPLOYED_TO": {
+            "from": [
+              "Deployment"
+            ],
+            "properties": {
+              "environment": "string"
+            },
+            "to": [
+              "Component"
+            ]
+          },
+          "DEPLOYS": {
+            "from": [
+              "Deployment"
+            ],
+            "to": [
+              "Change",
+              "Release"
+            ]
+          },
+          "EXECUTES": {
+            "from": [
+              "TestRun"
+            ],
+            "to": [
+              "TestCase"
+            ]
+          },
+          "IMPLEMENTS": {
+            "from": [
+              "Change",
+              "WorkItem"
+            ],
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "WorkItem",
+              "Requirement",
+              "DesignElement"
+            ]
+          },
+          "INCLUDES": {
+            "from": [
+              "Release"
+            ],
+            "note": "declared by changelogs",
+            "properties": {
+              "section": {
+                "enum": [
+                  "breaking",
+                  "added",
+                  "fixed",
+                  "docs",
+                  "ci",
+                  "other"
+                ]
+              }
+            },
+            "to": [
+              "Change"
+            ]
+          },
+          "LEARNED_FROM": {
+            "from": [
+              "Lesson"
+            ],
+            "to": [
+              "Incident",
+              "Change"
+            ]
+          },
+          "OCCURRED_ON": {
+            "from": [
+              "Incident"
+            ],
+            "note": "declared: CDEvents incident subject carries environment and artifactId",
+            "to": [
+              "Deployment"
+            ]
+          },
+          "OWNED_BY": {
+            "from": [
+              "Component",
+              "WorkItem",
+              "Request",
+              "Incident"
+            ],
+            "to": [
+              "Team",
+              "core:Entity"
+            ]
+          },
+          "RAISES": {
+            "from": [
+              "Incident"
+            ],
+            "to": [
+              "Request"
+            ]
+          },
+          "RAN_AGAINST": {
+            "from": [
+              "TestRun"
+            ],
+            "properties": {
+              "commit_sha": "string"
+            },
+            "to": [
+              "Change"
+            ]
+          },
+          "REFINES": {
+            "from": [
+              "Spec",
+              "Requirement",
+              "DesignElement"
+            ],
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "Request",
+              "Spec",
+              "Requirement",
+              "DesignElement"
+            ]
+          },
+          "REMEDIATES": {
+            "from": [
+              "Change"
+            ],
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "Incident"
+            ]
+          },
+          "REVERTS": {
+            "from": [
+              "Change"
+            ],
+            "note": "declared: 'Revert \"\u2026\"' / 'This reverts #n' in the PR title or body",
+            "to": [
+              "Change"
+            ]
+          },
+          "REVIEWS": {
+            "from": [
+              "Review"
+            ],
+            "to": [
+              "Change"
+            ]
+          },
+          "TOUCHES": {
+            "from": [
+              "Change"
+            ],
+            "note": "derived: a changed file falls under one of the service's path_prefixes",
+            "to": [
+              "Component"
+            ]
+          },
+          "VERIFIES": {
+            "from": [
+              "TestCase"
+            ],
+            "requires": [
+              "confidence",
+              "method",
+              "link_status"
+            ],
+            "to": [
+              "Requirement",
+              "Spec",
+              "Change",
+              "WorkItem"
+            ]
+          }
+        },
+        "extends_core_edges": {
+          "CONTRADICTS": {
+            "from": [
+              "Decision",
+              "Constraint"
+            ],
+            "to": [
+              "Decision",
+              "Constraint"
+            ]
+          },
+          "REFERENCES": {
+            "from": [
+              "core:Event"
+            ],
+            "note": "agent sessions link to the PDLC artifacts they touched (role object|result)",
+            "to": "*"
+          },
+          "SAME_AS": {
+            "from": [
+              "WorkItem",
+              "Component"
+            ],
+            "note": "cross-tool identity, e.g. GitHub issue == Jira ticket",
+            "to": [
+              "WorkItem",
+              "Component"
+            ]
+          },
+          "SUPERSEDES": {
+            "from": [
+              "Decision",
+              "Spec",
+              "DesignElement"
+            ],
+            "to": [
+              "Decision",
+              "Spec",
+              "DesignElement"
+            ]
+          }
+        },
+        "link_policy": {
+          "applies_to": [
+            "APPROVES",
+            "REFINES",
+            "IMPLEMENTS",
+            "VERIFIES",
+            "ATTRIBUTED_TO",
+            "APPLIES_TO",
+            "AMENDS",
+            "AFFECTS",
+            "REMEDIATES"
+          ],
+          "completeness_reports": [
+            "no_link",
+            "proposed_only",
+            "confirmed"
+          ],
+          "link_status": {
+            "declared_links_start_as": "confirmed",
+            "enum": [
+              "proposed",
+              "confirmed",
+              "rejected"
+            ],
+            "inferred_links_start_as": "proposed"
+          },
+          "read_time_threshold": "per_edge_type_fitted",
+          "scoring_question": "yes_no",
+          "write_time_threshold": "none"
+        },
+        "nodes": {
+          "Change": {
+            "embed_fields": [
+              "title",
+              "body"
+            ],
+            "interfaces": [
+              "Lifecycled",
+              "Anchored",
+              "Sourced"
+            ],
+            "key": [
+              "repo",
+              "number"
+            ],
+            "lifecycle": {
+              "initial": "open",
+              "states": [
+                "open",
+                "reviewed",
+                "merged",
+                "abandoned"
+              ]
+            },
+            "properties": {
+              "body": "text",
+              "change_type": "string",
+              "files": "list<string>",
+              "head_sha": "string",
+              "merge_sha": "string",
+              "number": "int",
+              "repo": "string",
+              "scope": "string",
+              "ticket_exempt": "bool",
+              "title": "string"
+            },
+            "text_fields": [
+              "title",
+              "body"
+            ]
+          },
+          "Component": {
+            "interfaces": [
+              "Owned",
+              "Lifecycled",
+              "Sourced"
+            ],
+            "key": [
+              "catalog_name"
+            ],
+            "lifecycle": {
+              "initial": "production",
+              "states": [
+                "experimental",
+                "production",
+                "deprecated"
+              ]
+            },
+            "properties": {
+              "catalog_name": "string",
+              "kind": {
+                "enum": [
+                  "service",
+                  "library_module",
+                  "binding",
+                  "website",
+                  "other"
+                ]
+              },
+              "path_prefixes": "list<string>",
+              "repo": "string",
+              "system": "string",
+              "tier": "string"
+            }
+          },
+          "Constraint": {
+            "embed_fields": [
+              "statement"
+            ],
+            "interfaces": [
+              "Lifecycled",
+              "Claim",
+              "Sourced"
+            ],
+            "key": [
+              "content_hash"
+            ],
+            "lifecycle": {
+              "initial": "active",
+              "states": [
+                "active",
+                "relaxed",
+                "retired"
+              ]
+            },
+            "properties": {
+              "content_hash": "string",
+              "scope": "string",
+              "severity": "string",
+              "statement": "text"
+            },
+            "text_fields": [
+              "statement"
+            ]
+          },
+          "Decision": {
+            "embed_fields": [
+              "statement"
+            ],
+            "interfaces": [
+              "Lifecycled",
+              "Anchored",
+              "Claim",
+              "Sourced"
+            ],
+            "key": [
+              "content_hash"
+            ],
+            "lifecycle": {
+              "initial": "proposed",
+              "states": [
+                "proposed",
+                "accepted",
+                "superseded",
+                "reversed"
+              ],
+              "superseded_states": [
+                "superseded",
+                "reversed"
+              ]
+            },
+            "properties": {
+              "alternatives": "text",
+              "decided_at": "datetime",
+              "rationale": "text",
+              "statement": "text",
+              "valid_from": "datetime",
+              "valid_to": "datetime"
+            },
+            "text_fields": [
+              "statement",
+              "rationale"
+            ]
+          },
+          "Deployment": {
+            "interfaces": [
+              "Lifecycled",
+              "Sourced"
+            ],
+            "key": [
+              "environment",
+              "artifact_id",
+              "started_at"
+            ],
+            "lifecycle": {
+              "initial": "started",
+              "states": [
+                "started",
+                "succeeded",
+                "failed",
+                "rolled_back"
+              ]
+            },
+            "properties": {
+              "artifact_id": "string",
+              "environment": "string",
+              "repo": "string",
+              "started_at": "datetime"
+            }
+          },
+          "DesignApproval": {
+            "interfaces": [
+              "Sourced"
+            ],
+            "key": [
+              "approval_id"
+            ],
+            "note": "Source assertion about an exact design revision, not cryptographic attestation of reviewer identity or immutable content.",
+            "properties": {
+              "approval_id": "string",
+              "recorded_at": "datetime",
+              "reviewer": "string",
+              "verdict": {
+                "enum": [
+                  "approved"
+                ]
+              }
+            }
+          },
+          "DesignElement": {
+            "embed_fields": [
+              "title",
+              "body"
+            ],
+            "interfaces": [
+              "Lifecycled",
+              "Anchored",
+              "Versioned",
+              "Sourced"
+            ],
+            "key": [
+              "doc_id",
+              "section_path",
+              "version"
+            ],
+            "lifecycle": {
+              "initial": "draft",
+              "states": [
+                "draft",
+                "reviewed",
+                "approved",
+                "superseded"
+              ],
+              "superseded_states": [
+                "superseded"
+              ]
+            },
+            "properties": {
+              "body": "text",
+              "doc_id": "string",
+              "kind": {
+                "enum": [
+                  "hld",
+                  "lld"
+                ]
+              },
+              "section_path": "string",
+              "title": "string"
+            },
+            "text_fields": [
+              "title",
+              "body"
+            ]
+          },
+          "Incident": {
+            "embed_fields": [
+              "title",
+              "summary"
+            ],
+            "interfaces": [
+              "Lifecycled",
+              "Owned",
+              "Sourced"
+            ],
+            "key": [
+              "incident_id"
+            ],
+            "lifecycle": {
+              "initial": "detected",
+              "states": [
+                "detected",
+                "mitigated",
+                "resolved",
+                "postmortem_done"
+              ]
+            },
+            "properties": {
+              "artifact_id": "string",
+              "environment": "string",
+              "incident_id": "string",
+              "severity": "string",
+              "summary": "text",
+              "ticket_uri": "string",
+              "title": "string"
+            },
+            "text_fields": [
+              "title",
+              "summary"
+            ]
+          },
+          "Lesson": {
+            "embed_fields": [
+              "statement"
+            ],
+            "interfaces": [
+              "Claim",
+              "Lifecycled",
+              "Sourced"
+            ],
+            "key": [
+              "content_hash"
+            ],
+            "lifecycle": {
+              "initial": "tentative",
+              "states": [
+                "tentative",
+                "validated",
+                "deprecated"
+              ]
+            },
+            "properties": {
+              "content_hash": "string",
+              "polarity": {
+                "enum": [
+                  "apply",
+                  "avoid"
+                ]
+              },
+              "statement": "text",
+              "support_count": "int"
+            },
+            "text_fields": [
+              "statement"
+            ]
+          },
+          "Release": {
+            "interfaces": [
+              "Sourced"
+            ],
+            "key": [
+              "repo",
+              "version"
+            ],
+            "note": "step 2: a library ships by release, not deployment; OpenDAL's changelog lists 3,129 PR links across 154 releases",
+            "properties": {
+              "breaking": "bool",
+              "released_at": "datetime",
+              "repo": "string",
+              "version": "string"
+            }
+          },
+          "Request": {
+            "embed_fields": [
+              "title",
+              "description"
+            ],
+            "interfaces": [
+              "Lifecycled",
+              "Owned",
+              "Sourced"
+            ],
+            "key": [
+              "source_system",
+              "external_id"
+            ],
+            "lifecycle": {
+              "initial": "new",
+              "states": [
+                "new",
+                "triaged",
+                "accepted",
+                "rejected",
+                "done"
+              ]
+            },
+            "properties": {
+              "description": "text",
+              "external_id": "string",
+              "priority": "string",
+              "source_system": "string",
+              "title": "string"
+            },
+            "text_fields": [
+              "title",
+              "description"
+            ]
+          },
+          "Requirement": {
+            "embed_fields": [
+              "statement"
+            ],
+            "interfaces": [
+              "Lifecycled",
+              "Anchored",
+              "Sourced"
+            ],
+            "key": [
+              "spec_id",
+              "spec_version",
+              "local_id"
+            ],
+            "lifecycle": {
+              "initial": "proposed",
+              "states": [
+                "proposed",
+                "accepted",
+                "implemented",
+                "verified",
+                "retired"
+              ]
+            },
+            "properties": {
+              "local_id": "string",
+              "priority": "string",
+              "spec_id": "string",
+              "spec_version": "string",
+              "statement": "text"
+            },
+            "text_fields": [
+              "statement"
+            ]
+          },
+          "Review": {
+            "interfaces": [
+              "Sourced"
+            ],
+            "key": [
+              "repo",
+              "number",
+              "review_id"
+            ],
+            "properties": {
+              "number": "int",
+              "repo": "string",
+              "review_id": "string",
+              "reviewer": "string",
+              "verdict": {
+                "enum": [
+                  "commented",
+                  "approved",
+                  "changes_requested"
+                ]
+              }
+            }
+          },
+          "Spec": {
+            "embed_fields": [
+              "title",
+              "acceptance_criteria"
+            ],
+            "interfaces": [
+              "Lifecycled",
+              "Anchored",
+              "Versioned",
+              "Sourced"
+            ],
+            "key": [
+              "doc_id",
+              "version"
+            ],
+            "lifecycle": {
+              "initial": "draft",
+              "states": [
+                "draft",
+                "approved",
+                "superseded"
+              ],
+              "superseded_states": [
+                "superseded"
+              ]
+            },
+            "properties": {
+              "acceptance_criteria": "text",
+              "doc_id": "string",
+              "scope": "text",
+              "title": "string"
+            },
+            "text_fields": [
+              "title",
+              "acceptance_criteria",
+              "scope"
+            ]
+          },
+          "Team": {
+            "interfaces": [
+              "Sourced"
+            ],
+            "key": [
+              "catalog_name"
+            ],
+            "properties": {
+              "catalog_name": "string",
+              "display_name": "string"
+            }
+          },
+          "TestCase": {
+            "interfaces": [
+              "Lifecycled",
+              "Sourced"
+            ],
+            "key": [
+              "repo",
+              "test_id"
+            ],
+            "lifecycle": {
+              "initial": "active",
+              "states": [
+                "active",
+                "quarantined",
+                "retired"
+              ]
+            },
+            "properties": {
+              "name": "string",
+              "path": "string",
+              "repo": "string",
+              "test_id": "string"
+            }
+          },
+          "TestRun": {
+            "interfaces": [
+              "Sourced"
+            ],
+            "key": [
+              "run_id"
+            ],
+            "properties": {
+              "commit_sha": "string",
+              "finished_at": "datetime",
+              "outcome": {
+                "enum": [
+                  "success",
+                  "failure",
+                  "cancel",
+                  "error",
+                  "skipped"
+                ]
+              },
+              "run_id": "string",
+              "severity": {
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "critical"
+                ]
+              },
+              "test_type": "string"
+            }
+          },
+          "WorkItem": {
+            "interfaces": [
+              "Lifecycled",
+              "Owned",
+              "Sourced"
+            ],
+            "key": [
+              "tracker",
+              "external_key"
+            ],
+            "lifecycle": {
+              "initial": "open",
+              "states": [
+                "open",
+                "in_progress",
+                "done",
+                "cancelled"
+              ]
+            },
+            "properties": {
+              "assignees": "list<string>",
+              "criticality": "string",
+              "external_key": "string",
+              "labels": "list<string>",
+              "milestone": "string",
+              "priority": "string",
+              "resolution": "string",
+              "title": "string",
+              "tracker": "string",
+              "work_type": {
+                "enum": [
+                  "epic",
+                  "story",
+                  "task",
+                  "bug",
+                  "production_change"
+                ]
+              }
+            },
+            "text_fields": [
+              "title"
+            ]
+          }
+        }
+      }
+    },
+    "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0": {
+      "additional_sections": {},
+      "event_writers": [
+        {
+          "event": "finance.vendorinvoice.recorded",
+          "upsert": [
+            {
+              "key": {
+                "invoice_id": "$.invoice_id"
+              },
+              "set": {
+                "amount_decimal": "$.amount_decimal",
+                "currency": "$.currency",
+                "settled_on": "$.settled_on",
+                "supplier": "$.supplier"
+              },
+              "type": "VendorInvoice"
+            }
+          ]
+        },
+        {
+          "edges": [
+            {
+              "from": {
+                "key": {
+                  "invoice_id": "$.invoice_id"
+                },
+                "type": "VendorInvoice"
+              },
+              "to": {
+                "key": {
+                  "po_id": "$.po_id"
+                },
+                "type": "procure:PurchaseOrder"
+              },
+              "type": "BILLED_AGAINST"
+            }
+          ],
+          "event": "finance.billed_against.recorded"
+        }
+      ],
+      "events": {
+        "finance.billed_against.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "invoice_id": {
+                "required": true,
+                "type": "string"
+              },
+              "po_id": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        },
+        "finance.vendorinvoice.recorded": {
+          "handling": "processed",
+          "payload_contract": {
+            "additional_fields": "preserve",
+            "properties": {
+              "amount_decimal": {
+                "required": true,
+                "type": "string"
+              },
+              "currency": {
+                "required": true,
+                "type": "string"
+              },
+              "invoice_id": {
+                "required": true,
+                "type": "string"
+              },
+              "settled_on": {
+                "required": false,
+                "type": "string"
+              },
+              "supplier": {
+                "required": true,
+                "type": "string"
+              }
+            },
+            "version": 1
+          }
+        }
+      },
+      "extraction": {},
+      "pack": {
+        "name": "finance",
+        "owner": "decision-evaluation",
+        "requires": [
+          "core>=1.1",
+          "procure>=1.0"
+        ],
+        "version": "1.0.0"
+      },
+      "retrieval": {
+        "intents": {
+          "invoice_order": {
+            "description": "Identify the purchase order billed by an invoice",
+            "keywords": [
+              "billed",
+              "invoice"
+            ],
+            "weights": {
+              "BILLED_AGAINST": 5
+            }
+          }
+        },
+        "key_patterns": {
+          "VendorInvoice": "INV-\\d+"
+        },
+        "seed_types": [
+          "VendorInvoice"
+        ]
+      },
+      "source": "docs/review/ontology-platform/jev-evaluation/eight-domain/finance.pack.yaml",
+      "types": {
+        "edges": {
+          "BILLED_AGAINST": {
+            "from": [
+              "VendorInvoice"
+            ],
+            "to": [
+              "procure:PurchaseOrder"
+            ]
+          }
+        },
+        "nodes": {
+          "VendorInvoice": {
+            "key": [
+              "invoice_id"
+            ],
+            "properties": {
+              "amount_decimal": "string",
+              "currency": "string",
+              "invoice_id": "string",
+              "settled_on": "string",
+              "supplier": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "scope": "Pinned local declarations; runtime defaults and hosted state require separate evidence.",
+  "tenants": {
+    "tenant-b-20261030": {
+      "finance": {
+        "definition": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+        "taxonomy_id": "tenant-b-20261030/finance",
+        "taxonomy_sha256": "94f9951135576345132638c3eeb757654bc1050f834156f16137e57fbf7b6c62"
+      },
+      "hr": {
+        "definition": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+        "taxonomy_id": "tenant-b-20261030/hr",
+        "taxonomy_sha256": "02eea0d930356720733b0c3a551864b81fcb88dbd34b4a733c2e442d55e7d514"
+      },
+      "incops": {
+        "definition": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+        "taxonomy_id": "tenant-b-20261030/incops",
+        "taxonomy_sha256": "5cfd4dc411ab6e9d08e4558856e6d03221559ffaebb4026d7c6ad463b2ab9c33"
+      },
+      "pdlc": {
+        "definition": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+        "taxonomy_id": "tenant-b-20261030/pdlc",
+        "taxonomy_sha256": "e89e772e2b914db2c7d26614ae59dada172fdd2b72085c08d8c8005133bc9c79"
+      },
+      "procure": {
+        "definition": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+        "taxonomy_id": "tenant-b-20261030/procure",
+        "taxonomy_sha256": "48c2fe9aa62a2d43fbd83ebc7eed90e13ea4f59a9052511f70a91a0902ad5e58"
+      },
+      "sales": {
+        "definition": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+        "taxonomy_id": "tenant-b-20261030/sales",
+        "taxonomy_sha256": "e3ac91aa70e413ec4f78b9fabc807b609329374c72f783bcecd7176868dc0e74"
+      },
+      "security": {
+        "definition": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+        "taxonomy_id": "tenant-b-20261030/security",
+        "taxonomy_sha256": "ee4fd6247d897cc8f77997fbcb6cfeb3a0482c8c50862e4ff948ab767d8050a9"
+      },
+      "support": {
+        "definition": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+        "taxonomy_id": "tenant-b-20261030/support",
+        "taxonomy_sha256": "ccf2f5e3009567a43ba0eed987c9edbc4e9bbc3f0b80af370c23278f8421969d"
+      }
+    },
+    "wb-engram-workbench": {
+      "finance": {
+        "definition": "f0219044589c908be22cd6accbdc4db9789022e43dde9c1519cdfbedfa03e6e0",
+        "taxonomy_id": "wb-engram-workbench/finance",
+        "taxonomy_sha256": "94f9951135576345132638c3eeb757654bc1050f834156f16137e57fbf7b6c62"
+      },
+      "hr": {
+        "definition": "d17f04abc0a6a9c4e526f85b5587699ba711860588dd96e5ca4645d4e8f2363b",
+        "taxonomy_id": "wb-engram-workbench/hr",
+        "taxonomy_sha256": "02eea0d930356720733b0c3a551864b81fcb88dbd34b4a733c2e442d55e7d514"
+      },
+      "incops": {
+        "definition": "052a2daba735b0f1a3c56c450d9181e5dc26310728f385652731ec25e82bba2e",
+        "taxonomy_id": "wb-engram-workbench/incops",
+        "taxonomy_sha256": "5cfd4dc411ab6e9d08e4558856e6d03221559ffaebb4026d7c6ad463b2ab9c33"
+      },
+      "pdlc": {
+        "definition": "ddafc73a0dc3df03969f97e042e27f966d37f12147aaf662df08f3dc55400549",
+        "taxonomy_id": "wb-engram-workbench/pdlc",
+        "taxonomy_sha256": "e89e772e2b914db2c7d26614ae59dada172fdd2b72085c08d8c8005133bc9c79"
+      },
+      "procure": {
+        "definition": "09e3a1e43f35e54da50eaf91fb40ad42662d1f69f29e09024af1239790ae96cd",
+        "taxonomy_id": "wb-engram-workbench/procure",
+        "taxonomy_sha256": "48c2fe9aa62a2d43fbd83ebc7eed90e13ea4f59a9052511f70a91a0902ad5e58"
+      },
+      "sales": {
+        "definition": "98dfe15ef25d93c122bff0248f18004b4400a022551bc729e0399d3f10a08e4c",
+        "taxonomy_id": "wb-engram-workbench/sales",
+        "taxonomy_sha256": "e3ac91aa70e413ec4f78b9fabc807b609329374c72f783bcecd7176868dc0e74"
+      },
+      "security": {
+        "definition": "ce4d1a6668533cbb1afdb01774232f7889ef931f1d169febf68458a0ff1c30b3",
+        "taxonomy_id": "wb-engram-workbench/security",
+        "taxonomy_sha256": "ee4fd6247d897cc8f77997fbcb6cfeb3a0482c8c50862e4ff948ab767d8050a9"
+      },
+      "support": {
+        "definition": "c1268be72d8376a7ce7beb8a2a1b8f88c11a90b2abe91b3116c5c16b4e6135a9",
+        "taxonomy_id": "wb-engram-workbench/support",
+        "taxonomy_sha256": "ccf2f5e3009567a43ba0eed987c9edbc4e9bbc3f0b80af370c23278f8421969d"
+      }
+    }
+  }
+}
