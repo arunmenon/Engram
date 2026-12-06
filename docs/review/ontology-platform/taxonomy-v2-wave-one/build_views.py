@@ -50,6 +50,8 @@ for domain,areas in tree.items():
         section=raw.split("## "+str(dnum)+". "+domain,1)[1].split("###",1)[0]
         owners.append(section.strip())
     lines=["# "+domain,"","Proposed records and relationships. Tenant-pack verification belongs to Wave 2.","",*owners,""]
+    owner, families, seam = read("domain-boundaries.json")[domain]
+    lines[2:2] = ["**Candidate business owner:** "+owner, "", "**Proposed ontology families:** "+families, "", seam, ""]
     for sub,caps in areas.items():
         lines.extend(["## "+sub,""])
         for cap_id,jobs in caps.items():

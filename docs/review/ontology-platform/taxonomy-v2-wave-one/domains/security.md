@@ -1,5 +1,11 @@
 # Security
 
+**Candidate business owner:** Security
+
+**Proposed ontology families:** Identity, security operations, vulnerability and assurance
+
+Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.
+
 Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
 
 **Owner:** Chief Information Security Officer. **Adjacent families:** HR (identity lifecycle), Software Delivery (secure development, vulnerabilities), Incident Operations (shared response), Procurement (vendor risk), Sales and Support (customer assurance), Legal (privacy).

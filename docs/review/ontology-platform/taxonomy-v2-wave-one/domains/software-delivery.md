@@ -1,5 +1,11 @@
 # Software Delivery
 
+**Candidate business owner:** Software Delivery
+
+**Proposed ontology families:** Requirements, code, verification, release and runtime changes
+
+Owns change and deployment evidence. Sales owns customer commitments; Incident Operations determines incident impact.
+
 Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
 
 **Owner:** VP Engineering (with Head of Product for prioritisation). **Adjacent families:** Incident Operations (reliability, changes), Security (secure development), Customer Support (defects), Sales (roadmap commitments), Finance (cloud cost, capitalisation), Procurement (tooling).

@@ -1,5 +1,11 @@
 # Finance
 
+**Candidate business owner:** Finance
+
+**Proposed ontology families:** Accounting, billing, treasury and planning
+
+Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.
+
 Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
 
 **Owner:** CFO (Controller for accounting; VP FP&A for planning). **Adjacent families:** Sales (bookings, contracts), Procurement (POs, vendors), HR (payroll, headcount), Customer Support (credits), Legal (contract terms).

@@ -1,5 +1,11 @@
 # Sales
 
+**Candidate business owner:** Sales
+
+**Proposed ontology families:** CRM, pipeline, commercial terms, renewal and compensation
+
+Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.
+
 Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
 
 **Owner:** Chief Revenue Officer (Sales Operations for process and data). **Adjacent families:** Marketing (leads), Finance (billing, revenue, commissions), Legal (contracts), Customer Support and Customer Success (post-sale), Security (assurance), product management (roadmap).

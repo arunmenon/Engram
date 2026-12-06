@@ -1,5 +1,11 @@
 # Incident Operations
 
+**Candidate business owner:** Incident Operations
+
+**Proposed ontology families:** Service reliability, incident command, impact and recovery
+
+Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.
+
 Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
 
 **Owner:** Head of Site Reliability or Operations (incident commander on rotation). **Adjacent families:** Software Delivery (changes, fixes), Security (security incidents), Customer Support (customer impact), Sales and Customer Success (key accounts), Finance (credits), Legal (contract obligations).

@@ -1,5 +1,11 @@
 # Procurement
 
+**Candidate business owner:** Procurement
+
+**Proposed ontology families:** Sourcing, supplier governance, purchasing and receiving
+
+Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.
+
 Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
 
 **Owner:** Head of Procurement (reports to CFO or COO). **Adjacent families:** Finance (payables, budget), Security (vendor risk), Legal (contracts), Software Delivery (tooling and cloud spend), HR (contractors).

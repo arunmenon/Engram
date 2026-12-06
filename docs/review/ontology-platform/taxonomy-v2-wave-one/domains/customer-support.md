@@ -1,5 +1,11 @@
 # Customer Support
 
+**Candidate business owner:** Customer Support
+
+**Proposed ontology families:** Case management, entitlement, escalation and customer knowledge
+
+Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.
+
 Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
 
 **Owner:** VP Customer Support. **Adjacent families:** Sales and Customer Success (accounts, renewals), Software Delivery (defects), Incident Operations (outages), Finance (credits, billing questions), Security (data requests, reports).

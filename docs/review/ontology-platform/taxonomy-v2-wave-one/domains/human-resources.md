@@ -1,5 +1,11 @@
 # Human Resources
 
+**Candidate business owner:** Human Resources
+
+**Proposed ontology families:** Talent, workforce records, rewards and employee relations
+
+Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.
+
 Proposed records and relationships. Tenant-pack verification belongs to Wave 2.
 
 **Owner:** Chief People Officer. **Adjacent families:** Finance (payroll cost, headcount plan), Security (access lifecycle), Procurement (contractors, benefit vendors), Legal (employment law), all managers.
