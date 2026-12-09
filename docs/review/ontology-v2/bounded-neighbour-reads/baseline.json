@@ -1,0 +1,126 @@
+{
+  "label": "baseline ab3edb79",
+  "measured_at": "2026-12-09T19:06:07.879902+00:00",
+  "cases": [
+    {
+      "hub": "sparse-100",
+      "degree": 100,
+      "wanted_edges": 10,
+      "limit": 50,
+      "returned": 10,
+      "first": [
+        "sparse-100|PO-000000"
+      ],
+      "last": [
+        "sparse-100|PO-000009"
+      ],
+      "all_wanted_type": true,
+      "sdk_calls": 2,
+      "rows_to_adapter": 110,
+      "p50_ms": 195.5,
+      "p95_ms": 198.3,
+      "max_ms": 198.5,
+      "samples": 15
+    },
+    {
+      "hub": "sparse-1000",
+      "degree": 1000,
+      "wanted_edges": 10,
+      "limit": 50,
+      "returned": 10,
+      "first": [
+        "sparse-1000|PO-000000"
+      ],
+      "last": [
+        "sparse-1000|PO-000009"
+      ],
+      "all_wanted_type": true,
+      "sdk_calls": 2,
+      "rows_to_adapter": 1010,
+      "p50_ms": 230.0,
+      "p95_ms": 244.3,
+      "max_ms": 253.2,
+      "samples": 15
+    },
+    {
+      "hub": "sparse-10000",
+      "degree": 10000,
+      "wanted_edges": 10,
+      "limit": 50,
+      "returned": 10,
+      "first": [
+        "sparse-10000|PO-000000"
+      ],
+      "last": [
+        "sparse-10000|PO-000009"
+      ],
+      "all_wanted_type": true,
+      "sdk_calls": 2,
+      "rows_to_adapter": 10010,
+      "p50_ms": 401.4,
+      "p95_ms": 459.2,
+      "max_ms": 467.6,
+      "samples": 15
+    },
+    {
+      "hub": "dense-100",
+      "degree": 100,
+      "wanted_edges": 100,
+      "limit": 50,
+      "returned": 50,
+      "first": [
+        "dense-100|PO-000000"
+      ],
+      "last": [
+        "dense-100|PO-000049"
+      ],
+      "all_wanted_type": true,
+      "sdk_calls": 2,
+      "rows_to_adapter": 150,
+      "p50_ms": 195.1,
+      "p95_ms": 201.4,
+      "max_ms": 262.8,
+      "samples": 15
+    },
+    {
+      "hub": "dense-1000",
+      "degree": 1000,
+      "wanted_edges": 1000,
+      "limit": 50,
+      "returned": 50,
+      "first": [
+        "dense-1000|PO-000000"
+      ],
+      "last": [
+        "dense-1000|PO-000049"
+      ],
+      "all_wanted_type": true,
+      "sdk_calls": 2,
+      "rows_to_adapter": 1050,
+      "p50_ms": 213.4,
+      "p95_ms": 217.0,
+      "max_ms": 231.0,
+      "samples": 15
+    },
+    {
+      "hub": "dense-10000",
+      "degree": 10000,
+      "wanted_edges": 10000,
+      "limit": 50,
+      "returned": 50,
+      "first": [
+        "dense-10000|PO-000000"
+      ],
+      "last": [
+        "dense-10000|PO-000049"
+      ],
+      "all_wanted_type": true,
+      "sdk_calls": 2,
+      "rows_to_adapter": 10050,
+      "p50_ms": 420.3,
+      "p95_ms": 431.5,
+      "max_ms": 441.4,
+      "samples": 15
+    }
+  ]
+}

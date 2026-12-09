@@ -26,6 +26,7 @@ Source: ADR-0009, ADR-0018, ADR-0019, spanner-design-brief.md D4/G8/G9/G10
 from __future__ import annotations
 
 import asyncio
+from contextlib import contextmanager
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -65,7 +66,7 @@ from context_graph.ports.errors import RuntimeFencedError
 from context_graph.ports.relationship_recovery import RECOVERY_LABEL
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
     from context_graph.adapters.spanner.tenant_control import TenantFence
     from context_graph.ports.pack_graph import EdgeWrite, NodeWrite, StateChange
@@ -77,6 +78,11 @@ NODE_COLUMNS = ["label", "node_id", "props", "embedding"]
 EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "props"]
 
 # Approximate vector search breadth (Spanner's num_leaves_to_search option)
+# Neighbour reads use one bounded range read per (node, edge type) up to this
+# many ranges; beyond it a single unbounded read of the typed ranges is cheaper
+# in round trips.
+NEIGHBOR_BOUNDED_RANGES = 32
+
 VECTOR_LEAVES_TO_SEARCH = 10
 VECTOR_SEARCH_OPTIONS = f'{{"num_leaves_to_search": {VECTOR_LEAVES_TO_SEARCH}}}'
 
@@ -598,6 +604,69 @@ class SpannerGraphStore(GraphOperations):
             if (target_set is None or key[2] in target_set)
             and (edge_type is None or key[1] == edge_type)
         ]
+
+    async def _neighbor_edges(
+        self,
+        keys: list[NodeKey],
+        edge_types: list[str] | None,
+        side: Literal["out", "in"],
+        limit: int,
+    ) -> list[EdgeRow]:
+        """Read only the requested edge types, and at most ``limit`` rows per range.
+
+        The primary key (source, type, target) and ``GraphEdgesByTarget``
+        (target, type, then source) both order each (node, type) range by the
+        other endpoint, which is the order ``neighbors`` cuts in. So the first
+        ``limit`` rows of every range are enough. With too many ranges to read
+        one by one, the edge type is still pushed into the key ranges.
+        """
+        from google.cloud.spanner_v1 import KeyRange, KeySet
+
+        unique = sorted(set(keys))
+        types = sorted(set(edge_types)) if edge_types is not None else None
+        if not unique or types == []:
+            return []
+        prefixes = (
+            [list(key) for key in unique]
+            if types is None
+            else [[*key, edge_type] for key in unique for edge_type in types]
+        )
+        index = "GraphEdgesByTarget" if side == "in" else ""
+        if len(prefixes) > NEIGHBOR_BOUNDED_RANGES:
+            rows = await self._read(
+                "GraphEdges", EDGE_COLUMNS, self._prefix_keyset(prefixes), index=index
+            )
+            return [_edge_row(row) for row in rows]
+        keysets = [
+            KeySet(ranges=[KeyRange(start_closed=prefix, end_closed=prefix)]) for prefix in prefixes
+        ]
+
+        def read() -> list[list[Any]]:
+            found: list[list[Any]] = []
+            with self._multi_read_snapshot() as snapshot:
+                for keyset in keysets:
+                    found.extend(
+                        list(row)
+                        for row in snapshot.read(
+                            "GraphEdges", EDGE_COLUMNS, keyset, index=index, limit=limit
+                        )
+                    )
+            return found
+
+        rows = await asyncio.to_thread(read)
+        return [_edge_row(row) for row in rows]
+
+    @contextmanager
+    def _multi_read_snapshot(self) -> Iterator[Any]:
+        """One strong snapshot for several reads, with the tenant check when bound."""
+        if self._tenant_fence is not None:
+            with tenant_snapshot(
+                self._database, self._tenant_fence, operation=self._tenant_read_operation
+            ) as snapshot:
+                yield snapshot
+        else:
+            with self._database.snapshot(multi_use=True) as snapshot:
+                yield snapshot
 
     async def _edge_rows_by_key(self, keys: list[EdgeKey]) -> list[EdgeRow]:
         from google.cloud.spanner_v1 import KeySet

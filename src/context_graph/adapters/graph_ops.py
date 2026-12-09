@@ -31,7 +31,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 from uuid import uuid4
 
 import orjson
@@ -286,6 +286,25 @@ class GraphOperations:
     ) -> list[EdgeRow]:
         """Edges matching every given filter (None means any)."""
         raise NotImplementedError
+
+    async def _neighbor_edges(
+        self,
+        keys: list[NodeKey],
+        edge_types: list[str] | None,
+        side: Literal["out", "in"],
+        limit: int,
+    ) -> list[EdgeRow]:
+        """Candidate edges leaving (``out``) or entering (``in``) ``keys``.
+
+        Must include, for every key and requested edge type, at least the first
+        ``limit`` edges in (other endpoint label, other endpoint id) order; it may
+        return more, and edges of other types. ``neighbors`` filters, orders and
+        cuts the result, so a backend that bounds this read changes cost only.
+        The default reads every edge at the keys.
+        """
+        if side == "out":
+            return await self._edges(sources=keys)
+        return await self._edges(targets=keys)
 
     async def _upsert_edges(self, items: list[tuple[EdgeKey, dict[str, Any]]]) -> int:
         """MERGE each edge whose endpoints both exist, then apply the updates."""
@@ -807,10 +826,12 @@ class GraphOperations:
         if not keys:
             return []
         rows: list[EdgeRow] = []
+        if limit <= 0:
+            return []
         if direction in ("out", "both"):
-            rows += await self._edges(sources=keys)
+            rows += await self._neighbor_edges(keys, edge_types, "out", limit)
         if direction in ("in", "both"):
-            rows += await self._edges(targets=keys)
+            rows += await self._neighbor_edges(keys, edge_types, "in", limit)
         wanted = set(keys)
         seen: set[EdgeKey] = set()
         picked: list[tuple[EdgeKey, dict[str, Any], NodeKey]] = []
