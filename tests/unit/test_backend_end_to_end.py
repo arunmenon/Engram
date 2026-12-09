@@ -109,8 +109,9 @@ async def _run_flow(
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
             # -- ingest through the API ---------------------------------------
+            root_event = _event(root, session_id, 3)
             for body in (
-                _event(root, session_id, 3),
+                root_event,
                 _event(child, session_id, 2, parent_event_id=root),
                 _event(
                     grandchild,
@@ -122,8 +123,14 @@ async def _run_flow(
             ):
                 response = await client.post("/v1/events", json=body)
                 assert response.status_code == 201, response.text
-            duplicate = await client.post("/v1/events", json=_event(root, session_id, 3))
-            assert duplicate.status_code == 201
+            # An identical retry is accepted without a second ledger entry; the same
+            # ID with different content is refused.
+            duplicate = await client.post("/v1/events", json=root_event)
+            assert duplicate.status_code == 201, duplicate.text
+            changed = await client.post(
+                "/v1/events", json={**root_event, "tool_name": "different-tool"}
+            )
+            assert changed.status_code == 409, changed.text
             assert await stores.event_log.stream_length() == 3  # type: ignore[attr-defined]
 
             # -- workers drain their subscriptions ----------------------------

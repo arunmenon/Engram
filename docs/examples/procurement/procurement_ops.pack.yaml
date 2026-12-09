@@ -1,0 +1,651 @@
+# HarborWorks procurement example pack (synthetic purchase-to-invoice pilot).
+# Authored by hand from 01-domain-spec.md and 02-event-contracts.json on 2026-12-09 to
+# restore the fixture tests/unit/test_procurement_pack.py loads (issue #165). The pack the
+# workbench agent originally generated was never saved to the repository. The questions and
+# expected answers in 04-questions.json were frozen earlier and are unchanged.
+# Event declarations are copied from 02-event-contracts.json. No SAP connector is implied.
+pack:
+  name: procurement_ops
+  version: 1.0.0
+  requires:
+  - core>=1.1
+  owner: docs
+  description: 'Synthetic purchase-to-invoice pilot: suppliers, requests, orders, receipts, invoices and source
+    match assessments.'
+types:
+  nodes:
+    Supplier:
+      key:
+      - company_id
+      - supplier_id
+      interfaces:
+      - Sourced
+      properties:
+        company_id: string
+        supplier_id: string
+        name: string
+      text_fields:
+      - name
+    PurchaseRequest:
+      key:
+      - company_id
+      - request_id
+      interfaces:
+      - Lifecycled
+      - Sourced
+      properties:
+        company_id: string
+        request_id: string
+        description: string
+        requester_id: string
+        amount_minor: int
+        currency: string
+        approver_id: string
+        decision_id: string
+        rejected_by: string
+        reason: string
+      lifecycle:
+        initial: submitted
+        states:
+        - submitted
+        - approved
+        - rejected
+      text_fields:
+      - description
+    PurchaseOrder:
+      key:
+      - company_id
+      - order_id
+      interfaces:
+      - Sourced
+      properties:
+        company_id: string
+        order_id: string
+        request_id: string
+        supplier_id: string
+        currency: string
+    PurchaseOrderLine:
+      key:
+      - company_id
+      - order_id
+      - line_id
+      interfaces:
+      - Sourced
+      properties:
+        company_id: string
+        order_id: string
+        line_id: string
+        description: string
+        quantity: int
+        unit_price_minor: int
+      text_fields:
+      - description
+    GoodsReceipt:
+      key:
+      - company_id
+      - receipt_id
+      - line_id
+      interfaces:
+      - Sourced
+      properties:
+        company_id: string
+        receipt_id: string
+        line_id: string
+        order_id: string
+        received_quantity: int
+    ProcurementInvoice:
+      key:
+      - company_id
+      - invoice_id
+      interfaces:
+      - Sourced
+      properties:
+        company_id: string
+        invoice_id: string
+        order_id: string
+        line_id: string
+        supplier_id: string
+        quantity: int
+        amount_minor: int
+        currency: string
+    MatchAssessment:
+      key:
+      - company_id
+      - assessment_id
+      interfaces:
+      - Sourced
+      properties:
+        company_id: string
+        assessment_id: string
+        invoice_id: string
+        verdict: string
+        ordered_quantity: int
+        received_quantity: int
+        invoiced_quantity: int
+        reason: string
+      text_fields:
+      - reason
+  edges:
+    FULFILLS_REQUEST:
+      from:
+      - PurchaseOrder
+      to:
+      - PurchaseRequest
+    ORDERED_FROM:
+      from:
+      - PurchaseOrder
+      to:
+      - Supplier
+    HAS_ORDER_LINE:
+      from:
+      - PurchaseOrder
+      to:
+      - PurchaseOrderLine
+    RECEIVES_LINE:
+      from:
+      - GoodsReceipt
+      to:
+      - PurchaseOrderLine
+    INVOICES_ORDER:
+      from:
+      - ProcurementInvoice
+      to:
+      - PurchaseOrder
+    BILLS_LINE:
+      from:
+      - ProcurementInvoice
+      to:
+      - PurchaseOrderLine
+    ASSESSES_INVOICE:
+      from:
+      - MatchAssessment
+      to:
+      - ProcurementInvoice
+events:
+  procurement.supplier.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        supplier_id:
+          type: string
+          required: true
+        name:
+          type: string
+          required: true
+  procurement.request.submitted:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        request_id:
+          type: string
+          required: true
+        description:
+          type: string
+          required: true
+        requester_id:
+          type: string
+          required: true
+        amount_minor:
+          type: integer
+          required: true
+        currency:
+          type: string
+          required: true
+  procurement.request.approved:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        request_id:
+          type: string
+          required: true
+        approver_id:
+          type: string
+          required: true
+        decision_id:
+          type: string
+          required: true
+  procurement.request.rejected:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        request_id:
+          type: string
+          required: true
+        rejected_by:
+          type: string
+          required: true
+        decision_id:
+          type: string
+          required: true
+        reason:
+          type: string
+          required: true
+  procurement.order.issued:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        order_id:
+          type: string
+          required: true
+        request_id:
+          type: string
+          required: true
+        supplier_id:
+          type: string
+          required: true
+        currency:
+          type: string
+          required: true
+  procurement.order_line.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        order_id:
+          type: string
+          required: true
+        line_id:
+          type: string
+          required: true
+        description:
+          type: string
+          required: true
+        quantity:
+          type: integer
+          required: true
+        unit_price_minor:
+          type: integer
+          required: true
+  procurement.receipt.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        receipt_id:
+          type: string
+          required: true
+        order_id:
+          type: string
+          required: true
+        line_id:
+          type: string
+          required: true
+        received_quantity:
+          type: integer
+          required: true
+  procurement.invoice.received:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        invoice_id:
+          type: string
+          required: true
+        order_id:
+          type: string
+          required: true
+        line_id:
+          type: string
+          required: true
+        supplier_id:
+          type: string
+          required: true
+        quantity:
+          type: integer
+          required: true
+        amount_minor:
+          type: integer
+          required: true
+        currency:
+          type: string
+          required: true
+  procurement.match.assessed:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        assessment_id:
+          type: string
+          required: true
+        invoice_id:
+          type: string
+          required: true
+        verdict:
+          type: string
+          required: true
+          enum:
+          - matched
+          - quantity_mismatch
+          - missing_receipt
+        ordered_quantity:
+          type: integer
+          required: true
+        received_quantity:
+          type: integer
+          required: true
+        invoiced_quantity:
+          type: integer
+          required: true
+        reason:
+          type: string
+          required: true
+  procurement.note.added:
+    handling: ledger_only
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        company_id:
+          type: string
+          required: true
+        order_id:
+          type: string
+          required: true
+        text:
+          type: string
+          required: true
+projection:
+- event: procurement.supplier.recorded
+  upsert:
+  - type: Supplier
+    key:
+      company_id: $.company_id
+      supplier_id: $.supplier_id
+    set:
+      name: $.name
+- event: procurement.request.submitted
+  upsert:
+  - type: PurchaseRequest
+    key:
+      company_id: $.company_id
+      request_id: $.request_id
+    set:
+      description: $.description
+      requester_id: $.requester_id
+      amount_minor: $.amount_minor
+      currency: $.currency
+- event: procurement.request.approved
+  upsert:
+  - type: PurchaseRequest
+    key:
+      company_id: $.company_id
+      request_id: $.request_id
+    set:
+      approver_id: $.approver_id
+      decision_id: $.decision_id
+  transition:
+    type: PurchaseRequest
+    to: approved
+    only_from:
+    - submitted
+- event: procurement.request.rejected
+  upsert:
+  - type: PurchaseRequest
+    key:
+      company_id: $.company_id
+      request_id: $.request_id
+    set:
+      rejected_by: $.rejected_by
+      decision_id: $.decision_id
+      reason: $.reason
+  transition:
+    type: PurchaseRequest
+    to: rejected
+    only_from:
+    - submitted
+- event: procurement.order.issued
+  upsert:
+  - type: PurchaseOrder
+    key:
+      company_id: $.company_id
+      order_id: $.order_id
+    set:
+      request_id: $.request_id
+      supplier_id: $.supplier_id
+      currency: $.currency
+  edges:
+  - type: FULFILLS_REQUEST
+    from:
+      type: PurchaseOrder
+      key:
+        company_id: $.company_id
+        order_id: $.order_id
+    to:
+      type: PurchaseRequest
+      key:
+        company_id: $.company_id
+        request_id: $.request_id
+  - type: ORDERED_FROM
+    from:
+      type: PurchaseOrder
+      key:
+        company_id: $.company_id
+        order_id: $.order_id
+    to:
+      type: Supplier
+      key:
+        company_id: $.company_id
+        supplier_id: $.supplier_id
+- event: procurement.order_line.recorded
+  upsert:
+  - type: PurchaseOrderLine
+    key:
+      company_id: $.company_id
+      order_id: $.order_id
+      line_id: $.line_id
+    set:
+      description: $.description
+      quantity: $.quantity
+      unit_price_minor: $.unit_price_minor
+  edges:
+  - type: HAS_ORDER_LINE
+    from:
+      type: PurchaseOrder
+      key:
+        company_id: $.company_id
+        order_id: $.order_id
+    to:
+      type: PurchaseOrderLine
+      key:
+        company_id: $.company_id
+        order_id: $.order_id
+        line_id: $.line_id
+- event: procurement.receipt.recorded
+  upsert:
+  - type: GoodsReceipt
+    key:
+      company_id: $.company_id
+      receipt_id: $.receipt_id
+      line_id: $.line_id
+    set:
+      order_id: $.order_id
+      received_quantity: $.received_quantity
+  edges:
+  - type: RECEIVES_LINE
+    from:
+      type: GoodsReceipt
+      key:
+        company_id: $.company_id
+        receipt_id: $.receipt_id
+        line_id: $.line_id
+    to:
+      type: PurchaseOrderLine
+      key:
+        company_id: $.company_id
+        order_id: $.order_id
+        line_id: $.line_id
+- event: procurement.invoice.received
+  upsert:
+  - type: ProcurementInvoice
+    key:
+      company_id: $.company_id
+      invoice_id: $.invoice_id
+    set:
+      order_id: $.order_id
+      line_id: $.line_id
+      supplier_id: $.supplier_id
+      quantity: $.quantity
+      amount_minor: $.amount_minor
+      currency: $.currency
+  edges:
+  - type: INVOICES_ORDER
+    from:
+      type: ProcurementInvoice
+      key:
+        company_id: $.company_id
+        invoice_id: $.invoice_id
+    to:
+      type: PurchaseOrder
+      key:
+        company_id: $.company_id
+        order_id: $.order_id
+  - type: BILLS_LINE
+    from:
+      type: ProcurementInvoice
+      key:
+        company_id: $.company_id
+        invoice_id: $.invoice_id
+    to:
+      type: PurchaseOrderLine
+      key:
+        company_id: $.company_id
+        order_id: $.order_id
+        line_id: $.line_id
+- event: procurement.match.assessed
+  upsert:
+  - type: MatchAssessment
+    key:
+      company_id: $.company_id
+      assessment_id: $.assessment_id
+    set:
+      invoice_id: $.invoice_id
+      verdict: $.verdict
+      ordered_quantity: $.ordered_quantity
+      received_quantity: $.received_quantity
+      invoiced_quantity: $.invoiced_quantity
+      reason: $.reason
+  edges:
+  - type: ASSESSES_INVOICE
+    from:
+      type: MatchAssessment
+      key:
+        company_id: $.company_id
+        assessment_id: $.assessment_id
+    to:
+      type: ProcurementInvoice
+      key:
+        company_id: $.company_id
+        invoice_id: $.invoice_id
+retrieval:
+  seed_types:
+  - Supplier
+  - PurchaseRequest
+  - PurchaseOrder
+  - PurchaseOrderLine
+  - GoodsReceipt
+  - ProcurementInvoice
+  - MatchAssessment
+  intents:
+    procurement_invoices:
+      description: Invoices raised against a purchase order
+      examples:
+      - which invoice belongs to order PO-100
+      keywords:
+      - invoice
+      - invoices
+      weights:
+        INVOICES_ORDER: 5
+      direction: inbound
+      max_depth: 1
+    procurement_receipts:
+      description: Goods receipts recorded against an order line
+      examples:
+      - which receipts record deliveries against PO-200 line 1
+      keywords:
+      - receipt
+      - receipts
+      - deliveries
+      weights:
+        RECEIVES_LINE: 5
+      direction: inbound
+      max_depth: 1
+    procurement_assessments:
+      description: Source match assessments of an invoice
+      examples:
+      - what matching assessment explains invoice INV-200
+      keywords:
+      - assessment
+      - matching
+      - mismatch
+      weights:
+        ASSESSES_INVOICE: 5
+      direction: inbound
+      max_depth: 1
+    procurement_orders:
+      description: Orders that fulfil a purchase request
+      examples:
+      - which order fulfils purchase request PR-100
+      keywords:
+      - fulfils
+      - fulfills
+      - purchase request
+      weights:
+        FULFILLS_REQUEST: 5
+      direction: inbound
+      max_depth: 1
+    procurement_supplier_orders:
+      description: Orders placed with a supplier
+      examples:
+      - which orders were placed with supplier VEN-1
+      keywords:
+      - supplier
+      - placed with
+      weights:
+        ORDERED_FROM: 5
+      direction: inbound
+      max_depth: 1
+  admission:
+    untrusted_uncorroborated:
+      default: exclude_from_action_context
+      available_via: lookup_untrusted

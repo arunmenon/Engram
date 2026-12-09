@@ -14,6 +14,7 @@ Status: input preparation. Synthetic purchase-to-invoice scope; no live SAP conn
 - `02-event-contracts.json`: invented normalized event contracts, not SAP API schemas.
 - `03-sample-events.json`: fixed sequence for clean purchase, partial-receipt mismatch and repeated IDs across companies; includes retry, ledger-only note, late state transition and malformed events.
 - `04-questions.json`: seven expected answers fixed before model generation. Exact IDs belong to the saved evaluation artifact; operators select labelled entities in the UI.
+- `procurement_ops.pack.yaml`: the domain pack loaded by `tests/unit/test_procurement_pack.py`. It was authored by hand from the first two files on 2026-12-09 (issue #165) because the pack generated in the workbench was never saved here. It is a regression fixture, not evidence of what the authoring agent produces. The questions and expected answers were not changed.
 
 ## Public grounding, checked 2026-11-03
 - https://www.concur.com/products/purchase-request — purchase requests and pre-spend approval.
