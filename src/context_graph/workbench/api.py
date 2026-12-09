@@ -23,6 +23,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 
+from context_graph.workbench import handoff
 from context_graph.workbench.authoring import (
     ModelAuthor,
     evidence,
@@ -1075,14 +1076,7 @@ def create_app(
         if not view(record)["readiness"]["approve"]["ready"]:
             raise HTTPException(409, "Resolve approval readiness items first")
         record["approval"] = {
-            "digest": digest(
-                {
-                    "content": record["content"],
-                    "proposal": record["proposal"],
-                    "validation": record["validation"],
-                    "sandbox": record["sandbox"],
-                }
-            ),
+            "digest": handoff.approval_digest(record),
             "operator": owner,
             "revision": body.revision,
         }
@@ -1100,6 +1094,23 @@ def create_app(
             "pack_yaml": yaml.safe_dump(pack, sort_keys=False),
             "eval_yaml": yaml.safe_dump(evaluation_artifact(content, name), sort_keys=False),
             "record": view(record),
+            # A preview is available for any draft with a pack. It is not an approval.
+            "kind": "draft-preview",
+            "approved_handoff": False,
         }
+
+    @app.get("/admin/tenants/{draft_id}/handoff")
+    async def approved_handoff(draft_id: str, owner: str = Depends(authenticate)) -> dict[str, Any]:
+        try:
+            return handoff.build(get(owner, draft_id), revision_identity)
+        except handoff.HandoffError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/admin/tenants/{draft_id}/handoff/verify")
+    async def verify_handoff(
+        draft_id: str, package: dict[str, Any], owner: str = Depends(authenticate)
+    ) -> dict[str, Any]:
+        problems = handoff.matches_current(package, get(owner, draft_id), revision_identity)
+        return {"verified": not problems, "problems": problems}
 
     return app
