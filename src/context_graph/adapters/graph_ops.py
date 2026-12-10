@@ -148,6 +148,18 @@ LINEAGE_MAX_HOPS = 10
 NodeKey = tuple[str, str]  # (label, id)
 EdgeKey = tuple[NodeKey, str, NodeKey]  # (source, type, target)
 EdgeRow = tuple[EdgeKey, dict[str, Any]]
+# One page request: edges of one type at one node, after an other-endpoint key (None: start)
+NeighborRange = tuple[NodeKey, str, NodeKey | None]
+
+
+def near_end(key: EdgeKey, side: Literal["out", "in"]) -> NodeKey:
+    """The node an edge is read from: its source going out, its target coming in."""
+    return key[0] if side == "out" else key[2]
+
+
+def far_end(key: EdgeKey, side: Literal["out", "in"]) -> NodeKey:
+    """The other endpoint of an edge read from ``near_end``."""
+    return key[2] if side == "out" else key[0]
 
 
 def stored_values(values: dict[str, Any]) -> dict[str, Any]:
@@ -306,6 +318,34 @@ class GraphOperations:
             return await self._edges(sources=keys)
         return await self._edges(targets=keys)
 
+    async def _neighbor_edge_pages(
+        self, ranges: list[NeighborRange], side: Literal["out", "in"], page: int
+    ) -> list[list[EdgeRow]]:
+        """For each (node, edge type, after) range, its next ``page`` edges.
+
+        Edges leave (``out``) or enter (``in``) the node, ordered by the other
+        endpoint (label, id), starting after ``after``. The default reads
+        every edge at the nodes; a backend should read only the pages.
+        """
+        if not ranges or page <= 0:
+            return [[] for _range in ranges]
+        nodes = sorted({node for node, _edge_type, _after in ranges})
+        rows = await (self._edges(sources=nodes) if side == "out" else self._edges(targets=nodes))
+        pages = []
+        for node, edge_type, after in ranges:
+            matched = sorted(
+                (
+                    (key, props)
+                    for key, props in rows
+                    if near_end(key, side) == node
+                    and key[1] == edge_type
+                    and (after is None or far_end(key, side) > after)
+                ),
+                key=lambda row: far_end(row[0], side),
+            )
+            pages.append(matched[:page])
+        return pages
+
     async def _upsert_edges(self, items: list[tuple[EdgeKey, dict[str, Any]]]) -> int:
         """MERGE each edge whose endpoints both exist, then apply the updates."""
         raise NotImplementedError
@@ -341,6 +381,12 @@ class GraphOperations:
         edge_type: str | None = None,
     ) -> list[EdgeRow]:
         return await self._edges(sources=sources, targets=targets, edge_type=edge_type)
+
+    async def read_neighbor_edge_pages(
+        self, ranges: list[NeighborRange], side: Literal["out", "in"], page: int
+    ) -> list[list[EdgeRow]]:
+        """Up to ``page`` edges per range, in other-endpoint order, for composed views."""
+        return await self._neighbor_edge_pages(ranges, side, page)
 
     async def record_event_access(self, event_ids: list[str], accessed_at: str) -> None:
         await self.reads.record_access(event_ids, accessed_at)

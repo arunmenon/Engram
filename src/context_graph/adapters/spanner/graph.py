@@ -26,10 +26,10 @@ Source: ADR-0009, ADR-0018, ADR-0019, spanner-design-brief.md D4/G8/G9/G10
 from __future__ import annotations
 
 import asyncio
-from contextlib import contextmanager
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, Literal
 
+import orjson
 import structlog
 
 from context_graph.adapters.errors import translate_errors
@@ -39,8 +39,10 @@ from context_graph.adapters.graph_ops import (
     EdgeRow,
     GraphOperationReads,
     GraphOperations,
+    NeighborRange,
     NodeKey,
     apply_set,
+    far_end,
     key_property,
     score_node_matches,
     state_change_applies,
@@ -66,7 +68,7 @@ from context_graph.ports.errors import RuntimeFencedError
 from context_graph.ports.relationship_recovery import RECOVERY_LABEL
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable
 
     from context_graph.adapters.spanner.tenant_control import TenantFence
     from context_graph.ports.pack_graph import EdgeWrite, NodeWrite, StateChange
@@ -78,11 +80,6 @@ NODE_COLUMNS = ["label", "node_id", "props", "embedding"]
 EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "props"]
 
 # Approximate vector search breadth (Spanner's num_leaves_to_search option)
-# Neighbour reads use one bounded range read per (node, edge type) up to this
-# many ranges; beyond it a single unbounded read of the typed ranges is cheaper
-# in round trips.
-NEIGHBOR_BOUNDED_RANGES = 32
-
 VECTOR_LEAVES_TO_SEARCH = 10
 VECTOR_SEARCH_OPTIONS = f'{{"num_leaves_to_search": {VECTOR_LEAVES_TO_SEARCH}}}'
 
@@ -612,61 +609,83 @@ class SpannerGraphStore(GraphOperations):
         side: Literal["out", "in"],
         limit: int,
     ) -> list[EdgeRow]:
-        """Read only the requested edge types, and at most ``limit`` rows per range.
+        """The first ``limit`` edges of each (node, requested type), in one query.
+
+        A request that names no edge types reads every edge at the nodes.
+        """
+        if edge_types is None:
+            return await super()._neighbor_edges(keys, edge_types, side, limit)
+        ranges: list[NeighborRange] = [
+            (key, edge_type, None)
+            for key in sorted(set(keys))
+            for edge_type in sorted(set(edge_types))
+        ]
+        pages = await self._neighbor_edge_pages(ranges, side, limit)
+        return [row for page in pages for row in page]
+
+    async def _neighbor_edge_pages(
+        self, ranges: list[NeighborRange], side: Literal["out", "in"], page: int
+    ) -> list[list[EdgeRow]]:
+        """One query: per range, a seek to its start and at most ``page`` rows.
 
         The primary key (source, type, target) and ``GraphEdgesByTarget``
-        (target, type, then source) both order each (node, type) range by the
-        other endpoint, which is the order ``neighbors`` cuts in. So the first
-        ``limit`` rows of every range are enough. With too many ranges to read
-        one by one, the edge type is still pushed into the key ranges.
+        (target, type, then source) order each range by the other endpoint.
+        Each range is two seekable parts: the rest of the ``after`` label,
+        then later labels. Spanner scans only the rows it returns.
         """
-        from google.cloud.spanner_v1 import KeyRange, KeySet
+        from google.cloud.spanner_v1 import param_types
 
-        unique = sorted(set(keys))
-        types = sorted(set(edge_types)) if edge_types is not None else None
-        if not unique or types == []:
-            return []
-        prefixes = (
-            [list(key) for key in unique]
-            if types is None
-            else [[*key, edge_type] for key in unique for edge_type in types]
+        if not ranges or page <= 0:
+            return [[] for _range in ranges]
+        here, other, index = (
+            ("src", "dst", "_BASE_TABLE") if side == "out" else ("dst", "src", "GraphEdgesByTarget")
         )
-        index = "GraphEdgesByTarget" if side == "in" else ""
-        if len(prefixes) > NEIGHBOR_BOUNDED_RANGES:
-            rows = await self._read(
-                "GraphEdges", EDGE_COLUMNS, self._prefix_keyset(prefixes), index=index
+
+        def part(position: str) -> str:
+            return (
+                "ARRAY(SELECT AS STRUCT g.src_label, g.src_id, g.edge_type, g.dst_label, "
+                "g.dst_id, TO_JSON_STRING(g.props) AS props "
+                f"FROM GraphEdges@{{FORCE_INDEX={index}}} AS g "
+                f"WHERE g.{here}_label = node_label AND g.{here}_id = @node_ids[OFFSET(i)] "
+                f"AND g.edge_type = @edge_types[OFFSET(i)] AND {position} "
+                f"ORDER BY g.{other}_label, g.{other}_id LIMIT @page)"
             )
-            return [_edge_row(row) for row in rows]
-        keysets = [
-            KeySet(ranges=[KeyRange(start_closed=prefix, end_closed=prefix)]) for prefix in prefixes
-        ]
 
-        def read() -> list[list[Any]]:
-            found: list[list[Any]] = []
-            with self._multi_read_snapshot() as snapshot:
-                for keyset in keysets:
-                    found.extend(
-                        list(row)
-                        for row in snapshot.read(
-                            "GraphEdges", EDGE_COLUMNS, keyset, index=index, limit=limit
-                        )
+        same_label = (
+            f"g.{other}_label = @after_labels[OFFSET(i)] AND g.{other}_id > @after_ids[OFFSET(i)]"
+        )
+        later_labels = f"g.{other}_label > @after_labels[OFFSET(i)]"
+        rows = await self._query(
+            "SELECT i, e.src_label, e.src_id, e.edge_type, e.dst_label, e.dst_id, e.props "
+            "FROM UNNEST(@node_labels) AS node_label WITH OFFSET i, "
+            f"UNNEST(ARRAY_CONCAT({part(same_label)}, {part(later_labels)})) AS e",
+            {
+                "node_labels": [node[0] for node, _edge_type, _after in ranges],
+                "node_ids": [node[1] for node, _edge_type, _after in ranges],
+                "edge_types": [edge_type for _node, edge_type, _after in ranges],
+                # No label is empty, so "" starts a range at its first row.
+                "after_labels": [after[0] if after else "" for _n, _t, after in ranges],
+                "after_ids": [after[1] if after else "" for _n, _t, after in ranges],
+                "page": page,
+            },
+            {
+                **{
+                    name: param_types.Array(param_types.STRING)
+                    for name in (
+                        "node_labels",
+                        "node_ids",
+                        "edge_types",
+                        "after_labels",
+                        "after_ids",
                     )
-            return found
-
-        rows = await asyncio.to_thread(read)
-        return [_edge_row(row) for row in rows]
-
-    @contextmanager
-    def _multi_read_snapshot(self) -> Iterator[Any]:
-        """One strong snapshot for several reads, with the tenant check when bound."""
-        if self._tenant_fence is not None:
-            with tenant_snapshot(
-                self._database, self._tenant_fence, operation=self._tenant_read_operation
-            ) as snapshot:
-                yield snapshot
-        else:
-            with self._database.snapshot(multi_use=True) as snapshot:
-                yield snapshot
+                },
+                "page": param_types.INT64,
+            },
+        )
+        pages: list[list[EdgeRow]] = [[] for _range in ranges]
+        for range_index, *columns, props in rows:
+            pages[range_index].append(_edge_row([*columns, orjson.loads(props)]))
+        return [sorted(found, key=lambda row: far_end(row[0], side))[:page] for found in pages]
 
     async def _edge_rows_by_key(self, keys: list[EdgeKey]) -> list[EdgeRow]:
         from google.cloud.spanner_v1 import KeySet

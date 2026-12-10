@@ -9,9 +9,16 @@ pre-limit read scope and are not covered by this adapter.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
-from context_graph.adapters.graph_ops import EdgeKey, EdgeRow, GraphOperations, NodeKey
+from context_graph.adapters.graph_ops import (
+    EdgeKey,
+    EdgeRow,
+    GraphOperations,
+    NeighborRange,
+    NodeKey,
+    far_end,
+)
 
 if TYPE_CHECKING:
     from context_graph.domain.pack_bundle import ActiveBundle
@@ -113,6 +120,57 @@ class ComposedReadView(GraphOperations):
         return [
             (key, props) for key, props in filtered if key[0] in existing and key[2] in existing
         ]
+
+    async def _neighbor_edges(
+        self,
+        keys: list[NodeKey],
+        edge_types: list[str] | None,
+        side: Literal["out", "in"],
+        limit: int,
+    ) -> list[EdgeRow]:
+        """The first ``limit`` visible edges of each (node, edge type), read in pages.
+
+        Out-of-scope, rejected and dangling edges are dropped before they
+        count, as in ``_edges``. A range whose page lost rows to that filter
+        is read further, with a doubled page, until it has ``limit`` visible
+        edges or ends. So the work follows the limit, not the node's degree,
+        unless most of a node's edges are hidden.
+        """
+        scope_types = {edge for _source, edge, _target in self.scope.edges}
+        types = sorted(scope_types if edge_types is None else scope_types & set(edge_types))
+        nodes = sorted({key for key in keys if key[0] in self.scope.node_types})
+        visible: dict[tuple[NodeKey, str], list[EdgeRow]] = {
+            (node, edge_type): [] for node in nodes for edge_type in types
+        }
+        pending: list[NeighborRange] = [(node, edge_type, None) for node, edge_type in visible]
+        page = limit
+        while pending:
+            pages = await self._graph.read_neighbor_edge_pages(pending, side, page)
+            passing = {
+                key
+                for found in pages
+                for key, props in found
+                if (key[0][0], key[1], key[2][0]) in self.scope.edges
+                and props.get("link_status", "confirmed") != "rejected"
+            }
+            existing = await self._get_nodes(
+                sorted(
+                    {end for key in passing for end in (key[0], key[2])}
+                    | {node for node, _edge_type, _after in pending}
+                )
+            )
+            following: list[NeighborRange] = []
+            for (node, edge_type, _after), found in zip(pending, pages, strict=True):
+                kept = visible[node, edge_type]
+                kept += [
+                    (key, dict(props))
+                    for key, props in found
+                    if key in passing and key[0] in existing and key[2] in existing
+                ]
+                if len(found) == page and len(kept) < limit and node in existing:
+                    following.append((node, edge_type, far_end(found[-1][0], side)))
+            pending, page = following, page * 2
+        return [row for rows in visible.values() for row in rows]
 
     async def _upsert_nodes(self, items: list[tuple[NodeKey, dict[str, Any]]]) -> None:
         raise PermissionError("Composed graph view is read-only")

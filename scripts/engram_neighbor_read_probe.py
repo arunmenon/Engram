@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
+import math
 import statistics
 import subprocess
 import time
@@ -97,6 +99,26 @@ async def load(database: Any, only: str | None = None) -> None:
         print(json.dumps({"hub": hub, "nodes": len(nodes), "edges_written": written}), flush=True)
 
 
+def _view(store: Any) -> Any:
+    """The read path retrieval uses: the store behind a pack selection."""
+    from context_graph.adapters.composed_reads import ComposedReadView, ReadScope
+
+    scope = ReadScope(
+        "neighbor-read-probe",
+        frozenset({"Supplier", "PurchaseOrder", "Audit"}),
+        frozenset({("PurchaseOrder", WANTED, "Supplier"), ("Audit", OTHER, "Supplier")}),
+        (("Supplier", "supplier_id"), ("PurchaseOrder", "order_id"), ("Audit", "audit_id")),
+    )
+    return ComposedReadView(store, scope)
+
+
+def _calls() -> list[tuple[str, list[str], list[str], str]]:
+    """(case, hubs, edge types, direction)."""
+    single = [(hub, [hub], [WANTED], "in") for hub, _wanted, _other in _hubs()]
+    every = [hub for hub, _wanted, _other in _hubs()]
+    return [*single, ("all six hubs, both types, both directions", every, [WANTED, OTHER], "both")]
+
+
 async def measure(database: Any, label: str) -> dict[str, Any]:
     store = _store(database)
     counts = {"calls": 0, "rows": 0}
@@ -114,39 +136,39 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
         counts["rows"] += len(rows)
         return rows
 
+    # Every Spanner read the adapter makes goes through one of these two methods.
     store._read, store._query = read, query  # type: ignore[method-assign]
     cases = []
-    for hub, wanted, other in _hubs():
-        ref = [NodeRef("Supplier", hub)]
-        await store.neighbors(ref, [WANTED], "in", LIMIT)  # warm the session
-        timings, returned, identity = [], 0, None
-        for _ in range(REPEATS):
-            counts.update(calls=0, rows=0)
-            started = time.perf_counter()
-            rows = await store.neighbors(ref, [WANTED], "in", LIMIT)
-            timings.append((time.perf_counter() - started) * 1000)
-            returned = len(rows)
-            identity = [row["source_key"] for row in rows]
-        timings.sort()
-        cases.append(
-            {
-                "hub": hub,
-                "degree": wanted + other,
-                "wanted_edges": wanted,
-                "limit": LIMIT,
-                "returned": returned,
-                "first": identity[:1] if identity else [],
-                "last": identity[-1:] if identity else [],
-                "all_wanted_type": True,
-                "sdk_calls": counts["calls"],
-                "rows_to_adapter": counts["rows"],
-                "p50_ms": round(statistics.median(timings), 1),
-                "p95_ms": round(timings[int(len(timings) * 0.95) - 1], 1),
-                "max_ms": round(timings[-1], 1),
-                "samples": REPEATS,
-            }
-        )
-        print(json.dumps(cases[-1]), flush=True)
+    for path, graph in (("store", store), ("selection view", _view(store))):
+        for case, hubs, edge_types, direction in _calls():
+            refs = [NodeRef("Supplier", hub, "supplier_id") for hub in hubs]
+            await graph.neighbors(refs, edge_types, direction, LIMIT)  # warm the session
+            timings: list[float] = []
+            rows: list[dict[str, Any]] = []
+            for _ in range(REPEATS):
+                counts.update(calls=0, rows=0)
+                started = time.perf_counter()
+                rows = await graph.neighbors(refs, edge_types, direction, LIMIT)
+                timings.append((time.perf_counter() - started) * 1000)
+            timings.sort()
+            answer = [[r["edge_type"], r["source_key"], r["target_key"]] for r in rows]
+            cases.append(
+                {
+                    "path": path,
+                    "case": case,
+                    "limit": LIMIT,
+                    "returned": len(rows),
+                    "only_requested_types": all(r["edge_type"] in edge_types for r in rows),
+                    "answer_sha256": hashlib.sha256(json.dumps(answer).encode()).hexdigest(),
+                    "sdk_calls": counts["calls"],
+                    "rows_to_adapter": counts["rows"],
+                    "p50_ms": round(statistics.median(timings), 1),
+                    "p95_ms": round(timings[math.ceil(len(timings) * 0.95) - 1], 1),
+                    "max_ms": round(timings[-1], 1),
+                    "samples": REPEATS,
+                }
+            )
+            print(json.dumps(cases[-1]), flush=True)
     return {"label": label, "measured_at": datetime.now(UTC).isoformat(), "cases": cases}
 
 

@@ -1,125 +1,201 @@
 {
-  "label": "baseline ab3edb79",
-  "measured_at": "2026-12-09T19:06:07.879902+00:00",
+  "label": "baseline",
+  "measured_at": "2026-12-10T04:04:17.118511+00:00",
   "cases": [
     {
-      "hub": "sparse-100",
-      "degree": 100,
-      "wanted_edges": 10,
+      "path": "store",
+      "case": "sparse-100",
       "limit": 50,
       "returned": 10,
-      "first": [
-        "sparse-100|PO-000000"
-      ],
-      "last": [
-        "sparse-100|PO-000009"
-      ],
-      "all_wanted_type": true,
+      "only_requested_types": true,
+      "answer_sha256": "d4754192b827333018a41d0b5dddcf5cee64cedb49ced03205d0c34d27dae50e",
       "sdk_calls": 2,
       "rows_to_adapter": 110,
-      "p50_ms": 195.5,
-      "p95_ms": 198.3,
-      "max_ms": 198.5,
+      "p50_ms": 168.2,
+      "p95_ms": 177.2,
+      "max_ms": 177.2,
       "samples": 15
     },
     {
-      "hub": "sparse-1000",
-      "degree": 1000,
-      "wanted_edges": 10,
+      "path": "store",
+      "case": "sparse-1000",
       "limit": 50,
       "returned": 10,
-      "first": [
-        "sparse-1000|PO-000000"
-      ],
-      "last": [
-        "sparse-1000|PO-000009"
-      ],
-      "all_wanted_type": true,
+      "only_requested_types": true,
+      "answer_sha256": "5ca7cffe924a05ab0e443067ac123af89ab719f36fbbd9f8cfe5259ff8762e8d",
       "sdk_calls": 2,
       "rows_to_adapter": 1010,
-      "p50_ms": 230.0,
-      "p95_ms": 244.3,
-      "max_ms": 253.2,
+      "p50_ms": 209.1,
+      "p95_ms": 235.4,
+      "max_ms": 235.4,
       "samples": 15
     },
     {
-      "hub": "sparse-10000",
-      "degree": 10000,
-      "wanted_edges": 10,
+      "path": "store",
+      "case": "sparse-10000",
       "limit": 50,
       "returned": 10,
-      "first": [
-        "sparse-10000|PO-000000"
-      ],
-      "last": [
-        "sparse-10000|PO-000009"
-      ],
-      "all_wanted_type": true,
+      "only_requested_types": true,
+      "answer_sha256": "649b621b168f4d1a06d561cc9b012ed8a10ffdcfcc5dae95763ea8376c3f4846",
       "sdk_calls": 2,
       "rows_to_adapter": 10010,
-      "p50_ms": 401.4,
-      "p95_ms": 459.2,
-      "max_ms": 467.6,
+      "p50_ms": 365.7,
+      "p95_ms": 391.6,
+      "max_ms": 391.6,
       "samples": 15
     },
     {
-      "hub": "dense-100",
-      "degree": 100,
-      "wanted_edges": 100,
+      "path": "store",
+      "case": "dense-100",
       "limit": 50,
       "returned": 50,
-      "first": [
-        "dense-100|PO-000000"
-      ],
-      "last": [
-        "dense-100|PO-000049"
-      ],
-      "all_wanted_type": true,
+      "only_requested_types": true,
+      "answer_sha256": "014e84d21cded5f2c2b067e0ea32bb94201ca6f70be385cbce9199f8db9abcba",
       "sdk_calls": 2,
       "rows_to_adapter": 150,
-      "p50_ms": 195.1,
-      "p95_ms": 201.4,
-      "max_ms": 262.8,
+      "p50_ms": 168.6,
+      "p95_ms": 180.3,
+      "max_ms": 180.3,
       "samples": 15
     },
     {
-      "hub": "dense-1000",
-      "degree": 1000,
-      "wanted_edges": 1000,
+      "path": "store",
+      "case": "dense-1000",
       "limit": 50,
       "returned": 50,
-      "first": [
-        "dense-1000|PO-000000"
-      ],
-      "last": [
-        "dense-1000|PO-000049"
-      ],
-      "all_wanted_type": true,
+      "only_requested_types": true,
+      "answer_sha256": "235e51ba9a7fb9b76d8edab05a5e7e5966bfc1f5510e2423f8f2f481d9ca912a",
       "sdk_calls": 2,
       "rows_to_adapter": 1050,
-      "p50_ms": 213.4,
-      "p95_ms": 217.0,
-      "max_ms": 231.0,
+      "p50_ms": 181.0,
+      "p95_ms": 201.2,
+      "max_ms": 201.2,
       "samples": 15
     },
     {
-      "hub": "dense-10000",
-      "degree": 10000,
-      "wanted_edges": 10000,
+      "path": "store",
+      "case": "dense-10000",
       "limit": 50,
       "returned": 50,
-      "first": [
-        "dense-10000|PO-000000"
-      ],
-      "last": [
-        "dense-10000|PO-000049"
-      ],
-      "all_wanted_type": true,
+      "only_requested_types": true,
+      "answer_sha256": "5f2a38ad64a4e76a59f14a4182b301da886fb52af4a72dec5835781a5e8d0b10",
       "sdk_calls": 2,
       "rows_to_adapter": 10050,
-      "p50_ms": 420.3,
-      "p95_ms": 431.5,
-      "max_ms": 441.4,
+      "p50_ms": 395.4,
+      "p95_ms": 443.9,
+      "max_ms": 443.9,
+      "samples": 15
+    },
+    {
+      "path": "store",
+      "case": "all six hubs, both types, both directions",
+      "limit": 50,
+      "returned": 50,
+      "only_requested_types": true,
+      "answer_sha256": "f4b854b8daf646353a2b3b1ddc98705dba5722554e707eeb16df9e192e5dc7bd",
+      "sdk_calls": 3,
+      "rows_to_adapter": 22250,
+      "p50_ms": 572.2,
+      "p95_ms": 634.5,
+      "max_ms": 634.5,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "sparse-100",
+      "limit": 50,
+      "returned": 10,
+      "only_requested_types": true,
+      "answer_sha256": "d4754192b827333018a41d0b5dddcf5cee64cedb49ced03205d0c34d27dae50e",
+      "sdk_calls": 3,
+      "rows_to_adapter": 211,
+      "p50_ms": 250.8,
+      "p95_ms": 270.4,
+      "max_ms": 270.4,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "sparse-1000",
+      "limit": 50,
+      "returned": 10,
+      "only_requested_types": true,
+      "answer_sha256": "5ca7cffe924a05ab0e443067ac123af89ab719f36fbbd9f8cfe5259ff8762e8d",
+      "sdk_calls": 3,
+      "rows_to_adapter": 2011,
+      "p50_ms": 301.1,
+      "p95_ms": 442.8,
+      "max_ms": 442.8,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "sparse-10000",
+      "limit": 50,
+      "returned": 10,
+      "only_requested_types": true,
+      "answer_sha256": "649b621b168f4d1a06d561cc9b012ed8a10ffdcfcc5dae95763ea8376c3f4846",
+      "sdk_calls": 3,
+      "rows_to_adapter": 20011,
+      "p50_ms": 751.7,
+      "p95_ms": 830.0,
+      "max_ms": 830.0,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "dense-100",
+      "limit": 50,
+      "returned": 50,
+      "only_requested_types": true,
+      "answer_sha256": "014e84d21cded5f2c2b067e0ea32bb94201ca6f70be385cbce9199f8db9abcba",
+      "sdk_calls": 3,
+      "rows_to_adapter": 251,
+      "p50_ms": 248.9,
+      "p95_ms": 259.2,
+      "max_ms": 259.2,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "dense-1000",
+      "limit": 50,
+      "returned": 50,
+      "only_requested_types": true,
+      "answer_sha256": "235e51ba9a7fb9b76d8edab05a5e7e5966bfc1f5510e2423f8f2f481d9ca912a",
+      "sdk_calls": 3,
+      "rows_to_adapter": 2051,
+      "p50_ms": 297.3,
+      "p95_ms": 318.0,
+      "max_ms": 318.0,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "dense-10000",
+      "limit": 50,
+      "returned": 50,
+      "only_requested_types": true,
+      "answer_sha256": "5f2a38ad64a4e76a59f14a4182b301da886fb52af4a72dec5835781a5e8d0b10",
+      "sdk_calls": 3,
+      "rows_to_adapter": 20051,
+      "p50_ms": 782.7,
+      "p95_ms": 870.4,
+      "max_ms": 870.4,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "all six hubs, both types, both directions",
+      "limit": 50,
+      "returned": 50,
+      "only_requested_types": true,
+      "answer_sha256": "f4b854b8daf646353a2b3b1ddc98705dba5722554e707eeb16df9e192e5dc7bd",
+      "sdk_calls": 4,
+      "rows_to_adapter": 44456,
+      "p50_ms": 1339.1,
+      "p95_ms": 1594.6,
+      "max_ms": 1594.6,
       "samples": 15
     }
   ]
