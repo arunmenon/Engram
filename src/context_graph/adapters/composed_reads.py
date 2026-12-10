@@ -216,7 +216,8 @@ class ComposedReadView(GraphOperations):
 
         The graph picks one neighbour per node; this view then reads that
         node and neighbour through its own scope. A choice the scope hides
-        (rare: a stale record) is made again from the visible links only.
+        (rare: a stale record) is made again from the visible links only,
+        which reads up to ``scan_limit`` of that node's links and neighbours.
         """
         near_labels = {
             source if side == "out" else target
@@ -230,18 +231,24 @@ class ComposedReadView(GraphOperations):
             wanted, edge_type, side, neighbor_label, order_by, scan_limit
         )
         visible = await self._get_nodes(
-            sorted(set(chosen) | {far_end(key, side) for key, _e, _n, _c in chosen.values()})
+            sorted(
+                set(chosen)
+                | {far_end(pick[0][0], side) for pick, _complete in chosen.values() if pick}
+            )
         )
         newest: dict[NodeKey, NewestNeighbor] = {}
         hidden: list[NodeKey] = []
-        for node, (key, props, _neighbor, complete) in chosen.items():
+        for node, (pick, complete) in chosen.items():
             if node not in visible:
                 continue
-            neighbor = visible.get(far_end(key, side))
+            if pick is None:
+                newest[node] = (None, complete)
+                continue
+            neighbor = visible.get(far_end(pick[0][0], side))
             if neighbor is None:
                 hidden.append(node)
             else:
-                newest[node] = (key, props, neighbor, complete)
+                newest[node] = ((pick[0], neighbor), complete)
         if hidden:
             newest.update(
                 await super()._newest_neighbors(

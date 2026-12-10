@@ -558,3 +558,55 @@ class TestNewestNeighbors:
         assert (
             await graph.newest_neighbors([ITEM], "IMPLEMENTS", "in", "WorkItem", "opened", 9) == []
         )
+
+    async def test_no_usable_neighbour_among_the_links_looked_at(self, graph: GraphBackend) -> None:
+        changes = [NodeRef("Change", f"Change:acme/app|{n}") for n in range(4)]
+        await graph.upsert_nodes(
+            [NodeWrite(ITEM, {}), NodeWrite(OTHER_ITEM, {})]
+            + [
+                NodeWrite(change, {"opened": f"2026-01-0{n + 1}"})
+                for n, change in enumerate(changes)
+            ]
+        )
+        await graph.upsert_edges(
+            [
+                EdgeWrite("IMPLEMENTS", change, ITEM, {"link_status": "rejected"})
+                for change in changes[:2]
+            ]
+            + [EdgeWrite("IMPLEMENTS", change, ITEM) for change in changes[2:]]
+            + [EdgeWrite("IMPLEMENTS", changes[0], OTHER_ITEM, {"link_status": "rejected"})]
+        )
+
+        async def newest(scan_limit: int) -> list[tuple[object, object, bool]]:
+            rows = await graph.newest_neighbors(
+                [ITEM, OTHER_ITEM], "IMPLEMENTS", "in", "Change", "opened", scan_limit
+            )
+            return [(r["target_key"], r["source_key"], r["complete"]) for r in rows]
+
+        # Only rejected links were looked at, and more exist: reported, with no neighbour.
+        (row,) = await graph.newest_neighbors([ITEM], "IMPLEMENTS", "in", "Change", "opened", 2)
+        assert row["node"] is None and row["node_label"] == "Change"
+        assert await newest(2) == [(ITEM.key, None, False)]
+        assert await newest(3) == [(ITEM.key, changes[2].key, False)]
+        # Every link looked at: an answer for one, and no row where none is usable.
+        assert await newest(4) == [(ITEM.key, changes[3].key, True)]
+
+    async def test_values_that_are_not_text_all_count_as_empty(self, graph: GraphBackend) -> None:
+        changes = [NodeRef("Change", f"Change:acme/app|{n}") for n in range(4)]
+        values: list[object] = [9.5, True, None, 20261231]
+        await graph.upsert_nodes(
+            [NodeWrite(ITEM, {})]
+            + [
+                NodeWrite(change, {} if value is None else {"opened": value})
+                for change, value in zip(changes, values, strict=True)
+            ]
+        )
+        await graph.upsert_edges([EdgeWrite("IMPLEMENTS", change, ITEM) for change in changes])
+        (row,) = await graph.newest_neighbors([ITEM], "IMPLEMENTS", "in", "Change", "opened", 10)
+        assert (row["source_key"], row["complete"]) == (changes[0].key, True)
+        await graph.upsert_nodes([NodeWrite(changes[3], {"opened": ""})])
+        (row,) = await graph.newest_neighbors([ITEM], "IMPLEMENTS", "in", "Change", "opened", 10)
+        assert row["source_key"] == changes[0].key
+        await graph.upsert_nodes([NodeWrite(changes[2], {"opened": "2026"})])
+        (row,) = await graph.newest_neighbors([ITEM], "IMPLEMENTS", "in", "Change", "opened", 10)
+        assert row["source_key"] == changes[2].key

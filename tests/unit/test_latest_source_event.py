@@ -159,3 +159,31 @@ async def test_another_record_with_the_same_name_keeps_its_own_newest_event():
     response = await retriever.retrieve(ArtifactQuery("", seed_node_ids=(node_id, twin)))
     assert response.nodes[node_id].provenance.event_id == "event-0007"
     assert response.nodes[twin].provenance.event_id == "twin-event"
+
+
+@pytest.mark.parametrize(("pack", "pack_dir", "label", "node_id"), PACKS)
+async def test_a_record_over_the_scan_limit_with_no_usable_event_is_reported_incomplete(
+    pack, pack_dir, label, node_id
+):
+    events = rising(6)
+    graph, selected, _retriever = await record_with_events(pack, pack_dir, label, node_id, events)
+    # The first four links in key order are rejected; newer, usable events lie beyond the limit.
+    await graph._upsert_edges(
+        [
+            (((label, node_id), "DERIVED_FROM", ("Event", event_id)), {"link_status": "rejected"})
+            for event_id, _moment in events[:4]
+        ]
+    )
+    registry = load_registry([pack], [pack_dir] if pack_dir else None, builtin_packs=[])
+    retriever = ArtifactRetriever(
+        selected,
+        resolve_bundle(registry).registry,
+        default_max_depth=1,
+        seed_limit=10,
+        neighbor_limit=NEIGHBOR_LIMIT,
+        provenance_source="memory",
+        scan_limit=4,
+    )
+    response = await retriever.retrieve(ArtifactQuery("", seed_node_ids=(node_id,)))
+    assert response.nodes[node_id].provenance is None
+    assert response.meta.truncated is True

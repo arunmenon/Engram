@@ -22,7 +22,9 @@ provenance instead of the neighbour read.
   it chooses again from the links it can see.
 - A record is compared across its first `scan_limit` source events (5,000 by default, the
   retriever's existing scan limit). A record with more is answered from those and the
-  answer says `truncated=true`, because a newer event may exist.
+  answer says `truncated=true`, because a newer event may exist. That holds even when
+  none of the events compared is usable (all rejected or missing): the record then has no
+  cited event and the answer is still marked.
 - Equal timestamps go to the smallest event id, which is what the old code did whenever
   it saw every event.
 
@@ -67,17 +69,25 @@ event happened to fall inside the first page.
 
 | Source events | Rows to adapter, before | after | Bytes to adapter (approx.), before | after | p50 ms, before | after | p95 ms, before | after | p99 ms, before | after |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2 | 8 | 4 | 1,482 | 796 | 235.6 | 191.7 | 266.3 | 218.2 | 328.1 | 239.8 |
-| 8 | 26 | 4 | 5,256 | 796 | 220.8 | 210.4 | 249.4 | 224.4 | 264.8 | 232.6 |
-| 199 | 599 | 4 | 125,971 | 802 | 313.9 | 215.0 | 398.0 | 263.5 | 403.5 | 271.8 |
-| 200 | 602 | 4 | 126,604 | 802 | 317.9 | 202.2 | 371.9 | 217.0 | 402.5 | 220.1 |
-| 201 | 602 | 4 | 126,604 | 802 | 322.2 | 229.7 | 374.3 | 248.6 | 489.9 | 260.8 |
-| 1,000 | 602 | 4 | 126,792 | 803 | 330.7 | 226.0 | 360.6 | 245.0 | 370.0 | 257.1 |
-| 6,000 | 602 | 4 | 127,134 | 805 | 320.7 | 291.8 | 349.6 | 340.0 | 372.7 | 343.3 |
+| 2 | 8 | 4 | 1,482 | 796 | 421.0 | 190.9 | 444.0 | 226.4 | 475.4 | 369.8 |
+| 8 | 26 | 4 | 5,256 | 796 | 429.3 | 174.6 | 448.7 | 191.6 | 448.8 | 194.4 |
+| 199 | 599 | 4 | 125,971 | 802 | 540.5 | 201.5 | 601.1 | 222.9 | 612.2 | 256.1 |
+| 200 | 602 | 4 | 126,604 | 802 | 532.4 | 205.6 | 566.2 | 227.0 | 573.3 | 233.3 |
+| 201 | 602 | 4 | 126,604 | 802 | 533.8 | 206.5 | 596.0 | 219.8 | 614.8 | 219.8 |
+| 1,000 | 602 | 4 | 126,792 | 803 | 535.0 | 217.0 | 572.6 | 238.7 | 579.3 | 245.2 |
+| 6,000 | 602 | 4 | 127,134 | 805 | 540.1 | 275.3 | 553.2 | 358.5 | 557.5 | 362.7 |
 
 Round trips per request fell from 5 to 4. The baseline hydrated up to 200 full events per
 record to pick one; the candidate hydrates one. "Bytes to adapter" is the length of the
-returned rows as text, an approximation of what crossed the wire.
+returned rows as text, an approximation of what crossed the wire. Every request gave the
+same answer on all 31 repeats in both runs.
+
+**Read the latency columns with care.** Rows, bytes and round trips are exact and
+repeatable. Latency is not: the two runs were made one after the other on a shared
+instance, not interleaved, and an earlier baseline run of the same code and the same
+record sizes measured p50 between 221 and 331 ms where this one measured 421 to 540 ms.
+The candidate was faster in both rounds (203 to 292 ms p50 in the first, 175 to 275 ms
+here), but the size of the gap in this table is partly drift between runs.
 
 ### What the server did (`server-profile.json`)
 
@@ -86,16 +96,18 @@ mode.
 
 | Source events | Rows scanned | Rows returned | CPU ms | Bytes returned |
 |---:|---:|---:|---:|---:|
-| 2 | 6 | 1 | 48.3 | 333 |
-| 8 | 24 | 1 | 1.1 | 333 |
-| 200 | 600 | 1 | 3.6 | 336 |
-| 1,000 | 3,000 | 1 | 16.0 | 336 |
-| 6,000 | 15,001 | 1 | 67.3 | 337 |
+| 2 | 4 | 1 | 1.0 | 333 |
+| 8 | 16 | 1 | 1.1 | 333 |
+| 200 | 400 | 1 | 5.0 | 336 |
+| 1,000 | 2,000 | 1 | 17.7 | 336 |
+| 6,000 | 10,001 | 1 | 73.3 | 337 |
 
-Rows scanned is three per source event: the link, the event it points to, and the count
-that detects records over the scan limit. It stops growing at the scan limit (15,001 for
-any record above 5,000 events). CPU for the smallest sizes includes about 40 ms of query
-planning on first use; later runs reuse the plan.
+Rows scanned is two per source event: the link and the event it points to. It stops
+growing at the scan limit (10,001 for any record above 5,000 events: 5,001 links, the
+extra one detecting the overflow, and 5,000 events). The first use of the statement adds
+roughly 25 to 40 ms of query planning, seen in an earlier profile run; these figures are
+with the plan cached. Server statistics for the baseline are not available: it reads
+through the key-range API, which has no profile mode.
 
 So the server's work still follows the record's number of source events, up to the scan
 limit. Making it constant would need the event time on the link or an index ordered by
@@ -106,17 +118,24 @@ time, which is a schema change and is not part of this fix.
 - **Incident Operations pack.** Its pack file is not on the integration branch, so the
   hosted run used Procurement only. The unit tests cover Procurement and the built-in
   PDLC pack.
-- **Second tenant.** Tenants are separate Spanner databases and this work was limited to
-  one. The run used two companies with identical supplier names in the same database:
-  no request returned the other company's record or cited one of its events (0 of 31 in
-  both runs).
+- **Second tenant.** Not run. Tenants are separate Spanner databases and this work was
+  limited to one. The data did hold two companies with identical supplier names, and no
+  request returned the other company's record or one of its events, but each request
+  named a record id, so that shows record identity only, not tenant isolation.
 - **Frozen 40-question suite.** Not run: it was not located on the integration branch.
 - **Concurrency above 1** and timeouts under load. Not measured; the instance is shared
   with a running benchmark.
 - **Historical citations** (the newest event may be the wrong citation for a question
   about the past). Unchanged; the issue keeps this as a separate question.
 - **Neo4j.** The operation is implemented for Neo4j but was not run against a Neo4j
-  server.
+  server, and it is not optimised there: it sorts all of a record's links on the server
+  and returns up to `scan_limit + 1` of them to choose from in Python.
+- **Stale records.** When the event Spanner picks is one the pack selection cannot see
+  (its stored key does not match where it sits), the view chooses again by reading up to
+  `scan_limit` of that record's links and events. Correct, but not cheap; not measured.
+- **Spanner emulator.** The backend conformance tests for the new operation run against
+  the emulator only in the integration job, which was not run here. The statement was
+  exercised on hosted Spanner by the probe instead.
 - **Fixtures were written straight to the graph tables**, not through event ingestion
   and projection.
 

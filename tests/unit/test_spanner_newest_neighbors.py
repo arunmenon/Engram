@@ -13,7 +13,12 @@ RECORD = ("Supplier", "Supplier:us|ACME")
 
 
 class _Snapshot:
-    """Answers the newest-neighbour query from its parameters, as Spanner would."""
+    """Answers the newest-neighbour query from its parameters.
+
+    It does not read the statement, so these tests cover what is sent and how
+    rows are decoded. The statement itself runs in the backend conformance
+    tests (Spanner emulator) and in the hosted probe.
+    """
 
     def __init__(self, database):
         self.database = database
@@ -34,6 +39,8 @@ class _Snapshot:
                 ),
                 key=lambda edge: edge[1] if incoming else edge[4],
             )
+            if not linked:
+                continue
             candidates = []
             for edge in linked[: params["scan_limit"]]:
                 far = (edge[0], edge[1]) if incoming else (edge[3], edge[4])
@@ -42,20 +49,23 @@ class _Snapshot:
                     continue
                 value = neighbor.get("occurred_at")
                 candidates.append((value if isinstance(value, str) else "", far[1], edge, neighbor))
-            if candidates:
-                greatest = max(text for text, _id, _edge, _neighbor in candidates)
-                _text, _id, edge, neighbor = min(
-                    (c for c in candidates if c[0] == greatest), key=lambda c: c[1]
-                )
-                rows.append(
-                    [
-                        index,
-                        *edge[:5],
-                        json_param(edge[5]).serialize(),
-                        json_param(neighbor).serialize(),
-                        min(len(linked), params["one_more"]),
-                    ]
-                )
+            counted = min(len(linked), params["one_more"])
+            if not candidates:
+                rows.append([index, counted, *[None] * 7])
+                continue
+            greatest = max(text for text, _id, _edge, _neighbor in candidates)
+            _text, _id, edge, neighbor = min(
+                (c for c in candidates if c[0] == greatest), key=lambda c: c[1]
+            )
+            rows.append(
+                [
+                    index,
+                    counted,
+                    *edge[:5],
+                    json_param(edge[5]).serialize(),
+                    json_param(neighbor).serialize(),
+                ]
+            )
         return rows
 
 
@@ -102,8 +112,9 @@ async def test_one_query_returns_one_row_however_many_events_the_record_has():
         "scan_limit": 5000,
         "one_more": 5001,
     }
-    assert "FORCE_INDEX=_BASE_TABLE" in sql and "ORDER BY looked.dst_id LIMIT @scan_limit" in sql
-    assert "'$.occurred_at'" in sql and sql.rstrip().endswith("LIMIT 1)) AS c")
+    assert "FORCE_INDEX=_BASE_TABLE" in sql and "ORDER BY g.dst_id LIMIT @one_more" in sql
+    assert sql.count("FROM GraphEdges") == 1 and "position < @scan_limit" in sql
+    assert "'$.occurred_at'" in sql and "LEFT JOIN UNNEST" in sql
 
 
 async def test_more_links_than_the_scan_limit_is_reported():
@@ -136,7 +147,7 @@ async def test_incoming_links_use_the_target_index_and_many_nodes_share_one_quer
         ("WorkItem:2", "Change:8"),
     ]
     ((sql, params),) = database.queries
-    assert "FORCE_INDEX=GraphEdgesByTarget" in sql and "ORDER BY looked.src_id" in sql
+    assert "FORCE_INDEX=GraphEdgesByTarget" in sql and "ORDER BY g.src_id" in sql
     assert params["node_ids"] == ["WorkItem:0", "WorkItem:1", "WorkItem:2", "WorkItem:7"]
 
 
@@ -162,3 +173,42 @@ async def test_nothing_is_read_for_no_nodes_or_no_scan():
         == []
     )
     assert database.queries == []
+
+
+async def test_a_record_over_the_limit_with_no_usable_event_is_still_reported():
+    edges, nodes = _record(count=12, newest_at=11)
+    for edge in edges[:10]:
+        edge[5]["link_status"] = "rejected"
+    store = SpannerGraphStore(_Database(edges, nodes))
+    (row,) = await store.newest_neighbors(
+        [NodeRef(*RECORD)], "DERIVED_FROM", "out", "Event", "occurred_at", 10
+    )
+    assert row["node"] is None and row["complete"] is False
+    assert (row["source_label"], row["source_key"]) == RECORD
+    assert (row["target_label"], row["target_key"]) == ("Event", None)
+    # With every link in view, the same record has an answer and nothing is left out
+    (row,) = await store.newest_neighbors(
+        [NodeRef(*RECORD)], "DERIVED_FROM", "out", "Event", "occurred_at", 12
+    )
+    assert row["target_key"] == "event-0011" and row["complete"] is True
+
+
+async def test_a_record_whose_links_are_all_unusable_and_all_seen_gets_no_row():
+    edges, nodes = _record(count=3, newest_at=0)
+    store = SpannerGraphStore(_Database(edges, {}))
+    assert (
+        await store.newest_neighbors(
+            [NodeRef(*RECORD)], "DERIVED_FROM", "out", "Event", "occurred_at", 10
+        )
+        == []
+    )
+
+
+async def test_many_nodes_are_sent_in_batches():
+    database = _Database(*_record(count=2, newest_at=1))
+    refs = [NodeRef(*RECORD)] + [NodeRef("Supplier", f"Supplier:eu|{n:03d}") for n in range(119)]
+    rows = await SpannerGraphStore(database).newest_neighbors(
+        refs, "DERIVED_FROM", "out", "Event", "occurred_at", 10
+    )
+    assert [row["target_key"] for row in rows] == ["event-0001"]
+    assert [len(params["node_ids"]) for _sql, params in database.queries] == [50, 50, 20]

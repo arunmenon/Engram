@@ -1461,7 +1461,8 @@ class ArtifactRetriever:
             for row in await self._graph.newest_neighbors(
                 sourced, PROVENANCE_EDGE, "out", "Event", "occurred_at", self._scan_limit
             ):
-                newest[(row["source_label"], str(row["source_key"]))] = row["node"]
+                if row["node"] is not None:
+                    newest[(row["source_label"], str(row["source_key"]))] = row["node"]
                 if not row["complete"]:
                     # More source events than were compared: a newer one may exist.
                     result.truncated = True

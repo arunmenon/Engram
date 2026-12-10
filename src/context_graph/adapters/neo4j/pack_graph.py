@@ -531,9 +531,22 @@ class Neo4jPackGraph:
                     text = value if isinstance(value, str) else ""
                     if best is None or text > best[0]:
                         best = (text, properties, neighbor)
-                if best is None:
-                    continue
                 near = (label, str(row["key"]))
+                complete = len(row["links"]) <= scan_limit
+                if best is None:
+                    if not complete:
+                        newest[near] = {
+                            "edge_type": edge_type,
+                            "properties": {},
+                            "source_label": label if direction == "out" else neighbor_label,
+                            "source_key": near[1] if direction == "out" else None,
+                            "target_label": neighbor_label if direction == "out" else label,
+                            "target_key": None if direction == "out" else near[1],
+                            "node_label": neighbor_label,
+                            "node": None,
+                            "complete": False,
+                        }
+                    continue
                 far = (neighbor_label, str(_key_of(neighbor_label, best[2])))
                 source, target = (near, far) if direction == "out" else (far, near)
                 newest[near] = {
@@ -545,7 +558,7 @@ class Neo4jPackGraph:
                     "target_key": target[1],
                     "node_label": neighbor_label,
                     "node": best[2],
-                    "complete": len(row["links"]) <= scan_limit,
+                    "complete": complete,
                 }
         return [newest[near] for near in sorted(newest)]
 

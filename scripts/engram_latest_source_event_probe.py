@@ -47,7 +47,7 @@ def _events(company: str, degree: int, shape: str) -> list[tuple[str, str]]:
 
     ``scattered``: ids are hashes, so the newest falls anywhere in key order.
     ``last``: the newest event has the greatest id of the record.
-    ``tied``: the two newest events share one timestamp.
+    ``tied``: the two newest events share one timestamp and have the two greatest ids.
     """
     events = []
     for index in range(degree):
@@ -58,7 +58,10 @@ def _events(company: str, degree: int, shape: str) -> list[tuple[str, str]]:
         newest_moment = events[-1][1]
         events[-1] = (f"{PREFIX}-{company}-{degree:05d}-zzzz-newest", newest_moment)
     if shape == "tied" and degree >= 2:
-        events[-2] = (events[-2][0], events[-1][1])
+        # Both tied events sort after every other event of the record
+        newest_moment = events[-1][1]
+        events[-2] = (f"{PREFIX}-{company}-{degree:05d}-zzzz-tie-a", newest_moment)
+        events[-1] = (f"{PREFIX}-{company}-{degree:05d}-zzzz-tie-b", newest_moment)
     return events
 
 
@@ -165,17 +168,28 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
             query = ArtifactQuery("", seed_node_ids=(record,))
             timings: list[float] = []
             failures: list[str] = []
+            answers: set[str] = set()
             response = None
+            reads = {"calls": 0, "rows": 0, "bytes": 0}
             for attempt in range(REPEATS + 1):  # the first run warms the session
                 counts.update(calls=0, rows=0, bytes=0)
                 started = time.perf_counter()
                 try:
-                    response = await retriever.retrieve(query)
+                    answer = await retriever.retrieve(query)
                 except Exception as error:  # recorded, not hidden: a failed sample is a result
                     failures.append(type(error).__name__)
                     continue
+                elapsed = (time.perf_counter() - started) * 1000
+                response, reads = answer, dict(counts)
+                answers.add(
+                    hashlib.sha256(
+                        json.dumps(
+                            answer.model_dump(mode="json", exclude={"meta"}), sort_keys=True
+                        ).encode()
+                    ).hexdigest()
+                )
                 if attempt:
-                    timings.append((time.perf_counter() - started) * 1000)
+                    timings.append(elapsed)
             timings.sort()
             node = response.nodes.get(record) if response else None
             cited = node.provenance.event_id if node and node.provenance else None
@@ -193,19 +207,18 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
                     # Wrong and unflagged is the failure #170 describes
                     "silently_wrong": cited != expected
                     and not (response and response.meta.truncated),
+                    # Same supplier names under another company, in the same database.
+                    # Requests name a record id, so this checks record identity only.
                     "other_company_record_returned": bool(response and twin in response.nodes),
                     "cited_event_belongs_to_record": bool(
                         cited and cited.startswith(f"{PREFIX}-{company}-{degree:05d}-")
                     ),
-                    "answer_sha256": hashlib.sha256(
-                        json.dumps(
-                            response.model_dump(mode="json", exclude={"meta"}) if response else {},
-                            sort_keys=True,
-                        ).encode()
-                    ).hexdigest(),
-                    "sdk_calls": counts["calls"],
-                    "rows_to_adapter": counts["rows"],
-                    "approx_bytes_to_adapter": counts["bytes"],
+                    # One value when every repeat gave the same answer
+                    "answer_sha256": sorted(answers),
+                    "same_answer_every_repeat": len(answers) == 1,
+                    "sdk_calls": reads["calls"],
+                    "rows_to_adapter": reads["rows"],
+                    "approx_bytes_to_adapter": reads["bytes"],
                     "samples": len(timings),
                     "failed_samples": failures,
                     "p50_ms": round(statistics.median(timings), 1) if timings else None,

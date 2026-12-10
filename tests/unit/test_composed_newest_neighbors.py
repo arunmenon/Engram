@@ -92,3 +92,47 @@ async def test_a_record_the_view_cannot_see_gets_no_row():
     graph = await _graph({"a": {"event_id": "a", "occurred_at": "2026-01-01"}})
     await graph._upsert_nodes([(RECORD, {"node_id": "renamed"})])
     assert await _newest(ComposedReadView(graph, SCOPE)) == []
+
+
+async def test_the_scan_limit_is_reported_through_the_view_and_its_fallback():
+    events = {
+        "a": {"event_id": "a", "occurred_at": "2026-01-01"},
+        "b": {"event_id": "b", "occurred_at": "2026-03-01"},
+        "c": {"event_id": "c", "occurred_at": "2026-02-01"},
+        "z": {"event_id": "somewhere-else", "occurred_at": "2026-09-01"},
+    }
+    view = ComposedReadView(await _graph(events), SCOPE)
+    # Hidden "z" is the graph's choice once it is among the links looked at.
+    (row,) = await _newest(view, scan_limit=4)
+    assert (row["target_key"], row["complete"]) == ("b", True)
+    (row,) = await _newest(view, scan_limit=2)
+    assert (row["target_key"], row["complete"]) == ("b", False)
+
+
+async def test_hidden_events_do_not_use_up_the_scan_limit():
+    # The graph's first link is to an event the view cannot see. The view then
+    # chooses among the links it can see, so the one visible event is found.
+    events = {
+        "a": {"event_id": "not-a", "occurred_at": "2026-01-01"},
+        "b": {"event_id": "not-b", "occurred_at": "2026-03-01"},
+        "c": {"event_id": "c", "occurred_at": "2026-02-01"},
+    }
+    view = ComposedReadView(await _graph(events), SCOPE)
+    for scan_limit in (1, 3):
+        (row,) = await _newest(view, scan_limit=scan_limit)
+        assert (row["target_key"], row["complete"]) == ("c", True)
+
+
+async def test_a_record_over_the_limit_with_only_rejected_links_is_reported():
+    graph = await _graph(
+        {
+            "a": {"event_id": "a", "occurred_at": "2026-01-01"},
+            "b": {"event_id": "b", "occurred_at": "2026-03-01"},
+        }
+    )
+    await graph._upsert_edges(
+        [((RECORD, "DERIVED_FROM", ("Event", "a")), {"link_status": "rejected"})]
+    )
+    (row,) = await _newest(ComposedReadView(graph, SCOPE), scan_limit=1)
+    assert row["node"] is None and row["complete"] is False
+    assert (row["source_key"], row["target_key"]) == (RECORD[1], None)

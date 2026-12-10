@@ -150,8 +150,10 @@ EdgeKey = tuple[NodeKey, str, NodeKey]  # (source, type, target)
 EdgeRow = tuple[EdgeKey, dict[str, Any]]
 # One page request: edges of one type at one node, after an other-endpoint key (None: start)
 NeighborRange = tuple[NodeKey, str, NodeKey | None]
-# (edge key, edge properties, neighbour properties, every link was looked at)
-NewestNeighbor = tuple[EdgeKey, dict[str, Any], dict[str, Any], bool]
+# (the chosen link and the neighbour's properties, or None; every link was looked at).
+# A node with no usable neighbour among the links looked at has an entry only
+# when it has further links, so "no neighbour" is never mistaken for "none found yet".
+NewestNeighbor = tuple[tuple[EdgeRow, dict[str, Any]] | None, bool]
 
 
 def near_end(key: EdgeKey, side: Literal["out", "in"]) -> NodeKey:
@@ -406,7 +408,10 @@ class GraphOperations:
                     best = (text, (key, props))
             if best is not None:
                 key, props = best[1]
-                newest[node] = (key, dict(props), dict(neighbors[far_end(key, side)]), complete)
+                chosen = ((key, dict(props)), dict(neighbors[far_end(key, side)]))
+                newest[node] = (chosen, complete)
+            elif not complete:
+                newest[node] = (None, False)
         return newest
 
     async def _upsert_edges(self, items: list[tuple[EdgeKey, dict[str, Any]]]) -> int:
@@ -1003,22 +1008,31 @@ class GraphOperations:
         newest = await self._newest_neighbors(
             nodes, edge_type, direction, neighbor_label, order_by, scan_limit
         )
-        return [
-            {
-                "edge_type": edge_key[1],
-                "properties": props,
-                "source_label": edge_key[0][0],
-                "source_key": edge_key[0][1],
-                "target_label": edge_key[2][0],
-                "target_key": edge_key[2][1],
-                "node_label": neighbor_label,
-                "node": neighbor,
-                "complete": complete,
-            }
-            for node in nodes
-            if node in newest
-            for edge_key, props, neighbor, complete in [newest[node]]
-        ]
+        rows = []
+        for node in nodes:
+            if node not in newest:
+                continue
+            chosen, complete = newest[node]
+            if chosen is None:
+                source, target = (node, None) if direction == "out" else (None, node)
+                properties: dict[str, Any] = {}
+                neighbor = None
+            else:
+                ((source, _edge_type, target), properties), neighbor = chosen
+            rows.append(
+                {
+                    "edge_type": edge_type,
+                    "properties": properties,
+                    "source_label": source[0] if source else neighbor_label,
+                    "source_key": source[1] if source else None,
+                    "target_label": target[0] if target else neighbor_label,
+                    "target_key": target[1] if target else None,
+                    "node_label": neighbor_label,
+                    "node": neighbor,
+                    "complete": complete,
+                }
+            )
+        return rows
 
     # ------------------------------------------------------------------
     # GraphStore: schema, health, lifecycle (backends override as needed)

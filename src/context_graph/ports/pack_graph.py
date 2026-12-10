@@ -228,6 +228,8 @@ class PackGraph(RelationshipRecoveryStore, Protocol):
 
         One row per node that has such a neighbour, ordered by node: the
         fields of ``neighbors`` plus ``complete``, False when the node has
-        more links than were looked at, so a greater value may exist.
+        more links than were looked at, so a greater value may exist. A node
+        with more links than were looked at and no usable neighbour among
+        them still gets a row, with ``node`` and the neighbour's key None.
         """
         ...
