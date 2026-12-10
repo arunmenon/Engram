@@ -277,7 +277,7 @@ class GraphOperations:
         Callers filter exactly, so a backend may narrow this read as far as
         it can do so safely. The default reads the whole label.
         """
-        return await self._find_nodes(label)
+        return await self._find_nodes(label) if conditions else []
 
     async def _upsert_nodes(self, items: list[tuple[NodeKey, dict[str, Any]]]) -> None:
         """MERGE each node by key, then apply ``apply_set`` with the updates."""

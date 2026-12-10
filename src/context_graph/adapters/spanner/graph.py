@@ -77,11 +77,11 @@ log = structlog.get_logger(__name__)
 NODE_COLUMNS = ["label", "node_id", "props", "embedding"]
 EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "props"]
 
-# Approximate vector search breadth (Spanner's num_leaves_to_search option)
 # Equality pushed into SQL: plain property names only (the name is written into
 # the JSON path), and a bounded number of values per property.
 PUSHED_PROPERTY_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 PUSHED_VALUES_LIMIT = 500
+PUSHED_SEPARATOR = "\x1f"
 
 
 def _json_scalar_text(value: Any) -> str | None:
@@ -93,6 +93,7 @@ def _json_scalar_text(value: Any) -> str | None:
     return value if isinstance(value, str) else None
 
 
+# Approximate vector search breadth (Spanner's num_leaves_to_search option)
 VECTOR_LEAVES_TO_SEARCH = 10
 VECTOR_SEARCH_OPTIONS = f'{{"num_leaves_to_search": {VECTOR_LEAVES_TO_SEARCH}}}'
 
@@ -369,27 +370,40 @@ class SpannerGraphStore(GraphOperations):
         """
         from google.cloud.spanner_v1 import param_types
 
-        sessions = {condition.get("session_id") for condition in conditions}
-        session_id = next(iter(sessions)) if len(sessions) == 1 else None
+        if not conditions:
+            return []
+        text = param_types.Array(param_types.STRING)
         params: dict[str, Any] = {"label": label}
         types: dict[str, Any] = {"label": param_types.STRING}
         clauses = ["label = @label"]
         hint = ""
-        if isinstance(session_id, str):
+        sessions = {_json_scalar_text(condition.get("session_id")) for condition in conditions}
+        if None not in sessions and len(sessions) <= PUSHED_VALUES_LIMIT:
             hint = "@{FORCE_INDEX=GraphNodesBySession}"
-            clauses.append("session_id = @session_id")
-            params["session_id"] = session_id
-            types["session_id"] = param_types.STRING
+            clauses.append("session_id IN UNNEST(@session_ids)")
+            params["session_ids"] = sorted(session for session in sessions if session is not None)
+            types["session_ids"] = text
         shared = set.intersection(*(set(condition) for condition in conditions))
-        for position, name in enumerate(sorted(shared - {"session_id"})):
-            texts = {_json_scalar_text(condition[name]) for condition in conditions}
-            if None in texts or not PUSHED_PROPERTY_NAME.fullmatch(name):
-                continue
-            if len(texts) > PUSHED_VALUES_LIMIT:
-                continue
-            clauses.append(f"JSON_VALUE(props, '$.{name}') IN UNNEST(@v{position})")
-            params[f"v{position}"] = sorted(text for text in texts if text is not None)
-            types[f"v{position}"] = param_types.Array(param_types.STRING)
+        pushed = [
+            name
+            for name in sorted(shared - {"session_id"})
+            if PUSHED_PROPERTY_NAME.fullmatch(name)
+            and all(isinstance(condition[name], str) for condition in conditions)
+        ]
+        # One comparison of the joined values, so a batch matches its own
+        # combinations and not every pairing of their parts.
+        combinations = {
+            PUSHED_SEPARATOR.join(condition[name] for name in pushed) for condition in conditions
+        }
+        if pushed and len(combinations) <= PUSHED_VALUES_LIMIT:
+            values = [f"JSON_VALUE(props, '$.{name}')" for name in pushed]
+            joined = values[0] if len(values) == 1 else f"CONCAT({', @separator, '.join(values)})"
+            clauses.append(f"{joined} IN UNNEST(@wanted)")
+            params["wanted"] = sorted(combinations)
+            types["wanted"] = text
+            if len(values) > 1:
+                params["separator"] = PUSHED_SEPARATOR
+                types["separator"] = param_types.STRING
         if len(clauses) == 1:
             rows = await self._read("GraphNodes", ["props"], self._prefix_keyset([[label]]))
         else:

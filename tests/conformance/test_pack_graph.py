@@ -253,6 +253,18 @@ class TestFindLatest:
 class TestFindNodesMatching:
     """Many lookups of one type in one call, as a projection flush makes them (review 3.1)."""
 
+    async def test_latest_tie_goes_to_the_greatest_key_within_one_scope(
+        self, graph: GraphBackend
+    ) -> None:
+        moment = "2026-10-04T10:00:00+00:00"
+        for key, scope in (("Run:b", "us"), ("Run:c", "eu"), ("Run:a", "us")):
+            await graph.upsert_nodes(
+                [NodeWrite(NodeRef("Run", key), {"scope": scope, "started_at": moment})]
+            )
+        latest = await graph.find_latest("Run", {"scope": "us"}, "started_at", moment)
+        assert latest is not None and latest["node_id"] == "Run:b"
+        assert await graph.find_latest("Run", {"scope": "us"}, "started_at", "2026-10-04") is None
+
     async def test_equality_is_exact_for_text_numbers_and_flags(self, graph: GraphBackend) -> None:
         """Text "7" is not the number 7; scopes repeat a business key (#167)."""
         orders = {

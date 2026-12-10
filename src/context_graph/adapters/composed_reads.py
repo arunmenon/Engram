@@ -84,7 +84,15 @@ class ComposedReadView(GraphOperations):
             return []
         field = self.scope.key_field(label)
         rows = await self._graph.read_label_nodes_any(label, conditions)
-        keys = [(label, str(row[field])) for row in rows if row.get(field) is not None]
+        keys = [
+            (label, str(row[field]))
+            for row in rows
+            if row.get(field) is not None
+            and any(
+                all(row.get(name) == value for name, value in condition.items())
+                for condition in conditions
+            )
+        ]
         return list((await self._get_nodes(keys)).values())
 
     async def _edges(
