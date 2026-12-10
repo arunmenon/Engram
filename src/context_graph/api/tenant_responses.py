@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import json
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qs
 
 from starlette.responses import JSONResponse
@@ -19,6 +20,69 @@ if TYPE_CHECKING:
 
 class _ResponseRefusedError(Exception):
     pass
+
+
+_REQUEST_BODY_BOUND = 1024 * 1024
+
+# Event ingestion bodies are passed through unread: they carry no cursor, may be
+# gzip-compressed and are bounded by the ingest settings.
+_INGEST_PATHS = frozenset({"/v1/events", "/v1/events/batch"})
+
+# Entry paths whose bound implementation does not exist yet. Each is refused
+# before any ownership check or handler work, with its own detail, so that an
+# unavailable feature is not mistaken for a fenced tenant (#122).
+_UNAVAILABLE = {
+    # Bounded import outcomes are not implemented for tenant admission.
+    "/v1/events/import": "Tenant streaming import unavailable",
+    # The handler appends without tenant admission authority; the ledger refuses it.
+    "/v1/feedback": "Tenant feedback unavailable",
+    # Graph clear cannot be fenced (partitioned DML); the graph store refuses it.
+    "/v1/admin/replay": "Tenant graph replay unavailable",
+}
+
+
+def _names_cursor(raw: bytes) -> bool:
+    """True when a JSON object body carries a non-null top-level ``cursor``."""
+    found = False
+
+    def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
+        return {"__cursor__": any(k == "cursor" and v is not None for k, v in items)}
+
+    try:
+        parsed = json.loads(raw, object_pairs_hook=pairs)
+    except (ValueError, RecursionError):
+        return False  # The handler rejects a body it cannot parse.
+    if isinstance(parsed, dict):
+        found = bool(parsed.get("__cursor__"))
+    return found
+
+
+def _without_continuation(start: Message, body: bytes) -> tuple[Message, bytes]:
+    """Drop a continuation token the tenant route would refuse; keep ``has_more``."""
+    headers = list(start.get("headers", []))
+    content_type = next((v for k, v in headers if k.lower() == b"content-type"), b"")
+    if not content_type.strip().lower().startswith(b"application/json"):
+        return start, body
+    if b'"cursor"' not in body:
+        return start, body
+    try:
+        payload = json.loads(body)
+    except RecursionError as exc:
+        # Too deep to inspect, so a continuation token cannot be ruled out.
+        raise _ResponseRefusedError("Tenant response cannot be inspected") from exc
+    except ValueError:
+        return start, body
+    pagination = payload.get("pagination") if isinstance(payload, dict) else None
+    if not isinstance(pagination, dict) or pagination.get("cursor") is None:
+        return start, body
+    pagination["cursor"] = None
+    rewritten = json.dumps(payload, separators=(",", ":")).encode()
+    # The rewritten body is sent whole, so any framing the handler chose is replaced.
+    headers = [
+        (k, v) for k, v in headers if k.lower() not in {b"content-length", b"transfer-encoding"}
+    ]
+    headers.append((b"content-length", str(len(rewritten)).encode()))
+    return {**start, "headers": headers}, rewritten
 
 
 class TenantResponseGuard:
@@ -72,16 +136,48 @@ class TenantResponseGuard:
         # Until tenant-bound cursors and bounded import outcomes are implemented,
         # reject these private entry paths before handlers can commit effects.
         path = scope.get("path", "").rstrip("/")
-        if path == "/v1/events/import":
-            await JSONResponse({"detail": "Tenant streaming import unavailable"}, 503)(
-                scope, receive, send
-            )
+        unavailable = _UNAVAILABLE.get(path)
+        if unavailable is None and path.startswith("/v1/webhooks/"):
+            unavailable = "Tenant endpoint unavailable"  # Same refusal as the dispatcher.
+        if unavailable is not None:
+            await JSONResponse({"detail": unavailable}, 503)(scope, receive, send)
             return
         if "cursor" in parse_qs(
             scope.get("query_string", b"").decode("latin1"), keep_blank_values=True
         ):
             await JSONResponse({"detail": "Tenant cursor unavailable"}, 400)(scope, receive, send)
             return
+        # A cursor in a JSON body is the same continuation request. Event ingestion
+        # bodies carry no cursor, may be compressed and have their own bound.
+        if scope.get("method") in {"POST", "PUT", "PATCH"} and path not in _INGEST_PATHS:
+            chunks = bytearray()
+            while True:
+                message = await receive()
+                if message["type"] != "http.request":
+                    return  # Client disconnected before sending a complete request.
+                chunks.extend(message.get("body", b""))
+                if len(chunks) > _REQUEST_BODY_BOUND:
+                    await JSONResponse({"detail": "Tenant request body too large"}, 413)(
+                        scope, receive, send
+                    )
+                    return
+                if not message.get("more_body", False):
+                    break
+            if _names_cursor(bytes(chunks)):
+                await JSONResponse({"detail": "Tenant cursor unavailable"}, 400)(
+                    scope, receive, send
+                )
+                return
+            request_body, delivered, upstream = bytes(chunks), False, receive
+
+            async def replay() -> Message:
+                nonlocal delivered
+                if not delivered:
+                    delivered = True
+                    return {"type": "http.request", "body": request_body, "more_body": False}
+                return await upstream()
+
+            receive = replay
         start: Message | None = None
         body_size = 0
         body = bytearray()
@@ -105,9 +201,10 @@ class TenantResponseGuard:
                 return
             completed = True
             await self._check()
+            head, payload = _without_continuation(start, bytes(body))
             released = True
-            await send(start)
-            await send({"type": "http.response.body", "body": bytes(body)})
+            await send(head)
+            await send({"type": "http.response.body", "body": payload})
 
         try:
             await self._check()

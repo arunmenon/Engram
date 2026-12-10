@@ -39,8 +39,10 @@ from context_graph.adapters.graph_ops import (
     EdgeRow,
     GraphOperationReads,
     GraphOperations,
+    NeighborRange,
     NodeKey,
     apply_set,
+    far_end,
     key_property,
     score_node_matches,
     state_change_applies,
@@ -663,6 +665,93 @@ class SpannerGraphStore(GraphOperations):
             if (target_set is None or key[2] in target_set)
             and (edge_type is None or key[1] == edge_type)
         ]
+
+    async def _neighbor_edges(
+        self,
+        keys: list[NodeKey],
+        edge_types: list[str] | None,
+        side: Literal["out", "in"],
+        limit: int,
+    ) -> list[EdgeRow]:
+        """The first ``limit`` edges of each (node, requested type), in one query.
+
+        A request that names no edge types reads every edge at the nodes.
+        """
+        if edge_types is None:
+            return await super()._neighbor_edges(keys, edge_types, side, limit)
+        ranges: list[NeighborRange] = [
+            (key, edge_type, None)
+            for key in sorted(set(keys))
+            for edge_type in sorted(set(edge_types))
+        ]
+        pages = await self._neighbor_edge_pages(ranges, side, limit)
+        return [row for page in pages for row in page]
+
+    async def _neighbor_edge_pages(
+        self, ranges: list[NeighborRange], side: Literal["out", "in"], page: int
+    ) -> list[list[EdgeRow]]:
+        """One query: per range, a seek to its start and at most ``page`` rows.
+
+        The primary key (source, type, target) and ``GraphEdgesByTarget``
+        (target, type, then source) order each range by the other endpoint.
+        Each range is two seekable parts: the rest of the ``after`` label,
+        then later labels, each cut at ``page``. Spanner scans only rows it returns:
+        up to ``page`` for a range read from its start, up to twice that for a
+        resumed range that also has later labels.
+        """
+        from google.cloud.spanner_v1 import param_types
+
+        if not ranges or page <= 0:
+            return [[] for _range in ranges]
+        here, other, index = (
+            ("src", "dst", "_BASE_TABLE") if side == "out" else ("dst", "src", "GraphEdgesByTarget")
+        )
+
+        def part(position: str) -> str:
+            return (
+                "ARRAY(SELECT AS STRUCT g.src_label, g.src_id, g.edge_type, g.dst_label, "
+                "g.dst_id, TO_JSON_STRING(g.props) AS props "
+                f"FROM GraphEdges@{{FORCE_INDEX={index}}} AS g "
+                f"WHERE g.{here}_label = node_label AND g.{here}_id = @node_ids[OFFSET(i)] "
+                f"AND g.edge_type = @edge_types[OFFSET(i)] AND {position} "
+                f"ORDER BY g.{other}_label, g.{other}_id LIMIT @page)"
+            )
+
+        same_label = (
+            f"g.{other}_label = @after_labels[OFFSET(i)] AND g.{other}_id > @after_ids[OFFSET(i)]"
+        )
+        later_labels = f"g.{other}_label > @after_labels[OFFSET(i)]"
+        rows = await self._query(
+            "SELECT i, e.src_label, e.src_id, e.edge_type, e.dst_label, e.dst_id, e.props "
+            "FROM UNNEST(@node_labels) AS node_label WITH OFFSET i, "
+            f"UNNEST(ARRAY_CONCAT({part(same_label)}, {part(later_labels)})) AS e",
+            {
+                "node_labels": [node[0] for node, _edge_type, _after in ranges],
+                "node_ids": [node[1] for node, _edge_type, _after in ranges],
+                "edge_types": [edge_type for _node, edge_type, _after in ranges],
+                # No label is empty, so "" starts a range at its first row.
+                "after_labels": [after[0] if after else "" for _n, _t, after in ranges],
+                "after_ids": [after[1] if after else "" for _n, _t, after in ranges],
+                "page": page,
+            },
+            {
+                **{
+                    name: param_types.Array(param_types.STRING)
+                    for name in (
+                        "node_labels",
+                        "node_ids",
+                        "edge_types",
+                        "after_labels",
+                        "after_ids",
+                    )
+                },
+                "page": param_types.INT64,
+            },
+        )
+        pages: list[list[EdgeRow]] = [[] for _range in ranges]
+        for range_index, *columns, props in rows:
+            pages[range_index].append(_edge_row([*columns, props]))
+        return [sorted(found, key=lambda row: far_end(row[0], side))[:page] for found in pages]
 
     async def _edge_rows_by_key(self, keys: list[EdgeKey]) -> list[EdgeRow]:
         from google.cloud.spanner_v1 import KeySet
