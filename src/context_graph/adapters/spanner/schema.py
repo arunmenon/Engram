@@ -356,10 +356,7 @@ def open_database(settings: SpannerSettings) -> Any:
     pool = BurstyPool()
     database = instance.database(
         settings.database,
-        ddl_statements=[
-            *schema_statements(settings.embedding_dimensions),
-            *(NODE_SEARCH_STATEMENTS if settings.node_search_index else []),
-        ],
+        ddl_statements=schema_statements(settings.embedding_dimensions),
         pool=pool,
     )
     prepare_cleanup(database, client, pool)
@@ -380,6 +377,9 @@ def open_database(settings: SpannerSettings) -> Any:
                 )
                 raise SchemaMismatchError(msg)
             database.create().result(timeout=300)
+            if settings.node_search_index:
+                # ALTER TABLE cannot be part of database creation
+                add_node_search_index(database)
             log.info(
                 "spanner_database_created",
                 database=settings.database,

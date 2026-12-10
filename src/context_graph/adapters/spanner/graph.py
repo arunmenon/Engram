@@ -83,8 +83,10 @@ EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "prop
 # Nodes per newest-neighbour statement: each may read ``scan_limit`` links on the server
 NEWEST_NEIGHBOR_BATCH = 50
 
-# Text search through the node search index: at most this many terms per statement
+# Text search through the node search index: at most this many terms per statement,
+# and this many characters across them; larger searches read the labels whole
 SEARCH_TERMS_LIMIT = 64
+SEARCH_TERMS_CHARACTERS_LIMIT = 2_000
 # Record types the index leaves out (schema.NODE_SEARCH_STATEMENTS)
 SEARCH_UNINDEXED_LABELS = frozenset({"Event"})
 
@@ -365,8 +367,8 @@ class SpannerGraphStore(GraphOperations):
         only candidate rows, so the work follows the matches. The index
         covers every property and splits text at punctuation, so it finds
         every row the exact match would accept and some it would not; that
-        holds for ASCII terms with a letter or digit, which is when it is
-        used. Rows whose text goes beyond ASCII come back for every search
+        holds for printable ASCII terms with a letter or digit, which is when
+        it is used. Rows whose text goes beyond ASCII come back for every search
         (``search_always``). Without the index, or for other terms, the
         labels are read whole.
         """
@@ -379,8 +381,13 @@ class SpannerGraphStore(GraphOperations):
         indexed = (
             self._node_search_index
             and len(wanted) <= SEARCH_TERMS_LIMIT
+            and sum(len(term) for term in wanted) <= SEARCH_TERMS_CHARACTERS_LIMIT
             and not SEARCH_UNINDEXED_LABELS.intersection(labels)
-            and all(term.isascii() and any(c.isalnum() for c in term) for term in wanted)
+            # Printable: a control character is written as an escape in the indexed text
+            and all(
+                term.isascii() and term.isprintable() and any(c.isalnum() for c in term)
+                for term in wanted
+            )
         )
         if not indexed:
             rows = await self._read(

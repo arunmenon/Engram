@@ -10,7 +10,11 @@ import pytest
 from google.cloud.spanner_v1 import param_types
 
 from context_graph.adapters.graph_ops import score_node_matches
-from context_graph.adapters.spanner.graph import SEARCH_TERMS_LIMIT, SpannerGraphStore
+from context_graph.adapters.spanner.graph import (
+    SEARCH_TERMS_CHARACTERS_LIMIT,
+    SEARCH_TERMS_LIMIT,
+    SpannerGraphStore,
+)
 from context_graph.adapters.spanner.log import json_param
 
 
@@ -41,7 +45,7 @@ class _Snapshot:
                 all(part in folded for part in re.findall(r"[a-z0-9]+", term)) for term in terms
             ):
                 rows.append(row)
-            if not text.isascii():
+            if re.search(r"[^\x00-\x7F]|\\u", text):
                 rows.append(row)
         self.database.returned += len(rows)
         return rows
@@ -195,13 +199,18 @@ async def test_several_types_share_one_statement():
         ("Supplier", ["kestrel", ""]),
         ("Supplier", ["kestrel", "-"]),
         ("Supplier", ["kestrel", " . "]),
+        ("Supplier", ["x\ny"]),
+        ("Supplier", ["x\ty"]),
+        ("Supplier", ["x\r\ny"]),
+        ("Supplier", ["k" * (SEARCH_TERMS_CHARACTERS_LIMIT + 1)]),
         ("Supplier", [f"term{n}" for n in range(SEARCH_TERMS_LIMIT + 1)]),
         ("Event", ["kestrel"]),
     ],
 )
 async def test_what_the_index_cannot_answer_reads_the_types_whole(label, terms):
     nodes = _suppliers(3)
-    nodes.append(("Supplier", {"node_id": "Supplier:tr|1", "name": "\u0130STANBUL - x"}))
+    nodes.append(("Supplier", {"node_id": "Supplier:tr|1", "name": "\u0130STANBUL - x\ny x\ty"}))
+    nodes.append(("Supplier", {"node_id": "Supplier:us|NL", "name": "x\r\ny"}))
     nodes.append(("Event", {"node_id": "e1", "name": "kestrel event"}))
     everything = [props for node_label, props in nodes if node_label == label]
     database = _Database(nodes)
