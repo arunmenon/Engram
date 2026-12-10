@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import asdict
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import orjson
 
@@ -489,6 +489,78 @@ class Neo4jPackGraph:
             ),
         )
         return ordered[:limit]
+
+    async def newest_neighbors(
+        self,
+        refs: list[NodeRef],
+        edge_type: str,
+        direction: Literal["out", "in"],
+        neighbor_label: str,
+        order_by: str,
+        scan_limit: int,
+    ) -> list[dict[str, Any]]:
+        """Reads each node's first ``scan_limit`` links and chooses here."""
+        if scan_limit <= 0:
+            return []
+        relationship, far_label = _edge_type(edge_type), _label(neighbor_label)
+        far_key = _property(LABEL_KEYS.get(neighbor_label, "node_id"))
+        pattern = (
+            f"(n)-[r:{relationship}]->(m:{far_label})"
+            if direction == "out"
+            else f"(n)<-[r:{relationship}]-(m:{far_label})"
+        )
+        groups: dict[tuple[str, str], list[str]] = defaultdict(list)
+        for ref in refs:
+            groups[(_label(ref.label), _property(ref.key_property))].append(ref.key)
+        newest: dict[tuple[str, str], dict[str, Any]] = {}
+        for (label, key_property), keys in groups.items():
+            found = await self._pack_read(
+                f"UNWIND $keys AS key MATCH (n:{label} {{{key_property}: key}}) "
+                f"CALL {{ WITH n MATCH {pattern} "
+                f"WITH r, m ORDER BY toString(m.{far_key}) LIMIT $one_more "
+                "RETURN collect([properties(r), properties(m)]) AS links } "
+                "RETURN key, links",
+                {"keys": sorted(set(keys)), "one_more": scan_limit + 1},
+            )
+            for row in found:
+                best: tuple[str, dict[str, Any], dict[str, Any]] | None = None
+                for properties, neighbor in row["links"][:scan_limit]:
+                    if properties.get("link_status", "confirmed") == "rejected":
+                        continue
+                    value = neighbor.get(order_by)
+                    text = value if isinstance(value, str) else ""
+                    if best is None or text > best[0]:
+                        best = (text, properties, neighbor)
+                near = (label, str(row["key"]))
+                complete = len(row["links"]) <= scan_limit
+                if best is None:
+                    if not complete:
+                        newest[near] = {
+                            "edge_type": edge_type,
+                            "properties": {},
+                            "source_label": label if direction == "out" else neighbor_label,
+                            "source_key": near[1] if direction == "out" else None,
+                            "target_label": neighbor_label if direction == "out" else label,
+                            "target_key": None if direction == "out" else near[1],
+                            "node_label": neighbor_label,
+                            "node": None,
+                            "complete": False,
+                        }
+                    continue
+                far = (neighbor_label, str(_key_of(neighbor_label, best[2])))
+                source, target = (near, far) if direction == "out" else (far, near)
+                newest[near] = {
+                    "edge_type": edge_type,
+                    "properties": best[1],
+                    "source_label": source[0],
+                    "source_key": source[1],
+                    "target_label": target[0],
+                    "target_key": target[1],
+                    "node_label": neighbor_label,
+                    "node": best[2],
+                    "complete": complete,
+                }
+        return [newest[near] for near in sorted(newest)]
 
     async def get_relationship_intents(self, keys: list[str]) -> dict[str, dict[str, Any]]:
         rows = await self._pack_read(

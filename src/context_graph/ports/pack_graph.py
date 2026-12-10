@@ -208,3 +208,28 @@ class PackGraph(RelationshipRecoveryStore, Protocol):
         then source and target, and at most ``limit`` rows.
         """
         ...
+
+    async def newest_neighbors(
+        self,
+        refs: list[NodeRef],
+        edge_type: str,
+        direction: Literal["out", "in"],
+        neighbor_label: str,
+        order_by: str,
+        scan_limit: int,
+    ) -> list[dict[str, Any]]:
+        """For each node, its linked ``neighbor_label`` node with the greatest ``order_by``.
+
+        Looks at the node's first ``scan_limit`` links of ``edge_type`` to
+        ``neighbor_label`` nodes, in neighbour key order; links marked
+        rejected and links whose other end is missing are then skipped.
+        ``order_by`` values compare as text (a missing or non-text value is
+        the empty text); equal values go to the smallest neighbour key.
+
+        One row per node that has such a neighbour, ordered by node: the
+        fields of ``neighbors`` plus ``complete``, False when the node has
+        more links than were looked at, so a greater value may exist. A node
+        with more links than were looked at and no usable neighbour among
+        them still gets a row, with ``node`` and the neighbour's key None.
+        """
+        ...

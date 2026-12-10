@@ -150,6 +150,10 @@ EdgeKey = tuple[NodeKey, str, NodeKey]  # (source, type, target)
 EdgeRow = tuple[EdgeKey, dict[str, Any]]
 # One page request: edges of one type at one node, after an other-endpoint key (None: start)
 NeighborRange = tuple[NodeKey, str, NodeKey | None]
+# (the chosen link and the neighbour's properties, or None; every link was looked at).
+# A node with no usable neighbour among the links looked at has an entry only
+# when it has further links, so "no neighbour" is never mistaken for "none found yet".
+NewestNeighbor = tuple[tuple[EdgeRow, dict[str, Any]] | None, bool]
 
 
 def near_end(key: EdgeKey, side: Literal["out", "in"]) -> NodeKey:
@@ -356,6 +360,60 @@ class GraphOperations:
             pages.append(matched[:page])
         return pages
 
+    async def _newest_neighbors(
+        self,
+        nodes: list[NodeKey],
+        edge_type: str,
+        side: Literal["out", "in"],
+        neighbor_label: str,
+        order_by: str,
+        scan_limit: int,
+    ) -> dict[NodeKey, NewestNeighbor]:
+        """Per node, the neighbour ``newest_neighbors`` describes.
+
+        The default reads each node's first ``scan_limit`` links and every
+        neighbour on them; a backend should choose on the server.
+        """
+        if not nodes or scan_limit <= 0:
+            return {}
+        # No node id is empty, so this starts each range at the label's first link.
+        start = (neighbor_label, "")
+        pages = await self._neighbor_edge_pages(
+            [(node, edge_type, start) for node in nodes], side, scan_limit + 1
+        )
+        looked_at: dict[NodeKey, tuple[list[EdgeRow], bool]] = {}
+        for node, found in zip(nodes, pages, strict=True):
+            linked = [row for row in found if far_end(row[0], side)[0] == neighbor_label]
+            looked_at[node] = (
+                [
+                    (key, props)
+                    for key, props in linked[:scan_limit]
+                    if props.get("link_status", "confirmed") != "rejected"
+                ],
+                len(linked) <= scan_limit,
+            )
+        neighbors = await self._get_nodes(
+            sorted({far_end(key, side) for rows, _all in looked_at.values() for key, _p in rows})
+        )
+        newest: dict[NodeKey, NewestNeighbor] = {}
+        for node, (rows, complete) in looked_at.items():
+            best: tuple[str, EdgeRow] | None = None
+            for key, props in rows:
+                neighbor = neighbors.get(far_end(key, side))
+                if neighbor is None:
+                    continue
+                value = neighbor.get(order_by)
+                text = value if isinstance(value, str) else ""
+                if best is None or text > best[0]:
+                    best = (text, (key, props))
+            if best is not None:
+                key, props = best[1]
+                chosen = ((key, dict(props)), dict(neighbors[far_end(key, side)]))
+                newest[node] = (chosen, complete)
+            elif not complete:
+                newest[node] = (None, False)
+        return newest
+
     async def _upsert_edges(self, items: list[tuple[EdgeKey, dict[str, Any]]]) -> int:
         """MERGE each edge whose endpoints both exist, then apply the updates."""
         raise NotImplementedError
@@ -403,6 +461,20 @@ class GraphOperations:
     ) -> list[list[EdgeRow]]:
         """Up to ``page`` edges per range, in other-endpoint order, for composed views."""
         return await self._neighbor_edge_pages(ranges, side, page)
+
+    async def read_newest_neighbors(
+        self,
+        nodes: list[NodeKey],
+        edge_type: str,
+        side: Literal["out", "in"],
+        neighbor_label: str,
+        order_by: str,
+        scan_limit: int,
+    ) -> dict[NodeKey, NewestNeighbor]:
+        """Per node, its neighbour with the greatest ``order_by``, for composed views."""
+        return await self._newest_neighbors(
+            nodes, edge_type, side, neighbor_label, order_by, scan_limit
+        )
 
     async def record_event_access(self, event_ids: list[str], accessed_at: str) -> None:
         await self.reads.record_access(event_ids, accessed_at)
@@ -922,6 +994,45 @@ class GraphOperations:
             }
             for edge_key, props, other in picked
         ]
+
+    async def newest_neighbors(
+        self,
+        refs: list[NodeRef],
+        edge_type: str,
+        direction: Literal["out", "in"],
+        neighbor_label: str,
+        order_by: str,
+        scan_limit: int,
+    ) -> list[dict[str, Any]]:
+        nodes = sorted({self._ref_key(ref) for ref in refs})
+        newest = await self._newest_neighbors(
+            nodes, edge_type, direction, neighbor_label, order_by, scan_limit
+        )
+        rows = []
+        for node in nodes:
+            if node not in newest:
+                continue
+            chosen, complete = newest[node]
+            if chosen is None:
+                source, target = (node, None) if direction == "out" else (None, node)
+                properties: dict[str, Any] = {}
+                neighbor = None
+            else:
+                ((source, _edge_type, target), properties), neighbor = chosen
+            rows.append(
+                {
+                    "edge_type": edge_type,
+                    "properties": properties,
+                    "source_label": source[0] if source else neighbor_label,
+                    "source_key": source[1] if source else None,
+                    "target_label": target[0] if target else neighbor_label,
+                    "target_key": target[1] if target else None,
+                    "node_label": neighbor_label,
+                    "node": neighbor,
+                    "complete": complete,
+                }
+            )
+        return rows
 
     # ------------------------------------------------------------------
     # GraphStore: schema, health, lifecycle (backends override as needed)

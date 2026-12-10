@@ -40,6 +40,7 @@ from context_graph.adapters.graph_ops import (
     GraphOperationReads,
     GraphOperations,
     NeighborRange,
+    NewestNeighbor,
     NodeKey,
     apply_set,
     far_end,
@@ -78,6 +79,9 @@ log = structlog.get_logger(__name__)
 
 NODE_COLUMNS = ["label", "node_id", "props", "embedding"]
 EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "props"]
+
+# Nodes per newest-neighbour statement: each may read ``scan_limit`` links on the server
+NEWEST_NEIGHBOR_BATCH = 50
 
 # Equality pushed into SQL: plain property names only (the name is written into
 # the JSON path), and a bounded number of values per property.
@@ -752,6 +756,91 @@ class SpannerGraphStore(GraphOperations):
         for range_index, *columns, props in rows:
             pages[range_index].append(_edge_row([*columns, props]))
         return [sorted(found, key=lambda row: far_end(row[0], side))[:page] for found in pages]
+
+    async def _newest_neighbors(
+        self,
+        nodes: list[NodeKey],
+        edge_type: str,
+        side: Literal["out", "in"],
+        neighbor_label: str,
+        order_by: str,
+        scan_limit: int,
+    ) -> dict[NodeKey, NewestNeighbor]:
+        """Spanner picks each node's newest neighbour and returns that one row.
+
+        Per node it seeks to the node's links of this type and label, reads
+        at most ``scan_limit + 1`` of them once (the extra one tells whether
+        any was left out), joins the first ``scan_limit`` to their
+        neighbours and keeps one. So the work on the server follows the
+        node's link count, up to the limit, and one row per node comes
+        back. Nodes go in batches of ``NEWEST_NEIGHBOR_BATCH`` per statement.
+        """
+        from google.cloud.spanner_v1 import param_types
+
+        if not nodes or scan_limit <= 0:
+            return {}
+        if not PUSHED_PROPERTY_NAME.fullmatch(order_by):
+            return await super()._newest_neighbors(
+                nodes, edge_type, side, neighbor_label, order_by, scan_limit
+            )
+        here, other, index = (
+            ("src", "dst", "_BASE_TABLE") if side == "out" else ("dst", "src", "GraphEdgesByTarget")
+        )
+        columns = "src_label, src_id, edge_type, dst_label, dst_id"
+        statement = (
+            f"SELECT s.i, ARRAY_LENGTH(s.links) AS linked, c.src_label, c.src_id, c.edge_type, "
+            "c.dst_label, c.dst_id, c.props, c.neighbor_props "
+            "FROM (SELECT i, ARRAY("
+            "SELECT AS STRUCT g.src_label, g.src_id, g.edge_type, g.dst_label, g.dst_id, g.props "
+            f"FROM GraphEdges@{{FORCE_INDEX={index}}} AS g "
+            f"WHERE g.{here}_label = node_label AND g.{here}_id = @node_ids[OFFSET(i)] "
+            f"AND g.edge_type = @edge_type AND g.{other}_label = @neighbor_label "
+            f"ORDER BY g.{other}_id LIMIT @one_more) AS links "
+            "FROM UNNEST(@node_labels) AS node_label WITH OFFSET i) AS s "
+            "LEFT JOIN UNNEST(ARRAY("
+            f"SELECT AS STRUCT {', '.join('e.' + name for name in columns.split(', '))}, "
+            "COALESCE(TO_JSON_STRING(e.props), '{}') AS props, "
+            "COALESCE(TO_JSON_STRING(n.props), '{}') AS neighbor_props "
+            "FROM UNNEST(s.links) AS e WITH OFFSET position "
+            f"JOIN GraphNodes AS n ON n.label = e.{other}_label AND n.node_id = e.{other}_id "
+            "WHERE position < @scan_limit "
+            "AND COALESCE(JSON_VALUE(e.props, '$.link_status'), 'confirmed') != 'rejected' "
+            f"ORDER BY IF(JSON_TYPE(JSON_QUERY(n.props, '$.{order_by}')) = 'string', "
+            f"JSON_VALUE(n.props, '$.{order_by}'), '') DESC, e.{other}_id LIMIT 1)) AS c "
+            # A node with nothing usable is reported only when links were left out.
+            "WHERE c.src_label IS NOT NULL OR ARRAY_LENGTH(s.links) > @scan_limit"
+        )
+        types = {
+            "node_labels": param_types.Array(param_types.STRING),
+            "node_ids": param_types.Array(param_types.STRING),
+            "edge_type": param_types.STRING,
+            "neighbor_label": param_types.STRING,
+            "scan_limit": param_types.INT64,
+            "one_more": param_types.INT64,
+        }
+        newest: dict[NodeKey, NewestNeighbor] = {}
+        for start in range(0, len(nodes), NEWEST_NEIGHBOR_BATCH):
+            batch = nodes[start : start + NEWEST_NEIGHBOR_BATCH]
+            rows = await self._query(
+                statement,
+                {
+                    "node_labels": [node[0] for node in batch],
+                    "node_ids": [node[1] for node in batch],
+                    "edge_type": edge_type,
+                    "neighbor_label": neighbor_label,
+                    "scan_limit": scan_limit,
+                    "one_more": scan_limit + 1,
+                },
+                types,
+            )
+            for node_index, linked, *edge, props, neighbor_props in rows:
+                complete = linked <= scan_limit
+                if edge[0] is not None:
+                    chosen = (_edge_row([*edge, props]), json_value(neighbor_props) or {})
+                    newest[batch[node_index]] = (chosen, complete)
+                elif not complete:
+                    newest[batch[node_index]] = (None, False)
+        return newest
 
     async def _edge_rows_by_key(self, keys: list[EdgeKey]) -> list[EdgeRow]:
         from google.cloud.spanner_v1 import KeySet
