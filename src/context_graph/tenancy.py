@@ -103,6 +103,10 @@ class TenantBinding:
         policy = json.loads(self._settings_json)
         # Credential rotation has its own identity; it is not reinterpretation.
         policy.pop("auth", None)
+        # Preserve the historical binding fingerprint for local-only retrieval.
+        # Enabling a provider changes the binding just like other runtime policy.
+        if not settings.query.provider_policy.operations:
+            policy.get("query", {}).pop("provider_policy", None)
         for backend in ("redis", "neo4j"):
             for credential in ("username", "password"):
                 policy[backend].pop(credential, None)
@@ -158,7 +162,11 @@ class TenantBinding:
 
     def settings(self) -> Settings:
         """A fresh private value, including secrets, never a borrowed mutable object."""
-        return Settings.model_validate_json(self._settings_json)
+        snapshot = json.loads(self._settings_json)
+        # A binding pinned before provider policy existed is local-only. Populate
+        # the missing field before BaseSettings can consult ambient configuration.
+        snapshot.setdefault("query", {}).setdefault("provider_policy", {"operations": []})
+        return Settings.model_validate(snapshot)
 
     def runtime_configuration(
         self, settings: Settings | None = None, bundle: ActiveBundle | None = None
