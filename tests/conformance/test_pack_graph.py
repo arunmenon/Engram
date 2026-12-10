@@ -194,6 +194,47 @@ class TestSearch:
         assert await graph.search_nodes("Change", ["title"], ["absent"], 10) == []
         assert await graph.search_nodes("Change", [], ["refund"], 10) == []
 
+    async def test_case_substrings_numbers_ties_and_limit(self, graph: GraphBackend) -> None:
+        """What a narrowed read must not change (#168)."""
+        titles = [
+            "REFUND Retry",
+            "prerefunded",
+            "Retry later",
+            "refund",
+            "Unrelated",
+            "Refund retry",
+        ]
+        await graph.upsert_nodes(
+            [
+                NodeWrite(
+                    NodeRef("Change", f"Change:acme/app|{n}"),
+                    {"title": title, "files": ["Docs/REFUND.md"] if n == 4 else [], "number": n},
+                )
+                for n, title in enumerate(titles, start=1)
+            ]
+        )
+
+        async def search(fields: list[str], terms: list[str], limit: int) -> list[tuple[str, int]]:
+            found = await graph.search_nodes("Change", fields, terms, limit)
+            return [(props["node_id"].rsplit("|", 1)[1], hits) for props, hits in found]
+
+        # Most terms first, then key order; upper case and substrings match
+        assert await search(["title"], ["refund", "retry"], 10) == [
+            ("1", 2),
+            ("6", 2),
+            ("2", 1),
+            ("3", 1),
+            ("4", 1),
+        ]
+        assert await search(["title"], ["refund", "retry"], 3) == [("1", 2), ("6", 2), ("2", 1)]
+        # A list item matches like a text; a number is not text
+        assert await search(["files", "number"], ["refund", "4"], 10) == [("4", 1)]
+        assert await search(["title", "files"], ["refund.md", "unrelated"], 10) == [
+            ("4", 1),
+            ("5", 1),
+        ]
+        assert await search(["number"], ["1"], 10) == []
+
 
 class TestReviewFindings:
     """Backend differences found in the phase 1 review (ADR-0018 notes)."""

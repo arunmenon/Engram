@@ -106,6 +106,21 @@ class ComposedReadView(GraphOperations):
         ]
         return list((await self._get_nodes(keys)).values())
 
+    async def _search_rows(
+        self, label: str, fields: list[str], terms: list[str]
+    ) -> list[dict[str, Any]]:
+        """Candidates from the graph, each read again through this view's scope.
+
+        Only rows that may hold a term are fetched and re-read by key, so the
+        work follows the matches and not the size of the type.
+        """
+        if label not in self.scope.node_types:
+            return []
+        field = self.scope.key_field(label)
+        rows = await self._graph.read_search_rows(label, fields, terms)
+        keys = [(label, str(row[field])) for row in rows if row.get(field) is not None]
+        return list((await self._get_nodes(keys)).values())
+
     async def _edges(
         self,
         *,
