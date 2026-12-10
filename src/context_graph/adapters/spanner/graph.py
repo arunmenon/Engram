@@ -83,6 +83,13 @@ EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "prop
 # Nodes per newest-neighbour statement: each may read ``scan_limit`` links on the server
 NEWEST_NEIGHBOR_BATCH = 50
 
+# Text search through the node search index: at most this many terms per statement,
+# and this many characters across them; larger searches read the labels whole
+SEARCH_TERMS_LIMIT = 64
+SEARCH_TERMS_CHARACTERS_LIMIT = 2_000
+# Record types the index leaves out (schema.NODE_SEARCH_STATEMENTS)
+SEARCH_UNINDEXED_LABELS = frozenset({"Event"})
+
 # Equality pushed into SQL: plain property names only (the name is written into
 # the JSON path), and a bounded number of values per property.
 PUSHED_PROPERTY_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -188,6 +195,7 @@ class SpannerGraphStore(GraphOperations):
         commit_budget: CommitBudget | None = None,
         tenant_fence: TenantFence | None = None,
         tenant_read_operation: Literal["read", "processing"] = "read",
+        node_search_index: bool = False,
     ) -> None:
         super().__init__(
             decay_settings=decay_settings,
@@ -202,6 +210,8 @@ class SpannerGraphStore(GraphOperations):
         if tenant_fence is not None:
             tenant_fence.check_database(database)
         self._dimensions = embedding_dimensions
+        # True only where the database has the node search index (see schema)
+        self._node_search_index = node_search_index
         self._budget = commit_budget or CommitBudget()
         self._reads = SpannerGraphReads(self)
 
@@ -337,17 +347,73 @@ class SpannerGraphStore(GraphOperations):
         self, fields: dict[str, list[str]], terms: list[str], limit: int
     ) -> dict[str, list[tuple[dict[str, Any], int]]]:
         """Read the requested label ranges together in one tenant-fenced snapshot."""
-        prefixes = [[label] for label, names in fields.items() if names]
-        if not terms or not prefixes or limit <= 0:
+        searched = {label: names for label, names in fields.items() if names}
+        if not terms or not searched or limit <= 0:
             return {label: [] for label in fields}
-        rows = await self._read("GraphNodes", ["label", "props"], self._prefix_keyset(prefixes))
         grouped: dict[str, list[dict[str, Any]]] = {label: [] for label in fields}
-        for label, props in rows:
-            grouped[label].append(json_value(props))
+        for label, props in await self._search_rows(searched, terms):
+            grouped[label].append(props)
         return {
             label: score_node_matches(label, grouped[label], names, terms, limit)
             for label, names in fields.items()
         }
+
+    async def _search_rows(
+        self, fields: dict[str, list[str]], terms: list[str]
+    ) -> list[tuple[str, dict[str, Any]]]:
+        """(label, properties) of nodes that may hold a term; callers match exactly.
+
+        With the node search index, Spanner looks the terms up and returns
+        only candidate rows, so the work follows the matches. The index
+        covers every property and splits text at punctuation, so it finds
+        every row the exact match would accept and some it would not; that
+        holds for printable ASCII terms with a letter or digit, which is when
+        it is used. Rows whose text goes beyond ASCII come back for every search
+        (``search_always``). Without the index, or for other terms, the
+        labels are read whole.
+        """
+        from google.cloud.spanner_v1 import param_types
+
+        labels = sorted(label for label, names in fields.items() if names)
+        if not labels or not terms:
+            return []
+        wanted = list(dict.fromkeys(term.lower() for term in terms))
+        indexed = (
+            self._node_search_index
+            and len(wanted) <= SEARCH_TERMS_LIMIT
+            and sum(len(term) for term in wanted) <= SEARCH_TERMS_CHARACTERS_LIMIT
+            and not SEARCH_UNINDEXED_LABELS.intersection(labels)
+            # Printable: a control character is written as an escape in the indexed text
+            and all(
+                term.isascii() and term.isprintable() and any(c.isalnum() for c in term)
+                for term in wanted
+            )
+        )
+        if not indexed:
+            rows = await self._read(
+                "GraphNodes", ["label", "props"], self._prefix_keyset([[label] for label in labels])
+            )
+            return [(label, json_value(props)) for label, props in rows]
+        params: dict[str, Any] = {"labels": labels}
+        types: dict[str, Any] = {"labels": param_types.Array(param_types.STRING)}
+        for index, term in enumerate(wanted):
+            params[f"term{index}"] = term
+            types[f"term{index}"] = param_types.STRING
+        found = " OR ".join(
+            f"SEARCH_SUBSTRING(search_tokens, @term{index})" for index in range(len(wanted))
+        )
+        rows = await self._query(
+            "SELECT label, node_id, props FROM GraphNodes "
+            f"WHERE label IN UNNEST(@labels) AND ({found}) "
+            "UNION ALL "
+            "SELECT label, node_id, props FROM GraphNodes@{FORCE_INDEX=GraphNodesSearchAlways} "
+            "WHERE label IN UNNEST(@labels) AND search_always = TRUE",
+            params,
+            types,
+        )
+        # A row both parts return is kept once.
+        unique = {(label, node_id): props for label, node_id, props in rows}
+        return [(label, json_value(props)) for (label, _node_id), props in unique.items()]
 
     async def _find_nodes(
         self, label: str, where: dict[str, Any] | None = None

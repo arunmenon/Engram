@@ -148,6 +148,83 @@ def schema_statements(embedding_dimensions: int) -> list[str]:
     ]
 
 
+# Optional text search over pack records (CG_SPANNER_NODE_SEARCH_INDEX). Both columns
+# are generated from ``props``, so every writer keeps them current and existing rows
+# are filled when the column is added. Event nodes are left out: they are searched
+# through the ledger, and there are far more of them.
+#   search_tokens: substring tokens of the properties as JSON text.
+#   search_always: set where that text holds a character outside ASCII (written raw
+#     or as a \u escape). Such rows are returned for every search, because the index
+#     and Python do not fold every letter alike.
+NODE_SEARCH_COLUMNS = ("search_tokens", "search_always")
+NODE_SEARCH_INDEXES = ("GraphNodesSearch", "GraphNodesSearchAlways")
+NODE_SEARCH_STATEMENTS = [
+    "ALTER TABLE GraphNodes ADD COLUMN search_tokens TOKENLIST AS ("
+    "TOKENIZE_SUBSTRING(IF(label != 'Event', TO_JSON_STRING(props), NULL))) HIDDEN",
+    "ALTER TABLE GraphNodes ADD COLUMN search_always BOOL AS ("
+    "IF(label != 'Event' AND REGEXP_CONTAINS(TO_JSON_STRING(props), "
+    "r'[^\\x00-\\x7F]|\\\\u'), TRUE, NULL)) STORED",
+    "CREATE SEARCH INDEX GraphNodesSearch ON GraphNodes(search_tokens) PARTITION BY label",
+    "CREATE NULL_FILTERED INDEX GraphNodesSearchAlways ON GraphNodes(label, search_always)",
+]
+
+
+def _node_search_state(database: Any) -> tuple[set[str], dict[str, str]]:
+    """GraphNodes column names, and its index names with their states."""
+    with database.snapshot(multi_use=True) as snapshot:
+        columns = {
+            row[0]
+            for row in snapshot.execute_sql(
+                "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+                "WHERE TABLE_SCHEMA = '' AND TABLE_NAME = 'GraphNodes'"
+            )
+        }
+        states = {
+            row[0]: row[1]
+            for row in snapshot.execute_sql(
+                "SELECT INDEX_NAME, INDEX_STATE FROM INFORMATION_SCHEMA.INDEXES "
+                "WHERE TABLE_SCHEMA = '' AND TABLE_NAME = 'GraphNodes'"
+            )
+        }
+    return columns, states
+
+
+def node_search_differences(database: Any) -> list[str]:
+    """What the database lacks of the optional node search index (empty when ready)."""
+    columns, states = _node_search_state(database)
+    differences = [
+        f"table GraphNodes lacks column {name}"
+        for name in NODE_SEARCH_COLUMNS
+        if name not in columns
+    ]
+    for name in NODE_SEARCH_INDEXES:
+        if name not in states:
+            differences.append(f"index {name} is missing")
+        elif states[name] != "READ_WRITE":
+            differences.append(f"index {name} is not READ_WRITE (state {states[name]})")
+    return differences
+
+
+def add_node_search_index(database: Any, timeout_seconds: float = 3600) -> list[str]:
+    """Add whatever is missing of the node search index; returns the statements run.
+
+    An explicit operator step, never run at startup: building the search
+    index reads every pack record.
+    """
+    columns, states = _node_search_state(database)
+    present = columns | set(states)
+    pending = [
+        statement
+        for statement, name in zip(
+            NODE_SEARCH_STATEMENTS, (*NODE_SEARCH_COLUMNS, *NODE_SEARCH_INDEXES), strict=True
+        )
+        if name not in present
+    ]
+    for statement in pending:
+        database.update_ddl([statement]).result(timeout=timeout_seconds)
+    return pending
+
+
 class SchemaMismatchError(RuntimeError):
     """The Spanner database is missing, or lacks tables, columns or indexes the code needs."""
 
@@ -300,15 +377,21 @@ def open_database(settings: SpannerSettings) -> Any:
                 )
                 raise SchemaMismatchError(msg)
             database.create().result(timeout=300)
+            if settings.node_search_index:
+                # ALTER TABLE cannot be part of database creation
+                add_node_search_index(database)
             log.info(
                 "spanner_database_created",
                 database=settings.database,
                 emulator=bool(settings.emulator_host),
             )
             return database
-        if settings.check_schema and (
-            differences := schema_differences(database, settings.embedding_dimensions)
-        ):
+        differences = []
+        if settings.check_schema:
+            differences = schema_differences(database, settings.embedding_dimensions)
+            if settings.node_search_index:
+                differences += node_search_differences(database)
+        if differences:
             msg = f"Spanner database {settings.database} does not match the schema: " + "; ".join(
                 differences
             )

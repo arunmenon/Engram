@@ -548,6 +548,11 @@ class SpannerSettings(BaseSettings):
     # Check an existing database against the expected schema when opening it
     check_schema: bool = True
 
+    # Search pack records through a Spanner search index over their properties.
+    # The index must exist first (schema.add_node_search_index); off, text search
+    # reads each searched record type whole.
+    node_search_index: bool = False
+
     # Commit budget: writes are split into transactions under these estimates.
     # Spanner refuses a commit over 80,000 mutations or 100 MiB (indexes
     # included); the defaults keep half of each as headroom for estimate error.

@@ -19,6 +19,7 @@ from context_graph.adapters.graph_ops import (
     NewestNeighbor,
     NodeKey,
     far_end,
+    score_node_matches,
 )
 
 if TYPE_CHECKING:
@@ -105,6 +106,48 @@ class ComposedReadView(GraphOperations):
             )
         ]
         return list((await self._get_nodes(keys)).values())
+
+    async def _search_rows(
+        self, fields: dict[str, list[str]], terms: list[str]
+    ) -> list[tuple[str, dict[str, Any]]]:
+        """Candidates from the graph, each read again through this view's scope.
+
+        Only rows that may hold a term are fetched and re-read by key, so the
+        rows that come back follow the matches and not the size of the types.
+        """
+        searched = {
+            label: names
+            for label, names in fields.items()
+            if names and label in self.scope.node_types
+        }
+        if not searched or not terms:
+            return []
+        rows = await self._graph.read_search_rows(searched, terms)
+        keys = list(
+            dict.fromkeys(
+                (label, str(props[self.scope.key_field(label)]))
+                for label, props in rows
+                if label in searched and props.get(self.scope.key_field(label)) is not None
+            )
+        )
+        if not keys:
+            return []
+        return [(key[0], props) for key, props in (await self._get_nodes(keys)).items()]
+
+    async def search_node_labels(
+        self, fields: dict[str, list[str]], terms: list[str], limit: int
+    ) -> dict[str, list[tuple[dict[str, Any], int]]]:
+        """``search_nodes`` for several labels: one candidate read, one read by key."""
+        grouped: dict[str, list[dict[str, Any]]] = {label: [] for label in fields}
+        if terms and limit > 0:
+            for label, props in await self._search_rows(fields, terms):
+                grouped[label].append(props)
+        return {
+            label: score_node_matches(label, grouped[label], names, terms, limit)
+            if terms and names and limit > 0
+            else []
+            for label, names in fields.items()
+        }
 
     async def _edges(
         self,
