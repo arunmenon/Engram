@@ -153,8 +153,8 @@ class ComposedReadView(GraphOperations):
 
         Out-of-scope, rejected and dangling edges are dropped before they
         count, as in ``_edges``. A range whose page lost rows to that filter
-        is read further, with a doubled page (up to ``NEIGHBOR_PAGE_LIMIT``), until it has ``limit`` visible
-        edges or ends. So the work follows the limit, not the node's degree,
+        is read further, with a doubled page (up to ``NEIGHBOR_PAGE_LIMIT``),
+        until it has ``limit`` visible edges or ends. So the work follows the limit, not the node's degree,
         unless most of a node's edges are hidden.
         """
         # (label of the starting node, edge type) pairs the selection allows on this side
