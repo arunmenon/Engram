@@ -109,7 +109,7 @@ async def test_the_scan_limit_is_reported_through_the_view_and_its_fallback():
     assert (row["target_key"], row["complete"]) == ("b", False)
 
 
-async def test_hidden_events_do_not_use_up_the_scan_limit():
+async def test_choosing_again_after_a_hidden_choice_counts_only_visible_links():
     # The graph's first link is to an event the view cannot see. The view then
     # chooses among the links it can see, so the one visible event is found.
     events = {

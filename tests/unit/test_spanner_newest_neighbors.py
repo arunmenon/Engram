@@ -115,6 +115,7 @@ async def test_one_query_returns_one_row_however_many_events_the_record_has():
     assert "FORCE_INDEX=_BASE_TABLE" in sql and "ORDER BY g.dst_id LIMIT @one_more" in sql
     assert sql.count("FROM GraphEdges") == 1 and "position < @scan_limit" in sql
     assert "'$.occurred_at'" in sql and "LEFT JOIN UNNEST" in sql
+    assert sql.endswith("WHERE c.src_label IS NOT NULL OR ARRAY_LENGTH(s.links) > @scan_limit")
 
 
 async def test_more_links_than_the_scan_limit_is_reported():

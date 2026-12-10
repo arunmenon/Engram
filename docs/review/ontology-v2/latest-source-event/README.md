@@ -96,17 +96,20 @@ mode.
 
 | Source events | Rows scanned | Rows returned | CPU ms | Bytes returned |
 |---:|---:|---:|---:|---:|
-| 2 | 4 | 1 | 1.0 | 333 |
+| 2 | 4 | 1 | 25.7 | 333 |
 | 8 | 16 | 1 | 1.1 | 333 |
-| 200 | 400 | 1 | 5.0 | 336 |
-| 1,000 | 2,000 | 1 | 17.7 | 336 |
-| 6,000 | 10,001 | 1 | 73.3 | 337 |
+| 199 | 398 | 1 | 4.3 | 336 |
+| 200 | 400 | 1 | 51.0 | 336 |
+| 1,000 | 2,000 | 1 | 18.6 | 336 |
+| 6,000 | 10,001 | 1 | 108.3 | 337 |
 
 Rows scanned is two per source event: the link and the event it points to. It stops
 growing at the scan limit (10,001 for any record above 5,000 events: 5,001 links, the
-extra one detecting the overflow, and 5,000 events). The first use of the statement adds
-roughly 25 to 40 ms of query planning, seen in an earlier profile run; these figures are
-with the plan cached. Server statistics for the baseline are not available: it reads
+extra one detecting the overflow, and 5,000 events). CPU is noisy in this run: it was
+taken while another measurement was using the instance, and some sizes include 25 to 40
+ms of query planning on first use (an earlier quiet run with the plan cached measured
+1.0, 1.1, 4.2, 5.0, 17.7 and 73.3 ms for the same sizes). Rows scanned is exact.
+Server statistics for the baseline are not available: it reads
 through the key-range API, which has no profile mode.
 
 So the server's work still follows the record's number of source events, up to the scan

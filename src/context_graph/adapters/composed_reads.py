@@ -224,12 +224,14 @@ class ComposedReadView(GraphOperations):
             for source, edge, target in self.scope.edges
             if edge == edge_type and (target if side == "out" else source) == neighbor_label
         }
-        wanted = [node for node in nodes if node[0] in near_labels]
-        if not wanted:
+        wanted = [node for node in nodes if node[0] in near_labels & self.scope.node_types]
+        if not wanted or neighbor_label not in self.scope.node_types:
             return {}
         chosen = await self._graph.read_newest_neighbors(
             wanted, edge_type, side, neighbor_label, order_by, scan_limit
         )
+        if not chosen:
+            return {}
         visible = await self._get_nodes(
             sorted(
                 set(chosen)

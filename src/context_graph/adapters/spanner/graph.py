@@ -799,14 +799,16 @@ class SpannerGraphStore(GraphOperations):
             "FROM UNNEST(@node_labels) AS node_label WITH OFFSET i) AS s "
             "LEFT JOIN UNNEST(ARRAY("
             f"SELECT AS STRUCT {', '.join('e.' + name for name in columns.split(', '))}, "
-            "TO_JSON_STRING(e.props) AS props, TO_JSON_STRING(n.props) AS neighbor_props "
+            "COALESCE(TO_JSON_STRING(e.props), '{}') AS props, "
+            "COALESCE(TO_JSON_STRING(n.props), '{}') AS neighbor_props "
             "FROM UNNEST(s.links) AS e WITH OFFSET position "
             f"JOIN GraphNodes AS n ON n.label = e.{other}_label AND n.node_id = e.{other}_id "
             "WHERE position < @scan_limit "
             "AND COALESCE(JSON_VALUE(e.props, '$.link_status'), 'confirmed') != 'rejected' "
             f"ORDER BY IF(JSON_TYPE(JSON_QUERY(n.props, '$.{order_by}')) = 'string', "
             f"JSON_VALUE(n.props, '$.{order_by}'), '') DESC, e.{other}_id LIMIT 1)) AS c "
-            "WHERE ARRAY_LENGTH(s.links) > 0"
+            # A node with nothing usable is reported only when links were left out.
+            "WHERE c.src_label IS NOT NULL OR ARRAY_LENGTH(s.links) > @scan_limit"
         )
         types = {
             "node_labels": param_types.Array(param_types.STRING),
@@ -833,7 +835,7 @@ class SpannerGraphStore(GraphOperations):
             )
             for node_index, linked, *edge, props, neighbor_props in rows:
                 complete = linked <= scan_limit
-                if neighbor_props is not None:
+                if edge[0] is not None:
                     chosen = (_edge_row([*edge, props]), json_value(neighbor_props) or {})
                     newest[batch[node_index]] = (chosen, complete)
                 elif not complete:
