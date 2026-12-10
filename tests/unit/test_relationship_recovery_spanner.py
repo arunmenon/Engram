@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import asdict
@@ -84,7 +83,7 @@ class Transaction:
                 key=lambda item: item[0][far],
             )
             answer += [
-                [index, *key, json.dumps(row["props"])] for key, row in matched[: params["page"]]
+                [index, *key, row["props"].serialize()] for key, row in matched[: params["page"]]
             ]
         return answer
 

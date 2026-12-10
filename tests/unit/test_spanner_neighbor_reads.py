@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 
-import orjson
 import pytest
 
 from context_graph.adapters.spanner.graph import SpannerGraphStore
+from context_graph.adapters.spanner.log import json_param
 from context_graph.ports.pack_graph import NodeRef
 
 HUB = ("Supplier", "us|VEN-1")
@@ -41,7 +41,7 @@ class _Snapshot:
             ]
             later = [e for e, end in zip(matched, far, strict=True) if end[0] > after[0]]
             for edge in same[: params["page"]] + later[: params["page"]]:
-                rows.append([index, *edge[:5], orjson.dumps(edge[5]).decode()])
+                rows.append([index, *edge[:5], json_param(edge[5]).serialize()])
         return rows
 
     def read(self, table, columns, keyset, index=""):
@@ -148,3 +148,14 @@ async def test_nothing_is_read_without_types_limit_or_tenant_access():
     with pytest.raises(PermissionError):
         await fenced.neighbors([NodeRef(*HUB)], ["ORDERED_FROM"], "in", 5)
     assert database.queries == []
+
+
+@pytest.mark.asyncio
+async def test_edge_properties_come_back_as_they_were_written():
+    """Decimals and marker-shaped objects are stored encoded; the paged read must decode them."""
+    properties = {"confidence": 1.0, "weights": [0.25, 2], "raw": {"$float": "literal"}}
+    edges = [["PurchaseOrder", "us|PO-1", "ORDERED_FROM", *HUB, properties]]
+    store = SpannerGraphStore(_Database(edges))
+    (row,) = await store.neighbors([NodeRef(*HUB)], ["ORDERED_FROM"], "in", 5)
+    assert row["properties"] == properties
+    assert isinstance(row["properties"]["confidence"], float)

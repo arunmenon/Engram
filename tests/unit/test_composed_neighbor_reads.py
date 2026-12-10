@@ -107,3 +107,50 @@ async def test_a_node_outside_the_selection_is_not_read_at_all():
     view = _Counting(graph, scope)
     assert await view.neighbors([NodeRef("NotInScope", "s-0002")], [edge], "out", 5) == []
     assert view.pages == []
+
+
+@pytest.mark.asyncio
+async def test_a_direction_the_selection_does_not_allow_is_not_read():
+    """Leftover edges the wrong way round must not be paged through."""
+    scope = _scope()
+    graph, hub, edge = await _graph(scope, 5)
+    source_type, _edge, target_type = _pair(scope)
+    assert (target_type, edge, source_type) not in scope.edges
+    await graph._upsert_edges(
+        [(((target_type, "hub"), edge, (source_type, f"s-{n:04d}")), {}) for n in range(5)]
+    )
+    view = _Counting(graph, scope)
+    assert await view.neighbors([hub], [edge], "out", 2) == []
+    assert view.pages == []
+    assert len(await view.neighbors([hub], [edge], "both", 2)) == 2
+    assert view.pages == [2]
+
+
+@pytest.mark.asyncio
+async def test_a_starting_record_the_view_cannot_see_stops_after_one_page():
+    scope = _scope()
+    graph, hub, edge = await _graph(scope, 300)
+    await graph._upsert_nodes([((hub.label, "ghost"), {})])
+    graph.nodes[(hub.label, "ghost")].pop(scope.key_field(hub.label), None)
+    source_type = _pair(scope)[0]
+    await graph._upsert_edges(
+        [(((source_type, f"s-{n:04d}"), edge, (hub.label, "ghost")), {}) for n in range(300)]
+    )
+    view = _Counting(graph, scope)
+    ghost = NodeRef(hub.label, "ghost", hub.key_property)
+    full = await _FullRead(graph, scope).neighbors([ghost], [edge], "in", 5)
+    assert await view.neighbors([ghost], [edge], "in", 5) == full
+    assert view.pages == [5]
+
+
+@pytest.mark.asyncio
+async def test_pages_stop_growing_at_the_page_limit(monkeypatch):
+    from context_graph.adapters import composed_reads
+
+    monkeypatch.setattr(composed_reads, "NEIGHBOR_PAGE_LIMIT", 8)
+    scope = _scope()
+    graph, hub, edge = await _graph(scope, 60, hidden_head=40)
+    view = _Counting(graph, scope)
+    rows = await view.neighbors([hub], [edge], "in", 3)
+    assert [r["source_key"] for r in rows] == [f"s-{n:04d}" for n in range(40, 43)]
+    assert view.pages[:3] == [3, 6, 8] and set(view.pages[2:]) == {8}

@@ -151,7 +151,6 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
                 rows = await graph.neighbors(refs, edge_types, direction, LIMIT)
                 timings.append((time.perf_counter() - started) * 1000)
             timings.sort()
-            answer = [[r["edge_type"], r["source_key"], r["target_key"]] for r in rows]
             cases.append(
                 {
                     "path": path,
@@ -159,7 +158,9 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
                     "limit": LIMIT,
                     "returned": len(rows),
                     "only_requested_types": all(r["edge_type"] in edge_types for r in rows),
-                    "answer_sha256": hashlib.sha256(json.dumps(answer).encode()).hexdigest(),
+                    "answer_sha256": hashlib.sha256(
+                        json.dumps(rows, sort_keys=True).encode()
+                    ).hexdigest(),
                     "sdk_calls": counts["calls"],
                     "rows_to_adapter": counts["rows"],
                     "p50_ms": round(statistics.median(timings), 1),

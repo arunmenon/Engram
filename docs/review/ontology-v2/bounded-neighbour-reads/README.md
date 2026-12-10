@@ -4,14 +4,15 @@
 `PackGraph.neighbors` read every link at the starting records, then filtered by link type and cut
 to the limit in Python. On Spanner it now asks, in one query per direction, for at most `limit`
 links of each requested type at each starting record. Spanner seeks to each range and scans only
-the rows it returns (checked with query statistics: 1,920 rows scanned for 1,920 returned across
-64 ranges). The answer is unchanged: same rows, same order, same cut. No schema change.
+rows it returns (checked once with query statistics: 1,920 scanned for 1,920 returned across 64
+ranges read from their start). A resumed range can scan up to twice the page. The answer is unchanged: same rows, same order, same cut. No schema change.
 
 Retrieval reads through the pack selection view (`ComposedReadView`), which hides links that are
 out of the selection, rejected, or point at a missing record before they count towards the limit.
 The view now reads pages: if hidden links leave a range short, it reads on from the last link
-with a doubled page until the range has `limit` visible links or ends. Work follows the limit
-unless most of a record's links are hidden.
+with a doubled page (capped at 1,000, or the limit if larger) until the range has `limit` visible
+links or ends. Work follows the limit unless most of a record's links are hidden. Directions the
+selection does not allow for a record type are not read.
 
 A request that names no link types still reads every link at the records (no caller does this).
 Memory and other backends keep the full read through the default implementation.
@@ -23,37 +24,36 @@ branch. One client outside the region (each round trip costs roughly 80 ms), one
 time, 15 samples per case after a warm-up call, limit 50. Hubs: `sparse-N` holds 10 links of the
 wanted type among N in total; `dense-N` holds N of the wanted type. Single-hub calls ask for
 incoming `ORDERED_FROM` links. Every case returned an identical answer before and after
-(compared by hash of the ordered rows).
+(compared by hash of the complete ordered rows, including properties and neighbouring records).
+The measured links carry no properties; one link with decimal and nested properties was written
+and read back unchanged through the store, the view and a full read.
 
 ### Through the selection view (the path retrieval uses)
 | Call | Rows before | Rows after | Round trips before | after | p50 before (ms) | after | p95 before | after |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| sparse-100 | 211 | 31 | 3 | 3 | 250.8 | 246.3 | 270.4 | 628.8 |
-| sparse-1000 | 2,011 | 31 | 3 | 3 | 301.1 | 244.1 | 442.8 | 261.1 |
-| sparse-10000 | 20,011 | 31 | 3 | 3 | 751.7 | 250.2 | 830.0 | 637.9 |
-| dense-100 | 251 | 151 | 3 | 3 | 248.9 | 259.8 | 259.2 | 272.3 |
-| dense-1000 | 2,051 | 151 | 3 | 3 | 297.3 | 260.3 | 318.0 | 281.1 |
-| dense-10000 | 20,051 | 151 | 3 | 3 | 782.7 | 260.8 | 870.4 | 289.3 |
-| all six hubs, both types, both directions | 44,456 | 722 | 4 | 5 | 1339.1 | 488.3 | 1594.6 | 508.4 |
+| sparse-100 | 211 | 31 | 3 | 3 | 204.0 | 155.7 | 284.0 | 161.3 |
+| sparse-1000 | 2,011 | 31 | 3 | 3 | 259.2 | 154.5 | 275.8 | 196.0 |
+| sparse-10000 | 20,011 | 31 | 3 | 3 | 648.6 | 160.9 | 722.7 | 189.7 |
+| dense-100 | 251 | 151 | 3 | 3 | 198.8 | 165.7 | 217.9 | 188.7 |
+| dense-1000 | 2,051 | 151 | 3 | 3 | 246.4 | 164.0 | 269.0 | 171.1 |
+| dense-10000 | 20,051 | 151 | 3 | 3 | 709.8 | 165.5 | 820.4 | 179.0 |
+| all six hubs, both types, both directions | 44,456 | 716 | 4 | 3 | 1247.4 | 214.2 | 1453.1 | 223.1 |
 
 ### Directly on the store
 | Call | Rows before | Rows after | Round trips before | after | p50 before (ms) | after | p95 before | after |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| sparse-100 | 110 | 20 | 2 | 2 | 168.2 | 164.1 | 177.2 | 186.1 |
-| sparse-1000 | 1,010 | 20 | 2 | 2 | 209.1 | 164.1 | 235.4 | 539.9 |
-| sparse-10000 | 10,010 | 20 | 2 | 2 | 365.7 | 164.4 | 391.6 | 172.7 |
-| dense-100 | 150 | 100 | 2 | 2 | 168.6 | 175.7 | 180.3 | 186.5 |
-| dense-1000 | 1,050 | 100 | 2 | 2 | 181.0 | 174.4 | 201.2 | 187.5 |
-| dense-10000 | 10,050 | 100 | 2 | 2 | 395.4 | 175.5 | 443.9 | 187.5 |
-| all six hubs, both types, both directions | 22,250 | 380 | 3 | 3 | 572.2 | 281.7 | 634.5 | 304.3 |
+| sparse-100 | 110 | 20 | 2 | 2 | 133.5 | 102.7 | 151.1 | 130.7 |
+| sparse-1000 | 1,010 | 20 | 2 | 2 | 168.5 | 103.2 | 197.9 | 127.2 |
+| sparse-10000 | 10,010 | 20 | 2 | 2 | 275.2 | 101.2 | 320.1 | 108.4 |
+| dense-100 | 150 | 100 | 2 | 2 | 131.0 | 110.8 | 154.2 | 124.8 |
+| dense-1000 | 1,050 | 100 | 2 | 2 | 167.7 | 108.8 | 414.5 | 121.8 |
+| dense-10000 | 10,050 | 100 | 2 | 2 | 274.9 | 114.6 | 308.6 | 146.8 |
+| all six hubs, both types, both directions | 22,250 | 380 | 3 | 3 | 461.0 | 176.4 | 530.6 | 186.8 |
 
 "Rows" counts every row the adapter received from Spanner, links and records together.
 
-Before, rows grew with the size of the record; after, they are bounded by the limit. On the
-retrieval path a 10,000-link record went from about 780 ms to about 260 ms at p50. For a record
-with 100 links there is little to save: p50 is within about 10 ms of before, in either direction.
-Two candidate cases on the view path (sparse-100, sparse-10000) had a single slow sample of about
-630 ms, which is the p95 at 15 samples; the cause was not investigated.
+Before, rows grew with the size of the record; after, they are bounded by the limit. Small records
+have little to save, so their timings move within run-to-run noise at this sample size.
 
 ## How to repeat
 ```

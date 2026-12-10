@@ -29,7 +29,6 @@ import asyncio
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, Literal
 
-import orjson
 import structlog
 
 from context_graph.adapters.errors import translate_errors
@@ -631,7 +630,9 @@ class SpannerGraphStore(GraphOperations):
         The primary key (source, type, target) and ``GraphEdgesByTarget``
         (target, type, then source) order each range by the other endpoint.
         Each range is two seekable parts: the rest of the ``after`` label,
-        then later labels. Spanner scans only the rows it returns.
+        then later labels, each cut at ``page``. Spanner scans only rows it returns:
+        up to ``page`` for a range read from its start, up to twice that for a
+        resumed range that also has later labels.
         """
         from google.cloud.spanner_v1 import param_types
 
@@ -684,7 +685,7 @@ class SpannerGraphStore(GraphOperations):
         )
         pages: list[list[EdgeRow]] = [[] for _range in ranges]
         for range_index, *columns, props in rows:
-            pages[range_index].append(_edge_row([*columns, orjson.loads(props)]))
+            pages[range_index].append(_edge_row([*columns, props]))
         return [sorted(found, key=lambda row: far_end(row[0], side))[:page] for found in pages]
 
     async def _edge_rows_by_key(self, keys: list[EdgeKey]) -> list[EdgeRow]:
