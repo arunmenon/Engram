@@ -310,10 +310,48 @@ class ArtifactRetriever:
         self._max_calls = max_graph_calls
         self._scan_limit = scan_limit
         self._word_scan_limit = word_scan_limit
+        self._readable_packs: frozenset[str] | None = None
         self._artifact_edges = self._edges_between_pack_types()
         self._configure_catalogue(frozenset())
 
+    def for_reader(self, packs: frozenset[str]) -> ArtifactRetriever:
+        """A request-local business-record catalogue for an authenticated reader."""
+        scoped = copy(self)
+        scoped._readable_packs = packs
+        scoped._reader_labels = frozenset(
+            name for name in self._registry.node_types if scoped._readable_type(name)
+        )
+        scoped._reader_events = frozenset(
+            name for name, event in self._registry.event_types.items() if event.pack in packs
+        )
+        scoped._artifact_edges = {
+            name
+            for name in self._artifact_edges
+            if self._registry.edge_types[name].pack in packs
+            and any(
+                scoped._readable_type(a)
+                and scoped._readable_type(b)
+                and self._registry.allows(name, a, b)
+                for a in self._registry.node_types
+                for b in self._registry.node_types
+            )
+        }
+        scoped._configure_catalogue(frozenset())
+        return scoped
+
+    def _readable_type(self, label: str) -> bool:
+        if self._readable_packs is None:
+            return True
+        node = self._registry.node_types.get(label)
+        return (
+            node is not None and node.pack in self._readable_packs and node.pack not in OPEN_PACKS
+        )
+
     def _configure_catalogue(self, excluded: frozenset[str]) -> None:
+        if self._readable_packs is not None:
+            excluded = excluded.union(
+                p.name for p in self._registry.packs if p.name not in self._readable_packs
+            )
         packs = [pack for pack in self._registry.packs if pack.name not in excluded]
         self._intents = RegistryIntents.for_artifacts(self._registry, excluded)
         self._seed_types = [
@@ -321,12 +359,14 @@ class ArtifactRetriever:
             for pack in packs
             if pack.name not in OPEN_PACKS
             for name in pack.retrieval.seed_types
+            if self._readable_type(name)
         ]
         # Pack-declared key patterns: (type, compiled pattern)
         self._key_patterns = [
             (type_name, regex.compile(pattern))
             for pack in packs
             for type_name, pattern in pack.retrieval.key_patterns.items()
+            if self._readable_type(type_name)
         ]
         self._type_words = self._type_vocabulary(excluded)
 
@@ -566,6 +606,25 @@ class ArtifactRetriever:
         edges: list[str],
         direction: Direction,
     ) -> bool:
+        if self._readable_packs is not None:
+            source, target = row.get("source_label", ""), row.get("target_label", "")
+            if row.get("edge_type") == PROVENANCE_EDGE:
+                event = self._registry.event_types.get((row.get("node") or {}).get("event_type"))
+                if (
+                    not self._readable_type(source)
+                    or target != "Event"
+                    or event is None
+                    or event.pack not in self._readable_packs
+                ):
+                    return False
+            else:
+                edge = self._registry.edge_types.get(row.get("edge_type"))
+                if (
+                    edge is None
+                    or edge.pack not in self._readable_packs
+                    or not all(self._readable_type(label) for label in (source, target))
+                ):
+                    return False
         if row.get("edge_type") not in edges or not self._registry.allows(
             row.get("edge_type", ""),
             row.get("source_label", ""),
@@ -598,12 +657,26 @@ class ArtifactRetriever:
         and one edge type that still fill it are cut, which sets truncated.
         """
         rows: list[dict[str, Any]] = []
+        if self._readable_packs is not None:
+            edge_types = [
+                e for e in edge_types if e == PROVENANCE_EDGE or e in self._artifact_edges
+            ]
         pending: list[tuple[list[NodeRef], list[str]]] = [(refs, edge_types)]
         while pending:
             batch, edges = pending.pop(0)
             if not batch or not edges or not self._spend(result):
                 continue
-            found = await self._graph.neighbors(batch, edges, direction, self._neighbor_limit)
+            if self._readable_packs is None:
+                found = await self._graph.neighbors(batch, edges, direction, self._neighbor_limit)
+            else:
+                found = await self._graph.neighbors(
+                    batch,
+                    edges,
+                    direction,
+                    self._neighbor_limit,
+                    readable_labels=self._reader_labels,
+                    readable_events=self._reader_events,
+                )
             valid = [row for row in found if self._valid_neighbor(row, batch, edges, direction)]
             if len(found) < self._neighbor_limit:
                 rows.extend(valid)
@@ -683,7 +756,7 @@ class ArtifactRetriever:
     def _parse_node_id(self, node_id: str) -> NodeRef | None:
         label, _, rest = node_id.partition(":")
         node_type = self._registry.node_types.get(label)
-        if node_type is None or not rest:
+        if node_type is None or not rest or not self._readable_type(label):
             return None
         if node_type.definition.id_property:
             return NodeRef(label, rest, node_type.key_property)

@@ -435,6 +435,9 @@ class Neo4jPackGraph:
         edge_types: list[str] | None,
         direction: Direction,
         limit: int,
+        *,
+        readable_labels: frozenset[str] | None = None,
+        readable_events: frozenset[str] = frozenset(),
     ) -> list[dict[str, Any]]:
         types = [_edge_type(t) for t in edge_types] if edge_types is not None else None
         patterns = {"out": ["(n)-[r]->(m)"], "in": ["(n)<-[r]-(m)"]}
@@ -447,13 +450,23 @@ class Neo4jPackGraph:
         for (label, key_property), keys in groups.items():
             for pattern in wanted:
                 outgoing = pattern.endswith("->(m)")
+                visibility = ""
+                params = {"keys": keys, "types": types, "cap": NEIGHBOR_SCAN_CAP}
+                if readable_labels is not None:
+                    source, target = ("n", "m") if outgoing else ("m", "n")
+                    visibility = (
+                        f"AND labels({source})[0] IN $labels AND (labels({target})[0] IN $labels "
+                        f"OR (type(r) = 'DERIVED_FROM' AND {target}:Event "
+                        f"AND {target}.event_type IN $events)) "
+                    )
+                    params.update(labels=list(readable_labels), events=list(readable_events))
                 found = await self._pack_read(
                     f"UNWIND $keys AS key MATCH (n:{label} {{{key_property}: key}}) "
-                    f"MATCH {pattern} WHERE $types IS NULL OR type(r) IN $types "
+                    f"MATCH {pattern} WHERE ($types IS NULL OR type(r) IN $types) {visibility}"
                     "RETURN type(r) AS edge_type, properties(r) AS properties, "
                     "labels(n)[0] AS n_label, properties(n) AS n_props, "
                     "labels(m)[0] AS m_label, properties(m) AS m_props LIMIT $cap",
-                    {"keys": keys, "types": types, "cap": NEIGHBOR_SCAN_CAP},
+                    params,
                 )
                 for row in found:
                     near = (row["n_label"], _key_of(row["n_label"], row["n_props"]))

@@ -51,6 +51,16 @@ def _invalid(detail: str) -> ORJSONResponse:
 @router.post("/query/artifacts")
 async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSONResponse:
     retriever: ArtifactRetriever = request.app.state.artifacts
+    principal = request.scope.get("engram.principal")
+    if getattr(request.app.state, "tenant_binding", None) is not None and principal is None:
+        return ORJSONResponse(status_code=401, content={"detail": "Tenant credential required"})
+    restricted = principal is not None and principal.readable_packs is not None
+    if restricted:
+        retriever = retriever.for_reader(principal.readable_packs)
+        if (body.intent is not None and body.intent not in retriever.intents) or any(
+            not retriever._readable_type(seed.partition(":")[0]) for seed in body.seed_node_ids
+        ):
+            return ORJSONResponse(status_code=403, content={"detail": "Outside credential scope"})
     settings: Settings = request.app.state.settings
     limits = settings.query
     ontology = settings.ontology
@@ -77,6 +87,8 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
     pending: frozenset[str] = frozenset()
     if not ontology.serve_unevaluated:
         pending = await request.app.state.eval_pending.packs()
+        if restricted:
+            pending = pending.intersection(principal.readable_packs)
     if body.intent is not None and request.app.state.ontology.intents[body.intent].pack in pending:
         pack = request.app.state.ontology.intents[body.intent].pack
         readiness = getattr(request.app.state.eval_pending, "readiness", None)

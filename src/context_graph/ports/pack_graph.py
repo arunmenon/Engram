@@ -199,6 +199,9 @@ class PackGraph(RelationshipRecoveryStore, Protocol):
         edge_types: list[str] | None,
         direction: Direction,
         limit: int,
+        *,
+        readable_labels: frozenset[str] | None = None,
+        readable_events: frozenset[str] = frozenset(),
     ) -> list[dict[str, Any]]:
         """Edges at the given nodes, with the node at the other end.
 
