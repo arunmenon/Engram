@@ -40,6 +40,7 @@ from context_graph.adapters.graph_ops import (
     GraphOperationReads,
     GraphOperations,
     NeighborRange,
+    NewestNeighbor,
     NodeKey,
     apply_set,
     far_end,
@@ -752,6 +753,85 @@ class SpannerGraphStore(GraphOperations):
         for range_index, *columns, props in rows:
             pages[range_index].append(_edge_row([*columns, props]))
         return [sorted(found, key=lambda row: far_end(row[0], side))[:page] for found in pages]
+
+    async def _newest_neighbors(
+        self,
+        nodes: list[NodeKey],
+        edge_type: str,
+        side: Literal["out", "in"],
+        neighbor_label: str,
+        order_by: str,
+        scan_limit: int,
+    ) -> dict[NodeKey, NewestNeighbor]:
+        """One query: Spanner picks each node's newest neighbour and returns that row.
+
+        Per node it seeks to the node's links of this type and label, reads
+        at most ``scan_limit`` of them with their neighbours, and returns
+        one; ``linked`` counts one link further to tell whether any was left
+        out. So the work on the server follows the node's link count (up to
+        the limit), and one row per node comes back.
+        """
+        from google.cloud.spanner_v1 import param_types
+
+        if not nodes or scan_limit <= 0:
+            return {}
+        if not PUSHED_PROPERTY_NAME.fullmatch(order_by):
+            return await super()._newest_neighbors(
+                nodes, edge_type, side, neighbor_label, order_by, scan_limit
+            )
+        here, other, index = (
+            ("src", "dst", "_BASE_TABLE") if side == "out" else ("dst", "src", "GraphEdgesByTarget")
+        )
+
+        def links(alias: str) -> str:
+            return (
+                f"FROM GraphEdges@{{FORCE_INDEX={index}}} AS {alias} "
+                f"WHERE {alias}.{here}_label = node_label "
+                f"AND {alias}.{here}_id = @node_ids[OFFSET(i)] "
+                f"AND {alias}.edge_type = @edge_type AND {alias}.{other}_label = @neighbor_label"
+            )
+
+        value = f"JSON_QUERY(n.props, '$.{order_by}')"
+        rows = await self._query(
+            "SELECT i, c.src_label, c.src_id, c.edge_type, c.dst_label, c.dst_id, c.props, "
+            "c.neighbor_props, "
+            f"(SELECT COUNT(*) FROM (SELECT 1 {links('counted')} LIMIT @one_more)) AS linked "
+            "FROM UNNEST(@node_labels) AS node_label WITH OFFSET i, UNNEST(ARRAY("
+            "SELECT AS STRUCT g.src_label, g.src_id, g.edge_type, g.dst_label, g.dst_id, "
+            "TO_JSON_STRING(g.props) AS props, TO_JSON_STRING(n.props) AS neighbor_props "
+            f"FROM (SELECT looked.* {links('looked')} "
+            f"ORDER BY looked.{other}_id LIMIT @scan_limit) AS g "
+            f"JOIN GraphNodes AS n ON n.label = g.{other}_label AND n.node_id = g.{other}_id "
+            "WHERE COALESCE(JSON_VALUE(g.props, '$.link_status'), 'confirmed') != 'rejected' "
+            f"ORDER BY IF(JSON_TYPE({value}) = 'string', JSON_VALUE({value}), '') DESC, "
+            f"g.{other}_id LIMIT 1)) AS c",
+            {
+                "node_labels": [node[0] for node in nodes],
+                "node_ids": [node[1] for node in nodes],
+                "edge_type": edge_type,
+                "neighbor_label": neighbor_label,
+                "scan_limit": scan_limit,
+                "one_more": scan_limit + 1,
+            },
+            {
+                "node_labels": param_types.Array(param_types.STRING),
+                "node_ids": param_types.Array(param_types.STRING),
+                "edge_type": param_types.STRING,
+                "neighbor_label": param_types.STRING,
+                "scan_limit": param_types.INT64,
+                "one_more": param_types.INT64,
+            },
+        )
+        newest: dict[NodeKey, NewestNeighbor] = {}
+        for node_index, *columns, props, neighbor_props, linked in rows:
+            edge_key, edge_props = _edge_row([*columns, props])
+            newest[nodes[node_index]] = (
+                edge_key,
+                edge_props,
+                json_value(neighbor_props) or {},
+                linked <= scan_limit,
+            )
+        return newest
 
     async def _edge_rows_by_key(self, keys: list[EdgeKey]) -> list[EdgeRow]:
         from google.cloud.spanner_v1 import KeySet

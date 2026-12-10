@@ -71,8 +71,10 @@ calls and of query terms, and ``truncated`` is set whenever a limit cut an
 answer. The route applies the query timeout.
 
 Provenance for each node comes from its ``DERIVED_FROM`` edge to the
-newest event that observed it (an Event node is its own provenance). Uses
-``PackGraph`` operations only.
+newest event that observed it (an Event node is its own provenance). The
+graph chooses that event among a record's first ``scan_limit`` source
+events; a record with more sets ``truncated``, since a newer one may exist.
+Uses ``PackGraph`` operations only.
 """
 
 from __future__ import annotations
@@ -1449,19 +1451,20 @@ class ArtifactRetriever:
         refs = [f.ref for f in result.nodes.values()]
         if not refs:
             return
-        rows = await self._neighbors_all(
-            refs, [PROVENANCE_EDGE], "out", result, mark_truncated=False
-        )
+        # One read, and the graph picks the newest event: a record's source events
+        # are keyed by event id, so the first few in key order say nothing about time.
+        sourced = [
+            ref for ref in refs if self._registry.allows(PROVENANCE_EDGE, ref.label, "Event")
+        ]
         newest: dict[tuple[str, str], dict[str, Any]] = {}
-        for row in rows:
-            source = (row["source_label"], str(row["source_key"]))
-            event = row["node"]
-            if row["node_label"] != "Event":
-                continue
-            if source not in newest or str(event.get("occurred_at", "")) > str(
-                newest[source].get("occurred_at", "")
+        if sourced and self._spend(result):
+            for row in await self._graph.newest_neighbors(
+                sourced, PROVENANCE_EDGE, "out", "Event", "occurred_at", self._scan_limit
             ):
-                newest[source] = event
+                newest[(row["source_label"], str(row["source_key"]))] = row["node"]
+                if not row["complete"]:
+                    # More source events than were compared: a newer one may exist.
+                    result.truncated = True
         for found in result.nodes.values():
             if found.ref.label == "Event":
                 newest.setdefault((found.ref.label, found.ref.key), found.props)

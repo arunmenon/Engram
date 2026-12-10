@@ -6,6 +6,7 @@ emulator as ``integration``).
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import pytest
@@ -449,3 +450,111 @@ async def test_spanner_grouped_search_preserves_tenant_results_and_order():
             wrong = SpannerGraphStore(database, tenant_fence=replace(fence, tenant_id=other))
             with pytest.raises(TenantFenceError):
                 await wrong.search_node_labels(fields, ["payment"], 2)
+
+
+class TestNewestNeighbors:
+    """The linked node with the greatest value, wherever its key falls (#170)."""
+
+    async def _events(self, graph: GraphBackend, hours: list[int]) -> list[NodeRef]:
+        first = datetime(2026, 5, 1, tzinfo=UTC)
+        refs = []
+        for position, hour in enumerate(hours):
+            event = make_event(
+                occurred_at=first + timedelta(hours=hour), global_position=f"{position}-0"
+            )
+            await graph.merge_event_node(_event_node(event))
+            refs.append(NodeRef("Event", str(event.event_id), "event_id"))
+        return refs
+
+    async def test_the_greatest_value_wins_not_the_first_key(self, graph: GraphBackend) -> None:
+        events = await self._events(graph, [3, 9, 1, 7, 5, 2, 8])
+        (lone,) = await self._events(graph, [4])
+        await graph.upsert_nodes([_change(), NodeWrite(ITEM, {}), NodeWrite(OTHER_ITEM, {})])
+        await graph.upsert_edges(
+            [EdgeWrite("DERIVED_FROM", CHANGE, event) for event in events]
+            + [EdgeWrite("DERIVED_FROM", ITEM, lone)]
+        )
+
+        rows = await graph.newest_neighbors(
+            [ITEM, OTHER_ITEM, CHANGE, CHANGE], "DERIVED_FROM", "out", "Event", "occurred_at", 100
+        )
+        assert [(r["source_label"], r["source_key"]) for r in rows] == [
+            ("Change", CHANGE.key),
+            ("WorkItem", ITEM.key),
+        ]
+        assert [(r["target_label"], r["target_key"]) for r in rows] == [
+            ("Event", events[1].key),
+            ("Event", lone.key),
+        ]
+        newest = rows[0]
+        assert newest["edge_type"] == "DERIVED_FROM" and newest["node_label"] == "Event"
+        assert newest["node"]["occurred_at"].startswith("2026-05-01T09")
+        assert [r["complete"] for r in rows] == [True, True]
+
+    async def test_only_the_first_links_in_key_order_are_looked_at(
+        self, graph: GraphBackend
+    ) -> None:
+        hours = [3, 9, 1, 7, 5, 2, 8]
+        events = await self._events(graph, hours)
+        await graph.upsert_nodes([_change()])
+        await graph.upsert_edges([EdgeWrite("DERIVED_FROM", CHANGE, event) for event in events])
+        by_key = sorted(zip(events, hours, strict=True), key=lambda pair: pair[0].key)
+
+        async def newest(scan_limit: int) -> list[tuple[str, bool]]:
+            rows = await graph.newest_neighbors(
+                [CHANGE], "DERIVED_FROM", "out", "Event", "occurred_at", scan_limit
+            )
+            return [(r["target_key"], r["complete"]) for r in rows]
+
+        for scan_limit in (1, 3, 6):
+            looked_at = by_key[:scan_limit]
+            expected = max(looked_at, key=lambda pair: pair[1])[0].key
+            assert await newest(scan_limit) == [(expected, False)]
+        assert await newest(7) == [(events[1].key, True)]
+        assert await newest(0) == []
+
+    async def test_equal_values_go_to_the_smallest_key(self, graph: GraphBackend) -> None:
+        events = await self._events(graph, [6, 2, 6, 6])
+        await graph.upsert_nodes([_change()])
+        await graph.upsert_edges([EdgeWrite("DERIVED_FROM", CHANGE, event) for event in events])
+        (row,) = await graph.newest_neighbors(
+            [CHANGE], "DERIVED_FROM", "out", "Event", "occurred_at", 100
+        )
+        tied = [event.key for event, hour in zip(events, [6, 2, 6, 6], strict=True) if hour == 6]
+        assert row["target_key"] == min(tied)
+
+    async def test_incoming_links_rejected_links_and_missing_values(
+        self, graph: GraphBackend
+    ) -> None:
+        changes = [NodeRef("Change", f"Change:acme/app|{n}") for n in range(5)]
+        opened = ["2026-01-03", "2026-01-09", None, "2026-01-05", 20260131]
+        await graph.upsert_nodes(
+            [NodeWrite(ITEM, {}), NodeWrite(OTHER_ITEM, {})]
+            + [
+                NodeWrite(change, {} if value is None else {"opened": value})
+                for change, value in zip(changes, opened, strict=True)
+            ]
+        )
+        await graph.upsert_edges(
+            [EdgeWrite("IMPLEMENTS", changes[0], ITEM)]
+            + [EdgeWrite("IMPLEMENTS", changes[1], ITEM, {"link_status": "rejected"})]
+            + [EdgeWrite("IMPLEMENTS", change, ITEM) for change in changes[2:]]
+            + [EdgeWrite("REVIEWS", changes[1], ITEM)]
+            + [EdgeWrite("IMPLEMENTS", changes[2], OTHER_ITEM)]
+        )
+
+        rows = await graph.newest_neighbors(
+            [ITEM, OTHER_ITEM], "IMPLEMENTS", "in", "Change", "opened", 100
+        )
+        # The rejected link and the number are passed over; text values compare as text.
+        assert [(r["source_key"], r["target_key"]) for r in rows] == [
+            (changes[3].key, ITEM.key),
+            (changes[2].key, OTHER_ITEM.key),
+        ]
+        assert rows[0]["node_label"] == "Change" and rows[0]["node"]["opened"] == "2026-01-05"
+        assert (
+            await graph.newest_neighbors([ITEM], "IMPLEMENTS", "out", "Change", "opened", 9) == []
+        )
+        assert (
+            await graph.newest_neighbors([ITEM], "IMPLEMENTS", "in", "WorkItem", "opened", 9) == []
+        )

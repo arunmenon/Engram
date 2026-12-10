@@ -16,6 +16,7 @@ from context_graph.adapters.graph_ops import (
     EdgeRow,
     GraphOperations,
     NeighborRange,
+    NewestNeighbor,
     NodeKey,
     far_end,
 )
@@ -201,6 +202,53 @@ class ComposedReadView(GraphOperations):
                     following.append((node, edge_type, far_end(found[-1][0], side)))
             pending, page = following, min(page * 2, max(limit, NEIGHBOR_PAGE_LIMIT))
         return [row for rows in visible.values() for row in rows]
+
+    async def _newest_neighbors(
+        self,
+        nodes: list[NodeKey],
+        edge_type: str,
+        side: Literal["out", "in"],
+        neighbor_label: str,
+        order_by: str,
+        scan_limit: int,
+    ) -> dict[NodeKey, NewestNeighbor]:
+        """The graph's own choice, kept only where the selection can see it.
+
+        The graph picks one neighbour per node; this view then reads that
+        node and neighbour through its own scope. A choice the scope hides
+        (rare: a stale record) is made again from the visible links only.
+        """
+        near_labels = {
+            source if side == "out" else target
+            for source, edge, target in self.scope.edges
+            if edge == edge_type and (target if side == "out" else source) == neighbor_label
+        }
+        wanted = [node for node in nodes if node[0] in near_labels]
+        if not wanted:
+            return {}
+        chosen = await self._graph.read_newest_neighbors(
+            wanted, edge_type, side, neighbor_label, order_by, scan_limit
+        )
+        visible = await self._get_nodes(
+            sorted(set(chosen) | {far_end(key, side) for key, _e, _n, _c in chosen.values()})
+        )
+        newest: dict[NodeKey, NewestNeighbor] = {}
+        hidden: list[NodeKey] = []
+        for node, (key, props, _neighbor, complete) in chosen.items():
+            if node not in visible:
+                continue
+            neighbor = visible.get(far_end(key, side))
+            if neighbor is None:
+                hidden.append(node)
+            else:
+                newest[node] = (key, props, neighbor, complete)
+        if hidden:
+            newest.update(
+                await super()._newest_neighbors(
+                    hidden, edge_type, side, neighbor_label, order_by, scan_limit
+                )
+            )
+        return newest
 
     async def _upsert_nodes(self, items: list[tuple[NodeKey, dict[str, Any]]]) -> None:
         raise PermissionError("Composed graph view is read-only")
