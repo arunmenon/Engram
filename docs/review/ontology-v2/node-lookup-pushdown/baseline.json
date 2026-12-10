@@ -1,8 +1,9 @@
 {
   "label": "baseline",
-  "measured_at": "2026-12-10T03:52:45.326503+00:00",
+  "measured_at": "2026-12-10T04:17:29.313615+00:00",
   "cases": [
     {
+      "path": "store",
       "case": "one supplier by key property",
       "label": "Supplier",
       "conditions": 1,
@@ -13,12 +14,13 @@
       ],
       "sdk_calls": 1,
       "rows_to_adapter": 6,
-      "p50_ms": 48.4,
-      "p95_ms": 52.9,
-      "max_ms": 59.0,
+      "p50_ms": 97.2,
+      "p95_ms": 117.6,
+      "max_ms": 117.6,
       "samples": 15
     },
     {
+      "path": "store",
       "case": "one order by business key",
       "label": "PurchaseOrder",
       "conditions": 1,
@@ -29,12 +31,13 @@
       ],
       "sdk_calls": 1,
       "rows_to_adapter": 11130,
-      "p50_ms": 189.1,
-      "p95_ms": 202.6,
-      "max_ms": 208.5,
+      "p50_ms": 280.4,
+      "p95_ms": 327.5,
+      "max_ms": 327.5,
       "samples": 15
     },
     {
+      "path": "store",
       "case": "one audit by business key",
       "label": "Audit",
       "conditions": 1,
@@ -45,12 +48,13 @@
       ],
       "sdk_calls": 1,
       "rows_to_adapter": 11070,
-      "p50_ms": 184.7,
-      "p95_ms": 198.0,
-      "max_ms": 218.6,
+      "p50_ms": 276.4,
+      "p95_ms": 347.1,
+      "max_ms": 347.1,
       "samples": 15
     },
     {
+      "path": "store",
       "case": "no such order",
       "label": "PurchaseOrder",
       "conditions": 1,
@@ -59,12 +63,13 @@
       ],
       "sdk_calls": 1,
       "rows_to_adapter": 11130,
-      "p50_ms": 180.3,
-      "p95_ms": 193.4,
-      "max_ms": 198.9,
+      "p50_ms": 276.1,
+      "p95_ms": 287.9,
+      "max_ms": 287.9,
       "samples": 15
     },
     {
+      "path": "store",
       "case": "20 orders in one batch",
       "label": "PurchaseOrder",
       "conditions": 20,
@@ -132,9 +137,149 @@
       ],
       "sdk_calls": 1,
       "rows_to_adapter": 11130,
-      "p50_ms": 237.8,
-      "p95_ms": 248.6,
-      "max_ms": 252.3,
+      "p50_ms": 336.7,
+      "p95_ms": 578.2,
+      "max_ms": 578.2,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "one supplier by key property",
+      "label": "Supplier",
+      "conditions": 1,
+      "found": [
+        [
+          "dense-1000"
+        ]
+      ],
+      "sdk_calls": 2,
+      "rows_to_adapter": 7,
+      "p50_ms": 190.4,
+      "p95_ms": 206.2,
+      "max_ms": 206.2,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "one order by business key",
+      "label": "PurchaseOrder",
+      "conditions": 1,
+      "found": [
+        [
+          "dense-10000|PO-004242"
+        ]
+      ],
+      "sdk_calls": 2,
+      "rows_to_adapter": 11131,
+      "p50_ms": 369.9,
+      "p95_ms": 419.9,
+      "max_ms": 419.9,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "one audit by business key",
+      "label": "Audit",
+      "conditions": 1,
+      "found": [
+        [
+          "sparse-10000|AU-004242"
+        ]
+      ],
+      "sdk_calls": 2,
+      "rows_to_adapter": 11071,
+      "p50_ms": 375.4,
+      "p95_ms": 386.9,
+      "max_ms": 386.9,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "no such order",
+      "label": "PurchaseOrder",
+      "conditions": 1,
+      "found": [
+        []
+      ],
+      "sdk_calls": 1,
+      "rows_to_adapter": 11130,
+      "p50_ms": 275.5,
+      "p95_ms": 286.3,
+      "max_ms": 286.3,
+      "samples": 15
+    },
+    {
+      "path": "selection view",
+      "case": "20 orders in one batch",
+      "label": "PurchaseOrder",
+      "conditions": 20,
+      "found": [
+        [
+          "dense-10000|PO-000000"
+        ],
+        [
+          "dense-10000|PO-000400"
+        ],
+        [
+          "dense-10000|PO-000800"
+        ],
+        [
+          "dense-10000|PO-001200"
+        ],
+        [
+          "dense-10000|PO-001600"
+        ],
+        [
+          "dense-10000|PO-002000"
+        ],
+        [
+          "dense-10000|PO-002400"
+        ],
+        [
+          "dense-10000|PO-002800"
+        ],
+        [
+          "dense-10000|PO-003200"
+        ],
+        [
+          "dense-10000|PO-003600"
+        ],
+        [
+          "dense-10000|PO-004000"
+        ],
+        [
+          "dense-10000|PO-004400"
+        ],
+        [
+          "dense-10000|PO-004800"
+        ],
+        [
+          "dense-10000|PO-005200"
+        ],
+        [
+          "dense-10000|PO-005600"
+        ],
+        [
+          "dense-10000|PO-006000"
+        ],
+        [
+          "dense-10000|PO-006400"
+        ],
+        [
+          "dense-10000|PO-006800"
+        ],
+        [
+          "dense-10000|PO-007200"
+        ],
+        [
+          "dense-10000|PO-007600"
+        ]
+      ],
+      "sdk_calls": 2,
+      "rows_to_adapter": 22260,
+      "p50_ms": 800.3,
+      "p95_ms": 904.6,
+      "max_ms": 904.6,
       "samples": 15
     }
   ]

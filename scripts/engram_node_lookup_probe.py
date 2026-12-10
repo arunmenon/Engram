@@ -13,7 +13,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import itertools
 import json
+import math
 import statistics
 import subprocess
 import time
@@ -80,13 +82,24 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
         return rows
 
     store._read, store._query = read, query  # type: ignore[method-assign]
-    cases = []
-    for name, node_label, conditions in CASES:
+    from context_graph.adapters.composed_reads import ComposedReadView, ReadScope
 
-        async def run(node_label: str = node_label, conditions: Any = conditions) -> list[Any]:
+    scope = ReadScope(
+        "node-lookup-probe",
+        frozenset({"Supplier", "PurchaseOrder", "Audit"}),
+        frozenset(),
+        (("Supplier", "supplier_id"), ("PurchaseOrder", "order_id"), ("Audit", "audit_id")),
+    )
+    cases = []
+    paths = [("store", store), ("selection view", ComposedReadView(store, scope))]
+    for (path, graph), (name, node_label, conditions) in itertools.product(paths, CASES):
+
+        async def run(
+            graph: Any = graph, node_label: str = node_label, conditions: Any = conditions
+        ) -> list[Any]:
             if len(conditions) == 1:
-                return [await store.find_nodes(node_label, conditions[0], 2)]
-            return await store.find_nodes_matching(node_label, conditions, 2)
+                return [await graph.find_nodes(node_label, conditions[0], 2)]
+            return await graph.find_nodes_matching(node_label, conditions, 2)
 
         await run()
         timings: list[float] = []
@@ -99,14 +112,18 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
         timings.sort()
         cases.append(
             {
+                "path": path,
                 "case": name,
                 "label": node_label,
                 "conditions": len(conditions),
-                "found": [sorted(row["node_id"] for row in answer) for answer in answers],
+                "found": [
+                    sorted(str(row.get("node_id") or sorted(row.items())) for row in answer)
+                    for answer in answers
+                ],
                 "sdk_calls": counts["calls"],
                 "rows_to_adapter": counts["rows"],
                 "p50_ms": round(statistics.median(timings), 1),
-                "p95_ms": round(timings[int(len(timings) * 0.95) - 1], 1),
+                "p95_ms": round(timings[math.ceil(len(timings) * 0.95) - 1], 1),
                 "max_ms": round(timings[-1], 1),
                 "samples": REPEATS,
             }

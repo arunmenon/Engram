@@ -90,3 +90,41 @@ async def test_session_lookup_keeps_its_index():
     await SpannerGraphStore(database)._find_nodes("Event", {"session_id": "s1"})
     ((_kind, sql, params),) = database.log
     assert "FORCE_INDEX=GraphNodesBySession" in sql and params["session_id"] == "s1"
+
+
+@pytest.mark.asyncio
+async def test_the_selection_view_narrows_single_and_batched_lookups_too():
+    """Retrieval reads through ComposedReadView; it must not fall back to the whole type."""
+    from context_graph.adapters.composed_reads import ComposedReadView, ReadScope
+
+    class _Keyed(_Snapshot):
+        def read(self, table, columns, keyset, index=""):
+            assert keyset.keys, "the view may read records by key, never the whole type"
+            self.log.append(("keyed", table, None))
+            wanted = {tuple(key) for key in keyset.keys}
+            return [
+                ["Order", row["node_id"], row]
+                for row in self.rows
+                if ("Order", row["node_id"]) in wanted
+            ]
+
+    class _KeyedDatabase(_Database):
+        @contextmanager
+        def snapshot(self, **_kwargs):
+            yield _Keyed(self.log, self.rows)
+
+    scope = ReadScope("test", frozenset({"Order"}), frozenset(), (("Order", "node_id"),))
+    database = _KeyedDatabase(ROWS)
+    view = ComposedReadView(SpannerGraphStore(database), scope)
+
+    found = await view.find_nodes("Order", {"order_number": "7"}, 5)
+    assert [row["node_id"] for row in found] == ["Order:us|7"]
+    answers = await view.find_nodes_matching(
+        "Order", [{"order_number": "7", "scope": "us"}, {"order_number": "9", "scope": "us"}], 5
+    )
+    assert [[row["node_id"] for row in answer] for answer in answers] == [["Order:us|7"], []]
+    queries = [params for kind, _sql, params in database.log if kind == "sql"]
+    assert queries == [
+        {"label": "Order", "v0": ["7"]},
+        {"label": "Order", "v0": ["7", "9"], "v1": ["us"]},
+    ]

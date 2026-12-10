@@ -324,6 +324,12 @@ class GraphOperations:
     ) -> list[dict[str, Any]]:
         return await self._find_nodes(label, where)
 
+    async def read_label_nodes_any(
+        self, label: str, conditions: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Nodes that may match one of ``conditions`` (a superset), for composed views."""
+        return await self._find_nodes_any(label, conditions)
+
     async def read_matching_edges(
         self,
         *,

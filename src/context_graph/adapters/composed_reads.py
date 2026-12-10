@@ -77,6 +77,16 @@ class ComposedReadView(GraphOperations):
             if all(props.get(name) == value for name, value in (where or {}).items())
         ]
 
+    async def _find_nodes_any(
+        self, label: str, conditions: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        if label not in self.scope.node_types:
+            return []
+        field = self.scope.key_field(label)
+        rows = await self._graph.read_label_nodes_any(label, conditions)
+        keys = [(label, str(row[field])) for row in rows if row.get(field) is not None]
+        return list((await self._get_nodes(keys)).values())
+
     async def _edges(
         self,
         *,
