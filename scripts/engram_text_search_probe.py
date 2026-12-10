@@ -39,8 +39,8 @@ WORDS = ("amber", "birch", "cobalt", "delta", "ember", "fjord", "garnet", "harbo
 QUESTIONS = (
     ("words only", "kestrel fasteners", "matching"),
     ("one identifier", "KES-004", "one"),
-    ("unknown identifier, then words", "ZZX-999 kestrel fasteners", "matching"),
-    ("nothing matches", "ZZX-999 quasar", "none"),
+    ("unknown identifier, then words", "ZZX-777777777 kestrel fasteners", "matching"),
+    ("nothing matches", "ZZX-777777777 quasar", "none"),
 )
 
 

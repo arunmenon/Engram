@@ -235,6 +235,31 @@ class TestSearch:
         ]
         assert await search(["number"], ["1"], 10) == []
 
+    async def test_terms_are_plain_text_and_only_text_matches(self, graph: GraphBackend) -> None:
+        titles = ["100% done", "snake_case name", "it's fine", "plain", "true"]
+        await graph.upsert_nodes(
+            [
+                NodeWrite(
+                    NodeRef("Change", f"Change:acme/app|{n}"),
+                    {"title": title, "merged": n % 2 == 0, "number": n},
+                )
+                for n, title in enumerate(titles, start=1)
+            ]
+        )
+
+        async def search(fields: list[str], terms: list[str]) -> list[str]:
+            found = await graph.search_nodes("Change", fields, terms, 10)
+            return [props["node_id"].rsplit("|", 1)[1] for props, _hits in found]
+
+        # No wildcard, pattern or path meaning: each term is the characters it shows
+        assert await search(["title"], ["%"]) == ["1"]
+        assert await search(["title"], ["_"]) == ["2"]
+        assert await search(["title"], ["'"]) == ["3"]
+        assert await search(["title"], ["$.title"]) == []
+        # A flag is not text, though a text may spell the same word
+        assert await search(["title", "merged"], ["true"]) == ["5"]
+        assert await search(["merged"], ["true", "false"]) == []
+
 
 class TestReviewFindings:
     """Backend differences found in the phase 1 review (ADR-0018 notes)."""

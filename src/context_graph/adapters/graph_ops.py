@@ -296,14 +296,22 @@ class GraphOperations:
         return await self._find_nodes(label) if conditions else []
 
     async def _search_rows(
-        self, label: str, fields: list[str], terms: list[str]
-    ) -> list[dict[str, Any]]:
-        """Nodes of ``label`` that may hold one of ``terms`` in ``fields`` (a superset).
+        self, fields: dict[str, list[str]], terms: list[str]
+    ) -> list[tuple[str, dict[str, Any]]]:
+        """(label, properties) of nodes that may hold one of ``terms`` (a superset).
 
-        ``search_nodes`` matches and ranks exactly, so a backend may narrow
-        this read as far as it can do so safely. The default reads the whole label.
+        ``fields`` names the properties searched per label. ``search_nodes``
+        matches and ranks exactly, so a backend may narrow this read as far
+        as it can do so safely. The default reads each label whole.
         """
-        return await self._find_nodes(label, {})
+        if not terms:
+            return []
+        return [
+            (label, props)
+            for label, names in fields.items()
+            if names
+            for props in await self._find_nodes(label, {})
+        ]
 
     async def _upsert_nodes(self, items: list[tuple[NodeKey, dict[str, Any]]]) -> None:
         """MERGE each node by key, then apply ``apply_set`` with the updates."""
@@ -452,10 +460,10 @@ class GraphOperations:
         return await self._find_nodes(label, where)
 
     async def read_search_rows(
-        self, label: str, fields: list[str], terms: list[str]
-    ) -> list[dict[str, Any]]:
+        self, fields: dict[str, list[str]], terms: list[str]
+    ) -> list[tuple[str, dict[str, Any]]]:
         """Rows that may hold a search term, for composed views to check and rank."""
-        return await self._search_rows(label, fields, terms)
+        return await self._search_rows(fields, terms)
 
     async def read_label_nodes_any(
         self, label: str, conditions: list[dict[str, Any]]
@@ -965,7 +973,7 @@ class GraphOperations:
     ) -> list[tuple[dict[str, Any], int]]:
         if not terms or not fields or limit <= 0:
             return []
-        rows = await self._search_rows(label, fields, terms)
+        rows = [props for _label, props in await self._search_rows({label: fields}, terms)]
         return score_node_matches(label, rows, fields, terms, limit)
 
     async def neighbors(
