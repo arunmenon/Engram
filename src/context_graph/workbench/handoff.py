@@ -27,13 +27,38 @@ from pathlib import Path
 from typing import Any
 
 import yaml
+from pydantic import ValidationError
 
 from context_graph.workbench.engine import digest, engine_revision
 from context_graph.workbench.models import Content
 from context_graph.workbench.sandbox import evaluation_artifact
 
 KIND = "engram.approved-pack-handoff"
-VERSION = 1
+# Version 2 added the composition (roots, existing packs), trusted producers, validated
+# bundle digest, approved input digest and sandbox backend to the sealed body.
+VERSION = 2
+
+_TEXT_FIELDS = (
+    "kind",
+    "draft_id",
+    "approved_by",
+    "approval_digest",
+    "engine_revision",
+    "pack_name",
+    "pack_sha256",
+    "eval_sha256",
+    "pack_yaml",
+    "eval_yaml",
+    "bundle_digest",
+    "input_digest",
+    "sandbox_backend",
+    "activation",
+    "handoff_digest",
+)
+_LIST_FIELDS = ("roots", "existing_packs", "trusted_ids")
+_PACKAGE_FIELDS = frozenset(
+    {*_TEXT_FIELDS, *_LIST_FIELDS, "version", "approved_revision", "pack_version"}
+)
 
 
 class HandoffError(ValueError):
@@ -59,16 +84,30 @@ def build(record: dict[str, Any], engine: str) -> dict[str, Any]:
     pack = (record.get("proposal") or {}).get("pack")
     if not approval:
         raise HandoffError("This draft is not approved")
+    if not isinstance(record.get("content"), dict):
+        raise HandoffError("The approved draft has no inputs")
     if not pack or not record.get("validation") or not record.get("sandbox"):
         raise HandoffError("The approved draft has no validated, tested pack")
     if approval.get("digest") != approval_digest(record):
         raise HandoffError("The draft changed after it was approved")
+    if not record["validation"].get("passed"):
+        raise HandoffError("The approved draft did not pass validation")
     if not record["sandbox"].get("passed"):
         raise HandoffError("The approved draft's examples did not pass")
+    input_digest = digest(record["content"])
     for stage in ("validation", "sandbox"):
         if record[stage].get("engine_revision") != engine:
             raise HandoffError(f"The {stage} result was produced by a different engine build")
-    content = Content.model_validate(record["content"])
+        if record[stage].get("input_digest") != input_digest:
+            raise HandoffError(f"The {stage} result was produced for different inputs")
+    bundle_digest = record["validation"].get("bundle_digest")
+    sandbox_backend = record["sandbox"].get("backend")
+    if not isinstance(bundle_digest, str) or not isinstance(sandbox_backend, str):
+        raise HandoffError("The approved draft's results do not name the tested bundle")
+    try:
+        content = Content.model_validate(record["content"])
+    except ValidationError as exc:
+        raise HandoffError("The approved draft's inputs are not valid") from exc
     name = pack["pack"]["name"]
     pack_yaml = yaml.safe_dump(pack, sort_keys=False)
     eval_yaml = yaml.safe_dump(evaluation_artifact(content, name), sort_keys=False)
@@ -86,6 +125,12 @@ def build(record: dict[str, Any], engine: str) -> dict[str, Any]:
         "eval_sha256": _sha256(eval_yaml),
         "pack_yaml": pack_yaml,
         "eval_yaml": eval_yaml,
+        "roots": list(content.roots),
+        "existing_packs": list(content.existing_packs),
+        "trusted_ids": list(content.trusted_ids),
+        "bundle_digest": bundle_digest,
+        "input_digest": input_digest,
+        "sandbox_backend": sandbox_backend,
         "activation": "not_requested",
     }
     return {**body, "handoff_digest": _seal(body)}
@@ -95,11 +140,15 @@ def check_package(package: Any, engine: str | None = None) -> list[str]:
     """Problems found in the file itself. An empty list means it is internally consistent."""
     if not isinstance(package, dict) or package.get("kind") != KIND:
         return ["Not an approved pack handoff (a draft preview export is not one)"]
-    if package.get("version") != VERSION:
+    version = package.get("version")
+    if isinstance(version, bool) or version != VERSION:
         return ["Unsupported handoff version"]
+    shape_problems = _shape_problems(package)
+    if shape_problems:
+        return shape_problems
     problems = []
     body = {key: value for key, value in package.items() if key != "handoff_digest"}
-    if package.get("handoff_digest") != _seal(body):
+    if package["handoff_digest"] != _seal(body):
         problems.append("The package was changed after it was issued")
     for field, source in (("pack_sha256", "pack_yaml"), ("eval_sha256", "eval_yaml")):
         text = package.get(source)
@@ -107,6 +156,34 @@ def check_package(package: Any, engine: str | None = None) -> list[str]:
             problems.append(f"{source} does not match its recorded digest")
     if engine is not None and package.get("engine_revision") != engine:
         problems.append("The package was approved on a different engine build")
+    return problems
+
+
+def _shape_problems(package: dict[str, Any]) -> list[str]:
+    """Field set and types, checked before any digest so later reads cannot fail."""
+    missing = sorted(_PACKAGE_FIELDS - package.keys())
+    unexpected = sorted(package.keys() - _PACKAGE_FIELDS, key=str)
+    problems = []
+    if missing:
+        problems.append("Missing fields: " + ", ".join(missing))
+    if unexpected:
+        problems.append("Unexpected fields: " + ", ".join(map(str, unexpected)))
+    if problems:
+        return problems
+    for field in _TEXT_FIELDS:
+        if not isinstance(package[field], str) or not package[field]:
+            problems.append(f"{field} must be a non-empty string")
+    for field in _LIST_FIELDS:
+        values = package[field]
+        if not isinstance(values, list) or not all(isinstance(item, str) for item in values):
+            problems.append(f"{field} must be a list of strings")
+    revision = package["approved_revision"]
+    if isinstance(revision, bool) or not isinstance(revision, int) or revision < 1:
+        problems.append("approved_revision must be a positive integer")
+    if package["pack_version"] is not None and not isinstance(package["pack_version"], str):
+        problems.append("pack_version must be a string or null")
+    if package["activation"] != "not_requested":
+        problems.append("activation must be not_requested; a handoff never activates a pack")
     return problems
 
 
@@ -129,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     verify.add_argument("file", type=Path)
     args = parser.parse_args(argv)
     try:
-        package = json.loads(args.file.read_text())
+        package = json.loads(args.file.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         print("REFUSED: the file could not be read as JSON")
         return 1
