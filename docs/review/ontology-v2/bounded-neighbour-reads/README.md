@@ -50,9 +50,10 @@ incoming `ORDERED_FROM` links. Every case returned an identical answer before an
 "Rows" counts every row the adapter received from Spanner, links and records together.
 
 Before, rows grew with the size of the record; after, they are bounded by the limit. On the
-retrieval path a 10,000-link record went from about 780 ms to about 280 ms. For records with 100
-links the view is about 10 to 30 ms slower at p50 than before, because the query form costs more
-than a plain key read when there is little to save.
+retrieval path a 10,000-link record went from about 780 ms to about 260 ms at p50. For a record
+with 100 links there is little to save: p50 is within about 10 ms of before, in either direction.
+Two candidate cases on the view path (sparse-100, sparse-10000) had a single slow sample of about
+630 ms, which is the p95 at 15 samples; the cause was not investigated.
 
 ## How to repeat
 ```
