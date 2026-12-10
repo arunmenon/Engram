@@ -46,6 +46,8 @@ class Transaction:
         self.insert_or_update(table, columns, values)
 
     def execute_sql(self, sql, params=None, **kwargs):
+        if sql.startswith("SELECT i, e.src_label"):
+            return self._edge_pages(sql, params)
         # Independent relational keyset semantics for the one native bounded scan.
         assert sql.startswith("SELECT props FROM GraphNodes WHERE label = @label")
         rows = [
@@ -54,6 +56,36 @@ class Transaction:
             if key[0] == params["label"] and key[1] > params["after"]
         ]
         return [[row["props"]] for _key, row in sorted(rows)[: params["limit"]]]
+
+    def _edge_pages(self, sql, params):
+        """Independent semantics for the paged neighbour-edge query: per range, the
+        next ``page`` edges after the given other endpoint, in other-endpoint order."""
+        near, far = (
+            (slice(3, 5), slice(0, 2))
+            if "GraphEdgesByTarget" in sql
+            else (
+                slice(0, 2),
+                slice(3, 5),
+            )
+        )
+        answer = []
+        for index, label in enumerate(params["node_labels"]):
+            node = (label, params["node_ids"][index])
+            after = (params["after_labels"][index], params["after_ids"][index])
+            matched = sorted(
+                (
+                    (key, row)
+                    for key, row in self.tables["GraphEdges"].items()
+                    if key[near] == node
+                    and key[2] == params["edge_types"][index]
+                    and key[far] > after
+                ),
+                key=lambda item: item[0][far],
+            )
+            answer += [
+                [index, *key, row["props"].serialize()] for key, row in matched[: params["page"]]
+            ]
+        return answer
 
 
 class Database:

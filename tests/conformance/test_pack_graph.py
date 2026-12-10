@@ -108,6 +108,47 @@ class TestEdges:
         assert await graph.neighbors([ITEM], ["REVIEWS"], "both", 10) == []
         assert len(await graph.neighbors([CHANGE], None, "out", 1)) == 1
 
+    async def test_neighbors_cut_is_the_same_whatever_the_backend_reads(
+        self, graph: GraphBackend
+    ) -> None:
+        """A hub with more edges than the limit, of wanted and unrelated types (#169)."""
+        hub = NodeRef("WorkItem", "WorkItem:jira|HUB")
+        second = NodeRef("WorkItem", "WorkItem:jira|HUB-2")
+        changes = [NodeRef("Change", f"Change:acme/app|{n:03d}") for n in range(12)]
+        await graph.upsert_nodes([NodeWrite(ref, {}) for ref in (hub, second, *changes)])
+        await graph.upsert_edges(
+            [EdgeWrite("IMPLEMENTS", change, hub) for change in reversed(changes)]
+            + [EdgeWrite("REVIEWS", change, hub) for change in changes]
+            + [EdgeWrite("IMPLEMENTS", change, second) for change in changes[:3]]
+            + [EdgeWrite("DEPENDS_ON", hub, second)]
+        )
+
+        cut = await graph.neighbors([hub], ["IMPLEMENTS"], "in", 5)
+        assert [r["source_key"] for r in cut] == [c.key for c in changes[:5]]
+        assert {r["edge_type"] for r in cut} == {"IMPLEMENTS"}
+
+        untyped = await graph.neighbors([hub], None, "in", 14)
+        assert [r["edge_type"] for r in untyped] == ["IMPLEMENTS"] * 12 + ["REVIEWS"] * 2
+        assert [r["source_key"] for r in untyped[12:]] == [c.key for c in changes[:2]]
+
+        # Several starting nodes and types: ordered by type, then source, then target.
+        fan = await graph.neighbors([second, hub], ["REVIEWS", "IMPLEMENTS"], "in", 4)
+        assert [(r["edge_type"], r["source_key"], r["target_key"]) for r in fan] == [
+            ("IMPLEMENTS", changes[0].key, hub.key),
+            ("IMPLEMENTS", changes[0].key, second.key),
+            ("IMPLEMENTS", changes[1].key, hub.key),
+            ("IMPLEMENTS", changes[1].key, second.key),
+        ]
+
+        both = await graph.neighbors([hub], ["DEPENDS_ON", "IMPLEMENTS"], "both", 3)
+        assert [(r["edge_type"], r["node"].get("node_id")) for r in both] == [
+            ("DEPENDS_ON", second.key),
+            ("IMPLEMENTS", changes[0].key),
+            ("IMPLEMENTS", changes[1].key),
+        ]
+        assert await graph.neighbors([hub], ["IMPLEMENTS"], "in", 0) == []
+        assert await graph.neighbors([hub], [], "in", 5) == []
+
 
 class TestStates:
     async def test_transitions_respect_only_from_and_current_state(
