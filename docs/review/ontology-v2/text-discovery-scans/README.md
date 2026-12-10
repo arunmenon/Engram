@@ -32,7 +32,7 @@ An optional search index over pack records, off by default
   the index finds for any term, plus every `search_always` row. Python then matches and
   ranks those candidates exactly as before, so the index only has to never miss.
 - The index is used only for printable ASCII terms that contain a letter or digit, at
-  most 64 terms and 2,000 characters. Anything else reads the types whole, as before.
+  most 64 terms and 500 characters. Anything else reads the types whole, as before.
 - The pack selection view passes the search through with its scope and visibility rules,
   and now searches record types in groups instead of one at a time.
 - `schema.add_node_search_index(database)` adds whatever is missing. It is an explicit
@@ -128,6 +128,15 @@ Findings and what was done:
    `open_database` tested both ways. The stand-in still does not model token adjacency.
 
 The fixes for these findings were not re-reviewed.
+
+## Correction after merge
+
+The first merged version allowed 2,000 characters of search terms. Hosted Spanner refuses
+a search that expands to more than 1,000 index lookups: 64 terms of 20 letters (1,280
+characters) were refused with an error, where the whole read would have answered. 40 terms
+of 25 letters (1,000 characters) ran. The limit is now 500 characters; larger searches
+read the types whole. Review finding 3 above was therefore right in substance, though its
+example (one 200-word term) did not fail.
 
 ## Files
 
