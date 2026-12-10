@@ -84,9 +84,12 @@ EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "prop
 NEWEST_NEIGHBOR_BATCH = 50
 
 # Text search through the node search index: at most this many terms per statement,
-# and this many characters across them; larger searches read the labels whole
+# and this many characters across them; larger searches read the labels whole.
+# Spanner refuses a search that expands to more than 1,000 index lookups, about one
+# per character: on hosted Spanner 1,000 characters in 40 terms ran and 1,280 in 64
+# were refused. Half of that is kept as headroom.
 SEARCH_TERMS_LIMIT = 64
-SEARCH_TERMS_CHARACTERS_LIMIT = 2_000
+SEARCH_TERMS_CHARACTERS_LIMIT = 500
 # Record types the index leaves out (schema.NODE_SEARCH_STATEMENTS)
 SEARCH_UNINDEXED_LABELS = frozenset({"Event"})
 
