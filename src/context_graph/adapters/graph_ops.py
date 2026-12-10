@@ -269,6 +269,16 @@ class GraphOperations:
         """Properties of nodes with ``label`` whose properties equal ``where``."""
         raise NotImplementedError
 
+    async def _find_nodes_any(
+        self, label: str, conditions: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Nodes of ``label`` that may match at least one condition (a superset).
+
+        Callers filter exactly, so a backend may narrow this read as far as
+        it can do so safely. The default reads the whole label.
+        """
+        return await self._find_nodes(label)
+
     async def _upsert_nodes(self, items: list[tuple[NodeKey, dict[str, Any]]]) -> None:
         """MERGE each node by key, then apply ``apply_set`` with the updates."""
         raise NotImplementedError
@@ -766,10 +776,12 @@ class GraphOperations:
             return []
         # One read of the label, filtered per condition
         key = key_property(label)
-        rows = sorted(await self._find_nodes(label), key=lambda row: str(row.get(key, "")))
+        stored = [stored_values(condition) for condition in conditions]
+        rows = sorted(
+            await self._find_nodes_any(label, stored), key=lambda row: str(row.get(key, ""))
+        )
         answers = []
-        for condition in conditions:
-            wanted = stored_values(condition)
+        for wanted in stored:
             matched = [row for row in rows if all(row.get(k) == v for k, v in wanted.items())]
             answers.append([dict(row) for row in matched[:limit]])
         return answers

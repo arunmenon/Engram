@@ -253,6 +253,42 @@ class TestFindLatest:
 class TestFindNodesMatching:
     """Many lookups of one type in one call, as a projection flush makes them (review 3.1)."""
 
+    async def test_equality_is_exact_for_text_numbers_and_flags(self, graph: GraphBackend) -> None:
+        """Text "7" is not the number 7; scopes repeat a business key (#167)."""
+        orders = {
+            "Order:us|7": {"scope": "us", "order_number": "7", "lines": 7, "open": True},
+            "Order:eu|7": {"scope": "eu", "order_number": "7", "lines": 2, "open": False},
+            "Order:us|8": {"scope": "us", "order_number": 7, "lines": 7, "note": 'it\'s "8"'},
+        }
+        await graph.upsert_nodes(
+            [NodeWrite(NodeRef("Order", key), props) for key, props in orders.items()]
+        )
+
+        async def keys(equals: dict[str, object]) -> list[str]:
+            return [row["node_id"] for row in await graph.find_nodes("Order", equals, 10)]
+
+        assert await keys({"order_number": "7"}) == ["Order:eu|7", "Order:us|7"]
+        assert await keys({"order_number": "7", "scope": "us"}) == ["Order:us|7"]
+        assert await keys({"order_number": 7}) == ["Order:us|8"]
+        assert await keys({"lines": 7}) == ["Order:us|7", "Order:us|8"]
+        assert await keys({"open": True}) == ["Order:us|7"]
+        assert await keys({"note": 'it\'s "8"'}) == ["Order:us|8"]
+        assert await keys({"order_number": "9"}) == []
+        answers = await graph.find_nodes_matching(
+            "Order",
+            [
+                {"order_number": "7", "scope": "eu"},
+                {"order_number": 7, "scope": "us"},
+                {"order_number": "7", "scope": "uk"},
+            ],
+            10,
+        )
+        assert [[row["node_id"] for row in answer] for answer in answers] == [
+            ["Order:eu|7"],
+            ["Order:us|8"],
+            [],
+        ]
+
     async def test_each_condition_answers_like_find_nodes(self, graph: GraphBackend) -> None:
         refs = {
             name: NodeRef("Deployment", f"Deployment:{name}") for name in ("c", "a", "b", "other")

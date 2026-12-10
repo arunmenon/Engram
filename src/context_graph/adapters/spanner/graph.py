@@ -26,6 +26,7 @@ Source: ADR-0009, ADR-0018, ADR-0019, spanner-design-brief.md D4/G8/G9/G10
 from __future__ import annotations
 
 import asyncio
+import re
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -77,6 +78,21 @@ NODE_COLUMNS = ["label", "node_id", "props", "embedding"]
 EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "props"]
 
 # Approximate vector search breadth (Spanner's num_leaves_to_search option)
+# Equality pushed into SQL: plain property names only (the name is written into
+# the JSON path), and a bounded number of values per property.
+PUSHED_PROPERTY_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+PUSHED_VALUES_LIMIT = 500
+
+
+def _json_scalar_text(value: Any) -> str | None:
+    """The text to compare with JSON_VALUE, or None when the value is not pushed down.
+
+    Only text is pushed. Numbers and true/false stay with the exact filter,
+    which treats 1, 1.0 and True as equal; JSON text forms would not.
+    """
+    return value if isinstance(value, str) else None
+
+
 VECTOR_LEAVES_TO_SEARCH = 10
 VECTOR_SEARCH_OPTIONS = f'{{"num_leaves_to_search": {VECTOR_LEAVES_TO_SEARCH}}}'
 
@@ -329,25 +345,60 @@ class SpannerGraphStore(GraphOperations):
     async def _find_nodes(
         self, label: str, where: dict[str, Any] | None = None
     ) -> list[dict[str, Any]]:
-        from google.cloud.spanner_v1 import param_types
-
         conditions = dict(where or {})
-        if "session_id" in conditions and conditions["session_id"] is not None:
-            rows = await self._query(
-                "SELECT props FROM GraphNodes@{FORCE_INDEX=GraphNodesBySession} "
-                "WHERE label = @label AND session_id = @session_id",
-                {"label": label, "session_id": conditions.pop("session_id")},
-                {"label": param_types.STRING, "session_id": param_types.STRING},
-            )
-            nodes = [json_value(row[0]) for row in rows]
-        else:
-            rows = await self._read("GraphNodes", ["props"], self._prefix_keyset([[label]]))
-            nodes = [json_value(row[0]) for row in rows]
+        nodes = await self._label_nodes(label, [conditions])
         return [
             props
             for props in nodes
             if all(props.get(name) == value for name, value in conditions.items())
         ]
+
+    async def _find_nodes_any(
+        self, label: str, conditions: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        return await self._label_nodes(label, conditions)
+
+    async def _label_nodes(
+        self, label: str, conditions: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        """Nodes of ``label`` that may match one of ``conditions``; callers filter exactly.
+
+        Equality on text properties is evaluated
+        by Spanner, so only candidate rows are returned. Spanner still scans
+        the label (or the session index): there is no index on pack properties.
+        """
+        from google.cloud.spanner_v1 import param_types
+
+        sessions = {condition.get("session_id") for condition in conditions}
+        session_id = next(iter(sessions)) if len(sessions) == 1 else None
+        params: dict[str, Any] = {"label": label}
+        types: dict[str, Any] = {"label": param_types.STRING}
+        clauses = ["label = @label"]
+        hint = ""
+        if isinstance(session_id, str):
+            hint = "@{FORCE_INDEX=GraphNodesBySession}"
+            clauses.append("session_id = @session_id")
+            params["session_id"] = session_id
+            types["session_id"] = param_types.STRING
+        shared = set.intersection(*(set(condition) for condition in conditions))
+        for position, name in enumerate(sorted(shared - {"session_id"})):
+            texts = {_json_scalar_text(condition[name]) for condition in conditions}
+            if None in texts or not PUSHED_PROPERTY_NAME.fullmatch(name):
+                continue
+            if len(texts) > PUSHED_VALUES_LIMIT:
+                continue
+            clauses.append(f"JSON_VALUE(props, '$.{name}') IN UNNEST(@v{position})")
+            params[f"v{position}"] = sorted(text for text in texts if text is not None)
+            types[f"v{position}"] = param_types.Array(param_types.STRING)
+        if len(clauses) == 1:
+            rows = await self._read("GraphNodes", ["props"], self._prefix_keyset([[label]]))
+        else:
+            rows = await self._query(
+                f"SELECT props FROM GraphNodes{hint} WHERE " + " AND ".join(clauses),
+                params,
+                types,
+            )
+        return [json_value(row[0]) for row in rows]
 
     async def _upsert_nodes(self, items: list[tuple[NodeKey, dict[str, Any]]]) -> None:
         from google.cloud.spanner_v1 import KeySet
