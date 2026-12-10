@@ -1,0 +1,579 @@
+{
+  "label": "candidate",
+  "node_search_index": true,
+  "measured_at": "2026-12-10T08:37:48.290221+00:00",
+  "rows_by_searched_type": {
+    "PurchaseOrder": 11131,
+    "Supplier": 20036
+  },
+  "probe_rows": 20008,
+  "cases": [
+    {
+      "question": "words only",
+      "text": "kestrel fasteners",
+      "expected_ids": [
+        "Supplier:textprobe|KES-000",
+        "Supplier:textprobe|KES-001",
+        "Supplier:textprobe|KES-002",
+        "Supplier:textprobe|KES-003",
+        "Supplier:textprobe|KES-004",
+        "Supplier:textprobe|KES-005",
+        "Supplier:textprobe|KES-006",
+        "Supplier:textprobe|KES-007"
+      ],
+      "returned_ids": [
+        "Supplier:textprobe|KES-000",
+        "Supplier:textprobe|KES-001",
+        "Supplier:textprobe|KES-002",
+        "Supplier:textprobe|KES-003",
+        "Supplier:textprobe|KES-004",
+        "Supplier:textprobe|KES-005",
+        "Supplier:textprobe|KES-006",
+        "Supplier:textprobe|KES-007"
+      ],
+      "returns_exactly_expected": true,
+      "unrelated_ids_returned": [],
+      "reported_truncated": false,
+      "answer_sha256": [
+        "fae0b4e443243188ea0e85a67615203a67239409b69f25cb33fc8c77d96dd4a5"
+      ],
+      "same_answer_every_repeat": true,
+      "sdk_calls": 5,
+      "rows_to_adapter": 16,
+      "approx_bytes_to_adapter": 2560,
+      "by_stage": {
+        "ordinary words": {
+          "reads": 3,
+          "rows": 16,
+          "approx_bytes": 2560
+        },
+        "other": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "provenance": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      },
+      "by_type": {
+        "PurchaseOrder": {
+          "reads": 1,
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        "PurchaseOrderLine": {
+          "reads": 1,
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        "PurchaseRequest": {
+          "reads": 1,
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        "Supplier": {
+          "reads": 4,
+          "rows": 16,
+          "approx_bytes": 2560
+        },
+        "GoodsReceipt": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "MatchAssessment": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "ProcurementInvoice": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      },
+      "reads": [
+        {
+          "stage": "ordinary words",
+          "read": "statement",
+          "types": [
+            "PurchaseOrder",
+            "PurchaseOrderLine",
+            "PurchaseRequest",
+            "Supplier"
+          ],
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        {
+          "stage": "ordinary words",
+          "read": "key or range read",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        {
+          "stage": "ordinary words",
+          "read": "statement",
+          "types": [
+            "GoodsReceipt",
+            "MatchAssessment",
+            "ProcurementInvoice"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "other",
+          "read": "statement",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "provenance",
+          "read": "statement",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      ],
+      "samples": 20,
+      "failed_samples": [],
+      "p50_ms": 278.3,
+      "p95_ms": 347.2,
+      "p99_ms": 349.0
+    },
+    {
+      "question": "one identifier",
+      "text": "KES-004",
+      "expected_ids": [
+        "Supplier:textprobe|KES-004"
+      ],
+      "returned_ids": [
+        "Supplier:textprobe|KES-004"
+      ],
+      "returns_exactly_expected": true,
+      "unrelated_ids_returned": [],
+      "reported_truncated": false,
+      "answer_sha256": [
+        "db407f36651652a71add230d31273830365275403858cf5f2cb36eb81eb254d4"
+      ],
+      "same_answer_every_repeat": true,
+      "sdk_calls": 5,
+      "rows_to_adapter": 2,
+      "approx_bytes_to_adapter": 320,
+      "by_stage": {
+        "key-like words": {
+          "reads": 3,
+          "rows": 2,
+          "approx_bytes": 320
+        },
+        "other": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "provenance": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      },
+      "by_type": {
+        "PurchaseOrder": {
+          "reads": 1,
+          "rows": 1,
+          "approx_bytes": 160
+        },
+        "PurchaseOrderLine": {
+          "reads": 1,
+          "rows": 1,
+          "approx_bytes": 160
+        },
+        "PurchaseRequest": {
+          "reads": 1,
+          "rows": 1,
+          "approx_bytes": 160
+        },
+        "Supplier": {
+          "reads": 4,
+          "rows": 2,
+          "approx_bytes": 320
+        },
+        "GoodsReceipt": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "MatchAssessment": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "ProcurementInvoice": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      },
+      "reads": [
+        {
+          "stage": "key-like words",
+          "read": "statement",
+          "types": [
+            "PurchaseOrder",
+            "PurchaseOrderLine",
+            "PurchaseRequest",
+            "Supplier"
+          ],
+          "rows": 1,
+          "approx_bytes": 160
+        },
+        {
+          "stage": "key-like words",
+          "read": "key or range read",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 1,
+          "approx_bytes": 160
+        },
+        {
+          "stage": "key-like words",
+          "read": "statement",
+          "types": [
+            "GoodsReceipt",
+            "MatchAssessment",
+            "ProcurementInvoice"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "other",
+          "read": "statement",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "provenance",
+          "read": "statement",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      ],
+      "samples": 20,
+      "failed_samples": [],
+      "p50_ms": 248.1,
+      "p95_ms": 318.7,
+      "p99_ms": 326.7
+    },
+    {
+      "question": "unknown identifier, then words",
+      "text": "ZZX-777777777 kestrel fasteners",
+      "expected_ids": [
+        "Supplier:textprobe|KES-000",
+        "Supplier:textprobe|KES-001",
+        "Supplier:textprobe|KES-002",
+        "Supplier:textprobe|KES-003",
+        "Supplier:textprobe|KES-004",
+        "Supplier:textprobe|KES-005",
+        "Supplier:textprobe|KES-006",
+        "Supplier:textprobe|KES-007"
+      ],
+      "returned_ids": [
+        "Supplier:textprobe|KES-000",
+        "Supplier:textprobe|KES-001",
+        "Supplier:textprobe|KES-002",
+        "Supplier:textprobe|KES-003",
+        "Supplier:textprobe|KES-004",
+        "Supplier:textprobe|KES-005",
+        "Supplier:textprobe|KES-006",
+        "Supplier:textprobe|KES-007"
+      ],
+      "returns_exactly_expected": true,
+      "unrelated_ids_returned": [],
+      "reported_truncated": false,
+      "answer_sha256": [
+        "44814b047681a1994dabe3cee68d60ff2e4a00b739a74f688814d8edf3baf852"
+      ],
+      "same_answer_every_repeat": true,
+      "sdk_calls": 7,
+      "rows_to_adapter": 16,
+      "approx_bytes_to_adapter": 2560,
+      "by_stage": {
+        "key-like words": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "ordinary words": {
+          "reads": 3,
+          "rows": 16,
+          "approx_bytes": 2560
+        },
+        "other": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "provenance": {
+          "reads": 1,
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      },
+      "by_type": {
+        "PurchaseOrder": {
+          "reads": 2,
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        "PurchaseOrderLine": {
+          "reads": 2,
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        "PurchaseRequest": {
+          "reads": 2,
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        "Supplier": {
+          "reads": 5,
+          "rows": 16,
+          "approx_bytes": 2560
+        },
+        "GoodsReceipt": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "MatchAssessment": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "ProcurementInvoice": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      },
+      "reads": [
+        {
+          "stage": "key-like words",
+          "read": "statement",
+          "types": [
+            "PurchaseOrder",
+            "PurchaseOrderLine",
+            "PurchaseRequest",
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "key-like words",
+          "read": "statement",
+          "types": [
+            "GoodsReceipt",
+            "MatchAssessment",
+            "ProcurementInvoice"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "ordinary words",
+          "read": "statement",
+          "types": [
+            "PurchaseOrder",
+            "PurchaseOrderLine",
+            "PurchaseRequest",
+            "Supplier"
+          ],
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        {
+          "stage": "ordinary words",
+          "read": "key or range read",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 8,
+          "approx_bytes": 1280
+        },
+        {
+          "stage": "ordinary words",
+          "read": "statement",
+          "types": [
+            "GoodsReceipt",
+            "MatchAssessment",
+            "ProcurementInvoice"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "other",
+          "read": "statement",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "provenance",
+          "read": "statement",
+          "types": [
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      ],
+      "samples": 20,
+      "failed_samples": [],
+      "p50_ms": 362.5,
+      "p95_ms": 393.7,
+      "p99_ms": 456.9
+    },
+    {
+      "question": "nothing matches",
+      "text": "ZZX-777777777 quasar",
+      "expected_ids": [],
+      "returned_ids": [],
+      "returns_exactly_expected": true,
+      "unrelated_ids_returned": [],
+      "reported_truncated": false,
+      "answer_sha256": [
+        "18608fc122b6afb8d4e7c3be02c098d4fd2dbc140f3be0316ce576105a150c28"
+      ],
+      "same_answer_every_repeat": true,
+      "sdk_calls": 4,
+      "rows_to_adapter": 0,
+      "approx_bytes_to_adapter": 0,
+      "by_stage": {
+        "key-like words": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "ordinary words": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      },
+      "by_type": {
+        "PurchaseOrder": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "PurchaseOrderLine": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "PurchaseRequest": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "Supplier": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "GoodsReceipt": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "MatchAssessment": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        "ProcurementInvoice": {
+          "reads": 2,
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      },
+      "reads": [
+        {
+          "stage": "key-like words",
+          "read": "statement",
+          "types": [
+            "PurchaseOrder",
+            "PurchaseOrderLine",
+            "PurchaseRequest",
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "key-like words",
+          "read": "statement",
+          "types": [
+            "GoodsReceipt",
+            "MatchAssessment",
+            "ProcurementInvoice"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "ordinary words",
+          "read": "statement",
+          "types": [
+            "PurchaseOrder",
+            "PurchaseOrderLine",
+            "PurchaseRequest",
+            "Supplier"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        },
+        {
+          "stage": "ordinary words",
+          "read": "statement",
+          "types": [
+            "GoodsReceipt",
+            "MatchAssessment",
+            "ProcurementInvoice"
+          ],
+          "rows": 0,
+          "approx_bytes": 0
+        }
+      ],
+      "samples": 20,
+      "failed_samples": [],
+      "p50_ms": 213.8,
+      "p95_ms": 240.8,
+      "p99_ms": 253.4
+    }
+  ]
+}
