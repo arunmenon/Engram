@@ -207,6 +207,7 @@ async def open_stores(
                 commit_budget=_spanner_budget(settings),
                 tenant_fence=tenant_fence,
                 tenant_read_operation=tenant_read_operation,
+                node_search_index=settings.spanner.node_search_index,
             )
         elif storage.graph == "memory":
             from context_graph.adapters.memory.graph import MemoryGraphStore

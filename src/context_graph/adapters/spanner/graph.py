@@ -83,11 +83,10 @@ EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "prop
 # Nodes per newest-neighbour statement: each may read ``scan_limit`` links on the server
 NEWEST_NEIGHBOR_BATCH = 50
 
-# Text search pushed into SQL: at most this many terms and (label, field) tests
+# Text search through the node search index: at most this many terms per statement
 SEARCH_TERMS_LIMIT = 64
-SEARCH_FIELDS_LIMIT = 200
-# Any character outside ASCII (RE2), where Spanner and Python may lower-case differently
-SEARCH_BEYOND_ASCII = r"[^\x00-\x7F]"
+# Record types the index leaves out (schema.NODE_SEARCH_STATEMENTS)
+SEARCH_UNINDEXED_LABELS = frozenset({"Event"})
 
 # Equality pushed into SQL: plain property names only (the name is written into
 # the JSON path), and a bounded number of values per property.
@@ -194,6 +193,7 @@ class SpannerGraphStore(GraphOperations):
         commit_budget: CommitBudget | None = None,
         tenant_fence: TenantFence | None = None,
         tenant_read_operation: Literal["read", "processing"] = "read",
+        node_search_index: bool = False,
     ) -> None:
         super().__init__(
             decay_settings=decay_settings,
@@ -208,6 +208,8 @@ class SpannerGraphStore(GraphOperations):
         if tenant_fence is not None:
             tenant_fence.check_database(database)
         self._dimensions = embedding_dimensions
+        # True only where the database has the node search index (see schema)
+        self._node_search_index = node_search_index
         self._budget = commit_budget or CommitBudget()
         self._reads = SpannerGraphReads(self)
 
@@ -359,92 +361,52 @@ class SpannerGraphStore(GraphOperations):
     ) -> list[tuple[str, dict[str, Any]]]:
         """(label, properties) of nodes that may hold a term; callers match exactly.
 
-        Spanner tests each field for each term (text, and each text item of
-        a list) and returns only rows where one is found. It still scans
-        every row of the labels: there is no index on pack text.
-
-        The test must never drop a row the exact match would accept, and
-        Spanner and Python do not lower-case every letter alike. So a text
-        holding any character outside ASCII is always returned, and the
-        test is sent only for plain property names and a bounded list of
-        non-empty ASCII terms: on ASCII text both sides lower-case
-        identically. Otherwise the labels are read whole.
+        With the node search index, Spanner looks the terms up and returns
+        only candidate rows, so the work follows the matches. The index
+        covers every property and splits text at punctuation, so it finds
+        every row the exact match would accept and some it would not; that
+        holds for ASCII terms with a letter or digit, which is when it is
+        used. Rows whose text goes beyond ASCII come back for every search
+        (``search_always``). Without the index, or for other terms, the
+        labels are read whole.
         """
         from google.cloud.spanner_v1 import param_types
 
-        searched = {label: list(dict.fromkeys(names)) for label, names in fields.items() if names}
-        if not searched or not terms:
+        labels = sorted(label for label, names in fields.items() if names)
+        if not labels or not terms:
             return []
-        labels = sorted(searched)
         wanted = list(dict.fromkeys(term.lower() for term in terms))
-        clauses = sum(len(names) for names in searched.values())
-        pushable = (
-            len(wanted) <= SEARCH_TERMS_LIMIT
-            and clauses <= SEARCH_FIELDS_LIMIT
-            and all(term and term.isascii() for term in wanted)
-            and all(
-                PUSHED_PROPERTY_NAME.fullmatch(name)
-                for names in searched.values()
-                for name in names
-            )
+        indexed = (
+            self._node_search_index
+            and len(wanted) <= SEARCH_TERMS_LIMIT
+            and not SEARCH_UNINDEXED_LABELS.intersection(labels)
+            and all(term.isascii() and any(c.isalnum() for c in term) for term in wanted)
         )
-        if not pushable:
+        if not indexed:
             rows = await self._read(
                 "GraphNodes", ["label", "props"], self._prefix_keyset([[label] for label in labels])
             )
             return [(label, json_value(props)) for label, props in rows]
-
-        def scalar(name: str) -> str:
-            return f"JSON_VALUE(props, '$.{name}')"
-
-        def items(name: str, test: str) -> str:
-            return (
-                f"EXISTS(SELECT 1 FROM UNNEST(JSON_QUERY_ARRAY(props, '$.{name}')) AS item "
-                f"WHERE {test})"
-            )
-
-        def beyond_ascii(name: str) -> str:
-            return f"REGEXP_CONTAINS({scalar(name)}, @beyond_ascii) OR " + items(
-                name, "REGEXP_CONTAINS(JSON_VALUE(item, '$'), @beyond_ascii)"
-            )
-
-        def holds_term(name: str) -> str:
-            return f"STRPOS(LOWER({scalar(name)}), term) > 0 OR " + items(
-                name, "STRPOS(LOWER(JSON_VALUE(item, '$')), term) > 0"
-            )
-
-        text_array = param_types.Array(param_types.STRING)
-        params: dict[str, Any] = {
-            "terms": wanted,
-            "labels": labels,
-            "beyond_ascii": SEARCH_BEYOND_ASCII,
-        }
-        types: dict[str, Any] = {
-            "terms": text_array,
-            "labels": text_array,
-            "beyond_ascii": param_types.STRING,
-        }
-        label_tests = []
-        for index, label in enumerate(labels):
-            names = searched[label]
-            label_tests.append(
-                f"(label = @label{index} AND ("
-                + " OR ".join(beyond_ascii(name) for name in names)
-                + " OR EXISTS(SELECT 1 FROM UNNEST(@terms) AS term WHERE "
-                + " OR ".join(holds_term(name) for name in names)
-                + ")))"
-            )
-            params[f"label{index}"] = label
-            types[f"label{index}"] = param_types.STRING
+        params: dict[str, Any] = {"labels": labels}
+        types: dict[str, Any] = {"labels": param_types.Array(param_types.STRING)}
+        for index, term in enumerate(wanted):
+            params[f"term{index}"] = term
+            types[f"term{index}"] = param_types.STRING
+        found = " OR ".join(
+            f"SEARCH_SUBSTRING(search_tokens, @term{index})" for index in range(len(wanted))
+        )
         rows = await self._query(
-            # The label list keeps the scan inside these labels' key ranges.
-            "SELECT label, props FROM GraphNodes WHERE label IN UNNEST(@labels) AND ("
-            + " OR ".join(label_tests)
-            + ")",
+            "SELECT label, node_id, props FROM GraphNodes "
+            f"WHERE label IN UNNEST(@labels) AND ({found}) "
+            "UNION ALL "
+            "SELECT label, node_id, props FROM GraphNodes@{FORCE_INDEX=GraphNodesSearchAlways} "
+            "WHERE label IN UNNEST(@labels) AND search_always = TRUE",
             params,
             types,
         )
-        return [(label, json_value(props)) for label, props in rows]
+        # A row both parts return is kept once.
+        unique = {(label, node_id): props for label, node_id, props in rows}
+        return [(label, json_value(props)) for (label, _node_id), props in unique.items()]
 
     async def _find_nodes(
         self, label: str, where: dict[str, Any] | None = None

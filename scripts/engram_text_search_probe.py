@@ -28,7 +28,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from engram_neighbor_read_probe import _open, _store
+from engram_neighbor_read_probe import _open
 
 PACK_DIRECTORY = Path(__file__).resolve().parents[1] / "docs/examples/procurement"
 COMPANY = "textprobe"
@@ -42,6 +42,14 @@ QUESTIONS = (
     ("unknown identifier, then words", "ZZX-777777777 kestrel fasteners", "matching"),
     ("nothing matches", "ZZX-777777777 quasar", "none"),
 )
+
+
+def _store(database: Any, node_search_index: bool = False) -> Any:
+    from context_graph.adapters.spanner.graph import SpannerGraphStore
+
+    if node_search_index:
+        return SpannerGraphStore(database, node_search_index=True)
+    return SpannerGraphStore(database)
 
 
 def _supplier(code: str, name: str) -> tuple[tuple[str, str], dict[str, Any]]:
@@ -140,7 +148,11 @@ def _labels_read(args: tuple[Any, ...]) -> list[str]:
     """Record types one adapter read covers, from its key set or its parameters."""
     if args and args[0] == "GraphNodes" and len(args) > 2:
         keyset = args[2]
-        labels = {key_range.start_closed[0] for key_range in getattr(keyset, "ranges", [])}
+        labels = {
+            key_range.start_closed[0]
+            for key_range in getattr(keyset, "ranges", [])
+            if key_range.start_closed
+        }
         labels |= {key[0] for key in getattr(keyset, "keys", [])}
         return sorted(labels)
     params = args[1] if len(args) > 1 and isinstance(args[1], dict) else {}
@@ -154,10 +166,10 @@ def _percentile(sorted_values: list[float], fraction: float) -> float:
     return round(sorted_values[math.ceil(len(sorted_values) * fraction) - 1], 1)
 
 
-async def measure(database: Any, label: str) -> dict[str, Any]:
+async def measure(database: Any, label: str, node_search_index: bool) -> dict[str, Any]:
     from context_graph.retrieval.artifacts import ArtifactQuery
 
-    store = _store(database)
+    store = _store(database, node_search_index)
     retriever = _retriever(store)
     trace: list[dict[str, Any]] = []
     stage = {"name": "other"}
@@ -245,7 +257,8 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
                 "text": question,
                 "expected_ids": expected,
                 "returned_ids": returned,
-                "returns_exactly_expected": returned == expected,
+                # False when no request succeeded, whatever was expected
+                "returns_exactly_expected": bool(answers) and returned == expected,
                 "unrelated_ids_returned": [i for i in returned if "|UNR-" in i],
                 "reported_truncated": truncated,
                 "answer_sha256": sorted(answers),
@@ -266,6 +279,7 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
         print(json.dumps({k: v for k, v in cases[-1].items() if k != "reads"}), flush=True)
     return {
         "label": label,
+        "node_search_index": node_search_index,
         "measured_at": datetime.now(UTC).isoformat(),
         **population,
         "cases": cases,
@@ -273,7 +287,7 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
 
 
 async def profile(database: Any) -> dict[str, Any]:
-    """Server statistics for each text-search statement of one question.
+    """Server statistics for each indexed text-search statement of one question.
 
     Captures the statements the adapter sends for the two-stage question, then runs
     each once more in Spanner's PROFILE mode, which returns what the server did.
@@ -282,7 +296,7 @@ async def profile(database: Any) -> dict[str, Any]:
 
     from context_graph.retrieval.artifacts import ArtifactQuery
 
-    store = _store(database)
+    store = _store(database, node_search_index=True)
     sent: list[tuple[Any, ...]] = []
     original_query = store._query
 
@@ -293,7 +307,7 @@ async def profile(database: Any) -> dict[str, Any]:
     store._query = capture  # type: ignore[method-assign]
     await _retriever(store).retrieve(ArtifactQuery(QUESTIONS[2][1]))
     profiles = []
-    for sql, params, types in (args[:3] for args in sent if "UNNEST(@terms)" in args[0]):
+    for sql, params, types in (args[:3] for args in sent if "SEARCH_SUBSTRING" in args[0]):
         with database.snapshot() as snapshot:
             result = snapshot.execute_sql(
                 sql,
@@ -307,7 +321,7 @@ async def profile(database: Any) -> dict[str, Any]:
         profiles.append(
             {
                 "types": params["labels"],
-                "terms": params["terms"],
+                "terms": [value for name, value in sorted(params.items()) if name != "labels"],
                 "rows_returned": returned,
                 "server_statistics": server,
             }
@@ -342,6 +356,11 @@ def main() -> None:
     run = commands.add_parser("measure")
     run.add_argument("--label", required=True)
     run.add_argument("--output", type=Path, required=True)
+    run.add_argument(
+        "--node-search-index",
+        action="store_true",
+        help="read through the node search index (the database must have it)",
+    )
     args = parser.parse_args()
     if args.database != args.confirm_database:
         parser.exit(1, "Confirmation does not match the database resource\n")
@@ -353,7 +372,7 @@ def main() -> None:
     elif args.command == "profile":
         args.output.write_text(json.dumps(asyncio.run(profile(database)), indent=2) + "\n")
     else:
-        result = asyncio.run(measure(database, args.label))
+        result = asyncio.run(measure(database, args.label, args.node_search_index))
         args.output.write_text(json.dumps(result, indent=2) + "\n")
 
 
