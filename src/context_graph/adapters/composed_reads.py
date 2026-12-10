@@ -87,6 +87,24 @@ class ComposedReadView(GraphOperations):
             if all(props.get(name) == value for name, value in (where or {}).items())
         ]
 
+    async def _find_nodes_any(
+        self, label: str, conditions: list[dict[str, Any]]
+    ) -> list[dict[str, Any]]:
+        if label not in self.scope.node_types:
+            return []
+        field = self.scope.key_field(label)
+        rows = await self._graph.read_label_nodes_any(label, conditions)
+        keys = [
+            (label, str(row[field]))
+            for row in rows
+            if row.get(field) is not None
+            and any(
+                all(row.get(name) == value for name, value in condition.items())
+                for condition in conditions
+            )
+        ]
+        return list((await self._get_nodes(keys)).values())
+
     async def _edges(
         self,
         *,
@@ -135,8 +153,8 @@ class ComposedReadView(GraphOperations):
 
         Out-of-scope, rejected and dangling edges are dropped before they
         count, as in ``_edges``. A range whose page lost rows to that filter
-        is read further, with a doubled page (up to ``NEIGHBOR_PAGE_LIMIT``), until it has ``limit`` visible
-        edges or ends. So the work follows the limit, not the node's degree,
+        is read further, with a doubled page (up to ``NEIGHBOR_PAGE_LIMIT``),
+        until it has ``limit`` visible edges or ends. So the work follows the limit, not the node's degree,
         unless most of a node's edges are hidden.
         """
         # (label of the starting node, edge type) pairs the selection allows on this side
