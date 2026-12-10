@@ -24,6 +24,22 @@ class _ResponseRefusedError(Exception):
 
 _REQUEST_BODY_BOUND = 1024 * 1024
 
+# Event ingestion bodies are passed through unread: they carry no cursor, may be
+# gzip-compressed and are bounded by the ingest settings.
+_INGEST_PATHS = frozenset({"/v1/events", "/v1/events/batch"})
+
+# Entry paths whose bound implementation does not exist yet. Each is refused
+# before any ownership check or handler work, with its own detail, so that an
+# unavailable feature is not mistaken for a fenced tenant (#122).
+_UNAVAILABLE = {
+    # Bounded import outcomes are not implemented for tenant admission.
+    "/v1/events/import": "Tenant streaming import unavailable",
+    # The handler appends without tenant admission authority; the ledger refuses it.
+    "/v1/feedback": "Tenant feedback unavailable",
+    # Graph clear cannot be fenced (partitioned DML); the graph store refuses it.
+    "/v1/admin/replay": "Tenant graph replay unavailable",
+}
+
 
 def _names_cursor(raw: bytes) -> bool:
     """True when a JSON object body carries a non-null top-level ``cursor``."""
@@ -45,10 +61,15 @@ def _without_continuation(start: Message, body: bytes) -> tuple[Message, bytes]:
     """Drop a continuation token the tenant route would refuse; keep ``has_more``."""
     headers = list(start.get("headers", []))
     content_type = next((v for k, v in headers if k.lower() == b"content-type"), b"")
-    if not content_type.startswith(b"application/json") or b'"cursor"' not in body:
+    if not content_type.strip().lower().startswith(b"application/json"):
+        return start, body
+    if b'"cursor"' not in body:
         return start, body
     try:
         payload = json.loads(body)
+    except RecursionError as exc:
+        # Too deep to inspect, so a continuation token cannot be ruled out.
+        raise _ResponseRefusedError("Tenant response cannot be inspected") from exc
     except ValueError:
         return start, body
     pagination = payload.get("pagination") if isinstance(payload, dict) else None
@@ -56,7 +77,10 @@ def _without_continuation(start: Message, body: bytes) -> tuple[Message, bytes]:
         return start, body
     pagination["cursor"] = None
     rewritten = json.dumps(payload, separators=(",", ":")).encode()
-    headers = [(k, v) for k, v in headers if k.lower() != b"content-length"]
+    # The rewritten body is sent whole, so any framing the handler chose is replaced.
+    headers = [
+        (k, v) for k, v in headers if k.lower() not in {b"content-length", b"transfer-encoding"}
+    ]
     headers.append((b"content-length", str(len(rewritten)).encode()))
     return {**start, "headers": headers}, rewritten
 
@@ -112,10 +136,11 @@ class TenantResponseGuard:
         # Until tenant-bound cursors and bounded import outcomes are implemented,
         # reject these private entry paths before handlers can commit effects.
         path = scope.get("path", "").rstrip("/")
-        if path == "/v1/events/import":
-            await JSONResponse({"detail": "Tenant streaming import unavailable"}, 503)(
-                scope, receive, send
-            )
+        unavailable = _UNAVAILABLE.get(path)
+        if unavailable is None and path.startswith("/v1/webhooks/"):
+            unavailable = "Tenant endpoint unavailable"  # Same refusal as the dispatcher.
+        if unavailable is not None:
+            await JSONResponse({"detail": unavailable}, 503)(scope, receive, send)
             return
         if "cursor" in parse_qs(
             scope.get("query_string", b"").decode("latin1"), keep_blank_values=True
@@ -124,7 +149,7 @@ class TenantResponseGuard:
             return
         # A cursor in a JSON body is the same continuation request. Event ingestion
         # bodies carry no cursor, may be compressed and have their own bound.
-        if scope.get("method") in {"POST", "PUT", "PATCH"} and not path.startswith("/v1/events"):
+        if scope.get("method") in {"POST", "PUT", "PATCH"} and path not in _INGEST_PATHS:
             chunks = bytearray()
             while True:
                 message = await receive()
@@ -176,8 +201,8 @@ class TenantResponseGuard:
                 return
             completed = True
             await self._check()
-            released = True
             head, payload = _without_continuation(start, bytes(body))
+            released = True
             await send(head)
             await send({"type": "http.response.body", "body": payload})
 
