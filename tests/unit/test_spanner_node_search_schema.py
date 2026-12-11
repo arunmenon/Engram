@@ -74,10 +74,30 @@ def test_adding_runs_only_what_is_missing_in_order():
 
 def test_event_nodes_stay_out_and_text_beyond_ascii_is_marked():
     tokens, always, search_index, always_index = NODE_SEARCH_STATEMENTS
-    assert "IF(label != 'Event', TO_JSON_STRING(props), NULL)" in tokens
-    assert r"r'[^\x00-\x7F]|\\u'" in always and "label != 'Event'" in always
+    assert "IF(label = 'Event', NULL, TO_JSON_STRING(props))" in tokens
+    assert r"r'[^\x00-\x7F]|\\u'" in always and "IF(label = 'Event', NULL, " in always
     assert search_index.startswith("CREATE SEARCH INDEX GraphNodesSearch ")
     assert always_index.startswith("CREATE NULL_FILTERED INDEX GraphNodesSearchAlways ")
+
+
+def test_a_database_with_the_index_still_passes_the_base_schema_check():
+    """The check reads the stored table definition; it must be able to read these columns."""
+    from context_graph.adapters.spanner.entity_index import (
+        _tokens,
+        membership_valid,
+        table_columns,
+    )
+
+    assert all(_tokens(statement) for statement in NODE_SEARCH_STATEMENTS)
+    created = next(s for s in schema_statements(384) if "CREATE TABLE GraphNodes" in s)
+    head, tail = created.rsplit(") PRIMARY KEY", 1)
+    added = ", ".join(s.split("ADD COLUMN ", 1)[1] for s in NODE_SEARCH_STATEMENTS[:2])
+    stored = f"{head.rstrip()}, {added}, ) PRIMARY KEY{tail}"
+    columns = table_columns([stored])
+    assert {"search_tokens", "search_always"} <= set(columns)
+    assert membership_valid(columns)
+    # What was merged first used ``!=``, which the check cannot read
+    assert not _tokens("x BOOL AS (IF(label != 'Event', TRUE, NULL)) STORED")
 
 
 def _client(monkeypatch, database):
