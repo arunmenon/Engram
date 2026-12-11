@@ -1,0 +1,941 @@
+{
+ "data": {
+  "active_tasks": 71,
+  "by_state": {
+   "start records and link instances": 8,
+   "no start records": 33,
+   "no links declared": 19,
+   "start records, no link instances": 11
+  },
+  "record_links_in_graph": {
+   "ESCALATED_TO": 1,
+   "BILLED_AGAINST": 10
+  }
+ },
+ "tasks": {
+  "TASK-F1.3.1": {
+   "pack": "finance",
+   "state": "start records and link instances",
+   "start_types": [
+    "VendorInvoice"
+   ],
+   "links": [
+    "BILLED_AGAINST"
+   ],
+   "links_present": [
+    "BILLED_AGAINST"
+   ]
+  },
+  "TASK-F1.5.3": {
+   "pack": "finance",
+   "state": "no start records",
+   "start_types": [
+    "security:AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "TASK-N1.4.1": {
+   "pack": "finance",
+   "state": "start records and link instances",
+   "start_types": [
+    "VendorInvoice"
+   ],
+   "links": [
+    "BILLED_AGAINST"
+   ],
+   "links_present": [
+    "BILLED_AGAINST"
+   ]
+  },
+  "FIN-AP-04": {
+   "pack": "finance",
+   "state": "start records and link instances",
+   "start_types": [
+    "VendorInvoice"
+   ],
+   "links": [
+    "BILLED_AGAINST"
+   ],
+   "links_present": [
+    "BILLED_AGAINST"
+   ]
+  },
+  "FIN-AP-05": {
+   "pack": "finance",
+   "state": "start records and link instances",
+   "start_types": [
+    "VendorInvoice"
+   ],
+   "links": [
+    "BILLED_AGAINST"
+   ],
+   "links_present": [
+    "BILLED_AGAINST"
+   ]
+  },
+  "TASK-F3.2.3": {
+   "pack": "hr",
+   "state": "no links declared",
+   "start_types": [
+    "Employee"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "HR-EMP-06": {
+   "pack": "hr",
+   "state": "no links declared",
+   "start_types": [
+    "Employee"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "HR-EMP-15": {
+   "pack": "hr",
+   "state": "no links declared",
+   "start_types": [
+    "Employee"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "PRC-PO-02b": {
+   "pack": "hr",
+   "state": "start records, no link instances",
+   "start_types": [
+    "procure:Approval",
+    "Employee"
+   ],
+   "links": [
+    "APPROVED_BY"
+   ],
+   "links_present": []
+  },
+  "TASK-F6.2.1": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "INC-OPS-02": {
+   "pack": "incops",
+   "state": "start records, no link instances",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [
+    "ASSOCIATED_DEPLOYMENT"
+   ],
+   "links_present": []
+  },
+  "TASK-F6.3.1": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-F6.4.1": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-N6.2.1": {
+   "pack": "incops",
+   "state": "start records, no link instances",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [
+    "ASSOCIATED_DEPLOYMENT"
+   ],
+   "links_present": []
+  },
+  "TASK-N6.2.2": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-N6.3.1": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "INC-OPS-04": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "INC-OPS-06b": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "INC-OPS-10": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "INC-OPS-12": {
+   "pack": "incops",
+   "state": "start records, no link instances",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [
+    "ASSOCIATED_DEPLOYMENT"
+   ],
+   "links_present": []
+  },
+  "INC-OPS-14": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-F8.1.1": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "sales:SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "TASK-F8.1.2": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "WorkItem"
+   ],
+   "links": [
+    "DECOMPOSES_INTO"
+   ],
+   "links_present": []
+  },
+  "TASK-F8.2.1": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Review"
+   ],
+   "links": [
+    "REVIEWS"
+   ],
+   "links_present": []
+  },
+  "TASK-F8.2.2": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "TestRun"
+   ],
+   "links": [
+    "RAN_AGAINST"
+   ],
+   "links_present": []
+  },
+  "TASK-F8.3.5": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Release"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-N8.1.1": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "sales:SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "TASK-N8.1.2": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "DesignApproval"
+   ],
+   "links": [
+    "APPROVES"
+   ],
+   "links_present": []
+  },
+  "TASK-N8.1.3": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "sales:SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "TASK-N8.2.1": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Review",
+    "TestRun"
+   ],
+   "links": [
+    "REVIEWS",
+    "RAN_AGAINST"
+   ],
+   "links_present": []
+  },
+  "TASK-N8.2.2": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Review"
+   ],
+   "links": [
+    "REVIEWS"
+   ],
+   "links_present": []
+  },
+  "TASK-N8.3.1": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Release"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "SWD-REL-01": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Requirement"
+   ],
+   "links": [
+    "REFINES"
+   ],
+   "links_present": []
+  },
+  "SWD-REL-03": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Change"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "SWD-REL-05a": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Release"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "SWD-REL-05b": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Review",
+    "TestRun"
+   ],
+   "links": [
+    "REVIEWS",
+    "RAN_AGAINST"
+   ],
+   "links_present": []
+  },
+  "TASK-N2.2.1": {
+   "pack": "procure",
+   "state": "no links declared",
+   "start_types": [
+    "PurchaseOrder"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "PRC-PO-11a": {
+   "pack": "procure",
+   "state": "start records, no link instances",
+   "start_types": [
+    "Approval"
+   ],
+   "links": [
+    "APPROVED_BY"
+   ],
+   "links_present": []
+  },
+  "PRC-PO-13": {
+   "pack": "procure",
+   "state": "start records, no link instances",
+   "start_types": [
+    "Approval"
+   ],
+   "links": [
+    "APPROVED_BY"
+   ],
+   "links_present": []
+  },
+  "PRC-PO-14": {
+   "pack": "procure",
+   "state": "start records, no link instances",
+   "start_types": [
+    "Approval",
+    "PurchaseOrder"
+   ],
+   "links": [
+    "APPROVED_BY"
+   ],
+   "links_present": []
+  },
+  "TASK-F7.2.1": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-F7.2.3": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-F7.3.3": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "SLS-DL-04": {
+   "pack": "sales",
+   "state": "start records, no link instances",
+   "start_types": [
+    "SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "TASK-F7.4.1": {
+   "pack": "sales",
+   "state": "start records, no link instances",
+   "start_types": [
+    "SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "TASK-N7.1.2": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-N7.2.2": {
+   "pack": "sales",
+   "state": "start records, no link instances",
+   "start_types": [
+    "SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "SLS-DL-01": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "SLS-DL-06": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [
+    "LINKED_CHANGE"
+   ],
+   "links_present": []
+  },
+  "SLS-DL-09a": {
+   "pack": "sales",
+   "state": "start records, no link instances",
+   "start_types": [
+    "SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "SLS-DL-12a": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-F4.1.1": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "TASK-F4.1.2": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "SEC-ACC-07": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant",
+    "hr:Employee"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "TASK-F4.4.2": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "pdlc:Review"
+   ],
+   "links": [
+    "REVIEWS"
+   ],
+   "links_present": []
+  },
+  "TASK-N4.1.1": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "SEC-ACC-01": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "SEC-ACC-02": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "SEC-ACC-04a": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "SEC-ACC-11b": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "SEC-ACC-12": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "TASK-F5.1.3": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-F5.2.3": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-F5.3.2": {
+   "pack": "support",
+   "state": "start records and link instances",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [
+    "ESCALATED_TO"
+   ],
+   "links_present": [
+    "ESCALATED_TO"
+   ]
+  },
+  "TASK-F5.3.3": {
+   "pack": "support",
+   "state": "start records and link instances",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [
+    "ESCALATED_TO"
+   ],
+   "links_present": [
+    "ESCALATED_TO"
+   ]
+  },
+  "TASK-N5.1.1": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "TASK-N5.2.2": {
+   "pack": "support",
+   "state": "start records and link instances",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [
+    "ESCALATED_TO"
+   ],
+   "links_present": [
+    "ESCALATED_TO"
+   ]
+  },
+  "TASK-N5.3.2": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "SUP-TKT-01": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "SUP-TKT-06a": {
+   "pack": "support",
+   "state": "start records and link instances",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [
+    "ESCALATED_TO"
+   ],
+   "links_present": [
+    "ESCALATED_TO"
+   ]
+  },
+  "SUP-TKT-11": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  }
+ },
+ "splits": {
+  "development": {
+   "labelled_task_state": {
+    "start records and link instances": 5,
+    "no links declared": 5,
+    "start records, no link instances": 1
+   },
+   "routing_of_labelled_tasks": {
+    "jev": {
+     "labelled task ranked first but under 0.70": 4,
+     "labelled task selected (score >= 0.70)": 5,
+     "labelled task never offered (its ontology not selected)": 1,
+     "labelled task scored under 0.50": 1
+    },
+    "openai": {
+     "labelled task selected (score >= 0.70)": 9,
+     "provider gave no answer": 1,
+     "labelled task scored under 0.50": 1
+    }
+   },
+   "effect_of_naming_a_task_on_record_search": {
+    "label": {
+     "identical answer": 7,
+     "different starting records": 4,
+     "no task to send": 1
+    },
+    "jev": {
+     "no task to send": 7,
+     "identical answer": 5
+    },
+    "openai": {
+     "identical answer": 9,
+     "no task to send": 3
+    }
+   },
+   "evidence_funnel_records_first": {
+    "baseline": {
+     "required evidence groups": 12,
+     "1 in the top 5": 5,
+     "5 record exists, search did not return it": 1,
+     "2 returned, ranked below 5": 3,
+     "7 no record made from it, events out of reach (new session)": 2,
+     "3 record returned, but it points to another source event": 1
+    },
+    "label:task": {
+     "required evidence groups": 12,
+     "1 in the top 5": 5,
+     "5 record exists, search did not return it": 1,
+     "2 returned, ranked below 5": 3,
+     "7 no record made from it, events out of reach (new session)": 2,
+     "3 record returned, but it points to another source event": 1
+    }
+   },
+   "rows": [
+    {
+     "id": "d01",
+     "scope": "in_session",
+     "stage": "1 in the top 5"
+    },
+    {
+     "id": "d02",
+     "scope": "new_session",
+     "stage": "5 record exists, search did not return it"
+    },
+    {
+     "id": "d03",
+     "scope": "in_session",
+     "stage": "2 returned, ranked below 5"
+    },
+    {
+     "id": "d04",
+     "scope": "new_session",
+     "stage": "7 no record made from it, events out of reach (new session)"
+    },
+    {
+     "id": "d05",
+     "scope": "in_session",
+     "stage": "1 in the top 5"
+    },
+    {
+     "id": "d06",
+     "scope": "new_session",
+     "stage": "7 no record made from it, events out of reach (new session)"
+    },
+    {
+     "id": "d07",
+     "scope": "in_session",
+     "stage": "1 in the top 5"
+    },
+    {
+     "id": "d07",
+     "scope": "in_session",
+     "stage": "2 returned, ranked below 5"
+    },
+    {
+     "id": "d08",
+     "scope": "new_session",
+     "stage": "1 in the top 5"
+    },
+    {
+     "id": "d08",
+     "scope": "new_session",
+     "stage": "3 record returned, but it points to another source event"
+    },
+    {
+     "id": "d09",
+     "scope": "in_session",
+     "stage": "2 returned, ranked below 5"
+    },
+    {
+     "id": "d09",
+     "scope": "in_session",
+     "stage": "1 in the top 5"
+    }
+   ]
+  },
+  "held_out": {
+   "labelled_task_state": {
+    "start records and link instances": 15,
+    "no links declared": 13,
+    "no start records": 1
+   },
+   "routing_of_labelled_tasks": {
+    "jev": {
+     "labelled task selected (score >= 0.70)": 15,
+     "labelled task ranked first but under 0.70": 11,
+     "labelled task scored under 0.50": 3
+    },
+    "openai": {
+     "labelled task selected (score >= 0.70)": 16,
+     "labelled task ranked first but under 0.70": 9,
+     "labelled task never offered (its ontology not selected)": 2,
+     "labelled task scored under 0.50": 2
+    }
+   },
+   "effect_of_naming_a_task_on_record_search": {
+    "label": {
+     "different starting records": 7,
+     "identical answer": 17,
+     "search failed (200/422)": 2,
+     "no task to send": 7,
+     "search failed (422/422)": 3
+    },
+    "jev": {
+     "identical answer": 14,
+     "no task to send": 21,
+     "search failed (422/422)": 1
+    },
+    "openai": {
+     "identical answer": 14,
+     "no task to send": 20,
+     "search failed (422/422)": 2
+    }
+   },
+   "evidence_funnel_records_first": {
+    "baseline": {
+     "required evidence groups": 35,
+     "1 in the top 5": 17,
+     "3 record returned, but it points to another source event": 5,
+     "2 returned, ranked below 5": 5,
+     "4 record exists, record search failed (ambiguous identifier)": 3,
+     "5 record exists, search did not return it": 3,
+     "6 no record made from it, event search missed it": 1,
+     "7 no record made from it, events out of reach (new session)": 1
+    },
+    "label:task": {
+     "required evidence groups": 35,
+     "1 in the top 5": 17,
+     "3 record returned, but it points to another source event": 5,
+     "2 returned, ranked below 5": 5,
+     "5 record exists, search did not return it": 5,
+     "4 record exists, record search failed (ambiguous identifier)": 1,
+     "6 no record made from it, event search missed it": 1,
+     "7 no record made from it, events out of reach (new session)": 1
+    }
+   }
+  }
+ }
+}
