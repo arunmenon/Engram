@@ -174,7 +174,9 @@ def classify_change(old: OntologyRegistry | None, new: OntologyRegistry) -> Chan
         plan.note("initial", "the graph records no ontology version")
         # Decision 10 from the first deploy: no pack's weights are trusted unevaluated
         plan.eval_required = {
-            p.name for p in new.packs if p.name not in OPEN_PACKS and p.retrieval.intents
+            p.name
+            for p in new.packs
+            if p.name not in OPEN_PACKS and (p.retrieval.intents or p.retrieval.tasks)
         }
         return plan
     if old.version == new.version:
@@ -754,7 +756,7 @@ def _compare_packs(old: OntologyRegistry, new: OntologyRegistry, plan: ChangePla
         plan.note("breaking", f"pack {name} removed", name)
     for name in sorted(set(new_packs) - set(old_packs)):
         plan.note("additive", f"pack {name} added", name)
-        if new_packs[name].retrieval.intents:
+        if new_packs[name].retrieval.intents or new_packs[name].retrieval.tasks:
             plan.eval_required.add(name)
     for name in sorted(set(old_packs) & set(new_packs)):
         before, after = old_packs[name], new_packs[name]

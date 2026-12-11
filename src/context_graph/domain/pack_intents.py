@@ -9,7 +9,9 @@ packs (``core``, ``memory``, ``user``) the answers equal the fixed tables.
 
 A subset of intents can be selected: event retrieval uses the intents of
 today's packs; artifact retrieval uses the intents that weight a pack
-edge.
+edge. Intents generated from a pack's curated tasks (``retrieval.tasks``)
+are listed apart in ``tasks``: a caller names one by id, and it is never
+matched by keywords or added to the weights of a question with no intent.
 
 Pure Python; no framework imports.
 """
@@ -44,8 +46,11 @@ class RegistryIntents:
 
     def __init__(self, registry: OntologyRegistry, names: Iterable[str] | None = None) -> None:
         self._registry = registry
+        # Intents generated from curated tasks are chosen by id, never classified
+        declared = {name for name, intent in registry.intents.items() if not intent.task}
         selected = list(names) if names is not None else list(registry.intents)
-        self.names = [name for name in selected if name in registry.intents]
+        self.names = [name for name in selected if name in declared]
+        self.tasks: list[str] = []
         self._weights = {name: registry.intents[name].weights for name in self.names}
         self._patterns = {
             name: [
@@ -75,6 +80,11 @@ class RegistryIntents:
         weights = cls._eligible_weights(registry, excluded)
         catalogue = cls(registry, [n for n, w in weights.items() if pack_edges.intersection(w)])
         catalogue._weights = weights
+        catalogue.tasks = [
+            name
+            for name, intent in registry.intents.items()
+            if intent.task and intent.pack not in excluded
+        ]
         return catalogue
 
     @staticmethod

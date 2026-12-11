@@ -179,17 +179,28 @@ class ArtifactQuery:
     query: str
     seed_node_ids: tuple[str, ...] = ()
     intent: str | None = None
+    # A curated task id (a pack's ``retrieval.tasks``); used in place of ``intent``
+    task: str | None = None
     max_depth: int | None = None
     max_nodes: int = 100
     include_untrusted: bool = False
     # Packs whose intents and edge weights are not used (evaluation pending)
     exclude_packs: frozenset[str] = frozenset()
+    # Packs the caller left out of this question; treated like ``exclude_packs``
+    unselected_packs: frozenset[str] = frozenset()
     # Artifact queries only. Explicit selects origins, not traversal/account boundaries.
     seed_mode: Literal["discover", "explicit"] = "discover"
 
     def __post_init__(self) -> None:
         if self.seed_mode not in {"discover", "explicit"}:
             raise ValueError("seed_mode must be discover or explicit")
+        if self.intent is not None and self.task is not None:
+            raise ValueError("give an intent or a task, not both")
+
+    @property
+    def inactive_packs(self) -> frozenset[str]:
+        """Packs whose intents, tasks and edge weights this question does not use."""
+        return self.exclude_packs | self.unselected_packs
 
 
 @dataclass
@@ -339,24 +350,38 @@ class ArtifactRetriever:
     def intents(self) -> list[str]:
         return list(self._intents.names)
 
+    @property
+    def tasks(self) -> list[str]:
+        """Curated task ids a caller may name."""
+        return list(self._intents.tasks)
+
     # -- public ------------------------------------------------------------------------
 
     async def retrieve(self, query: ArtifactQuery) -> AtlasResponse:
-        if query.exclude_packs:
+        if query.inactive_packs:
             # Request-local selection: simultaneous eligible queries share only read-only data.
             scoped = copy(self)
-            scoped._configure_catalogue(query.exclude_packs)
+            scoped._configure_catalogue(query.inactive_packs)
             if query.intent in self.intents and query.intent not in scoped.intents:
                 raise PendingIntentError(
                     f"Artifact intent unavailable while evaluation is pending: {query.intent}"
+                )
+            if query.task in self.tasks and query.task not in scoped.tasks:
+                raise PendingIntentError(
+                    f"Task unavailable: its pack is unselected or its evaluation is pending: "
+                    f"{query.task}"
                 )
             return await scoped._retrieve(query)
         return await self._retrieve(query)
 
     async def _retrieve(self, query: ArtifactQuery) -> AtlasResponse:
         started = time.monotonic()
-        excluded = query.exclude_packs
-        if query.intent is not None:
+        excluded = query.inactive_packs
+        if query.task is not None:
+            if query.task not in self._intents.tasks:
+                raise ValueError(f"Unsupported task: {query.task}")
+            intents = {query.task: 1.0}
+        elif query.intent is not None:
             if query.intent not in self._intents.names:
                 raise ValueError(f"Unsupported artifact intent: {query.intent}")
             intents = {query.intent: 1.0}
@@ -405,6 +430,7 @@ class ArtifactRetriever:
             not completeness
             and depth > 0
             and query.intent is None
+            and query.task is None
             and len(seeds) == 1
             and seeds[0].origin in {"given", "number", "key"}
             and re.search(r"\b(?:latest|most recent)\b", query.query, re.I)
