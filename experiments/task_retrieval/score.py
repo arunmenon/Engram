@@ -22,7 +22,6 @@ from statistics import mean, median
 from typing import Any
 
 from grade_retrieval_evidence import grade_question, summarize
-
 from pipeline import HERE
 
 PROVIDERS = ("jev", "openai")

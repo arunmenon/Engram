@@ -13,10 +13,10 @@ import time
 from statistics import median
 from typing import Any
 
+from pipeline import experiment, load_events
+
 from context_graph.domain.models import Event
 from context_graph.domain.projection import project_event
-
-from pipeline import experiment, load_events
 
 REPEATS = 5
 BATCH = 20
@@ -39,7 +39,8 @@ async def main() -> None:
         documents = [getattr(record, "document", record) for record in fetched]
         parsed = [Event.model_validate(document, strict=False) for document in documents]
         projected = [
-            project_event(event, previous) for previous, event in zip([None, *parsed], parsed)
+            project_event(event, previous)
+            for previous, event in zip([None, *parsed], parsed, strict=False)
         ]
         nodes = [result.node for result in projected]
         edges = [edge for result in projected for edge in result.edges]

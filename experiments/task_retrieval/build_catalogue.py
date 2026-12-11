@@ -19,7 +19,6 @@ import hashlib
 import json
 
 import yaml
-
 from pipeline import HERE, PACKS
 
 ADDED_SHARED_INTENTS = {  # descriptions from the core pack

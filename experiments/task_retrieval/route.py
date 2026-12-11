@@ -22,9 +22,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from decision_payloads import decision_input
-from provider_observation import CONFIG, encode_request, observe
-
 from pipeline import HERE
+from provider_observation import CONFIG, encode_request, observe
 
 SELECT = 0.70
 MAX_ONTOLOGIES_FOLLOWED = 3
