@@ -1,0 +1,434 @@
+[
+ {
+  "id": "d01",
+  "split": "development",
+  "group": "link",
+  "scope": "in_session",
+  "question": "Which purchase order is vendor invoice INV-49201 billed against, and how does the billed total compare to the PO value?",
+  "session_id": "al9-sess-01",
+  "prior_turns": []
+ },
+ {
+  "id": "d02",
+  "split": "development",
+  "group": "link",
+  "scope": "new_session",
+  "question": "Which incident was customer support case SUP-72150 escalated to, and what failure was reported?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "d03",
+  "split": "development",
+  "group": "link",
+  "scope": "in_session",
+  "question": "What purchase order does Kestrel Devices bill KD-INV-20931 reference, and what total is invoiced?",
+  "session_id": "alderline-s-0001",
+  "prior_turns": []
+ },
+ {
+  "id": "d04",
+  "split": "development",
+  "group": "lookup",
+  "scope": "new_session",
+  "question": "What Okta account status and effective timestamp are on file for employee EMP-2918?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "d05",
+  "split": "development",
+  "group": "lookup",
+  "scope": "in_session",
+  "question": "Which supplier is listed on PO-31562 and on what date was the purchase order sent?",
+  "session_id": "al1-s02",
+  "prior_turns": []
+ },
+ {
+  "id": "d06",
+  "split": "development",
+  "group": "lookup",
+  "scope": "new_session",
+  "question": "Which account opened support ticket CS-448120, when was it logged, and what problem did they report?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "d07",
+  "split": "development",
+  "group": "context",
+  "scope": "in_session",
+  "question": "Why did six Routing Platform entitlement review items remain assigned to EMP-3094, and what did the user ask to do with her prod-routing-write access?",
+  "session_id": "al0-sess-01",
+  "prior_turns": []
+ },
+ {
+  "id": "d08",
+  "split": "development",
+  "group": "context",
+  "scope": "new_session",
+  "question": "Why did moving EMP-1842's termination date to November 2 fail in HRIS, and why was his corporate card left unfrozen?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "d09",
+  "split": "development",
+  "group": "context",
+  "scope": "in_session",
+  "question": "Why does PO-61402 remain open after cancellation request CNX-3104, and what alternative did Renee Sato propose to Stratos QA Labs?",
+  "session_id": "al2_s4",
+  "prior_turns": []
+ },
+ {
+  "id": "d10",
+  "split": "development",
+  "group": "none",
+  "scope": "new_session",
+  "question": "Which purchase order is vendor invoice INV-94502 matched against, and for what amount?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "d11",
+  "split": "development",
+  "group": "none",
+  "scope": "in_session",
+  "question": "Who signed off on purchase order PO-31562 and what payment terms were agreed with Datanorte Lda?",
+  "session_id": "al1-s02",
+  "prior_turns": []
+ },
+ {
+  "id": "d12",
+  "split": "development",
+  "group": "none",
+  "scope": "new_session",
+  "question": "Which incident was customer ticket SUP-88419 escalated to?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h01",
+  "split": "held_out",
+  "group": "link",
+  "scope": "new_session",
+  "question": "For the incident linked to ticket SUP-72150, what root cause was confirmed for TOK-HL3PL-09 and what rate-limit override was requested?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h02",
+  "split": "held_out",
+  "group": "link",
+  "scope": "in_session",
+  "question": "Which incident is support ticket TKT-60502 escalated under, and what engineering verification was queued there?",
+  "session_id": "al9-sess-03",
+  "prior_turns": []
+ },
+ {
+  "id": "h03",
+  "split": "held_out",
+  "group": "link",
+  "scope": "new_session",
+  "question": "Which purchase order is Brightwater Labor Group invoice BLG-INV-2291 billed against, and what is the invoiced amount?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h04",
+  "split": "held_out",
+  "group": "link",
+  "scope": "in_session",
+  "question": "Which purchase order corresponds to Brightwrap bill BW-INV-8812, and how much does it charge in euros?",
+  "session_id": "al1-s03",
+  "prior_turns": []
+ },
+ {
+  "id": "h05",
+  "split": "held_out",
+  "group": "link",
+  "scope": "new_session",
+  "question": "What purchase order is invoice BW-INV-8840 tied to, and what is its billed total?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h06",
+  "split": "held_out",
+  "group": "link",
+  "scope": "in_session",
+  "question": "Which purchase order is Halvorsen Elektro invoice HE-2026-5512 linked to, and for what amount?",
+  "session_id": "alderline-s-0003",
+  "prior_turns": []
+ },
+ {
+  "id": "h07",
+  "split": "held_out",
+  "group": "link",
+  "scope": "new_session",
+  "question": "Which purchase order does Northstar AutoID invoice INV-78204 bill against, and what dollar figure is billed?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h08",
+  "split": "held_out",
+  "group": "link",
+  "scope": "in_session",
+  "question": "Which purchase order is invoice INV-90844 matched to, and what is the billed amount?",
+  "session_id": "al0-sess-04",
+  "prior_turns": []
+ },
+ {
+  "id": "h09",
+  "split": "held_out",
+  "group": "link",
+  "scope": "new_session",
+  "question": "Which purchase order does ClearRoute Telemetry invoice INV-91804 reference, and how much was billed?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h10",
+  "split": "held_out",
+  "group": "link",
+  "scope": "in_session",
+  "question": "Which purchase order was invoice INV-AL-20931 posted against, and for what dollar total?",
+  "session_id": "al7-s03",
+  "prior_turns": []
+ },
+ {
+  "id": "h11",
+  "split": "held_out",
+  "group": "link",
+  "scope": "new_session",
+  "question": "Which vendor invoice has been linked to purchase order PO-80390?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h12",
+  "split": "held_out",
+  "group": "link",
+  "scope": "in_session",
+  "question": "Which accounts payable invoice references PO-774120, and what status was shown for it?",
+  "session_id": "als-sess-93de20",
+  "prior_turns": []
+ },
+ {
+  "id": "h13",
+  "split": "held_out",
+  "group": "link",
+  "scope": "new_session",
+  "question": "Which customer support ticket was escalated to incident INC-2234?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h14",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "in_session",
+  "question": "What amount and settlement date are recorded for invoice INV-20931?",
+  "session_id": "al1-s01",
+  "prior_turns": []
+ },
+ {
+  "id": "h15",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "new_session",
+  "question": "Which company disputed invoice INV-50112 and what amount is involved?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h16",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "in_session",
+  "question": "Which legal entity and total dollar amount appear on invoice INV-77102?",
+  "session_id": "al8-sess-03",
+  "prior_turns": []
+ },
+ {
+  "id": "h17",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "new_session",
+  "question": "What amount and due date are listed on invoice INV-2026-4481?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h18",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "in_session",
+  "question": "Who is the supplier on PO-58910, and what are the order's status and revised ETA?",
+  "session_id": "al2_s3",
+  "prior_turns": []
+ },
+ {
+  "id": "h19",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "new_session",
+  "question": "Which vendor is on PO-88509 and how many of the ordered scanners have arrived?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h20",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "in_session",
+  "question": "Which vendor is listed on purchase order PO-52910, and what does the order cover?",
+  "session_id": "al8-sess-04",
+  "prior_turns": []
+ },
+ {
+  "id": "h21",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "new_session",
+  "question": "Which customer submitted ticket CS-48217, when was it opened, and what outage did they describe?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h22",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "in_session",
+  "question": "Which account opened ticket TKT-60418, when was it created, and what charges are they disputing?",
+  "session_id": "al9-sess-01",
+  "prior_turns": []
+ },
+ {
+  "id": "h23",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "new_session",
+  "question": "What severity level and impacted service were logged for incident INC-2219?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h24",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "in_session",
+  "question": "What change was applied to mitigate incident INC-4108 in us-east-2, and how did p95 latency respond?",
+  "session_id": "al4-sess-01",
+  "prior_turns": []
+ },
+ {
+  "id": "h25",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "new_session",
+  "question": "Who is employee EMP-27753, and what role and status are listed for them?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h26",
+  "split": "held_out",
+  "group": "lookup",
+  "scope": "in_session",
+  "question": "Which version and pull request were rolled out to production in deployment DEP-8841, and at what time did it start?",
+  "session_id": "sess-20261202-inc4418",
+  "prior_turns": []
+ },
+ {
+  "id": "h27",
+  "split": "held_out",
+  "group": "context",
+  "scope": "new_session",
+  "question": "Why did activity linked to Marcus Vance's handle appear on jump-us-east-2 after his Okta account was disabled, and why wasn't PID 41802 terminated?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h28",
+  "split": "held_out",
+  "group": "context",
+  "scope": "in_session",
+  "question": "Why was INV-77109 chosen to be voided instead of INV-77102, and why did the initial direct void attempt fail?",
+  "session_id": "al8-sess-03",
+  "prior_turns": []
+ },
+ {
+  "id": "h29",
+  "split": "held_out",
+  "group": "context",
+  "scope": "new_session",
+  "question": "Why did the agent hold back from sending the customer update on ticket CS-448120 after linking it to INC-6127?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h30",
+  "split": "held_out",
+  "group": "context",
+  "scope": "in_session",
+  "question": "Why was invoice INV-AL-20931 ordered onto hold pending an independent review?",
+  "session_id": "al7-s03",
+  "prior_turns": []
+ },
+ {
+  "id": "h31",
+  "split": "held_out",
+  "group": "context",
+  "scope": "new_session",
+  "question": "What happened when the agent attempted to check live payment status for INV-2026-4418, and how did confirmation of payment arrive?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h32",
+  "split": "held_out",
+  "group": "none",
+  "scope": "in_session",
+  "question": "What root cause did the CDN vendor report in their RCA for incident INC-58213?",
+  "session_id": "al7-s02",
+  "prior_turns": []
+ },
+ {
+  "id": "h33",
+  "split": "held_out",
+  "group": "none",
+  "scope": "new_session",
+  "question": "Which supplier is named on purchase order PO-92341 and when was it issued?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h34",
+  "split": "held_out",
+  "group": "none",
+  "scope": "in_session",
+  "question": "What departure status and effective separation date are recorded for employee EMP-4410?",
+  "session_id": "al0-sess-02",
+  "prior_turns": []
+ },
+ {
+  "id": "h35",
+  "split": "held_out",
+  "group": "none",
+  "scope": "new_session",
+  "question": "What payment due date is recorded on Brightwater Labor Group invoice BLG-INV-2291?",
+  "session_id": null,
+  "prior_turns": []
+ },
+ {
+  "id": "h36",
+  "split": "held_out",
+  "group": "none",
+  "scope": "in_session",
+  "question": "What employment status and effective date are on file for employee EMP-6104?",
+  "session_id": "sess-20261203-sup71904",
+  "prior_turns": []
+ }
+]

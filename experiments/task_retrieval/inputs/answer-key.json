@@ -1,0 +1,1298 @@
+{
+ "d01": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "TASK-F1.3.1",
+   "TASK-N1.4.1",
+   "FIN-AP-05"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al9-s1-e07": 2,
+   "al9-s1-e13": 2,
+   "al9-s1-e14": 2,
+   "al9-s1-e24": 2,
+   "al9-s1-e03": 1,
+   "al9-s1-e06": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al9-s1-e07",
+    "al9-s1-e13",
+    "al9-s1-e14",
+    "al9-s1-e24"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-49201 is billed against PO-88412 for $20,300.00 versus the PO amount of $18,400.00 (a $1,900.00 unapproved fuel surcharge variance)."
+ },
+ "d02": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops"
+  ],
+  "tasks": [
+   "SUP-TKT-06a",
+   "TASK-F5.3.2",
+   "TASK-F5.3.3",
+   "TASK-N5.2.2"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "evt-s04-012": 2,
+   "evt-s04-017": 1,
+   "evt-s04-031": 1
+  },
+  "required_evidence_groups": [
+   [
+    "evt-s04-012"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "SUP-72150 was escalated to INC-2026-4451 for Harborline 3PL carrier tender callbacks failing with HTTP 429 since 2026-12-04T20:10:00Z despite the v1.19.3 patch."
+ },
+ "d03": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "TASK-F1.3.1",
+   "TASK-N1.4.1",
+   "FIN-AP-05"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "s0001-e02": 2,
+   "s0001-e06": 2,
+   "s0001-e04": 1,
+   "s0001-e07": 1
+  },
+  "required_evidence_groups": [
+   [
+    "s0001-e02",
+    "s0001-e06"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "KD-INV-20931 references PO-77142 and bills $48,600.00 (120 KD-H40 rugged handheld scanners at $405.00 each)."
+ },
+ "d04": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr"
+  ],
+  "tasks": [
+   "HR-EMP-15",
+   "HR-EMP-06"
+  ],
+  "shared_intents": [
+   "what",
+   "when"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al0-s3-e04": 2,
+   "al0-s3-e01": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al0-s3-e04"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-2918 (mvance@alderline.io) shows Okta suspended effective 2026-11-12T17:01:14Z."
+ },
+ "d05": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure"
+  ],
+  "tasks": [
+   "TASK-N2.2.1"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al1-s02-e13": 2,
+   "al1-s02-e14": 2
+  },
+  "required_evidence_groups": [
+   [
+    "al1-s02-e13",
+    "al1-s02-e14"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Datanorte Lda is the supplier on PO-31562, and it was sent on 2026-11-30."
+ },
+ "d06": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support"
+  ],
+  "tasks": [
+   "SUP-TKT-01",
+   "TASK-N5.1.1",
+   "SUP-TKT-11"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "s0004-e06": 2,
+   "s0004-e07": 1,
+   "s0004-e17": 1
+  },
+  "required_evidence_groups": [
+   [
+    "s0004-e06"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Northgate Cold Chain (CUST-02254) opened CS-448120 on 2026-12-04T06:51Z reporting frozen ETAs on all EU loads since around 06:00."
+ },
+ "d07": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr",
+   "security"
+  ],
+  "tasks": [
+   "HR-EMP-15",
+   "SEC-ACC-11b"
+  ],
+  "shared_intents": [
+   "why",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al0-s1-e07": 2,
+   "al0-s1-e21": 2,
+   "al0-s1-e05": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al0-s1-e07"
+   ],
+   [
+    "al0-s1-e21"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "IAM was reading a stale Oct 18 directory sync that still marked EMP-3094 active despite her parental leave (Oct 19 to Jan 11); the user instructed not to revoke prod-routing-write permanently, instead opening an Access Ops ticket to fix the sync and suspending the access temporarily until January."
+ },
+ "d08": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr",
+   "finance"
+  ],
+  "tasks": [
+   "HR-EMP-06"
+  ],
+  "shared_intents": [
+   "why"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al9-s4-e22": 2,
+   "al9-s4-e17": 2,
+   "al9-s4-e20": 2,
+   "al9-s4-e18": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al9-s4-e22"
+   ],
+   [
+    "al9-s4-e17",
+    "al9-s4-e20"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "The HRIS update failed with APPROVAL_REQUIRED because Rachel Kowalski's confirmation email had to be attached first; his card was not frozen because he agreed to stay through Nov 2 and Finance Card Admin needed to review $1,140.50 in unsubmitted charges (plus $285 pending auth) before final pay."
+ },
+ "d09": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "finance"
+  ],
+  "tasks": [],
+  "shared_intents": [
+   "why",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al2_s4_e13": 2,
+   "al2_s4_e18": 2,
+   "al2_s4_e25": 2,
+   "al2_s4_e12": 1,
+   "al2_s4_e21": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al2_s4_e13",
+    "al2_s4_e18"
+   ],
+   [
+    "al2_s4_e25"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Stratos QA Labs rejected fee-free cancellation and countered with a 15% ($2,775) fee under MSA-731-B, keeping PO-61402 open; Renee Sato proposed converting the $2,775 fee into a Q1 credit for the Harborline pilot."
+ },
+ "d10": {
+  "ontology_scope": "none",
+  "ontologies": [],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {},
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Abstain: INV-94502 does not exist in the records."
+ },
+ "d11": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure"
+  ],
+  "tasks": [
+   "PRC-PO-13",
+   "PRC-PO-14"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {
+   "al1-s02-e13": 1,
+   "al1-s02-e14": 1
+  },
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Abstain: Neither an approver nor payment terms are stated for PO-31562."
+ },
+ "d12": {
+  "ontology_scope": "none",
+  "ontologies": [],
+  "tasks": [
+   "SUP-TKT-06a",
+   "TASK-F5.3.2",
+   "TASK-F5.3.3",
+   "TASK-N5.2.2"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {},
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Abstain: SUP-88419 does not exist in the records."
+ },
+ "h01": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops"
+  ],
+  "tasks": [
+   "SUP-TKT-06a",
+   "INC-OPS-14",
+   "INC-OPS-04"
+  ],
+  "shared_intents": [
+   "related",
+   "why",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "evt-s04-017": 2,
+   "evt-s04-012": 1,
+   "evt-s04-031": 1
+  },
+  "required_evidence_groups": [
+   [
+    "evt-s04-017"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "On INC-2026-4451, the confirmed cause was the allowlisted NAT retrying against WAF-RL-408 still capped at 120 req/min while the app limit was 300; a 48-hour WAF-RL-408 override to 300 req/min was requested."
+ },
+ "h02": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops"
+  ],
+  "tasks": [
+   "SUP-TKT-06a",
+   "TASK-F5.3.2",
+   "TASK-F5.3.3",
+   "TASK-N5.2.2"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al9-s3-e15": 2,
+   "al9-s3-e05": 1,
+   "al9-s3-e06": 1,
+   "al9-s3-e17": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al9-s3-e15"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "TKT-60502 is linked to INC-2234, under which engineering queued PR #4821 staging verification targeting an 18:00Z cutover pending an IC waiver."
+ },
+ "h03": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "93de20-e05": 2,
+   "93de20-e06": 2,
+   "93de20-e04": 1,
+   "93de20-e19": 1
+  },
+  "required_evidence_groups": [
+   [
+    "93de20-e05",
+    "93de20-e06"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "BLG-INV-2291 is billed against PO-774120 for USD 15,540.00 (placement and onboarding fees)."
+ },
+ "h04": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al1-s03-e03": 2,
+   "al1-s03-e04": 1,
+   "al1-s03-e07": 1,
+   "al1-s03-e08": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al1-s03-e03"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "BW-INV-8812 bills against PO-31120 for EUR 9,600.00 (200 rolls of 23-micron stretch film)."
+ },
+ "h05": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al1-s03-e03": 2,
+   "al1-s03-e04": 1,
+   "al1-s03-e10": 1,
+   "al1-s03-e11": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al1-s03-e03"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "BW-INV-8840 is tied to PO-31188 for EUR 2,150.00 (50 cases of pre-stretched film)."
+ },
+ "h06": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "s0003-e16": 2,
+   "s0003-e17": 1,
+   "s0003-e08": 1
+  },
+  "required_evidence_groups": [
+   [
+    "s0003-e16"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "HE-2026-5512 is linked to PO-80390 for EUR 18,600.00."
+ },
+ "h07": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al2_s2_e11": 2,
+   "al2_s2_e23": 2,
+   "al2_s2_e09": 1,
+   "al2_s2_e20": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al2_s2_e11",
+    "al2_s2_e23"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-78204 bills against PO-60318 for $64,000 (200 thermal label printers and 120 docking cradles)."
+ },
+ "h08": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al0-s4-e05": 2,
+   "al0-s4-e06": 2,
+   "al0-s4-e11": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al0-s4-e05",
+    "al0-s4-e06"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-90844 is matched to PO-66210 for $18,400."
+ },
+ "h09": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "evt-s03-025": 2,
+   "evt-s03-026": 2,
+   "evt-s03-024": 1,
+   "evt-s03-021": 1
+  },
+  "required_evidence_groups": [
+   [
+    "evt-s03-025",
+    "evt-s03-026"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-91804 references PO-74218 for $18,500.00 USD."
+ },
+ "h10": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al7-s03-e07": 2,
+   "al7-s03-e08": 1,
+   "al7-s03-e05": 1,
+   "al7-s03-e12": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al7-s03-e07"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-AL-20931 was posted against PO-77340 for $18,420.00."
+ },
+ "h11": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "finance"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "s0003-e16": 2,
+   "s0003-e17": 1,
+   "s0003-e08": 1
+  },
+  "required_evidence_groups": [
+   [
+    "s0003-e16"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Invoice HE-2026-5512 from Halvorsen Elektro BV (EUR 18,600.00, dated 2026-12-03) is linked to PO-80390."
+ },
+ "h12": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "finance"
+  ],
+  "tasks": [
+   "FIN-AP-04",
+   "FIN-AP-05",
+   "TASK-N1.4.1"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "93de20-e05": 2,
+   "93de20-e06": 2,
+   "93de20-e04": 1,
+   "93de20-e19": 1
+  },
+  "required_evidence_groups": [
+   [
+    "93de20-e05",
+    "93de20-e06"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "BLG-INV-2291 ($15,540.00 from Brightwater Labor Group) references PO-774120 and was on hold due to no approved PO to match."
+ },
+ "h13": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "support"
+  ],
+  "tasks": [
+   "SUP-TKT-06a",
+   "TASK-F5.3.3",
+   "TASK-N5.2.2"
+  ],
+  "shared_intents": [
+   "related",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al9-s3-e15": 2,
+   "al9-s3-e05": 1,
+   "al9-s3-e06": 1,
+   "al9-s3-e17": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al9-s3-e15"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Support ticket TKT-60502 (Beacon Cold Chain, SHP-77401 customs manifest rejection) was escalated to INC-2234."
+ },
+ "h14": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "tasks": [],
+  "shared_intents": [
+   "what",
+   "when"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al1-s01-e11": 2,
+   "al1-s01-e12": 2
+  },
+  "required_evidence_groups": [
+   [
+    "al1-s01-e11",
+    "al1-s01-e12"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-20931 was for USD 18,400.00 and was paid on 2026-11-03."
+ },
+ "h15": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "tasks": [],
+  "shared_intents": [
+   "who_is",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al9-s4-e13": 2
+  },
+  "required_evidence_groups": [
+   [
+    "al9-s4-e13"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Kestrel Freight disputed INV-50112 for $14,200.00 USD over a seat-count discrepancy."
+ },
+ "h16": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "tasks": [],
+  "shared_intents": [
+   "who_is",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al8-s3-e05": 2,
+   "al8-s3-e06": 2,
+   "al8-s3-e23": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al8-s3-e05",
+    "al8-s3-e06"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-77102 is billed to Harborline Intermodal Inc. for $42,000 USD."
+ },
+ "h17": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "tasks": [],
+  "shared_intents": [
+   "what",
+   "when"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al8-s1-e05": 2,
+   "al8-s1-e06": 1,
+   "al8-s1-e14": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al8-s1-e05"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-2026-4481 is for $18,450 USD (Core Fleet License) and is due 2026-12-10."
+ },
+ "h18": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure"
+  ],
+  "tasks": [
+   "TASK-N2.2.1"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what",
+   "when"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al2_s3_e04": 2,
+   "al2_s3_e06": 2
+  },
+  "required_evidence_groups": [
+   [
+    "al2_s3_e04",
+    "al2_s3_e06"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "PO-58910 is with VoltCore Systems ($29,600), status OPEN_UNSHIPPED, with a revised vendor ETA of 2027-01-29."
+ },
+ "h19": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure"
+  ],
+  "tasks": [
+   "TASK-N2.2.1"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al9-s3-e22": 2,
+   "al9-s3-e24": 2
+  },
+  "required_evidence_groups": [
+   [
+    "al9-s3-e22",
+    "al9-s3-e24"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Apex Mobility is the vendor on PO-88509; 12 of 20 handheld scanners have been received at the Columbus hub (8 backordered)."
+ },
+ "h20": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure"
+  ],
+  "tasks": [
+   "TASK-N2.2.1"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al8-s4-e14": 2,
+   "al8-s4-e15": 2
+  },
+  "required_evidence_groups": [
+   [
+    "al8-s4-e14",
+    "al8-s4-e15"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "PO-52910 is with ClearRoute Telemetry Ltd for the annual SIEM GeoIP feed ($6,200)."
+ },
+ "h21": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support"
+  ],
+  "tasks": [
+   "SUP-TKT-01",
+   "TASK-N5.1.1",
+   "SUP-TKT-11"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al3-s01-e03": 2,
+   "al3-s01-e06": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al3-s01-e03"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Brightwater Freight opened CS-48217 on 2026-12-01 at 04:31 UTC reporting that the live tracking map had been frozen for all trucks since 04:15."
+ },
+ "h22": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support"
+  ],
+  "tasks": [
+   "SUP-TKT-01",
+   "TASK-N5.1.1",
+   "SUP-TKT-11"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al9-s1-e05": 2,
+   "al9-s1-e06": 1,
+   "al9-s1-e24": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al9-s1-e05"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Redcrest Retail opened TKT-60418 on 2026-10-29T17:44Z disputing $6,250.00 on statement STMT-1026-RC for missed delivery windows on SHP-77109 through SHP-77112."
+ },
+ "h23": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops"
+  ],
+  "tasks": [
+   "TASK-F6.2.1",
+   "TASK-N6.2.1"
+  ],
+  "shared_intents": [
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al9-s1-e11": 2,
+   "al9-s1-e13": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al9-s1-e11"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INC-2219 was classified as Sev-2 impacting carrier-edi-gateway (delayed outbound dispatch manifests to Northstar Freight for 19 loads)."
+ },
+ "h24": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops"
+  ],
+  "tasks": [
+   "INC-OPS-04",
+   "TASK-N6.3.1"
+  ],
+  "shared_intents": [
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al4-e0120": 2,
+   "al4-e0116": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al4-e0120"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "CHG-5510 (CF-rule-902) was applied across all 16 SVC-eta-aggregator pods in us-east-2, bringing synthetic probe p95 down from 4820ms to 185ms."
+ },
+ "h25": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr"
+  ],
+  "tasks": [
+   "HR-EMP-15"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al7-s04-e03": 2
+  },
+  "required_evidence_groups": [
+   [
+    "al7-s04-e03"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-27753 is Joy Okonkwo, Security Analyst, with active status."
+ },
+ "h26": {
+  "ontology_scope": "pdlc",
+  "ontologies": [
+   "pdlc"
+  ],
+  "tasks": [
+   "SWD-REL-05a",
+   "SWD-REL-03"
+  ],
+  "shared_intents": [
+   "what",
+   "when"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "evt-s01-006": 2
+  },
+  "required_evidence_groups": [
+   [
+    "evt-s01-006"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "DEP-8841 deployed v4.14.2 (PR-5192: 'Batch upsert X12-214 carrier timestamps') to production at 2026-12-02T13:38:00Z."
+ },
+ "h27": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "hr"
+  ],
+  "tasks": [
+   "INC-OPS-04"
+  ],
+  "shared_intents": [
+   "why"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al0-s3-e05": 2,
+   "al0-s3-e12": 2,
+   "al0-s3-e23": 2,
+   "al0-s3-e01": 1,
+   "al0-s3-e04": 1,
+   "al0-s3-e15": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al0-s3-e05"
+   ],
+   [
+    "al0-s3-e12"
+   ],
+   [
+    "al0-s3-e23"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "An automated diagnostics script authenticated with SSH key ssh-ed25519-mvance-09; the bastion agent failed to kill PID 41802 due to an active INC-7042 lock on /var/log/telemetry-replay, and the user instructed not to force-kill it until the INC-7042 commander confirms telemetry ingest is safe."
+ },
+ "h28": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "tasks": [],
+  "shared_intents": [
+   "why"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al8-s3-e06": 2,
+   "al8-s3-e23": 2,
+   "al8-s3-e14": 2,
+   "al8-s3-e05": 1,
+   "al8-s3-e11": 1,
+   "al8-s3-e21": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al8-s3-e06",
+    "al8-s3-e23"
+   ],
+   [
+    "al8-s3-e14"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-77109 was billed against unsigned addendum Q-8820-B for Harborline Intermodal West LLC whereas INV-77102 matched signed quote Q-8820; the direct void failed with HTTP 403 because invoices over $25,000 require a Finance Billing Manager override."
+ },
+ "h29": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops"
+  ],
+  "tasks": [
+   "SUP-TKT-06a"
+  ],
+  "shared_intents": [
+   "why"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "s0004-e17": 2,
+   "s0004-e06": 1,
+   "s0004-e07": 1
+  },
+  "required_evidence_groups": [
+   [
+    "s0004-e17"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "CS-448120 was locked because Joel Becker already had a reply draft open on the ticket, so no message was sent to avoid duplicating customer outreach."
+ },
+ "h30": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "tasks": [
+   "FIN-AP-04"
+  ],
+  "shared_intents": [
+   "why"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al7-s03-e08": 2,
+   "al7-s03-e05": 1,
+   "al7-s03-e07": 1,
+   "al7-s03-e12": 1,
+   "al7-s03-e13": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al7-s03-e08"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "The same user (bachterberg) held both ERP-Req-Approver-L1 and AP clerk roles, approved PO-77340 on Nov 18, and posted its invoice INV-AL-20931 on Nov 25, so it was put on hold for independent review before payment."
+ },
+ "h31": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "tasks": [],
+  "shared_intents": [
+   "what",
+   "how_does"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "al8-s1-e12": 2,
+   "al8-s1-e14": 2,
+   "al8-s1-e15": 2,
+   "al8-s1-e21": 2,
+   "al8-s1-e05": 1,
+   "al8-s1-e09": 1
+  },
+  "required_evidence_groups": [
+   [
+    "al8-s1-e12",
+    "al8-s1-e14"
+   ],
+   [
+    "al8-s1-e15",
+    "al8-s1-e21"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "The live ERP payment lookup failed with a 504 timeout (leaving only the stale 09:00Z PAST_DUE cache), and payment was subsequently confirmed by an ERP payment.settled webhook showing ACH-88302 settled $18,400 at 14:05:55Z."
+ },
+ "h32": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops"
+  ],
+  "tasks": [
+   "INC-OPS-14"
+  ],
+  "shared_intents": [
+   "why",
+   "what"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {
+   "al7-s02-e11": 1
+  },
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Abstain: The events only note a user asking whether the CDN vendor sent an RCA for INC-58213; no RCA or root cause is recorded."
+ },
+ "h33": {
+  "ontology_scope": "none",
+  "ontologies": [],
+  "tasks": [
+   "TASK-N2.2.1"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {},
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Abstain: PO-92341 does not exist in the records."
+ },
+ "h34": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr"
+  ],
+  "tasks": [
+   "HR-EMP-06",
+   "HR-EMP-15"
+  ],
+  "shared_intents": [
+   "what",
+   "when"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {
+   "al0-s2-e03": 1
+  },
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Abstain: No departure status or separation date is recorded for EMP-4410."
+ },
+ "h35": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "tasks": [],
+  "shared_intents": [
+   "when"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {
+   "93de20-e05": 1,
+   "93de20-e06": 1
+  },
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Abstain: Only the received date (2026-05-18) is stated for BLG-INV-2291; no payment due date is recorded."
+ },
+ "h36": {
+  "ontology_scope": "none",
+  "ontologies": [],
+  "tasks": [
+   "HR-EMP-15",
+   "HR-EMP-06"
+  ],
+  "shared_intents": [
+   "what",
+   "when"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {},
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Abstain: EMP-6104 does not exist in the records."
+ }
+}

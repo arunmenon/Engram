@@ -1,0 +1,353 @@
+pack:
+  name: finance
+  version: 2.0.0
+  owner: decision-evaluation
+  requires:
+  - core>=1.1
+  - procure>=1.0
+types:
+  nodes:
+    VendorInvoice:
+      key:
+      - invoice_id
+      properties:
+        invoice_id: string
+        supplier: string
+        settled_on: string
+        currency: string
+        amount_decimal: string
+  edges:
+    BILLED_AGAINST:
+      from:
+      - VendorInvoice
+      to:
+      - procure:PurchaseOrder
+events:
+  finance.vendorinvoice.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        invoice_id:
+          type: string
+          required: true
+        supplier:
+          type: string
+          required: true
+        settled_on:
+          type: string
+          required: false
+        currency:
+          type: string
+          required: true
+        amount_decimal:
+          type: string
+          required: true
+  finance.billed_against.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        invoice_id:
+          type: string
+          required: true
+        po_id:
+          type: string
+          required: true
+projection:
+- event: finance.vendorinvoice.recorded
+  upsert:
+  - type: VendorInvoice
+    key:
+      invoice_id: $.invoice_id
+    set:
+      supplier: $.supplier
+      settled_on: $.settled_on
+      currency: $.currency
+      amount_decimal: $.amount_decimal
+- event: finance.billed_against.recorded
+  edges:
+  - type: BILLED_AGAINST
+    from:
+      type: VendorInvoice
+      key:
+        invoice_id: $.invoice_id
+    to:
+      type: procure:PurchaseOrder
+      key:
+        po_id: $.po_id
+retrieval:
+  seed_types:
+  - VendorInvoice
+  key_patterns:
+    VendorInvoice: INV-\d+
+  intents:
+    invoice_order:
+      description: Identify the purchase order billed by an invoice
+      keywords:
+      - billed
+      - invoice
+      weights:
+        BILLED_AGAINST: 5
+  tasks:
+    TASK-F1.1.1:
+      question: post an accrual for an unbilled vendor service
+      status: deferred
+      gap: No service receipt, journal writer or accrual period.
+    TASK-F1.1.2:
+      question: reconcile cash to the bank statement
+      status: deferred
+      gap: No bank statement lines, ledger entries or reconciliation links.
+    TASK-F1.1.3:
+      question: confirm close readiness
+      status: deferred
+      gap: No close checklist, dependency state or approval.
+    TASK-F1.1.4:
+      question: correct a misclassified expense from a closed quarter
+      status: deferred
+      gap: No account coding, reversal or dated adjustment journal.
+    TASK-F1.2.1:
+      question: issue a mid-term upgrade invoice
+      status: deferred
+      gap: No customer invoice, amendment terms or proration writer.
+    TASK-F1.2.2:
+      question: rebuild a schedule after a contract modification
+      status: deferred
+      gap: No effective-dated revenue schedule or amendment history.
+    TASK-F1.2.3:
+      question: decide whether to escalate an overdue account
+      status: deferred
+      gap: No customer receivable balance, due date or collection decision.
+    TASK-F1.2.4:
+      question: issue a service credit after an outage
+      status: deferred
+      gap: An incident can describe an outage; no customer service-credit entitlement, amount or issuance.
+    TASK-F1.3.1:
+      question: Which order is this identified vendor bill linked to, and for what billed amount?
+      start_types:
+      - VendorInvoice
+      links:
+      - BILLED_AGAINST
+      direction: outbound
+      gap: VendorInvoice.amount_decimal and BILLED_AGAINST identify an amount and order; order lines,
+        matched prices and hold disposition are absent.
+    TASK-F1.3.2:
+      question: release the weekly batch
+      status: deferred
+      gap: No payment batch, release permission or disbursement writer.
+    TASK-F1.3.3:
+      question: approve an over-limit expense
+      status: deferred
+      gap: No expense report, spending limit or exception approval.
+    TASK-F1.4.1:
+      question: check whether a requisition is funded
+      status: deferred
+      gap: No requisition, budget reservation or available funds.
+    TASK-F1.4.2:
+      question: explain a cloud-cost overrun
+      status: deferred
+      gap: No usage-based billing breakdown or planned spend by service.
+    TASK-F1.4.3:
+      question: produce a quarter-end recurring-revenue bridge
+      status: deferred
+      gap: No recurring-revenue movements or dated subscription balances.
+    TASK-F1.5.1:
+      question: confirm cover for payroll
+      status: deferred
+      gap: No dated cash position, payroll obligation or funding release.
+    TASK-F1.5.2:
+      question: validate a customer's exemption
+      status: deferred
+      gap: No exemption certificate, jurisdiction or validity interval.
+    TASK-F1.5.3:
+      question: For this grant, which resource and holder are recorded?
+      start_types:
+      - security:AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: Security AccessGrant can identify a resource and grantee; it supplies no quarterly access-review
+        decision or complete ERP population.
+    TASK-N1.1.1:
+      question: Generate monthly/annual invoice batch
+      status: deferred
+      gap: No customer billing schedule, invoice batch or issuance writer.
+    TASK-N1.1.2:
+      question: Reconcile incoming wires and trigger aged-invoice dunning
+      status: deferred
+      gap: No customer remittance, allocation ledger, due date or dunning activity.
+    TASK-N1.2.1:
+      question: Allocate transaction price and post monthly rev-rec journals
+      status: deferred
+      gap: No performance obligations, allocation basis or revenue journal.
+    TASK-N1.2.2:
+      question: Execute close checklist and post material prior-period adjustment
+      status: deferred
+      gap: No close checklist, materiality assessment or prior-period journal.
+    TASK-N1.2.3:
+      question: Fulfill auditor PBC sample proving revenue/expense cutoff
+      status: deferred
+      gap: VendorInvoice.settled_on dates settlement; recognition, period cutoff, sample population and
+        audit evidence are missing.
+    TASK-N1.3.1:
+      question: Publish monthly ARR waterfall and net retention cohorts
+      status: deferred
+      gap: No dated recurring-revenue movements or retention cohort assignments.
+    TASK-N1.3.2:
+      question: Run monthly budget-vs-actual variance review with department heads
+      status: deferred
+      gap: No approved budget revision or department-coded actuals.
+    TASK-N1.3.3:
+      question: Model 13-week cash flow and respond to sudden bank/FX shock
+      status: deferred
+      gap: No bank balances, cash forecasts or currency exposure.
+    TASK-N1.4.1:
+      question: Which order is this identified vendor bill linked to, and for what billed amount?
+      start_types:
+      - VendorInvoice
+      links:
+      - BILLED_AGAINST
+      direction: outbound
+      gap: VendorInvoice follows BILLED_AGAINST to PurchaseOrder; no line-level match, bank instruction
+        or payment-run release.
+    TASK-N1.4.2:
+      question: Book monthly payroll, bonus, commission amortization, and SBC journals
+      status: deferred
+      gap: No payroll journal, equity compensation schedule or ledger posting.
+    TASK-N1.4.3:
+      question: Classify quarterly R&D projects into preliminary, application-development, or maintenance
+        phases
+      status: deferred
+      gap: No dated capitalization assessment, project stage accounting or authorized decision.
+    FIN-AP-01:
+      question: Invoice status & routing lookup
+      status: deferred
+      gap: 'Primary question is largely unsupported: finance lacks lifecycle states, exception/hold blockers,
+        assignee/routing, scheduled payment date, and received-date definition (domain ambiguity); seed_types
+        only index VendorInvoice by INV-\d+ so alt-starts by vendor, bank ref, or cost center are unsupported,
+        and BILLED_AGAINST is outbound from VendorInvoice to procure:PurchaseOrder with no inbound PO-to-invoice
+        intent.'
+    FIN-AP-02:
+      question: GL & cost-center coding verification
+      status: deferred
+      gap: 'Primary question is completely unsupported across finance and handoff pack hr: missing writers
+        and fields for chart-of-accounts/GL expense account, cost center, department hierarchy, service
+        period, and pre-approval invoice workflow; no Finance GL pack exists in the supplied schemas.'
+    FIN-AP-03:
+      question: Duplicate & resubmitted bill check
+      status: deferred
+      gap: 'Primary question is unsupported: missing vendor master/alias equivalence, missing received-date
+        and payment-schedule writers, no text_fields/embed_fields on VendorInvoice, and no duplicate-detection
+        or cross-invoice aggregation plugin in finance.'
+    FIN-AP-04:
+      question: Which order is this identified vendor bill linked to, and for what billed amount?
+      start_types:
+      - VendorInvoice
+      links:
+      - BILLED_AGAINST
+      direction: outbound
+      gap: 'Primary question is unsupported beyond basic invoice-to-PO linkage and PO approval lookup:
+        handoff pack procure lacks PO amounts/line items/quantities/tax and any goods/service receipt
+        writer; procure:Approval links to PurchaseOrder only via string property po_id rather than a graph
+        edge; variance tolerance thresholds and receipt-chasing ownership are also unresolved domain-owner
+        questions.'
+    FIN-AP-05:
+      question: Which order is this identified vendor bill linked to, and for what billed amount?
+      start_types:
+      - VendorInvoice
+      links:
+      - BILLED_AGAINST
+      direction: outbound
+      gap: 'Primary question is unsupported: finance has no missing_links completeness plugin to enumerate
+        VendorInvoice nodes without BILLED_AGAINST, no writer for PO validity/open balance, no internal
+        owner/requestor relation, and no role/spending-limit hierarchy in procure or hr to identify who
+        may authorize or reject non-PO bills.'
+    FIN-AP-06:
+      question: Vendor billing dispute & short-pay tracking
+      status: deferred
+      gap: 'Primary question is completely unsupported: missing writers, lifecycle states, and schema
+        fields for disputed invoices, short-pay/contested amounts, partial payments, and awaited vendor/internal
+        evidence, plus no list/filter retrieval intent.'
+    FIN-AP-07:
+      question: Payment-run prioritization & cash timing
+      status: deferred
+      gap: 'Primary question is completely unsupported: missing writers for invoice-level approval, due
+        dates, payment/discount/late-fee terms, and payment-run batches, plus no time-window filtering
+        or prioritization query capability in finance.'
+    FIN-AP-08:
+      question: Payment return & remittance tracing
+      status: deferred
+      gap: 'Primary question is completely unsupported: missing payment/remittance execution and bank-return
+        writers, missing vendor bank-detail history, and no seed pattern for bank reference or vendor
+        non-receipt inquiry (VendorInvoice seeds only on INV-\d+).'
+    FIN-AP-09:
+      question: Unapplied credit memos & overpayments
+      status: deferred
+      gap: 'Primary question is completely unsupported: missing credit-memo and payment-overpayment writers,
+        open-balance tracking, offset linkage to invoices/disbursements, and vendor-level retrieval seed/intent.'
+    FIN-AP-11:
+      question: Unbilled period-end accrual estimation
+      status: deferred
+      gap: 'Primary question is unsupported across finance and handoff pack procure: missing writers for
+        recurring contracts, PO active status/amounts, and service consumption/receipts; BILLED_AGAINST
+        is outbound from VendorInvoice with no inbound PO-to-invoice missing_links plugin or period-scoped
+        accrual query.'
+    FIN-AP-12a:
+      question: Point-in-time AP aging reconstruction
+      status: deferred
+      gap: VendorInvoice has one amount and settlement date. Historical balances need dated postings,
+        due dates, allocations and reversals.
+    FIN-AP-12b:
+      question: Disbursement approver audit
+      status: deferred
+      gap: No payment-disbursement approval record or linkage. Procurement Approval describes orders.
+    FIN-AP-12c:
+      question: Post-close AP changes audit
+      status: deferred
+      gap: No AP close marker or adjustment ledger tied to accounting period.
+    FIN-AP-13a:
+      question: Unauthorized payment authority check
+      status: deferred
+      gap: Requires payment authority, policy versions and approval amount.
+    FIN-AP-13b:
+      question: Split-payment threshold evasion check
+      status: deferred
+      gap: Requires complete disbursements, vendor identities and applicable thresholds.
+    FIN-AP-14:
+      question: Current open payables & aging view
+      status: deferred
+      gap: Missing due date, open balance and applied payments across a verified vendor population.
+    HR-EMP-02b:
+      question: Cost-center budget authority lookup
+      status: deferred
+      gap: Requires Finance budget policy plus ownership of cost centers; HR has no budget authority source.
+    TASK-C01:
+      question: Which incoming payments remain unapplied as of the reconciliation date?
+      status: deferred
+      gap: No customer receipts, allocations or reversal history; VendorInvoice is supplier-side.
+    TASK-C02:
+      question: Which bills were outstanding at period close?
+      status: deferred
+      gap: VendorInvoice.amount_decimal and settled_on describe one invoice; no complete as-of payable
+        population, postings or partial settlements.
+    TASK-C03:
+      question: Which entity filings lack an acknowledgement for this tax period?
+      status: deferred
+      gap: No expected filing population, authority receipts or acknowledgement writer.
+extraction:
+  sources:
+  - core:agent.invoke
+  - core:observation.input
+  - core:tool.execute
+  - procure:application.notification
+  propose:
+    VendorInvoice:
+      description: A vendor invoice identified in the source, with its stated supplier, amount, currency
+        and settlement date.
+    PurchaseOrder:
+      description: A purchase order identified by its PO number (PO-...) that an invoice is explicitly
+        billed against.
+    BILLED_AGAINST:
+      description: The purchase order a vendor invoice is explicitly stated to bill.

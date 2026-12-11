@@ -1,0 +1,943 @@
+{
+ "flat_questions": {
+  "domain_finance": "Does answering this request require evidence about the following domain? Vendor invoices, billed amounts, settlement and payment dates. An incidental mention is insufficient.",
+  "domain_hr": "Does answering this request require evidence about the following domain? Employee identity, department and dated employment status. An incidental mention is insufficient.",
+  "domain_incops": "Does answering this request require evidence about the following domain? Production incidents, affected services, mitigation and recovery. An incidental mention is insufficient.",
+  "domain_pdlc": "Does answering this request require evidence about the following domain? Changes, reviews, tests, software releases and deployments. An incidental mention is insufficient.",
+  "domain_procure": "Does answering this request require evidence about the following domain? Purchase orders, suppliers, approvals and the dates of those approvals. An incidental mention is insufficient.",
+  "domain_sales": "Does answering this request require evidence about the following domain? Deals, customer accounts, commercial commitments and signing. An incidental mention is insufficient.",
+  "domain_security": "Does answering this request require evidence about the following domain? Access grants, resources, grant holders and revocation. An incidental mention is insufficient.",
+  "domain_support": "Does answering this request require evidence about the following domain? Customer tickets, reported issues, escalation and closure. An incidental mention is insufficient.",
+  "intent_access_holder": "Does the user request the following task? Identify the employee holding a resource grant",
+  "intent_approval": "Does the user request the following task? Identify who approved a purchase and when",
+  "intent_commitment_delivery": "Does the user request the following task? Find the release that delivered a customer commitment",
+  "intent_completeness": "Does the user request the following task? Find artifacts missing an expected link (requirement without test, change without review)",
+  "intent_dealchange": "Does the user request the following task? software change",
+  "intent_deployment_history": "Does the user request the following task? Find the deployment linked to a service incident",
+  "intent_escalation": "Does the user request the following task? Find the incident associated with a customer report",
+  "intent_how_does": "Does the user request the following task? How a process or workflow runs",
+  "intent_impact": "Does the user request the following task? What is affected if this changes",
+  "intent_invoice_order": "Does the user request the following task? Identify the purchase order billed by an invoice",
+  "intent_preflight": "Does the user request the following task? Before acting on an artifact, surface lessons, open incidents, failing tests and constraints",
+  "intent_related": "Does the user request the following task? Similar or associated events",
+  "intent_status": "Does the user request the following task? Current, non-superseded state of a decision, spec or design",
+  "intent_trace": "Does the user request the following task? Follow a requirement or request through design, code, tests and deployment",
+  "intent_what": "Does the user request the following task? What something is or what happened",
+  "intent_when": "Does the user request the following task? Order and timing of events",
+  "intent_who_is": "Does the user request the following task? Who a person, agent or team is",
+  "intent_why": "Does the user request the following task? Causes and reasons behind an event",
+  "needs_clarification": "Is more information from the user needed to determine what they are asking from the permitted context?"
+ },
+ "pack_intents": [
+  "access_holder",
+  "approval",
+  "commitment_delivery",
+  "completeness",
+  "dealchange",
+  "deployment_history",
+  "escalation",
+  "impact",
+  "invoice_order",
+  "preflight",
+  "status",
+  "trace"
+ ],
+ "shared_intents": [
+  "why",
+  "who_is",
+  "when",
+  "what",
+  "related",
+  "how_does"
+ ],
+ "tasks": {
+  "finance": {
+   "FIN-AP-04": {
+    "activity": "3-way match (PO / receipt / invoice)",
+    "area": "Accounts Payable and Expenses",
+    "capability": "CAP-F1.3.1",
+    "links": [
+     "BILLED_AGAINST"
+    ],
+    "lookup": "Which order is this identified vendor bill linked to, and for what billed amount?",
+    "question": "Does the user request the following task? 3-way match (PO / receipt / invoice). It is answered by this lookup: Which order is this identified vendor bill linked to, and for what billed amount?",
+    "start_types": [
+     "VendorInvoice"
+    ]
+   },
+   "FIN-AP-05": {
+    "activity": "Non-PO & orphan invoice triage",
+    "area": "Accounts Payable and Expenses",
+    "capability": "CAP-F1.3.1",
+    "links": [
+     "BILLED_AGAINST"
+    ],
+    "lookup": "Which order is this identified vendor bill linked to, and for what billed amount?",
+    "question": "Does the user request the following task? Non-PO & orphan invoice triage. It is answered by this lookup: Which order is this identified vendor bill linked to, and for what billed amount?",
+    "start_types": [
+     "VendorInvoice"
+    ]
+   },
+   "TASK-F1.3.1": {
+    "activity": "resolve a price-mismatch hold",
+    "area": "Accounts Payable and Expenses",
+    "capability": "CAP-F1.3.1",
+    "links": [
+     "BILLED_AGAINST"
+    ],
+    "lookup": "Which order is this identified vendor bill linked to, and for what billed amount?",
+    "question": "Does the user request the following task? resolve a price-mismatch hold. It is answered by this lookup: Which order is this identified vendor bill linked to, and for what billed amount?",
+    "start_types": [
+     "VendorInvoice"
+    ]
+   },
+   "TASK-F1.5.3": {
+    "activity": "supply evidence of a quarterly access review of the ERP",
+    "area": "Treasury, Tax and Audit",
+    "capability": "CAP-F1.5.3",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this grant, which resource and holder are recorded?",
+    "question": "Does the user request the following task? supply evidence of a quarterly access review of the ERP. It is answered by this lookup: For this grant, which resource and holder are recorded?",
+    "start_types": [
+     "security:AccessGrant"
+    ]
+   },
+   "TASK-N1.4.1": {
+    "activity": "Validate vendor bill against PO and release ACH/wire payment run",
+    "area": "Accounts Payable and Expenses",
+    "capability": "CAP-F1.3.1",
+    "links": [
+     "BILLED_AGAINST"
+    ],
+    "lookup": "Which order is this identified vendor bill linked to, and for what billed amount?",
+    "question": "Does the user request the following task? Validate vendor bill against PO and release ACH/wire payment run. It is answered by this lookup: Which order is this identified vendor bill linked to, and for what billed amount?",
+    "start_types": [
+     "VendorInvoice"
+    ]
+   }
+  },
+  "hr": {
+   "HR-EMP-06": {
+    "activity": "Separation effective-time & urgency handoff",
+    "area": "Employee Records and Lifecycle",
+    "capability": "CAP-F3.2.3",
+    "links": [],
+    "lookup": "What departure status and effective date are recorded for this worker?",
+    "question": "Does the user request the following task? Separation effective-time & urgency handoff. It is answered by this lookup: What departure status and effective date are recorded for this worker?",
+    "start_types": [
+     "Employee"
+    ]
+   },
+   "HR-EMP-15": {
+    "activity": "Recorded employment status",
+    "area": "Employee Records and Lifecycle",
+    "capability": "CAP-C05",
+    "links": [],
+    "lookup": "What employment status is recorded for this employee and what effective date accompanies it?",
+    "question": "Does the user request the following task? Recorded employment status. It is answered by this lookup: What employment status is recorded for this employee and what effective date accompanies it?",
+    "start_types": [
+     "Employee"
+    ]
+   },
+   "PRC-PO-02b": {
+    "activity": "Approver current active-role verification",
+    "area": "Employee Records and Lifecycle",
+    "capability": "CAP-F3.2.2",
+    "links": [
+     "APPROVED_BY"
+    ],
+    "lookup": "Who is linked as signer of this approval, on what date and for which order?",
+    "question": "Does the user request the following task? Approver current active-role verification. It is answered by this lookup: Who is linked as signer of this approval, on what date and for which order?",
+    "start_types": [
+     "procure:Approval",
+     "Employee"
+    ]
+   },
+   "TASK-F3.2.3": {
+    "activity": "run an involuntary termination",
+    "area": "Employee Records and Lifecycle",
+    "capability": "CAP-F3.2.3",
+    "links": [],
+    "lookup": "What departure status and effective date are recorded for this worker?",
+    "question": "Does the user request the following task? run an involuntary termination. It is answered by this lookup: What departure status and effective date are recorded for this worker?",
+    "start_types": [
+     "Employee"
+    ]
+   }
+  },
+  "incops": {
+   "INC-OPS-02": {
+    "activity": "Recent-change correlation",
+    "area": "Incident Response",
+    "capability": "CAP-F6.2.2",
+    "links": [
+     "ASSOCIATED_DEPLOYMENT"
+    ],
+    "lookup": "Which deployment is explicitly associated with this incident?",
+    "question": "Does the user request the following task? Recent-change correlation. It is answered by this lookup: Which deployment is explicitly associated with this incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "INC-OPS-04": {
+    "activity": "Recorded mitigation options and actions taken",
+    "area": "Incident Response",
+    "capability": "CAP-F6.2.2",
+    "links": [],
+    "lookup": "What action, if any, is explicitly described in the recorded incident update or resolution?",
+    "question": "Does the user request the following task? Recorded mitigation options and actions taken. It is answered by this lookup: What action, if any, is explicitly described in the recorded incident update or resolution?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "INC-OPS-06b": {
+    "activity": "Incident status-update cadence check",
+    "area": "Stakeholder Communication",
+    "capability": "CAP-F6.3.1",
+    "links": [],
+    "lookup": "What update and sequence number are recorded for this scoped incident?",
+    "question": "Does the user request the following task? Incident status-update cadence check. It is answered by this lookup: What update and sequence number are recorded for this scoped incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "INC-OPS-10": {
+    "activity": "Exact incident timeline & impact audit",
+    "area": "Learning and Reliability",
+    "capability": "CAP-F6.4.1",
+    "links": [],
+    "lookup": "What update and sequence number are recorded for this scoped incident?",
+    "question": "Does the user request the following task? Exact incident timeline & impact audit. It is answered by this lookup: What update and sequence number are recorded for this scoped incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "INC-OPS-12": {
+    "activity": "Change-triggered vs external outage split",
+    "area": "Learning and Reliability",
+    "capability": "CAP-F6.4.1",
+    "links": [
+     "ASSOCIATED_DEPLOYMENT"
+    ],
+    "lookup": "Which deployment is explicitly associated with this incident?",
+    "question": "Does the user request the following task? Change-triggered vs external outage split. It is answered by this lookup: Which deployment is explicitly associated with this incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "INC-OPS-14": {
+    "activity": "Recorded root cause for one incident",
+    "area": "Learning and Reliability",
+    "capability": "CAP-F6.4.1",
+    "links": [],
+    "lookup": "What cause did the investigation confirm for this incident?",
+    "question": "Does the user request the following task? Recorded root cause for one incident. It is answered by this lookup: What cause did the investigation confirm for this incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "TASK-F6.2.1": {
+    "activity": "classify severity",
+    "area": "Incident Response",
+    "capability": "CAP-F6.2.1",
+    "links": [],
+    "lookup": "What severity and region were recorded for this incident?",
+    "question": "Does the user request the following task? classify severity. It is answered by this lookup: What severity and region were recorded for this incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "TASK-F6.3.1": {
+    "activity": "draft an update",
+    "area": "Stakeholder Communication",
+    "capability": "CAP-F6.3.1",
+    "links": [],
+    "lookup": "What update and sequence number are recorded for this scoped incident?",
+    "question": "Does the user request the following task? draft an update. It is answered by this lookup: What update and sequence number are recorded for this scoped incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "TASK-F6.4.1": {
+    "activity": "build a timeline",
+    "area": "Learning and Reliability",
+    "capability": "CAP-F6.4.1",
+    "links": [],
+    "lookup": "What update and sequence number are recorded for this scoped incident?",
+    "question": "Does the user request the following task? build a timeline. It is answered by this lookup: What update and sequence number are recorded for this scoped incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "TASK-N6.2.1": {
+    "activity": "Declare Sev-1 outage, assign Tech/Comms leads, correlate recent deploys, and execute traffic shift/rollback",
+    "area": "Incident Response",
+    "capability": "CAP-F6.2.2",
+    "links": [
+     "ASSOCIATED_DEPLOYMENT"
+    ],
+    "lookup": "What severity and region were recorded for this incident?",
+    "question": "Does the user request the following task? Declare Sev-1 outage, assign Tech/Comms leads, correlate recent deploys, and execute traffic shift/rollback. It is answered by this lookup: What severity and region were recorded for this incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "TASK-N6.2.2": {
+    "activity": "Publish 30-minute external status updates and issue RFO (Reason for Outage) summary to enterprise accounts",
+    "area": "Stakeholder Communication",
+    "capability": "CAP-F6.3.1",
+    "links": [],
+    "lookup": "What update and sequence number are recorded for this scoped incident?",
+    "question": "Does the user request the following task? Publish 30-minute external status updates and issue RFO (Reason for Outage) summary to enterprise accounts. It is answered by this lookup: What update and sequence number are recorded for this scoped incident?",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "TASK-N6.3.1": {
+    "activity": "Facilitate blameless review within 5 business days and track high-priority preventive actions to closure",
+    "area": "Learning and Reliability",
+    "capability": "CAP-F6.4.1",
+    "links": [],
+    "lookup": "What conclusion is documented in the incident resolution, if supplied?",
+    "question": "Does the user request the following task? Facilitate blameless review within 5 business days and track high-priority preventive actions to closure. It is answered by this lookup: What conclusion is documented in the incident resolution, if supplied?",
+    "start_types": [
+     "R01Incident"
+    ]
+   }
+  },
+  "pdlc": {
+   "SWD-REL-01": {
+    "activity": "Requirement-to-production status lookup",
+    "area": "Planning and Backlog",
+    "capability": "CAP-F8.1.2",
+    "links": [
+     "REFINES"
+    ],
+    "lookup": "Which specification does this identified requirement refine?",
+    "question": "Does the user request the following task? Requirement-to-production status lookup. It is answered by this lookup: Which specification does this identified requirement refine?",
+    "start_types": [
+     "Requirement"
+    ]
+   },
+   "SWD-REL-03": {
+    "activity": "Orphaned code / unlinked change check",
+    "area": "Build and Review",
+    "capability": "CAP-F8.2.1",
+    "links": [],
+    "lookup": "For a candidate change, what merge revision was recorded?",
+    "question": "Does the user request the following task? Orphaned code / unlinked change check. It is answered by this lookup: For a candidate change, what merge revision was recorded?",
+    "start_types": [
+     "Change"
+    ]
+   },
+   "SWD-REL-05a": {
+    "activity": "Release candidate scope & change-set lookup",
+    "area": "Release and Change",
+    "capability": "CAP-F8.3.1",
+    "links": [],
+    "lookup": "Which version was published and when, and was it marked breaking?",
+    "question": "Does the user request the following task? Release candidate scope & change-set lookup. It is answered by this lookup: Which version was published and when, and was it marked breaking?",
+    "start_types": [
+     "Release"
+    ]
+   },
+   "SWD-REL-05b": {
+    "activity": "Release test & approval gate readiness check",
+    "area": "Release and Change",
+    "capability": "CAP-F8.3.2",
+    "links": [
+     "REVIEWS",
+     "RAN_AGAINST"
+    ],
+    "lookup": "Who reviewed this change and what verdict was recorded?",
+    "question": "Does the user request the following task? Release test & approval gate readiness check. It is answered by this lookup: Who reviewed this change and what verdict was recorded?",
+    "start_types": [
+     "Review",
+     "TestRun"
+    ]
+   },
+   "TASK-F8.1.1": {
+    "activity": "assess a customer-committed feature date",
+    "area": "Planning and Backlog",
+    "capability": "CAP-F8.1.1",
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "lookup": "Which signed promise and linked release are recorded?",
+    "question": "Does the user request the following task? assess a customer-committed feature date. It is answered by this lookup: Which signed promise and linked release are recorded?",
+    "start_types": [
+     "sales:SalesCommitment"
+    ]
+   },
+   "TASK-F8.1.2": {
+    "activity": "summarise an epic's progress",
+    "area": "Planning and Backlog",
+    "capability": "CAP-F8.1.2",
+    "links": [
+     "DECOMPOSES_INTO"
+    ],
+    "lookup": "Which child work item is linked, and what resolution is recorded for an identified item?",
+    "question": "Does the user request the following task? summarise an epic's progress. It is answered by this lookup: Which child work item is linked, and what resolution is recorded for an identified item?",
+    "start_types": [
+     "WorkItem"
+    ]
+   },
+   "TASK-F8.2.1": {
+    "activity": "verify a merged change had independent approval",
+    "area": "Build and Review",
+    "capability": "CAP-F8.2.1",
+    "links": [
+     "REVIEWS"
+    ],
+    "lookup": "Who reviewed this change and what verdict was recorded?",
+    "question": "Does the user request the following task? verify a merged change had independent approval. It is answered by this lookup: Who reviewed this change and what verdict was recorded?",
+    "start_types": [
+     "Review"
+    ]
+   },
+   "TASK-F8.2.2": {
+    "activity": "diagnose a build that fails intermittently",
+    "area": "Build and Review",
+    "capability": "CAP-F8.2.2",
+    "links": [
+     "RAN_AGAINST"
+    ],
+    "lookup": "Which identified test run reported which outcome on the change?",
+    "question": "Does the user request the following task? diagnose a build that fails intermittently. It is answered by this lookup: Which identified test run reported which outcome on the change?",
+    "start_types": [
+     "TestRun"
+    ]
+   },
+   "TASK-F8.3.5": {
+    "activity": "draft notes for a release",
+    "area": "Release and Change",
+    "capability": "CAP-F8.3.5",
+    "links": [],
+    "lookup": "Which version was published and when, and was it marked breaking?",
+    "question": "Does the user request the following task? draft notes for a release. It is answered by this lookup: Which version was published and when, and was it marked breaking?",
+    "start_types": [
+     "Release"
+    ]
+   },
+   "TASK-N8.1.1": {
+    "activity": "Lock quarterly roadmap balancing enterprise feature commitments against reliability/security backlog",
+    "area": "Planning and Backlog",
+    "capability": "CAP-F8.1.1",
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "lookup": "Which signed promise and linked release are recorded?",
+    "question": "Does the user request the following task? Lock quarterly roadmap balancing enterprise feature commitments against reliability/security backlog. It is answered by this lookup: Which signed promise and linked release are recorded?",
+    "start_types": [
+     "sales:SalesCommitment"
+    ]
+   },
+   "TASK-N8.1.2": {
+    "activity": "Approve multi-tenant schema migration RFC and announce 6-month v1 API deprecation",
+    "area": "Planning and Backlog",
+    "capability": "CAP-N8.1.2",
+    "links": [
+     "APPROVES"
+    ],
+    "lookup": "Which reviewer and verdict are recorded for the identified design approval?",
+    "question": "Does the user request the following task? Approve multi-tenant schema migration RFC and announce 6-month v1 API deprecation. It is answered by this lookup: Which reviewer and verdict are recorded for the identified design approval?",
+    "start_types": [
+     "DesignApproval"
+    ]
+   },
+   "TASK-N8.1.3": {
+    "activity": "Reallocate squad mid-sprint to remediate critical multi-tenant bug and renegotiate slipped customer dates",
+    "area": "Planning and Backlog",
+    "capability": "CAP-N8.1.3",
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "lookup": "Which signed promise and linked release are recorded?",
+    "question": "Does the user request the following task? Reallocate squad mid-sprint to remediate critical multi-tenant bug and renegotiate slipped customer dates. It is answered by this lookup: Which signed promise and linked release are recorded?",
+    "start_types": [
+     "sales:SalesCommitment"
+    ]
+   },
+   "TASK-N8.2.1": {
+    "activity": "Merge peer-reviewed PR after passing unit/integration/SAST/SCA checks into immutable container image",
+    "area": "Build and Review",
+    "capability": "CAP-F8.2.2",
+    "links": [
+     "REVIEWS",
+     "RAN_AGAINST"
+    ],
+    "lookup": "Who reviewed this change and what verdict was recorded?",
+    "question": "Does the user request the following task? Merge peer-reviewed PR after passing unit/integration/SAST/SCA checks into immutable container image. It is answered by this lookup: Who reviewed this change and what verdict was recorded?",
+    "start_types": [
+     "Review",
+     "TestRun"
+    ]
+   },
+   "TASK-N8.2.2": {
+    "activity": "Produce quarterly change-management population proving 100% peer review and CI gate enforcement",
+    "area": "Release and Change",
+    "capability": "CAP-F8.3.2",
+    "links": [
+     "REVIEWS"
+    ],
+    "lookup": "Who reviewed this change and what verdict was recorded?",
+    "question": "Does the user request the following task? Produce quarterly change-management population proving 100% peer review and CI gate enforcement. It is answered by this lookup: Who reviewed this change and what verdict was recorded?",
+    "start_types": [
+     "Review"
+    ]
+   },
+   "TASK-N8.3.1": {
+    "activity": "Roll out new billing/analytics module via 5% canary -> beta tenants -> general availability",
+    "area": "Release and Change",
+    "capability": "CAP-F8.3.4",
+    "links": [],
+    "lookup": "Which version was published and when, and was it marked breaking?",
+    "question": "Does the user request the following task? Roll out new billing/analytics module via 5% canary -> beta tenants -> general availability. It is answered by this lookup: Which version was published and when, and was it marked breaking?",
+    "start_types": [
+     "Release"
+    ]
+   }
+  },
+  "procure": {
+   "PRC-PO-11a": {
+    "activity": "Historical vendor spend approver audit",
+    "area": "Intake and Sourcing",
+    "capability": "CAP-C04",
+    "links": [
+     "APPROVED_BY"
+    ],
+    "lookup": "Who is linked as signer of this approval, on what date and for which order?",
+    "question": "Does the user request the following task? Historical vendor spend approver audit. It is answered by this lookup: Who is linked as signer of this approval, on what date and for which order?",
+    "start_types": [
+     "Approval"
+    ]
+   },
+   "PRC-PO-13": {
+    "activity": "Single PO approval provenance",
+    "area": "Intake and Sourcing",
+    "capability": "CAP-C04",
+    "links": [
+     "APPROVED_BY"
+    ],
+    "lookup": "Who is linked as signer of this approval, on what date and for which order?",
+    "question": "Does the user request the following task? Single PO approval provenance. It is answered by this lookup: Who is linked as signer of this approval, on what date and for which order?",
+    "start_types": [
+     "Approval"
+    ]
+   },
+   "PRC-PO-14": {
+    "activity": "Historical approval authority",
+    "area": "Intake and Sourcing",
+    "capability": "CAP-C04",
+    "links": [
+     "APPROVED_BY"
+    ],
+    "lookup": "Which employee signed this approval and on what recorded date?",
+    "question": "Does the user request the following task? Historical approval authority. It is answered by this lookup: Which employee signed this approval and on what recorded date?",
+    "start_types": [
+     "Approval",
+     "PurchaseOrder"
+    ]
+   },
+   "TASK-N2.2.1": {
+    "activity": "Finalize order form terms and issue matching ERP purchase order",
+    "area": "Purchase Orders and Receiving",
+    "capability": "CAP-F2.4.1",
+    "links": [],
+    "lookup": "Which supplier and issue date are recorded on the issued order?",
+    "question": "Does the user request the following task? Finalize order form terms and issue matching ERP purchase order. It is answered by this lookup: Which supplier and issue date are recorded on the issued order?",
+    "start_types": [
+     "PurchaseOrder"
+    ]
+   }
+  },
+  "sales": {
+   "SLS-DL-01": {
+    "activity": "Active deal state & close-blocker lookup",
+    "area": "Opportunity and Forecast",
+    "capability": "CAP-F7.2.1",
+    "links": [],
+    "lookup": "What stage and amount are recorded for this exact scoped deal?",
+    "question": "Does the user request the following task? Active deal state & close-blocker lookup. It is answered by this lookup: What stage and amount are recorded for this exact scoped deal?",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "SLS-DL-04": {
+    "activity": "Customer delivery commitment register",
+    "area": "Quote to Contract",
+    "capability": "CAP-F7.3.4",
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "lookup": "What did the customer commitment say, and which release is linked as fulfilling it?",
+    "question": "Does the user request the following task? Customer delivery commitment register. It is answered by this lookup: What did the customer commitment say, and which release is linked as fulfilling it?",
+    "start_types": [
+     "SalesCommitment"
+    ]
+   },
+   "SLS-DL-06": {
+    "activity": "Post-close handoff completeness",
+    "area": "Quote to Contract",
+    "capability": "CAP-F7.3.4",
+    "links": [
+     "LINKED_CHANGE"
+    ],
+    "lookup": "Which software change is linked to this exact scoped deal?",
+    "question": "Does the user request the following task? Post-close handoff completeness. It is answered by this lookup: Which software change is linked to this exact scoped deal?",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "SLS-DL-09a": {
+    "activity": "Pre-renewal delivery-promise fulfillment check",
+    "area": "Renewals, Expansion and Compensation",
+    "capability": "CAP-F7.4.1",
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "lookup": "What did the customer commitment say, and which release is linked as fulfilling it?",
+    "question": "Does the user request the following task? Pre-renewal delivery-promise fulfillment check. It is answered by this lookup: What did the customer commitment say, and which release is linked as fulfilling it?",
+    "start_types": [
+     "SalesCommitment"
+    ]
+   },
+   "SLS-DL-12a": {
+    "activity": "Closed-lost win/loss reason analysis",
+    "area": "Opportunity and Forecast",
+    "capability": "CAP-F7.2.3",
+    "links": [],
+    "lookup": "What closing outcome, amount and note are recorded for this deal?",
+    "question": "Does the user request the following task? Closed-lost win/loss reason analysis. It is answered by this lookup: What closing outcome, amount and note are recorded for this deal?",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "TASK-F7.2.1": {
+    "activity": "prepare a deal review",
+    "area": "Opportunity and Forecast",
+    "capability": "CAP-F7.2.1",
+    "links": [],
+    "lookup": "What stage and amount are recorded for this exact scoped deal?",
+    "question": "Does the user request the following task? prepare a deal review. It is answered by this lookup: What stage and amount are recorded for this exact scoped deal?",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "TASK-F7.2.3": {
+    "activity": "analyse losses to one competitor",
+    "area": "Opportunity and Forecast",
+    "capability": "CAP-F7.2.3",
+    "links": [],
+    "lookup": "What closing outcome, amount and note are recorded for this deal?",
+    "question": "Does the user request the following task? analyse losses to one competitor. It is answered by this lookup: What closing outcome, amount and note are recorded for this deal?",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "TASK-F7.3.3": {
+    "activity": "validate a booking",
+    "area": "Quote to Contract",
+    "capability": "CAP-F7.3.3",
+    "links": [],
+    "lookup": "What closing outcome, amount and note are recorded for this deal?",
+    "question": "Does the user request the following task? validate a booking. It is answered by this lookup: What closing outcome, amount and note are recorded for this deal?",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "TASK-F7.4.1": {
+    "activity": "assess renewal risk",
+    "area": "Renewals, Expansion and Compensation",
+    "capability": "CAP-F7.4.1",
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "lookup": "What did the customer commitment say, and which release is linked as fulfilling it?",
+    "question": "Does the user request the following task? assess renewal risk. It is answered by this lookup: What did the customer commitment say, and which release is linked as fulfilling it?",
+    "start_types": [
+     "SalesCommitment"
+    ]
+   },
+   "TASK-N7.1.2": {
+    "activity": "Run weekly forecast call and compare current commit against historical stage-conversion benchmarks",
+    "area": "Opportunity and Forecast",
+    "capability": "CAP-F7.2.2",
+    "links": [],
+    "lookup": "What stage and amount are recorded for this exact scoped deal?",
+    "question": "Does the user request the following task? Run weekly forecast call and compare current commit against historical stage-conversion benchmarks. It is answered by this lookup: What stage and amount are recorded for this exact scoped deal?",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "TASK-N7.2.2": {
+    "activity": "Route custom 99.99% SLA and committed SSO feature delivery clause for cross-functional approval",
+    "area": "Quote to Contract",
+    "capability": "CAP-F7.3.2",
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "lookup": "What did the customer commitment say, and which release is linked as fulfilling it?",
+    "question": "Does the user request the following task? Route custom 99.99% SLA and committed SSO feature delivery clause for cross-functional approval. It is answered by this lookup: What did the customer commitment say, and which release is linked as fulfilling it?",
+    "start_types": [
+     "SalesCommitment"
+    ]
+   }
+  },
+  "security": {
+   "SEC-ACC-01": {
+    "activity": "Subject effective-access footprint",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.1",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this grant, which resource and holder are recorded?",
+    "question": "Does the user request the following task? Subject effective-access footprint. It is answered by this lookup: For this grant, which resource and holder are recorded?",
+    "start_types": [
+     "AccessGrant"
+    ]
+   },
+   "SEC-ACC-02": {
+    "activity": "System/resource privilege roster",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.1",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this grant, which resource and holder are recorded?",
+    "question": "Does the user request the following task? System/resource privilege roster. It is answered by this lookup: For this grant, which resource and holder are recorded?",
+    "start_types": [
+     "AccessGrant"
+    ]
+   },
+   "SEC-ACC-04a": {
+    "activity": "Break-glass & JIT elevation usage and expiry check",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.4",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "question": "Does the user request the following task? Break-glass & JIT elevation usage and expiry check. It is answered by this lookup: For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "start_types": [
+     "AccessGrant"
+    ]
+   },
+   "SEC-ACC-07": {
+    "activity": "Terminated-worker revocation verification",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.3",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "question": "Does the user request the following task? Terminated-worker revocation verification. It is answered by this lookup: For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "start_types": [
+     "AccessGrant",
+     "hr:Employee"
+    ]
+   },
+   "SEC-ACC-11b": {
+    "activity": "Recertification revoke-decision execution check",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.2",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "question": "Does the user request the following task? Recertification revoke-decision execution check. It is answered by this lookup: For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "start_types": [
+     "AccessGrant"
+    ]
+   },
+   "SEC-ACC-12": {
+    "activity": "Point-in-time access reconstruction",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.1",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "question": "Does the user request the following task? Point-in-time access reconstruction. It is answered by this lookup: For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "start_types": [
+     "AccessGrant"
+    ]
+   },
+   "TASK-F4.1.1": {
+    "activity": "approve production database access",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.1",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "question": "Does the user request the following task? approve production database access. It is answered by this lookup: For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "start_types": [
+     "AccessGrant"
+    ]
+   },
+   "TASK-F4.1.2": {
+    "activity": "run a quarterly review of privileged roles",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.2",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this grant, which resource and holder are recorded?",
+    "question": "Does the user request the following task? run a quarterly review of privileged roles. It is answered by this lookup: For this grant, which resource and holder are recorded?",
+    "start_types": [
+     "AccessGrant"
+    ]
+   },
+   "TASK-F4.4.2": {
+    "activity": "collect change-management evidence for a sample",
+    "area": "Governance, Risk and Compliance",
+    "capability": "CAP-F4.4.2",
+    "links": [
+     "REVIEWS"
+    ],
+    "lookup": "Who reviewed this change and what verdict was recorded?",
+    "question": "Does the user request the following task? collect change-management evidence for a sample. It is answered by this lookup: Who reviewed this change and what verdict was recorded?",
+    "start_types": [
+     "pdlc:Review"
+    ]
+   },
+   "TASK-N4.1.1": {
+    "activity": "Grant time-boxed production admin role via break-glass/JIT workflow",
+    "area": "Identity and Access",
+    "capability": "CAP-F4.1.4",
+    "links": [
+     "GRANTED_TO"
+    ],
+    "lookup": "For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "question": "Does the user request the following task? Grant time-boxed production admin role via break-glass/JIT workflow. It is answered by this lookup: For this identified grant, who held it and what grant and revocation dates were recorded?",
+    "start_types": [
+     "AccessGrant"
+    ]
+   }
+  },
+  "support": {
+   "SUP-TKT-01": {
+    "activity": "Account & ticket operational lookup",
+    "area": "Case Management",
+    "capability": "CAP-F5.1.1",
+    "links": [],
+    "lookup": "For an identified ticket, which account opened it, when, and what was reported?",
+    "question": "Does the user request the following task? Account & ticket operational lookup. It is answered by this lookup: For an identified ticket, which account opened it, when, and what was reported?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "SUP-TKT-06a": {
+    "activity": "Active-incident ticket linkage lookup",
+    "area": "Escalation",
+    "capability": "CAP-F5.3.3",
+    "links": [
+     "ESCALATED_TO"
+    ],
+    "lookup": "Which incident is this particular ticket linked to?",
+    "question": "Does the user request the following task? Active-incident ticket linkage lookup. It is answered by this lookup: Which incident is this particular ticket linked to?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "SUP-TKT-11": {
+    "activity": "Historical account support & SLA attainment",
+    "area": "Entitlements and Service Levels",
+    "capability": "CAP-F5.2.3",
+    "links": [],
+    "lookup": "For an identified ticket, which account opened it, when, and what was reported?",
+    "question": "Does the user request the following task? Historical account support & SLA attainment. It is answered by this lookup: For an identified ticket, which account opened it, when, and what was reported?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "TASK-F5.1.3": {
+    "activity": "summarise an account's past six months of cases",
+    "area": "Case Management",
+    "capability": "CAP-F5.1.3",
+    "links": [],
+    "lookup": "For an identified ticket, which account opened it, when, and what was reported?",
+    "question": "Does the user request the following task? summarise an account's past six months of cases. It is answered by this lookup: For an identified ticket, which account opened it, when, and what was reported?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "TASK-F5.2.3": {
+    "activity": "prepare a quarterly service review",
+    "area": "Entitlements and Service Levels",
+    "capability": "CAP-F5.2.3",
+    "links": [],
+    "lookup": "For an identified ticket, which account opened it, when, and what was reported?",
+    "question": "Does the user request the following task? prepare a quarterly service review. It is answered by this lookup: For an identified ticket, which account opened it, when, and what was reported?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "TASK-F5.3.2": {
+    "activity": "brief an executive before a customer call",
+    "area": "Escalation",
+    "capability": "CAP-F5.3.2",
+    "links": [
+     "ESCALATED_TO"
+    ],
+    "lookup": "Which incident is this particular ticket linked to?",
+    "question": "Does the user request the following task? brief an executive before a customer call. It is answered by this lookup: Which incident is this particular ticket linked to?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "TASK-F5.3.3": {
+    "activity": "bulk-update cases tied to an incident",
+    "area": "Escalation",
+    "capability": "CAP-F5.3.3",
+    "links": [
+     "ESCALATED_TO"
+    ],
+    "lookup": "Which incident is this particular ticket linked to?",
+    "question": "Does the user request the following task? bulk-update cases tied to an incident. It is answered by this lookup: Which incident is this particular ticket linked to?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "TASK-N5.1.1": {
+    "activity": "Classify incoming ticket, verify premium-support entitlement, and enforce first-response timer",
+    "area": "Case Management",
+    "capability": "CAP-F5.1.1",
+    "links": [],
+    "lookup": "Which account submitted this ticket and when did its recorded clock start?",
+    "question": "Does the user request the following task? Classify incoming ticket, verify premium-support entitlement, and enforce first-response timer. It is answered by this lookup: Which account submitted this ticket and when did its recorded clock start?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "TASK-N5.2.2": {
+    "activity": "Link 200+ outage tickets to master incident, publish macros, and flag contractually eligible credit claims",
+    "area": "Escalation",
+    "capability": "CAP-F5.3.3",
+    "links": [
+     "ESCALATED_TO"
+    ],
+    "lookup": "Which incident is this particular ticket linked to?",
+    "question": "Does the user request the following task? Link 200+ outage tickets to master incident, publish macros, and flag contractually eligible credit claims. It is answered by this lookup: Which incident is this particular ticket linked to?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "TASK-N5.3.2": {
+    "activity": "Generate quarterly enterprise QBR support scorecard and calibrate agent QA rubric",
+    "area": "Knowledge and Customer Voice",
+    "capability": "CAP-F5.4.2",
+    "links": [],
+    "lookup": "For an identified ticket, which account opened it, when, and what was reported?",
+    "question": "Does the user request the following task? Generate quarterly enterprise QBR support scorecard and calibrate agent QA rubric. It is answered by this lookup: For an identified ticket, which account opened it, when, and what was reported?",
+    "start_types": [
+     "SupportTicket"
+    ]
+   }
+  }
+ }
+}

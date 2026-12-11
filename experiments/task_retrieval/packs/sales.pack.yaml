@@ -1,0 +1,606 @@
+pack:
+  name: sales
+  version: 2.0.0
+  requires:
+  - core>=1.1
+  - pdlc>=1.0
+  - procure>=1.0
+  owner: r01
+types:
+  nodes:
+    R01Deal:
+      key:
+      - scope
+      - deal_key
+      properties:
+        account: string
+        region: string
+        territory: string
+        outcome: string
+        deal_key: string
+        scope: string
+        final_amount_usd: int
+        closing_note: string
+        summary: string
+        stage: string
+        amount_usd: int
+        note: string
+        update_seq: int
+      text_fields:
+      - summary
+      - note
+      - closing_note
+    R01Note:
+      key:
+      - scope
+      - note_key
+      properties:
+        scope: string
+        note_key: string
+        summary: string
+        author_role: string
+        topic: string
+      text_fields:
+      - summary
+    R01Handoff:
+      key:
+      - scope
+      - handoff_key
+      properties:
+        deal_key: string
+        number: int
+        scope: string
+        repo: string
+        deal_scope: string
+        summary: string
+        from_session: string
+        to_session: string
+        handoff_key: string
+      text_fields:
+      - summary
+    SalesCommitment:
+      key:
+      - commitment_id
+      properties:
+        commitment_id: string
+        account: string
+        promise: string
+        signed_on: string
+  edges:
+    LINKED_CHANGE:
+      from:
+      - R01Deal
+      to:
+      - pdlc:Change
+    FULFILLED_BY_RELEASE:
+      from:
+      - SalesCommitment
+      to:
+      - pdlc:Release
+events:
+  sales.deal.closed:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        deal_key:
+          type: string
+          required: true
+        account:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        territory:
+          type: string
+          required: false
+        outcome:
+          type: string
+          required: false
+        final_amount_usd:
+          type: integer
+          required: false
+        closing_note:
+          type: string
+          required: false
+  sales.deal.created:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        deal_key:
+          type: string
+          required: true
+        account:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        territory:
+          type: string
+          required: false
+        summary:
+          type: string
+          required: false
+        stage:
+          type: string
+          required: false
+        amount_usd:
+          type: integer
+          required: false
+  sales.deal.updated:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        deal_key:
+          type: string
+          required: true
+        region:
+          type: string
+          required: false
+        territory:
+          type: string
+          required: false
+        note:
+          type: string
+          required: false
+        stage:
+          type: string
+          required: false
+        update_seq:
+          type: integer
+          required: false
+        amount_usd:
+          type: integer
+          required: false
+  generic.note.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        note_key:
+          type: string
+          required: true
+        summary:
+          type: string
+          required: false
+        author_role:
+          type: string
+          required: false
+        topic:
+          type: string
+          required: false
+  generic.handoff.logged:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        handoff_key:
+          type: string
+          required: true
+        deal_key:
+          type: string
+          required: false
+        number:
+          type: integer
+          required: false
+        repo:
+          type: string
+          required: false
+        deal_scope:
+          type: string
+          required: false
+        summary:
+          type: string
+          required: false
+        from_session:
+          type: string
+          required: false
+        to_session:
+          type: string
+          required: false
+  sales.salescommitment.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        commitment_id:
+          type: string
+          required: true
+        account:
+          type: string
+          required: true
+        promise:
+          type: string
+          required: true
+        signed_on:
+          type: string
+          required: true
+  sales.fulfilled_by_release.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        commitment_id:
+          type: string
+          required: true
+        repo:
+          type: string
+          required: true
+        version:
+          type: string
+          required: true
+projection:
+- event: sales.deal.closed
+  upsert:
+  - type: R01Deal
+    key:
+      scope: $.scope
+      deal_key: $.deal_key
+    set:
+      account: $.account
+      region: $.region
+      territory: $.territory
+      outcome: $.outcome
+      final_amount_usd: $.final_amount_usd
+      closing_note: $.closing_note
+- event: sales.deal.created
+  upsert:
+  - type: R01Deal
+    key:
+      scope: $.scope
+      deal_key: $.deal_key
+    set:
+      account: $.account
+      region: $.region
+      territory: $.territory
+      summary: $.summary
+      stage: $.stage
+      amount_usd: $.amount_usd
+- event: sales.deal.updated
+  upsert:
+  - type: R01Deal
+    key:
+      scope: $.scope
+      deal_key: $.deal_key
+    set:
+      region: $.region
+      territory: $.territory
+      note: $.note
+      stage: $.stage
+      update_seq: $.update_seq
+      amount_usd: $.amount_usd
+- event: generic.note.recorded
+  upsert:
+  - type: R01Note
+    key:
+      scope: $.scope
+      note_key: $.note_key
+    set:
+      summary: $.summary
+      author_role: $.author_role
+      topic: $.topic
+- event: generic.handoff.logged
+  upsert:
+  - type: R01Handoff
+    key:
+      scope: $.scope
+      handoff_key: $.handoff_key
+    set:
+      deal_key: $.deal_key
+      number: $.number
+      repo: $.repo
+      deal_scope: $.deal_scope
+      summary: $.summary
+      from_session: $.from_session
+      to_session: $.to_session
+  edges:
+  - type: LINKED_CHANGE
+    from:
+      type: R01Deal
+      key:
+        scope: $.deal_scope
+        deal_key: $.deal_key
+    to:
+      type: pdlc:Change
+      key:
+        repo: $.repo
+        number: $.number
+    when: $.deal_scope
+- event: sales.salescommitment.recorded
+  upsert:
+  - type: SalesCommitment
+    key:
+      commitment_id: $.commitment_id
+    set:
+      account: $.account
+      promise: $.promise
+      signed_on: $.signed_on
+- event: sales.fulfilled_by_release.recorded
+  edges:
+  - type: FULFILLED_BY_RELEASE
+    from:
+      type: SalesCommitment
+      key:
+        commitment_id: $.commitment_id
+    to:
+      type: pdlc:Release
+      key:
+        repo: $.repo
+        version: $.version
+retrieval:
+  seed_types:
+  - R01Deal
+  - SalesCommitment
+  key_patterns:
+    R01Deal: DEAL-\d+
+    SalesCommitment: CMT-\d+
+  intents:
+    dealchange:
+      description: software change
+      keywords:
+      - software change
+      weights:
+        LINKED_CHANGE: 5
+    commitment_delivery:
+      description: Find the release that delivered a customer commitment
+      keywords:
+      - commitment
+      - promised
+      weights:
+        FULFILLED_BY_RELEASE: 5
+  tasks:
+    TASK-F7.1.1:
+      question: qualify an inbound lead
+      status: deferred
+      gap: No inbound lead, qualification criteria or disposition writer.
+    TASK-F7.1.2:
+      question: merge duplicate accounts
+      status: deferred
+      gap: The account string on deals and commitments cannot establish legal identity, aliases or an
+        approved merge.
+    TASK-F7.1.3:
+      question: reassign accounts after a departure
+      status: deferred
+      gap: No dated seller ownership or account reassignment record.
+    TASK-F7.2.1:
+      question: What stage and amount are recorded for this exact scoped deal?
+      start_types:
+      - R01Deal
+      gap: Scoped deal writers supply stage, amount, notes and outcome when provided. They do not establish
+        a complete decision history, risks or next steps.
+    TASK-F7.2.2:
+      question: explain forecast movement since last week
+      status: deferred
+      gap: Stage, amount and update sequence describe one deal. No complete forecast snapshots, week-specific
+        commit or attribution of portfolio movement.
+    TASK-F7.2.3:
+      question: What closing outcome, amount and note are recorded for this deal?
+      start_types:
+      - R01Deal
+      gap: A closed deal can have outcome and closing note; there is no normalized competitor, loss reason
+        or complete eligible population.
+    TASK-F7.3.1:
+      question: build a renewal quote with uplift
+      status: deferred
+      gap: No contract schedule, pricing baseline or uplift terms.
+    TASK-F7.3.2:
+      question: route a deep-discount request
+      status: deferred
+      gap: No discount request, approval threshold or authorized routing rule.
+    TASK-F7.3.3:
+      question: What closing outcome, amount and note are recorded for this deal?
+      start_types:
+      - R01Deal
+      gap: A closing record may supply outcome and final amount. Signed order, booking policy and validated
+        acceptance are absent.
+    SLS-DL-04:
+      question: What did the customer commitment say, and which release is linked as fulfilling it?
+      start_types:
+      - SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: outbound
+      gap: 'Partially unsupported and requires domain clarification: SalesCommitment stores only unstructured
+        promise text and signed_on (no go-live dates or feature/integration/certification categories),
+        cannot be seeded by customer X, promised feature/date, or deal_key (no Account seed or R01Deal-to-SalesCommitment
+        edge), lacks a contractual-vs-verbal indicator, and requires owner decision on whether SOW clauses
+        vs RFP answers vs verbal calls qualify as tracked commitments.'
+    TASK-F7.4.1:
+      question: What did the customer commitment say, and which release is linked as fulfilling it?
+      start_types:
+      - SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: outbound
+      gap: The signed promise and linked release can inform delivery risk. They do not establish customer
+        acceptance, renewal date or consolidated account health.
+    TASK-F7.4.2:
+      question: quote added seats co-termed to the contract end
+      status: deferred
+      gap: No seat entitlements, contract end date, prices or proration writer.
+    TASK-F7.4.3:
+      question: process a non-renewal
+      status: deferred
+      gap: No non-renewal notice, entitlement end date or cancellation effective date.
+    TASK-F7.4.4:
+      question: resolve a commission dispute
+      status: deferred
+      gap: No effective compensation plan, split credits, payout calculation or dispute decision.
+    TASK-N7.1.1:
+      question: Route inbound enterprise demo request, resolve account hierarchy conflicts, and qualify
+        Stage-2 pipeline
+      status: deferred
+      gap: No demo-request intake, account hierarchy, assignment rules or qualification decision.
+    TASK-N7.1.2:
+      question: What stage and amount are recorded for this exact scoped deal?
+      start_types:
+      - R01Deal
+      gap: Individual deal stage and amount are available. Forecast commitments and dated conversion cohorts
+        are missing.
+    TASK-N7.2.1:
+      question: Configure multi-year tiered subscription quote and route >25% discount to VP Sales/Finance
+      status: deferred
+      gap: No tiered subscription quote, price schedule or discount approval record.
+    TASK-N7.2.2:
+      question: What did the customer commitment say, and which release is linked as fulfilling it?
+      start_types:
+      - SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: outbound
+      gap: SalesCommitment.promise and signed_on can capture the promise; formal SLA clauses and departmental
+        approval decisions have no declared writer.
+    TASK-N7.3.2:
+      question: Execute executive save offer or process mid-term cancellation waiver for insolvent customer
+      status: deferred
+      gap: No save offer, credit decision, cancellation terms or approved waiver.
+    TASK-N7.3.3:
+      question: Calculate monthly commission payout with accelerator tiers and apply clawback for early
+        customer default
+      status: deferred
+      gap: No accelerator schedule, credited attainment, customer default or dated clawback.
+    SLS-DL-01:
+      question: What stage and amount are recorded for this exact scoped deal?
+      start_types:
+      - R01Deal
+      gap: 'Partially unsupported: R01Deal provides basic stage/outcome only (requiring composite key
+        scope and deal_key; alt-starts account, AE, close quarter, and ARR tier are not seedable). Missing
+        non-standard commercial terms, Deal Desk/commercial approval entities and edges, close date/quarter,
+        close-blocker status, and a deal-status retrieval intent.'
+    SLS-DL-02:
+      question: Non-standard commercial & SLA term gate
+      status: deferred
+      gap: 'Primary question unsupported: missing quote entity and seed, structured custom discount/payment-term/uptime-SLA/opt-out
+        fields, approval-gate rules and sign-off writers for Deal Desk/Legal/Finance/Support, a Legal
+        pack, Finance AR schema, and Support SLA schema.'
+    SLS-DL-03:
+      question: Slipped & stalled commit-deal review
+      status: deferred
+      gap: 'Primary question unsupported: no portfolio/quarter scan seed, no commit forecast category,
+        no close date or close-date push history (sales.deal.updated overwrites fields and projects no
+        timestamps), no technical/buyer sign-off entity or edge, and no missing-link completeness plugin
+        in sales.'
+    SLS-DL-05:
+      question: Unbacked / unapproved commitment check
+      status: deferred
+      gap: 'Partially unsupported cross-pack handoff (sales -> pdlc): no portfolio scan seed, no edge
+        linking R01Deal to SalesCommitment, LINKED_CHANGE links only to pdlc:Change (not WorkItem/Requirement)
+        and only when generic.handoff.logged sets deal_scope, FULFILLED_BY_RELEASE records shipped releases
+        only, pdlc:OWNED_BY has no projection writer, no Engineering/Product commitment-approval schema
+        exists (owner question unresolved on who approves delivery dates), and sales has no missing-links
+        plugin.'
+    SLS-DL-06:
+      question: Which software change is linked to this exact scoped deal?
+      start_types:
+      - R01Deal
+      links:
+      - LINKED_CHANGE
+      direction: outbound
+      gap: 'Partially unsupported cross-pack handoff (sales -> pdlc, support): R01Deal requires composite
+        key scope and deal_key; R01Handoff is not a seed_type and has no edge to R01Deal or support:SupportTicket;
+        dealchange traverses only R01Deal->pdlc:Change when deal_scope is populated; no custom SLA fields,
+        delivery dates, structured scope, Support handoff events/edges, or transfer acknowledgments exist
+        (post-close ownership split and SLA flow to Support/IncOps remain unresolved).'
+    SLS-DL-07:
+      question: Commitment-slip revenue/churn alert
+      status: deferred
+      gap: 'Primary question unsupported across sales, pdlc, and finance: no engineering schedule/due-date/delay
+        fields, missing projection writers for pdlc:WorkItem.milestone and DEPENDS_ON, direction gap with
+        no reverse traversal from delayed engineering work to SalesCommitment or R01Deal (and FULFILLED_BY_RELEASE
+        is post-release only), and no contractual milestone, customer acceptance-payment (Finance AR absent),
+        or renewal-date/churn-risk schema.'
+    SLS-DL-08:
+      question: Side-channel / RFP promise capture
+      status: deferred
+      gap: 'Primary question unsupported and requires domain clarification: no email/call-note/RFP ingestion
+        or seed types, R01Note is not a seed_type and lacks account/deal/channel links, no Deal Desk approval
+        or contract-capture schema exists to detect bypass, no link connects R01Note to R01Deal or SalesCommitment,
+        and domain owners have not defined whether RFP answers or informal email promises count as formal
+        tracked commitments.'
+    SLS-DL-09a:
+      question: What did the customer commitment say, and which release is linked as fulfilling it?
+      start_types:
+      - SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: outbound
+      gap: SalesCommitment.commitment_id → FULFILLED_BY_RELEASE → pdlc:Release can verify a single promise-release
+        link. Renewal date, contractual deadline and customer's acceptance need other sources.
+    SLS-DL-10:
+      question: Contingent billing / acceptance-clause tracking
+      status: deferred
+      gap: 'Primary question unsupported: no closed-deal portfolio/filter seed, no go-live/feature-acceptance
+        condition or opt-out clause fields/entities, no edge linking R01Deal to SalesCommitment or customer
+        billing schedules, and finance pack models AP (VendorInvoice) rather than customer AR or contingent
+        billing.'
+    SLS-DL-11:
+      question: Historical contract & commitment lineage
+      status: deferred
+      gap: 'Primary question unsupported: no Account/Customer seed (SalesCommitment seeds only by CMT-\d+,
+        R01Deal only by scope and DEAL-\d+), no edge linking R01Deal to SalesCommitment, no contract/order-form/amendment/renewal
+        entity or deal type, no supersession/amendment lineage edge on sales types, no exception-approver
+        entity or edge, and unresolved ambiguity over authoritative source when CRM fields conflict with
+        countersigned PDF order form/MSA.'
+    SLS-DL-12a:
+      question: What closing outcome, amount and note are recorded for this deal?
+      start_types:
+      - R01Deal
+      gap: R01Deal has closing_note and outcome for a scoped deal. Cross-deal reason analysis needs a
+        defined population, consistent reasons and evidence for omissions.
+    SLS-DL-12b:
+      question: Missed-commitment churn pattern analysis
+      status: deferred
+      gap: Requires late/missed commitments, renewal outcomes and attributable churn causes.
+    SLS-DL-13:
+      question: Upcoming renewal pipeline
+      status: deferred
+      gap: No renewal date, recurring value or owning seller sufficient for this population.
+    TASK-C14:
+      question: Who accepted the customer handoff and which milestones remain open?
+      status: deferred
+      gap: R01Handoff records summary and source and destination sessions. Session IDs do not establish
+        a named accepting person or outstanding onboarding milestones.
+extraction:
+  sources:
+  - core:agent.invoke
+  - core:observation.input
+  - core:tool.execute
+  - procure:application.notification
+  propose:
+    R01Deal:
+      description: A sales deal identified by a deal key (DEAL-...), with its stated account, stage, amount
+        and outcome.
+    SalesCommitment:
+      description: A commitment made to a customer, identified by a commitment ID (CMT-...), with the
+        account, the promise and the signing date.
+    Change:
+      description: A code change identified by repository and number that a deal is explicitly linked
+        to.
+    LINKED_CHANGE:
+      description: The code change a deal is explicitly stated to be linked to.

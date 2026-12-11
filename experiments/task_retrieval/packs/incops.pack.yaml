@@ -1,0 +1,449 @@
+pack:
+  name: incops
+  version: 2.0.0
+  requires:
+  - core>=1.1
+  - pdlc>=1.0
+  - procure>=1.0
+  owner: r01
+types:
+  nodes:
+    R01Incident:
+      key:
+      - scope
+      - incident_key
+      properties:
+        incident_key: string
+        severity: string
+        title: string
+        scope: string
+        region: string
+        summary: string
+        service: string
+        resolution_summary: string
+        confirmed_root_cause: string
+        root_cause_note: string
+        message: string
+        status: string
+        update_seq: int
+      text_fields:
+      - title
+      - summary
+      - message
+      - resolution_summary
+  edges:
+    ASSOCIATED_DEPLOYMENT:
+      from:
+      - R01Incident
+      to:
+      - pdlc:Deployment
+events:
+  incops.incident.opened:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+        severity:
+          type: string
+          required: false
+        title:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        summary:
+          type: string
+          required: false
+        service:
+          type: string
+          required: false
+  incops.incident.resolved:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+        region:
+          type: string
+          required: false
+        resolution_summary:
+          type: string
+          required: false
+        confirmed_root_cause:
+          type: string
+          required: false
+        service:
+          type: string
+          required: false
+  incops.incident.updated:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+        root_cause_note:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        message:
+          type: string
+          required: false
+        status:
+          type: string
+          required: false
+        service:
+          type: string
+          required: false
+        update_seq:
+          type: integer
+          required: false
+  incops.associated_deployment.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        incident_scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+        environment:
+          type: string
+          required: true
+        artifact_id:
+          type: string
+          required: true
+        started_at:
+          type: string
+          required: true
+projection:
+- event: incops.incident.opened
+  upsert:
+  - type: R01Incident
+    key:
+      scope: $.scope
+      incident_key: $.incident_key
+    set:
+      severity: $.severity
+      title: $.title
+      region: $.region
+      summary: $.summary
+      service: $.service
+- event: incops.incident.resolved
+  upsert:
+  - type: R01Incident
+    key:
+      scope: $.scope
+      incident_key: $.incident_key
+    set:
+      region: $.region
+      resolution_summary: $.resolution_summary
+      confirmed_root_cause: $.confirmed_root_cause
+      service: $.service
+- event: incops.incident.updated
+  upsert:
+  - type: R01Incident
+    key:
+      scope: $.scope
+      incident_key: $.incident_key
+    set:
+      root_cause_note: $.root_cause_note
+      region: $.region
+      message: $.message
+      status: $.status
+      service: $.service
+      update_seq: $.update_seq
+- event: incops.associated_deployment.recorded
+  edges:
+  - type: ASSOCIATED_DEPLOYMENT
+    from:
+      type: R01Incident
+      key:
+        scope: $.incident_scope
+        incident_key: $.incident_key
+    to:
+      type: pdlc:Deployment
+      key:
+        environment: $.environment
+        artifact_id: $.artifact_id
+        started_at: $.started_at
+retrieval:
+  seed_types:
+  - R01Incident
+  key_patterns:
+    R01Incident: INC-\d+
+  intents:
+    deployment_history:
+      description: Find the deployment linked to a service incident
+      keywords:
+      - deployment
+      - rollout
+      weights:
+        ASSOCIATED_DEPLOYMENT: 5
+  tasks:
+    TASK-F6.1.1:
+      question: tune a noisy alert
+      status: deferred
+      gap: No alert samples, false-positive disposition or rule revision.
+    TASK-F6.1.2:
+      question: fill a coverage gap
+      status: deferred
+      gap: No rotation assignments, override intervals or required staff coverage.
+    TASK-F6.1.3:
+      question: review a missed page
+      status: deferred
+      gap: No page delivery, acknowledgement deadline or responder timeline.
+    TASK-F6.2.1:
+      question: What severity and region were recorded for this incident?
+      start_types:
+      - R01Incident
+      gap: Incident opening can record severity, summary and region. Severity classification criteria,
+        impact measurements and decision authority are absent.
+    INC-OPS-02:
+      question: Which deployment is explicitly associated with this incident?
+      start_types:
+      - R01Incident
+      links:
+      - ASSOCIATED_DEPLOYMENT
+      direction: outbound
+      gap: 'Partially unsupported: handoff to pdlc covers deploys/code changes via inbound DEPLOYED_TO
+        (direction Deployment->Component) and DEPLOYS, but feature-flag flips and config/infra changes
+        do not exist in any pack; no symptom-onset timestamp on R01Incident or pdlc:Incident and no 24h
+        time-window filter in pdlc:trace or incops:deployment_history; pdlc.service.upgraded/rolledback
+        lack projection writers; degraded metric alt-start absent.'
+    TASK-F6.2.3:
+      question: decide a regional failover
+      status: deferred
+      gap: Incident region, service and status provide context; no regional capacity, failover decision
+        or independently observed traffic shift.
+    TASK-F6.2.4:
+      question: assemble a vendor credit claim
+      status: deferred
+      gap: No supplier service commitment, measured contractual interruption or claim filing.
+    TASK-F6.3.1:
+      question: What update and sequence number are recorded for this scoped incident?
+      start_types:
+      - R01Incident
+      gap: Incident message, status and summary provide source material; no authorized publication or
+        delivery receipt.
+    TASK-F6.3.2:
+      question: list customers who breached contractual uptime this month
+      status: deferred
+      gap: No account-specific service window, contractual exclusions or uptime denominator.
+    TASK-F6.4.1:
+      question: What update and sequence number are recorded for this scoped incident?
+      start_types:
+      - R01Incident
+      gap: Opening, update and resolution events can contribute to a timeline. The current graph row overwrites
+        fields; a complete ordered incident history needs a verified event-history read.
+    INC-OPS-08:
+      question: Postmortem action-item rot check
+      status: deferred
+      gap: 'Partially unsupported: handoff to pdlc:WorkItem lacks any edge linking incops:R01Incident
+        or pdlc:Incident to postmortem corrective actions; WorkItem.priority and WorkItem.assignees have
+        no projection writers; no due_date/overdue property or silent-drop detector exists (only cancelled
+        transition from Won''t Do); ambiguity unresolved on SRE/incops vs Engineering Manager ownership
+        of transferred action items.'
+    TASK-F6.4.3:
+      question: report quarterly availability per service
+      status: deferred
+      gap: No complete service-time denominator, planned exclusions or availability observations.
+    TASK-F6.4.4:
+      question: find services with no current owner after a reorganisation
+      status: deferred
+      gap: No complete dated inventory of service owners; an incident service field cannot establish an
+        unowned service.
+    TASK-N6.1.1:
+      question: Evaluate rolling 28-day error-budget burn and trigger reliability freeze if exhausted
+      status: deferred
+      gap: No SLI samples, error-budget target or dated reliability-freeze decision.
+    TASK-N6.1.2:
+      question: Audit weekly noisy alerts, maintain follow-the-sun overrides, and verify escalation paths
+      status: deferred
+      gap: No weekly alert sample, on-call override schedule or page-path verification.
+    TASK-N6.1.3:
+      question: Detect broken metrics ingestion or silence cascading downstream alerts to isolate root
+        symptom
+      status: deferred
+      gap: No heartbeat, observed sampling gaps or alert dependency and suppression records.
+    TASK-N6.2.1:
+      question: What severity and region were recorded for this incident?
+      start_types:
+      - R01Incident
+      links:
+      - ASSOCIATED_DEPLOYMENT
+      direction: outbound
+      gap: The incident can record severity and a link to a deployment; no command roles, executed regional
+        traffic shift or verified rollback outcome.
+    TASK-N6.2.2:
+      question: What update and sequence number are recorded for this scoped incident?
+      start_types:
+      - R01Incident
+      gap: Status updates and the recorded resolution provide content. External publication, delivery
+        cadence and enterprise recipients have no declared evidence.
+    TASK-N6.2.3:
+      question: Restrict incident channel access, preserve volatile memory/logs, and transfer command
+        to Security IR
+      status: deferred
+      gap: No channel access change, preservation receipt or authorized transfer of command.
+    TASK-N6.3.1:
+      question: What conclusion is documented in the incident resolution, if supplied?
+      start_types:
+      - R01Incident
+      gap: Resolution summary and recorded cause can inform review. No scheduled review, preventive-action
+        deadlines or linked closure receipts.
+    TASK-N6.3.2:
+      question: Certify monthly uptime percentage per region/tier and validate enterprise SLA breach claim
+      status: deferred
+      gap: No complete customer uptime measurements, agreed exclusions or validated breach claim.
+    TASK-N6.3.3:
+      question: Execute semi-annual production backup restore and regional failover game day
+      status: deferred
+      gap: No game-day run, restored backup identity, observed recovery point or regional failover verification.
+    INC-OPS-01:
+      question: Active incident state & blast-radius view
+      status: deferred
+      gap: 'Partially unsupported: primary question asks for all active incidents (unseeded set query;
+        R01Incident requires composite key scope+incident_key, has no lifecycle or active-list intent,
+        and opened/resolved do not write status); no IC/commander field or edge (pdlc:OWNED_BY has no
+        projection writer); no customer capability degradation model (pdlc:DEPENDS_ON has no writer);
+        no mitigation plan field/node; pdlc:Incident mitigated state has no writer and is unlinked to
+        R01Incident; alert alt-start absent.'
+    INC-OPS-03:
+      question: Cross-team paging & comms alignment
+      status: deferred
+      gap: 'Unsupported across handoff packs (pdlc, support, security): no projection writer for pdlc:Team
+        or pdlc:OWNED_BY and no paging/on-call/engagement tracking; incops:R01Incident.service is a plain
+        string unlinked to pdlc:Component; support has no external messaging or comms-sync schema; security
+        has no security-incident indicators, escalation rules, or links to incops/pdlc; domain-owner question
+        unresolved on incident-to-security command transfer.'
+    INC-OPS-04:
+      question: What action, if any, is explicitly described in the recorded incident update or resolution?
+      start_types:
+      - R01Incident
+      gap: Incident narrative can mention actions. The pack lacks a structured mitigation-options log.
+    INC-OPS-05a:
+      question: Unacknowledged critical alert check
+      status: deferred
+      gap: Requires alert identity, severity, routing deadline and acknowledgement. R01Incident captures
+        declared incidents.
+    INC-OPS-05b:
+      question: Undeclared customer-visible outage check
+      status: deferred
+      gap: Needs customer-impact telemetry plus a complete incident-declaration window.
+    INC-OPS-06a:
+      question: Enterprise uptime SLA exposure check
+      status: deferred
+      gap: Needs the contract's uptime definition and an independently supported impairment timeline.
+    INC-OPS-06b:
+      question: What update and sequence number are recorded for this scoped incident?
+      start_types:
+      - R01Incident
+      gap: Incident updates contain message and update_seq; require actual outbound communications timestamps
+        and cadence policy.
+    INC-OPS-07:
+      question: Postmortem completion & timeliness check
+      status: deferred
+      gap: 'Partially unsupported: pdlc:Incident declares postmortem_done in lifecycle but has no event/projection
+        writer transitioning to postmortem_done and no postmortem document/review entity; incops:R01Incident
+        has no postmortem field, lifecycle, or timestamp for 30-day filtering and is unlinked to pdlc:Incident
+        (no SAME_AS); no severity+time-windowed completeness query; domain-owner questions unresolved
+        on completion SLA and whether third-party outages require postmortems.'
+    INC-OPS-09:
+      question: Near-miss & partial-degradation capture
+      status: deferred
+      gap: 'Unsupported: no near-miss or self-healed degradation entity, event, severity class, or follow-up
+        fix tracking exists in incops, pdlc, or any other pack.'
+    INC-OPS-10:
+      question: What update and sequence number are recorded for this scoped incident?
+      start_types:
+      - R01Incident
+      gap: 'Partially unsupported: INC-X matches R01Incident key_pattern INC-\d+ but requires composite
+        key (scope, incident_key); incops.incident.updated overwrites status/message/root_cause_note/update_seq
+        in-place with no per-update timeline nodes, stored timestamps, or timeline-replay intent/plugin;
+        no detection-vs-declaration split, no mitigation writer in incops or pdlc, no customer-impact
+        window, and no SAME_AS link between R01Incident and pdlc:Incident; domain-owner questions unresolved
+        on pre-alert detection timestamps and security command-transfer timeline continuity.'
+    INC-OPS-11:
+      question: Repeat-incident & systemic-cause trend
+      status: deferred
+      gap: 'Partially unsupported: handoff across incops and pdlc lacks a structured failure-mode taxonomy,
+        lacks any repeat-incident/recurrence edge or unfinished-action-item causality link, lacks projection
+        writers for pdlc:ATTRIBUTED_TO and pdlc:LEARNED_FROM (direction Lesson->Incident), lacks timestamps
+        on R01Incident and any two-quarter aggregation/trend query plugin, and leaves incops:R01Incident
+        unlinked to pdlc:Incident and pdlc:Component.'
+    INC-OPS-12:
+      question: Which deployment is explicitly associated with this incident?
+      start_types:
+      - R01Incident
+      links:
+      - ASSOCIATED_DEPLOYMENT
+      direction: outbound
+      gap: 'Partially unsupported: handoff to pdlc only associates incidents with deployments/code changes
+        (DEPLOYS->Release and ATTRIBUTED_TO have no projection writers); no config-change entity/event,
+        no third-party/vendor dependency outage classification in any pack, no timestamp on R01Incident
+        for defining recent, and no ratio/aggregation query plugin; ambiguity unresolved on whether third-party
+        outages count in internal reliability metrics.'
+    INC-OPS-13:
+      question: On-call & service-owner lookup
+      status: deferred
+      gap: No authoritative on-call assignment, rotation interval or escalation contact.
+    INC-OPS-14:
+      question: What cause did the investigation confirm for this incident?
+      start_types:
+      - R01Incident
+    SLS-DL-09b:
+      question: Pre-renewal customer outage impact summary
+      status: deferred
+      gap: Needs account-specific impact intervals and authorized Incident Operations sources.
+    SUP-TKT-06b:
+      question: Impacted-customer incident update delivery check
+      status: deferred
+      gap: Requires message deliveries or acknowledgements per affected customer.
+    TASK-C13:
+      question: Did the latest restore drill meet its recovery objectives?
+      status: deferred
+      gap: No restore drill evidence, agreed recovery targets or observed recovery times.
+    TASK-C16:
+      question: Which services are currently over their agreed burn threshold?
+      status: deferred
+      gap: No dated reliability objectives, budget consumption or complete service population.
+extraction:
+  sources:
+  - core:agent.invoke
+  - core:observation.input
+  - core:tool.execute
+  - procure:application.notification
+  propose:
+    R01Incident:
+      description: An operational incident identified by an incident key (INC-...), with its stated severity,
+        service, status and summary.
+    Deployment:
+      description: A deployment identified by its environment, artifact and start time that an incident
+        is explicitly associated with.
+    ASSOCIATED_DEPLOYMENT:
+      description: The deployment an incident is explicitly stated to be associated with.

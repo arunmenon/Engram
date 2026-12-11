@@ -1,0 +1,365 @@
+pack:
+  name: security
+  version: 2.0.0
+  owner: decision-evaluation
+  requires:
+  - core>=1.1
+  - hr>=1.0
+  - procure>=1.0
+types:
+  nodes:
+    AccessGrant:
+      key:
+      - grant_id
+      properties:
+        grant_id: string
+        resource: string
+        granted_on: string
+        revoked_on: string
+  edges:
+    GRANTED_TO:
+      from:
+      - AccessGrant
+      to:
+      - hr:Employee
+events:
+  security.accessgrant.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        grant_id:
+          type: string
+          required: true
+        resource:
+          type: string
+          required: true
+        granted_on:
+          type: string
+          required: true
+        revoked_on:
+          type: string
+          required: false
+  security.granted_to.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        grant_id:
+          type: string
+          required: true
+        employee_id:
+          type: string
+          required: true
+projection:
+- event: security.accessgrant.recorded
+  upsert:
+  - type: AccessGrant
+    key:
+      grant_id: $.grant_id
+    set:
+      resource: $.resource
+      granted_on: $.granted_on
+      revoked_on: $.revoked_on
+- event: security.granted_to.recorded
+  edges:
+  - type: GRANTED_TO
+    from:
+      type: AccessGrant
+      key:
+        grant_id: $.grant_id
+    to:
+      type: hr:Employee
+      key:
+        employee_id: $.employee_id
+retrieval:
+  seed_types:
+  - AccessGrant
+  key_patterns:
+    AccessGrant: GRT-\d+
+  intents:
+    access_holder:
+      description: Identify the employee holding a resource grant
+      keywords:
+      - access
+      - granted
+      weights:
+        GRANTED_TO: 5
+  tasks:
+    TASK-F4.1.1:
+      question: For this identified grant, who held it and what grant and revocation dates were recorded?
+      start_types:
+      - AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: AccessGrant identifies a resource, dates and employee. It lacks a request, approval decision
+        and approver authority.
+    TASK-F4.1.2:
+      question: For this grant, which resource and holder are recorded?
+      start_types:
+      - AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: A single grant can show resource and holder. No complete privileged-role roster, quarterly
+        campaign or signed review decision.
+    SEC-ACC-07:
+      question: For this identified grant, who held it and what grant and revocation dates were recorded?
+      start_types:
+      - AccessGrant
+      - hr:Employee
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: 'Partially unsupported: cross-pack handoff between security:AccessGrant(revoked_on) and hr:Employee(employment_status,
+        effective_on) via GRANTED_TO can flag unrevoked grants for a terminated employee_id, but lacks
+        contractor/worker-type and contract-expiry fields, lacks accounts/SSO sessions/API tokens/SSH
+        keys, lacks revocation SLA thresholds and clock-start rules (voluntary vs involuntary, HR timestamp
+        vs ticket creation), uses string dates unsuitable for sub-day SLA checks, and lacks a cohort exception
+        query plugin (requires inbound GRANTED_TO scan from hr:Employee; hr defines no intents).'
+    TASK-F4.1.4:
+      question: review an emergency session after use
+      status: deferred
+      gap: No session activity, emergency justification or subsequent review decision.
+    TASK-F4.2.1:
+      question: triage an impossible-travel sign-in
+      status: deferred
+      gap: No paired sign-in times, locations or resulting alert disposition.
+    TASK-F4.2.2:
+      question: scope a compromised credential
+      status: deferred
+      gap: No credential-to-service inventory, usage trail or confirmed compromise scope.
+    TASK-F4.2.3:
+      question: determine who must be notified
+      status: deferred
+      gap: No affected population, governing notification rule or authorized legal determination.
+    TASK-F4.3.1:
+      question: find the owner of an unrecognised host
+      status: deferred
+      gap: No authoritative host inventory or current host-to-owner mapping.
+    TASK-F4.3.2:
+      question: report overdue critical findings
+      status: deferred
+      gap: No complete scanner findings, due dates, severity and closure records.
+    TASK-F4.3.3:
+      question: renew an expiring exception
+      status: deferred
+      gap: No risk exception, expiry, compensating control or authorized renewal.
+    TASK-F4.4.1:
+      question: publish a revised policy
+      status: deferred
+      gap: No policy approval, publication or effective-date writer.
+    TASK-F4.4.2:
+      question: Who reviewed this change and what verdict was recorded?
+      start_types:
+      - pdlc:Review
+      links:
+      - REVIEWS
+      direction: outbound
+      gap: Software Delivery can supply recorded change, test and review evidence. Sample membership,
+        control criteria and complete authorization history require additional evidence.
+    TASK-F4.4.3:
+      question: answer a prospect's questionnaire
+      status: deferred
+      gap: No versioned approved control answers or customer-specific disclosure authority.
+    TASK-F4.4.4:
+      question: fulfil a deletion request
+      status: deferred
+      gap: No verified subject, retention exceptions, deletion actions or completion receipts.
+    TASK-N4.1.1:
+      question: For this identified grant, who held it and what grant and revocation dates were recorded?
+      start_types:
+      - AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: Grant and revocation dates record access. They cannot establish emergency purpose, prior approval,
+        intended expiry or actual session use.
+    TASK-N4.1.3:
+      question: Revoke OAuth/SSO tokens, remote-wipe lost laptop, and rotate exposed credentials
+      status: deferred
+      gap: No token invalidation, remote wipe or rotation acknowledgment. A grant revocation date cannot
+        establish any of these actions.
+    TASK-N4.2.1:
+      question: Triage weekly scanner findings, deduplicate by service owner, and escalate overdue criticals
+      status: deferred
+      gap: No scanner observation, deduplication identity, due date or escalation receipt.
+    TASK-N4.2.2:
+      question: Review multi-tenant auth architecture change and track annual pen-test retest closure
+      status: deferred
+      gap: No security design decision linked to a penetration-test retest and signed closure.
+    TASK-N4.2.3:
+      question: Inventory exposure to a newly disclosed critical library 0-day and issue temporary WAF
+        waiver
+      status: deferred
+      gap: No complete runtime dependency inventory, exposure verification or firewall waiver.
+    TASK-N4.3.2:
+      question: Lead suspected tenant data exfiltration response, quantify exposed records, and trigger
+        legal notice clock
+      status: deferred
+      gap: An incident declaration does not establish disclosed records, affected tenants or the start
+        of a statutory notification period.
+    TASK-N4.3.3:
+      question: Sweep 180–365 days of immutable cloud/auth logs for newly published adversary IOCs
+      status: deferred
+      gap: No immutable authentication log population with verified retention and searchable indicator
+        observations.
+    TASK-N4.4.1:
+      question: Monitor control drift and assemble Type II audit evidence package
+      status: deferred
+      gap: No dated control population, operating effectiveness observations or continuous drift evidence.
+    SEC-ACC-01:
+      question: For this grant, which resource and holder are recorded?
+      start_types:
+      - AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: 'Partially unsupported: only direct AccessGrant.resource strings linked to hr:Employee(employee_id)
+        with unset revoked_on are declared. Missing roles, privileged groups, group membership/inheritance
+        hierarchy, person-name/email lookup on hr:Employee, and service-account identities; direction
+        requires inbound traversal of GRANTED_TO from hr:Employee while security.retrieval.seed_types
+        only declares AccessGrant(GRT-\d+).'
+    SEC-ACC-02:
+      question: For this grant, which resource and holder are recorded?
+      start_types:
+      - AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: 'Partially unsupported: no System or Resource node/seed type exists (AccessGrant.resource is
+        a non-key string without key_patterns or text_fields, so answering by system X requires scanning
+        AccessGrant rather than seeding on system X; only AccessGrant(grant_id) is seeded). Missing privilege
+        level/role (admin vs standard), data classification (production-data), and authorization basis
+        (approval, ticket, justification, or birthright policy); active status relies only on unset AccessGrant.revoked_on.'
+    SEC-ACC-03:
+      question: Grant approval & expiry provenance
+      status: deferred
+      gap: 'Unsupported: although security:AccessGrant(grant_id) is a declared seed (GRT-\d+), direct
+        evidence for every part of the primary question is absent—no requester, approver, approval event/edge,
+        business justification, linked request ticket, or scheduled expiration date/writer exists in security.
+        Also depends on unclarified policy for whether birthright role grants are exempt from individual
+        approvals.'
+    SEC-ACC-04a:
+      question: For this identified grant, who held it and what grant and revocation dates were recorded?
+      start_types:
+      - AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: AccessGrant identifies grant, resource and dates but has no emergency use, session or expiry
+        record.
+    SEC-ACC-04b:
+      question: Break-glass elevation incident-linkage check
+      status: deferred
+      gap: Requires an explicit link between emergency elevation and an Incident Operations incident.
+    SEC-ACC-05:
+      question: Segregation-of-duties (SoD) conflict check
+      status: deferred
+      gap: 'Unsupported: security lacks action-level permissions and an SoD policy/conflict rule catalog.
+        Even for ex-post cross-pack handoff checks, finance:VendorInvoice has no payment-releaser actor/edge
+        to hr:Employee, pdlc:Change has no author field, pdlc:Deployment has no deployer actor, and pdlc:Review.reviewer
+        is an unlinked string rather than an hr:Employee reference.'
+    SEC-ACC-06:
+      question: Out-of-band / unapproved privilege drift
+      status: deferred
+      gap: 'Unsupported: missing separate writers for live target-system entitlement inventory vs approved
+        access requests, missing access-request and approval entities/events/edges in security, and missing
+        set-difference/drift query plugin in security. Also requires clarification on birthright role-based
+        grant exemptions and fine-grained in-app SaaS vs IdP entitlement scope.'
+    SEC-ACC-08:
+      question: Role-transfer privilege creep check
+      status: deferred
+      gap: 'Unsupported: hr:Employee has no team, department, role, or transfer-history fields/events
+        (hr.employment.recorded upserts only employment_status and effective_on in place), and security:AccessGrant
+        has no role-bundle or prior-role entitlement provenance to distinguish retained prior-role access
+        from current-role access.'
+    SEC-ACC-09a:
+      question: Ownerless service/shared account check
+      status: deferred
+      gap: Requires classified account population, expected ownership and current owners. GRANTED_TO relates
+        a grant to an employee.
+    SEC-ACC-09b:
+      question: Dormant account & token usage check
+      status: deferred
+      gap: Requires last-use logs for accounts and tokens plus inactivity policy.
+    SEC-ACC-09c:
+      question: Unrotated credential & key policy check
+      status: deferred
+      gap: Requires credential rotation events and key-specific rotation policy.
+    SEC-ACC-10:
+      question: Leave-of-absence privilege suspension
+      status: deferred
+      gap: 'Unsupported: hr:Employee has no defined leave-of-absence enum, leave start/end/duration, or
+        extended-leave classification; security:AccessGrant has no privilege tier, no suspended lifecycle
+        state distinct from revoked_on, and no restoration-tracking record or workflow writer.'
+    SEC-ACC-11a:
+      question: Overdue access recertification campaign status
+      status: deferred
+      gap: Requires campaign schedule, roster and review status. An individual grant record cannot establish
+        campaign coverage.
+    SEC-ACC-11b:
+      question: For this identified grant, who held it and what grant and revocation dates were recorded?
+      start_types:
+      - AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: AccessGrant.revoked_on can describe one grant; needs certification decision, target and execution
+        linkage.
+    SEC-ACC-12:
+      question: For this identified grant, who held it and what grant and revocation dates were recorded?
+      start_types:
+      - AccessGrant
+      links:
+      - GRANTED_TO
+      direction: outbound
+      gap: 'Partially unsupported: AccessGrant(resource, granted_on, revoked_on) plus GRANTED_TO -> hr:Employee
+        can partially test interval overlap with [T1, T2] for a matching resource string, but ''who authorized
+        it'' is completely unsupported (no approver/authorizer entity, event, or edge in security). Also
+        missing a Resource/Store seed type (must scan AccessGrant.resource), customer/production-store
+        classification, typed datetime fields, and historical version retention because security.accessgrant.recorded
+        upserts AccessGrant in place.'
+    SEC-ACC-13:
+      question: Revocation SLA compliance history
+      status: deferred
+      gap: 'Unsupported (partially observable for single-snapshot termination vs revocation dates only):
+        denied recertifications have no schema in security; revocation SLA rules (voluntary vs involuntary
+        exits, SLA duration, and clock start—HR termination timestamp vs ticket creation) are absent from
+        schema and unclarified; hr.employment.recorded overwrites Employee in place (losing historical
+        terminations over an audit period); string dates lack sub-day precision; and no aggregation/compliance-rate
+        query plugin exists.'
+    SEC-ACC-14:
+      question: Pending access request status
+      status: deferred
+      gap: No access-request state, approval queue or corresponding request ID.
+    TASK-C08:
+      question: Which managed device still needs containment confirmation?
+      status: deferred
+      gap: No managed-device containment command, execution acknowledgment or current device state.
+    TASK-C09:
+      question: Which service credentials lack a current owner or rotation receipt?
+      status: deferred
+      gap: No service credential inventory, accountable owner or rotation receipts. Employee grant holders
+        do not prove credential ownership.
+    TASK-C10:
+      question: Which supplier issue needs a security decision before renewal?
+      status: deferred
+      gap: No linked supplier security issue, renewal deadline or authorized security disposition.
+extraction:
+  sources:
+  - core:agent.invoke
+  - core:observation.input
+  - core:tool.execute
+  - procure:application.notification
+  propose:
+    AccessGrant:
+      description: An access grant identified by a grant ID (GRT-...), with the stated resource and the
+        dates it was granted or revoked.
+    Employee:
+      description: An employee identified by an employee ID (EMP-...) who explicitly holds an access grant.
+    GRANTED_TO:
+      description: The employee an access grant is explicitly stated to belong to.

@@ -1,0 +1,272 @@
+pack:
+  name: hr
+  version: 2.0.0
+  requires:
+  - core>=1.1
+  - procure>=1.0
+  owner: decision-evaluation
+types:
+  nodes:
+    Employee:
+      key:
+      - employee_id
+      properties:
+        employee_id: string
+        employment_status: string
+        effective_on: string
+events:
+  hr.employment.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        employee_id:
+          type: string
+          required: true
+        employment_status:
+          type: string
+          required: true
+        effective_on:
+          type: string
+          required: true
+projection:
+- event: hr.employment.recorded
+  upsert:
+  - type: Employee
+    key:
+      employee_id: $.employee_id
+    set:
+      employment_status: $.employment_status
+      effective_on: $.effective_on
+retrieval:
+  seed_types:
+  - Employee
+  key_patterns:
+    Employee: EMP-[0-9]+
+  tasks:
+    TASK-F3.1.1:
+      question: open a backfill
+      status: deferred
+      gap: No funded position, vacancy or backfill request is declared.
+    TASK-F3.1.2:
+      question: summarise feedback for a hiring decision
+      status: deferred
+      gap: No interview feedback, panel membership or decision source.
+    TASK-F3.1.3:
+      question: approve an above-band offer
+      status: deferred
+      gap: No compensation band, proposed offer or authorized exception.
+    TASK-F3.2.1:
+      question: trigger day-one provisioning
+      status: deferred
+      gap: Employee supplies recorded employment status and effective date; start-time, role, required
+        tools and provisioning decision are absent.
+    TASK-F3.2.2:
+      question: process a transfer
+      status: deferred
+      gap: No dated change of position, team or reporting line.
+    TASK-F3.2.3:
+      question: What departure status and effective date are recorded for this worker?
+      start_types:
+      - Employee
+      gap: Employee status and effective date can record a departure. They do not identify an involuntary
+        decision, its authorized source or its execution.
+    TASK-F3.2.4:
+      question: extend a contractor
+      status: deferred
+      gap: No engagement period, extension or approval source.
+    TASK-F3.3.1:
+      question: validate a pay run
+      status: deferred
+      gap: No payroll line items, expected total or validation result.
+    TASK-F3.3.2:
+      question: check a manager's proposals against the pool
+      status: deferred
+      gap: No proposal, budget pool or manager hierarchy.
+    TASK-F3.3.3:
+      question: compute back pay for a late-entered raise
+      status: deferred
+      gap: No salary rate history, entry timestamp or paid wage ledger.
+    TASK-F3.3.4:
+      question: approve extended leave
+      status: deferred
+      gap: No leave entitlement, authorized duration or extension approval.
+    TASK-F3.4.1:
+      question: identify overdue reviews
+      status: deferred
+      gap: No assigned review, due date or completion writer.
+    TASK-F3.4.2:
+      question: report non-completion of security training
+      status: deferred
+      gap: No required trainee population, due dates or completion records.
+    TASK-F3.4.3:
+      question: open an investigation
+      status: deferred
+      gap: No investigation intake, case owner or protected case workflow.
+    TASK-N3.1.1:
+      question: Open approved requisition and move candidates through structured interview stages
+      status: deferred
+      gap: No approved requisition, interview stages or transition events.
+    TASK-N3.1.2:
+      question: Assemble offer package, secure comp/board equity approval, and clear background check
+      status: deferred
+      gap: No compensation package, board decision or authorized background-check outcome.
+    TASK-N3.1.3:
+      question: Classify and extend or convert long-tenured contractor
+      status: deferred
+      gap: Current employment status cannot establish classification, tenure or conversion terms.
+    TASK-N3.2.2:
+      question: Process promotion/transfer or reconstruct reporting tree for a past audit/commission dispute
+      status: deferred
+      gap: No promotion or effective-dated reporting relationships; the employee writer updates one current
+        record.
+    TASK-N3.3.1:
+      question: Audit payroll variance report and release biweekly/monthly payroll funding
+      status: deferred
+      gap: No payroll variance or release evidence. HR preparation and Finance release require distinct
+        writers.
+    TASK-N3.3.2:
+      question: Execute annual merit/promo cycle and run gender/level pay-equity regression
+      status: deferred
+      gap: No pay history, level, approved increases or authorized analysis population.
+    TASK-N3.3.3:
+      question: Administer intermittent medical leave with state disability coordination and retro-pay
+        true-up
+      status: deferred
+      gap: No protected leave episodes, disability benefit coordination or retroactive pay adjustments.
+    TASK-N3.4.1:
+      question: Run semi-annual calibration and track 60-day PIP milestones
+      status: deferred
+      gap: No calibration decisions, improvement plan, milestones or dated outcomes.
+    TASK-N3.4.2:
+      question: Open privileged misconduct investigation and trigger IT/Security mailbox preservation
+        hold
+      status: deferred
+      gap: No privileged case, mailbox scope or preservation acknowledgments.
+    TASK-N3.4.3:
+      question: Enforce annual policy re-attestation and escalate overdue completions to managers
+      status: deferred
+      gap: No covered population, signed attestations, deadlines or manager links.
+    HR-EMP-01:
+      question: Worker classification lookup
+      status: deferred
+      gap: The Employee record has employment status and effective date; worker classification is missing.
+    HR-EMP-02a:
+      question: Manager reporting-tree lookup
+      status: deferred
+      gap: Employee.employee_id identifies the worker. No manager edge or reporting hierarchy is declared.
+    HR-EMP-03:
+      question: Managerless or unallocated worker check
+      status: deferred
+      gap: 'Unsupported: missing manager edge/field, missing cost-center attribute and validity reference,
+        unconstrained employment_status string (no active/on-leave/departed enum), and no cohort scan
+        or exception plugin in hr.'
+    HR-EMP-04:
+      question: Upcoming start-date & onboarding readiness
+      status: deferred
+      gap: 'Unsupported (and unmodeled handoff to security): missing pre-hire lifecycle state, role, manager,
+        legal entity, provisioning-readiness flags, 14-day future time-window scan, and any HR-to-Security
+        provisioning trigger/writer.'
+    HR-EMP-05:
+      question: Role, team, or classification transfer tracking
+      status: deferred
+      gap: 'Unsupported (and unmodeled handoff to security/finance): missing department, role, worker
+        type, transfer event/writer, time-windowed change scan, Employee-seeded reverse traversal into
+        security:AccessGrant, and employee cost-allocation types in finance.'
+    HR-EMP-06:
+      question: What departure status and effective date are recorded for this worker?
+      start_types:
+      - Employee
+      gap: 'Partially unsupported (and blocked hr->security handoff): effective_on is an untyped date-style
+        string with unresolved time-zone/cutoff semantics (last working day vs payroll end vs access cutoff),
+        involuntary urgency/termination cause is missing and access-restricted (no urgent pre-batch signal),
+        hr has no retrieval intent, and security:GRANTED_TO is directed AccessGrant->hr:Employee seeded
+        only by AccessGrant(GRT-\d+).'
+    HR-EMP-07:
+      question: No-show, rescinded offer, or start-date slip
+      status: deferred
+      gap: 'Unsupported: missing pre-hire and rescinded/no-show states, missing start-date change history
+        (upsert overwrites prior effective_on), missing provisioning-kickoff and downstream halt/reversal
+        event writers, and no hr retrieval intent.'
+    HR-EMP-08:
+      question: Contingent/contractor engagement-end tracking
+      status: deferred
+      gap: 'Unsupported (plus domain ambiguity and unmodeled handoff to procure/security): authoritative
+        system for contingent/agency workers is unresolved (HRIS vs Procurement vs IT), and no pack models
+        worker type, contract end date, extension events/writers, or monthly missing-extension cohort
+        queries.'
+    HR-EMP-09a:
+      question: Leave of absence (LOA) state & return date
+      status: deferred
+      gap: Requires authorized leave status and expected return date. Employee only has employment_status
+        and effective_on.
+    HR-EMP-10:
+      question: Mandatory employment record completeness
+      status: deferred
+      gap: 'Unsupported: missing compliance/onboarding document nodes, signing/verification events and
+        writers, active-worker cohort filter, and a set-difference completeness plugin in hr.'
+    HR-EMP-11:
+      question: Point-in-time employment & org reconstruction
+      status: deferred
+      gap: 'Unsupported: missing HR team membership and manager edges, missing effective-dated temporal
+        intervals/versioned employment history (upsert overwrites prior state), missing team/manager seed
+        types, and missing point-in-time/as-of retrieval capability.'
+    HR-EMP-12:
+      question: Audit late entries against HR effective dates
+      status: deferred
+      gap: 'Unsupported: hr collapses lifecycle updates into one overwriting hr.employment.recorded upsert,
+        does not project event entry timestamp onto Employee, lacks transfer events and historical versions,
+        lacks a recorded-after-effective-date drift plugin, and lacks downstream system sync-lag modeling
+        across packs.'
+    HR-EMP-13:
+      question: Rehire & contractor-to-FTE identity linkage
+      status: deferred
+      gap: 'Unsupported (plus domain ambiguity): unresolved whether contractor-to-FTE conversion preserves
+        or replaces employee_id, and hr lacks worker type, rehire/conversion events, prior-history preservation,
+        person-level identity keys, and an Employee SAME_AS/lineage edge and writer.'
+    HR-EMP-14:
+      question: Current headcount & roster by org dimension
+      status: deferred
+      gap: No legal entity, department or worker type; complete authorized roster not established.
+    HR-EMP-15:
+      question: What employment status is recorded for this employee and what effective date accompanies
+        it?
+      start_types:
+      - Employee
+    PRC-PO-02b:
+      question: Who is linked as signer of this approval, on what date and for which order?
+      start_types:
+      - procure:Approval
+      - Employee
+      links:
+      - APPROVED_BY
+      direction: outbound
+      gap: Approval.approval_id → APPROVED_BY → hr:Employee gives employee and present employment_status.
+        Job role and delegated authority are absent.
+    TASK-C05:
+      question: Which earlier service intervals count for this returning worker?
+      status: deferred
+      gap: No service intervals, predecessor identity linkage or effective rehire policy.
+    TASK-C06:
+      question: Which grant version governed vesting on the transfer date?
+      status: deferred
+      gap: No versioned equity grants, vesting provisions or dated transfer relationship.
+    TASK-C07:
+      question: Which custodians acknowledged the hold for the case?
+      status: deferred
+      gap: No case custodians, hold identity or dated acknowledgments.
+    TASK-C15:
+      question: Which approved adjustment is due for confidential review?
+      status: deferred
+      gap: No protected adjustment approval, owner or review due date.
+extraction:
+  sources:
+  - core:agent.invoke
+  - core:observation.input
+  - core:tool.execute
+  - procure:application.notification
+  propose:
+    Employee:
+      description: An employee identified by an employee ID (EMP-...), with the stated employment status
+        and its effective date.

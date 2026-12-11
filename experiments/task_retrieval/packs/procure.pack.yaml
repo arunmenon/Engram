@@ -1,0 +1,327 @@
+pack:
+  name: procure
+  version: 2.0.0
+  requires:
+  - core>=1.1
+  - hr>=1.0
+  owner: decision-evaluation
+types:
+  nodes:
+    Approval:
+      key:
+      - approval_id
+      properties:
+        approval_id: string
+        po_id: string
+        approved_on: string
+    PurchaseOrder:
+      key:
+      - po_id
+      properties:
+        po_id: string
+        supplier: string
+        issued_on: string
+  edges:
+    APPROVED_BY:
+      from:
+      - Approval
+      to:
+      - hr:Employee
+events:
+  procure.approval.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        approval_id:
+          type: string
+          required: true
+        po_id:
+          type: string
+          required: true
+        approved_on:
+          type: string
+          required: true
+        employee_id:
+          type: string
+          required: true
+  procure.purchaseorder.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        po_id:
+          type: string
+          required: true
+        supplier:
+          type: string
+          required: true
+        issued_on:
+          type: string
+          required: true
+  application.notification:
+    handling: processed
+    payload_contract:
+      version: 1
+      properties:
+        text:
+          type: string
+          required: true
+      additional_fields: preserve
+projection:
+- event: procure.approval.recorded
+  upsert:
+  - type: Approval
+    key:
+      approval_id: $.approval_id
+    set:
+      po_id: $.po_id
+      approved_on: $.approved_on
+  edges:
+  - type: APPROVED_BY
+    from:
+      type: Approval
+      key:
+        approval_id: $.approval_id
+    to:
+      type: hr:Employee
+      key:
+        employee_id: $.employee_id
+- event: procure.purchaseorder.recorded
+  upsert:
+  - type: PurchaseOrder
+    key:
+      po_id: $.po_id
+    set:
+      supplier: $.supplier
+      issued_on: $.issued_on
+retrieval:
+  seed_types:
+  - Approval
+  - PurchaseOrder
+  key_patterns:
+    Approval: APR-[0-9]+
+    PurchaseOrder: PO-\d+
+  intents:
+    approval:
+      description: Identify who approved a purchase and when
+      keywords:
+      - approved
+      - approval
+      - approver
+      weights:
+        APPROVED_BY: 5
+  tasks:
+    TASK-F2.1.1:
+      question: route a new software request
+      status: deferred
+      gap: No purchase-request intake, routing queue or assignment writer.
+    TASK-F2.1.2:
+      question: compare three quotes
+      status: deferred
+      gap: No supplier quote lines, normalized comparison or submission dates.
+    TASK-F2.1.3:
+      question: regularise a purchase made without a PO
+      status: deferred
+      gap: No exception intake, retroactive authorization or reconciliation tying an off-system purchase
+        to an order.
+    FIN-AP-10:
+      question: Vendor bank-detail change verification
+      status: deferred
+      gap: 'Primary question is completely unsupported across finance and handoff packs procure/security:
+        missing vendor remittance-account change writers, out-of-band verification timestamps/attesters,
+        and payment release timestamps to verify temporal order, plus unresolved domain-owner ambiguity
+        over whether AP, Treasury, or Procurement owns verification.'
+    TASK-F2.2.2:
+      question: decide whether a vendor needs reassessment
+      status: deferred
+      gap: A supplier name on an order cannot identify dated risk assessments, reassessment triggers or
+        accountable reviewers.
+    TASK-F2.2.3:
+      question: offboard a vendor
+      status: deferred
+      gap: No supplier lifecycle, offboarding checklist, access closure or termination writer.
+    TASK-F2.3.1:
+      question: answer what cancellation notice applies
+      status: deferred
+      gap: No signed contract version, cancellation clause or notice calendar.
+    TASK-F2.3.2:
+      question: prepare a renewal decision
+      status: deferred
+      gap: No renewal window, utilization evidence or renewal decision.
+    TASK-F2.3.3:
+      question: reclaim unused seats
+      status: deferred
+      gap: No seat assignments, last-use evidence or reclamation writer.
+    TASK-F2.4.1:
+      question: raise a change order
+      status: deferred
+      gap: PurchaseOrder records the original supplier and issuance; no change order, revised lines or
+        amendment approval history.
+    PRC-PO-07:
+      question: Goods/service receipt confirmation
+      status: deferred
+      gap: 'Primary question unsupported: missing goods/service receipt entity and confirmation events
+        (deliverables, seat counts, receipt status), missing business-owner edge to hr:Employee, missing
+        AP payment-release hold state in finance, and unresolved ambiguity on whether formal receipt applies
+        to recurring software subscriptions.'
+    TASK-N2.1.1:
+      question: Triage new software/service request and confirm funded budget line
+      status: deferred
+      gap: No requisition-to-budget link, funding balance or intake decision.
+    TASK-N2.1.2:
+      question: Run multi-vendor RFP or approve urgent sole-source exception
+      status: deferred
+      gap: No competing bids, selection criteria or sole-source exception authority.
+    TASK-N2.1.3:
+      question: Route vendor data-access scope to Security and Legal prior to commercial award
+      status: deferred
+      gap: No vendor data-scope assessment, Security and Legal review decisions or award gate.
+    TASK-N2.2.1:
+      question: Which supplier and issue date are recorded on the issued order?
+      start_types:
+      - PurchaseOrder
+      gap: procure.purchaseorder.recorded writes supplier and issue date; no signed order form, agreed
+        pricing or contract-to-order matching evidence.
+    TASK-N2.2.2:
+      question: Review renewals 90–120 days before notice cutoff and issue non-renewal or renegotiation
+        notice
+      status: deferred
+      gap: No dated contract terms, service of notice, delivery receipt or revised offer.
+    TASK-N2.3.1:
+      question: Audit vendor master for parent-child consolidation and verified tax/banking records
+      status: deferred
+      gap: No vendor legal-entity hierarchy, tax verification or bank-change evidence.
+    HR-EMP-09b:
+      question: Active approval-delegate lookup
+      status: deferred
+      gap: Requires delegated approver, effective interval and authorized scope from the approvals system.
+    PRC-PO-01:
+      question: Purchase request status & bottleneck lookup
+      status: deferred
+      gap: 'Primary question unsupported: missing purchase requisition entity/events, missing lifecycle/pending
+        states and multi-gate stages (budget, security, legal, executive), missing edge linking Approval
+        to PurchaseOrder (Approval.po_id is only a string property), no seed types for requestor, vendor/supplier,
+        or cost center, and unresolved leave/escalation behavior.'
+    PRC-PO-02a:
+      question: Required PO approval matrix lookup
+      status: deferred
+      gap: Approval and APPROVED_BY describe an observed approval. The required approval matrix and policy
+        dates are absent.
+    PRC-PO-03:
+      question: Vendor compliance prerequisite check
+      status: deferred
+      gap: 'Primary question unsupported: missing vendor entity/seed (supplier is only a string property
+        on PurchaseOrder and VendorInvoice), missing vendor security review events/status in security,
+        missing legal/DPA and tax onboarding packs/writers, and unresolved policy on who can grant expiring
+        exceptions past failed gates.'
+    PRC-PO-04:
+      question: Open PO commitment & burn-down view
+      status: deferred
+      gap: 'Primary question partially unsupported: PurchaseOrder lacks total budget/cap amount, blanket-PO
+        indicator, term/quarter-end dates, and cost center; BILLED_AGAINST direction is VendorInvoice->PurchaseOrder
+        with no inbound summation/currency-normalization or burn-forecasting plugin; alt-start vendor
+        and cost center lack seed types; variable usage-based commitment tracking against PO caps is unresolved.'
+    PRC-PO-05:
+      question: PO change order & amendment lineage
+      status: deferred
+      gap: 'Primary question partially unsupported: PurchaseOrder lacks value/amount, scope, term dates,
+        versioned history, and change-order/amendment events (upsert overwrites properties); no edge connects
+        PurchaseOrder to Approval (only string property Approval.po_id); no delta tracking or re-approval
+        verification exists; unresolved whether renewals are amendments or net-new POs.'
+    PRC-PO-06:
+      question: Split-requisition threshold bypass check
+      status: deferred
+      gap: 'Primary question unsupported: missing requisition entity/events (requestor, supplier, amount,
+        submitted timestamp), missing spend/security/executive review threshold definitions (also an open
+        domain ambiguity), no vendor/supplier seed type, and no temporal clustering/aggregation query
+        plugin to detect split requisitions.'
+    PRC-PO-08:
+      question: Retroactive / shadow-IT maverick spend triage
+      status: deferred
+      gap: 'Primary question partially unsupported: missing corporate card charge entity/events, missing
+        informal-commitment actor/team events (cannot identify who agreed), missing retroactive-PO flag
+        and escalation policy/workflow, no missing_links scan plugin in finance to list unlinked invoices,
+        and unresolved threshold ambiguity for when POs are optional.'
+    PRC-PO-09:
+      question: Auto-renewal & opt-out notice tracking
+      status: deferred
+      gap: 'Primary question unsupported: missing contract/subscription entity and events (term dates,
+        auto-renewal flag, cancellation notice window), missing renewal decision-owner link to hr:Employee,
+        missing date-window query/scan plugin for next-60-day deadlines, and unresolved ambiguities on
+        renewal calendar ownership and amendment vs net-new PO modeling.'
+    PRC-PO-10:
+      question: Stale open PO & encumbrance cleanup
+      status: deferred
+      gap: 'Primary question partially unsupported: missing PO lifecycle status (open/fulfilled/closed/cancelled),
+        missing PO budget and open-encumbrance balance, missing work-completion/receipt status, missing
+        invoice billing dates, BILLED_AGAINST direction is VendorInvoice->PurchaseOrder, and no collection-scan/inactivity
+        query plugin exists in procure or finance.'
+    PRC-PO-11a:
+      question: Who is linked as signer of this approval, on what date and for which order?
+      start_types:
+      - Approval
+      links:
+      - APPROVED_BY
+      direction: outbound
+      gap: Approval.po_id and approved_on identify a single approval. Vendor-wide historical spend and
+        complete approvals require additional linkage and amounts.
+    PRC-PO-11b:
+      question: Historical vendor contract version lineage
+      status: deferred
+      gap: Procurement needs a contract owner's version history with effective dates. The pack records
+        purchase orders.
+    PRC-PO-11c:
+      question: Historical PO unit-rate pricing audit
+      status: deferred
+      gap: PurchaseOrder.po_id, supplier and issued_on exist; effective-dated order lines and unit prices
+        are absent.
+    PRC-PO-12:
+      question: Duplicate tool / category overlap check
+      status: deferred
+      gap: 'Primary question unsupported: missing vendor master/approved-vendor entity and onboarding
+        status, missing spend category and capability taxonomy/edges, and no seed type or catalog search
+        intent for spend category or capability.'
+    PRC-PO-13:
+      question: Who is linked as signer of this approval, on what date and for which order?
+      start_types:
+      - Approval
+      links:
+      - APPROVED_BY
+      direction: outbound
+      gap: No approved order amount; no declared PO-to-Approval edge. Separately verify a lookup by po_id.
+    PRC-PO-14:
+      question: Which employee signed this approval and on what recorded date?
+      start_types:
+      - Approval
+      - PurchaseOrder
+      links:
+      - APPROVED_BY
+      direction: outbound
+      gap: The approval-to-employee link supplies an ID. The pinned pack lacks the historical authority
+        policy and delegation evidence.
+    TASK-C04:
+      question: Who held signing authority for this amendment on its effective date?
+      status: deferred
+      gap: An order approval names the signer of an order. The pinned definition lacks an amendment, dated
+        delegation and its scope for signing contract changes.
+extraction:
+  sources:
+  - core:agent.invoke
+  - core:observation.input
+  - core:tool.execute
+  - application.notification
+  propose:
+    PurchaseOrder:
+      description: A purchase order identified by its PO number (PO-...), with the stated supplier and
+        issue date.
+    Approval:
+      description: An explicitly completed purchase order approval, including its stated identifiers and
+        date.
+    Employee:
+      description: An employee identified by an employee ID (EMP-...) who is explicitly named as signing
+        an approval.
+    APPROVED_BY:
+      description: The employee explicitly identified as signing the purchase order approval.
