@@ -259,6 +259,20 @@ async def test_a_task_without_links_is_a_direct_lookup() -> None:
     assert set(answer.nodes) == {ORDER}
 
 
+async def test_a_task_starts_only_from_its_own_record_types() -> None:
+    engine = await _retriever()
+    # "bill" also matches nothing else here, so name both records by key
+    question = "what does INV-7 bill, and is PO-9 involved"
+    unnamed = await engine.retrieve(ArtifactQuery(question))
+    assert set(unnamed.meta.seed_nodes) == {INVOICE, ORDER}
+    by_task = await engine.retrieve(ArtifactQuery(question, task="TASK-B1.1"))
+    assert by_task.meta.seed_nodes == [INVOICE]
+    assert set(by_task.nodes) == {INVOICE, ORDER}
+    # No record of the task's start type is named: the other matches still start it
+    fallback = await engine.retrieve(ArtifactQuery("is PO-9 on file", task="TASK-B1.1"))
+    assert fallback.meta.seed_nodes == [ORDER]
+
+
 async def test_selected_packs_limit_the_intents_and_links_used() -> None:
     engine = await _retriever()
     everything = await engine.retrieve(ArtifactQuery("who approved PO-9"))

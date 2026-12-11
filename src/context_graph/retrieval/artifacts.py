@@ -888,11 +888,16 @@ class ArtifactRetriever:
         if words and not found and not resolved_given_group:
             # Precise references found nothing: match words, the rarer the stronger
             await self._word_seeds(words, found, given_refs, result)
+        candidates = list(found.values())
+        if query.task is not None and any(f.ref.label in prefer for f in candidates):
+            # A task says where to start: records of other types that merely
+            # match the question's words are not starting points
+            candidates = [f for f in candidates if f.ref.label in prefer]
         # Word matches far weaker than the best one are noise
-        best_word = max((f.score for f in found.values() if f.origin == "word"), default=0.0)
+        best_word = max((f.score for f in candidates if f.origin == "word"), default=0.0)
         kept = [
             f
-            for f in found.values()
+            for f in candidates
             if f.origin != "word" or f.score >= best_word * self._seed_min_ratio
         ]
         ranked = sorted(
