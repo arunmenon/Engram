@@ -29,6 +29,7 @@ ADDED_SHARED_INTENTS = {  # descriptions from the core pack
 }
 SHARED_INTENTS = ["why", "who_is", *ADDED_SHARED_INTENTS]
 ASK = "Does the user request the following task? "
+ASK_CAPABILITY = "Does answering this request need the following business capability? "
 
 
 def build() -> dict:
@@ -39,11 +40,19 @@ def build() -> dict:
     for name, description in ADDED_SHARED_INTENTS.items():
         flat["intent_" + name] = ASK + description
     tasks: dict[str, dict[str, dict]] = {}
+    capabilities: dict[str, dict[str, dict]] = {}
     for path in sorted(PACKS.glob("*.pack.yaml")):
         pack = yaml.safe_load(path.read_text())
         ontology = pack["pack"]["name"]
         for task_id, task in (pack.get("retrieval", {}).get("tasks") or {}).items():
             if task.get("status", "active") != "active":
+                continue
+            if task_id not in activity:  # an L3 capability, not an L4 task
+                capabilities.setdefault(ontology, {})[task_id] = {
+                    "start_types": task.get("start_types", []),
+                    "links": task.get("links", []),
+                    "question": f"{ASK_CAPABILITY}{task['question']}",
+                }
                 continue
             _title, area, capability, name = activity[task_id]
             tasks.setdefault(ontology, {})[task_id] = {
@@ -60,6 +69,7 @@ def build() -> dict:
         "pack_intents": sorted(set(earlier["intents"]) - set(SHARED_INTENTS)),
         "flat_questions": flat,
         "tasks": tasks,
+        "capabilities": capabilities,
     }
 
 
@@ -72,6 +82,9 @@ if __name__ == "__main__":
         json.dumps(
             {
                 "flat_questions": len(catalogue["flat_questions"]),
+                "capabilities_by_ontology": {
+                    name: len(entries) for name, entries in catalogue["capabilities"].items()
+                },
                 "tasks_by_ontology": {
                     name: len(entries) for name, entries in catalogue["tasks"].items()
                 },

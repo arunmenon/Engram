@@ -1,11 +1,11 @@
 {
  "data": {
-  "active_tasks": 71,
+  "active_tasks": 110,
   "by_state": {
-   "start records and link instances": 8,
-   "no start records": 33,
-   "no links declared": 19,
-   "start records, no link instances": 11
+   "start records and link instances": 11,
+   "no start records": 53,
+   "no links declared": 28,
+   "start records, no link instances": 18
   },
   "record_links_in_graph": {
    "ESCALATED_TO": 1,
@@ -76,6 +76,32 @@
     "BILLED_AGAINST"
    ]
   },
+  "CAP-F1.3.1": {
+   "pack": "finance",
+   "state": "start records and link instances",
+   "start_types": [
+    "VendorInvoice",
+    "procure:PurchaseOrder"
+   ],
+   "links": [
+    "BILLED_AGAINST"
+   ],
+   "links_present": [
+    "BILLED_AGAINST"
+   ]
+  },
+  "CAP-F1.5.3": {
+   "pack": "finance",
+   "state": "no start records",
+   "start_types": [
+    "hr:Employee",
+    "security:AccessGrant"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
   "TASK-F3.2.3": {
    "pack": "hr",
    "state": "no links declared",
@@ -113,6 +139,36 @@
    "links": [
     "APPROVED_BY"
    ],
+   "links_present": []
+  },
+  "CAP-F3.2.2": {
+   "pack": "hr",
+   "state": "start records, no link instances",
+   "start_types": [
+    "Employee",
+    "procure:Approval"
+   ],
+   "links": [
+    "APPROVED_BY"
+   ],
+   "links_present": []
+  },
+  "CAP-F3.2.3": {
+   "pack": "hr",
+   "state": "no links declared",
+   "start_types": [
+    "Employee"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-C05": {
+   "pack": "hr",
+   "state": "no links declared",
+   "start_types": [
+    "Employee"
+   ],
+   "links": [],
    "links_present": []
   },
   "TASK-F6.2.1": {
@@ -227,6 +283,46 @@
     "R01Incident"
    ],
    "links": [],
+   "links_present": []
+  },
+  "CAP-F6.2.1": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F6.2.2": {
+   "pack": "incops",
+   "state": "start records, no link instances",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [
+    "ASSOCIATED_DEPLOYMENT"
+   ],
+   "links_present": []
+  },
+  "CAP-F6.3.1": {
+   "pack": "incops",
+   "state": "no links declared",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F6.4.1": {
+   "pack": "incops",
+   "state": "start records, no link instances",
+   "start_types": [
+    "R01Incident"
+   ],
+   "links": [
+    "ASSOCIATED_DEPLOYMENT"
+   ],
    "links_present": []
   },
   "TASK-F8.1.1": {
@@ -390,6 +486,123 @@
    ],
    "links_present": []
   },
+  "CAP-F8.1.1": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Release",
+    "sales:SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "CAP-F8.1.2": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Requirement",
+    "Spec",
+    "WorkItem"
+   ],
+   "links": [
+    "DECOMPOSES_INTO",
+    "REFINES"
+   ],
+   "links_present": []
+  },
+  "CAP-N8.1.2": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "DesignApproval",
+    "DesignElement"
+   ],
+   "links": [
+    "APPROVES"
+   ],
+   "links_present": []
+  },
+  "CAP-N8.1.3": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Release",
+    "sales:SalesCommitment"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "CAP-F8.2.1": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Change",
+    "Review"
+   ],
+   "links": [
+    "REVIEWS"
+   ],
+   "links_present": []
+  },
+  "CAP-F8.2.2": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Change",
+    "Review",
+    "TestRun"
+   ],
+   "links": [
+    "RAN_AGAINST",
+    "REVIEWS"
+   ],
+   "links_present": []
+  },
+  "CAP-F8.3.1": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Release"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F8.3.2": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Change",
+    "Review",
+    "TestRun"
+   ],
+   "links": [
+    "RAN_AGAINST",
+    "REVIEWS"
+   ],
+   "links_present": []
+  },
+  "CAP-F8.3.4": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Release"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F8.3.5": {
+   "pack": "pdlc",
+   "state": "no start records",
+   "start_types": [
+    "Release"
+   ],
+   "links": [],
+   "links_present": []
+  },
   "TASK-N2.2.1": {
    "pack": "procure",
    "state": "no links declared",
@@ -431,6 +644,28 @@
    "links": [
     "APPROVED_BY"
    ],
+   "links_present": []
+  },
+  "CAP-C04": {
+   "pack": "procure",
+   "state": "start records, no link instances",
+   "start_types": [
+    "Approval",
+    "PurchaseOrder",
+    "hr:Employee"
+   ],
+   "links": [
+    "APPROVED_BY"
+   ],
+   "links_present": []
+  },
+  "CAP-F2.4.1": {
+   "pack": "procure",
+   "state": "no links declared",
+   "start_types": [
+    "PurchaseOrder"
+   ],
+   "links": [],
    "links_present": []
   },
   "TASK-F7.2.1": {
@@ -540,6 +775,81 @@
     "R01Deal"
    ],
    "links": [],
+   "links_present": []
+  },
+  "CAP-F7.2.1": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F7.2.2": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F7.2.3": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F7.3.2": {
+   "pack": "sales",
+   "state": "start records, no link instances",
+   "start_types": [
+    "SalesCommitment",
+    "pdlc:Release"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
+   "links_present": []
+  },
+  "CAP-F7.3.3": {
+   "pack": "sales",
+   "state": "no start records",
+   "start_types": [
+    "R01Deal"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F7.3.4": {
+   "pack": "sales",
+   "state": "start records, no link instances",
+   "start_types": [
+    "R01Deal",
+    "SalesCommitment",
+    "pdlc:Change",
+    "pdlc:Release"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE",
+    "LINKED_CHANGE"
+   ],
+   "links_present": []
+  },
+  "CAP-F7.4.1": {
+   "pack": "sales",
+   "state": "start records, no link instances",
+   "start_types": [
+    "SalesCommitment",
+    "pdlc:Release"
+   ],
+   "links": [
+    "FULFILLED_BY_RELEASE"
+   ],
    "links_present": []
   },
   "TASK-F4.1.1": {
@@ -653,6 +963,66 @@
    ],
    "links_present": []
   },
+  "CAP-F4.1.1": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant",
+    "hr:Employee"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "CAP-F4.1.2": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant",
+    "hr:Employee"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "CAP-F4.1.3": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant",
+    "hr:Employee"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "CAP-F4.1.4": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "AccessGrant",
+    "hr:Employee"
+   ],
+   "links": [
+    "GRANTED_TO"
+   ],
+   "links_present": []
+  },
+  "CAP-F4.4.2": {
+   "pack": "security",
+   "state": "no start records",
+   "start_types": [
+    "pdlc:Change",
+    "pdlc:Review"
+   ],
+   "links": [
+    "REVIEWS"
+   ],
+   "links_present": []
+  },
   "TASK-F5.1.3": {
    "pack": "support",
    "state": "no links declared",
@@ -758,6 +1128,70 @@
    ],
    "links": [],
    "links_present": []
+  },
+  "CAP-F5.1.1": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F5.1.3": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F5.2.3": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
+  },
+  "CAP-F5.3.2": {
+   "pack": "support",
+   "state": "start records and link instances",
+   "start_types": [
+    "SupportTicket",
+    "incops:R01Incident"
+   ],
+   "links": [
+    "ESCALATED_TO"
+   ],
+   "links_present": [
+    "ESCALATED_TO"
+   ]
+  },
+  "CAP-F5.3.3": {
+   "pack": "support",
+   "state": "start records and link instances",
+   "start_types": [
+    "SupportTicket",
+    "incops:R01Incident"
+   ],
+   "links": [
+    "ESCALATED_TO"
+   ],
+   "links_present": [
+    "ESCALATED_TO"
+   ]
+  },
+  "CAP-F5.4.2": {
+   "pack": "support",
+   "state": "no links declared",
+   "start_types": [
+    "SupportTicket"
+   ],
+   "links": [],
+   "links_present": []
   }
  },
  "splits": {
@@ -812,69 +1246,7 @@
      "7 no record made from it, events out of reach (new session)": 2,
      "3 record returned, but it points to another source event": 1
     }
-   },
-   "rows": [
-    {
-     "id": "d01",
-     "scope": "in_session",
-     "stage": "1 in the top 5"
-    },
-    {
-     "id": "d02",
-     "scope": "new_session",
-     "stage": "5 record exists, search did not return it"
-    },
-    {
-     "id": "d03",
-     "scope": "in_session",
-     "stage": "2 returned, ranked below 5"
-    },
-    {
-     "id": "d04",
-     "scope": "new_session",
-     "stage": "7 no record made from it, events out of reach (new session)"
-    },
-    {
-     "id": "d05",
-     "scope": "in_session",
-     "stage": "1 in the top 5"
-    },
-    {
-     "id": "d06",
-     "scope": "new_session",
-     "stage": "7 no record made from it, events out of reach (new session)"
-    },
-    {
-     "id": "d07",
-     "scope": "in_session",
-     "stage": "1 in the top 5"
-    },
-    {
-     "id": "d07",
-     "scope": "in_session",
-     "stage": "2 returned, ranked below 5"
-    },
-    {
-     "id": "d08",
-     "scope": "new_session",
-     "stage": "1 in the top 5"
-    },
-    {
-     "id": "d08",
-     "scope": "new_session",
-     "stage": "3 record returned, but it points to another source event"
-    },
-    {
-     "id": "d09",
-     "scope": "in_session",
-     "stage": "2 returned, ranked below 5"
-    },
-    {
-     "id": "d09",
-     "scope": "in_session",
-     "stage": "1 in the top 5"
-    }
-   ]
+   }
   },
   "held_out": {
    "labelled_task_state": {

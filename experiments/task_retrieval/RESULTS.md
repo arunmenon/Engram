@@ -78,3 +78,34 @@ for one development question (d07) twice.
 
 Extraction answers were fetched twice (payload field order changed): about
 15.9 M input and 0.30 M output tokens in 18,093 calls. Routing: 281 requests.
+
+## Rerun with L3 capability bindings (2026-12-11, Spanner, same graph)
+
+The taxonomy's own L3 bindings (`verified_graph_elements` in
+`inputs/taxonomy/hierarchy.json`) were loaded for the 39 capabilities that have
+them. The decision models scored capabilities next to L4 tasks.
+
+Routing, held-out, 29 questions with a labelled task or capability:
+
+| Selected (0.70 or more) and correct | Jev | OpenAI Decisions |
+|---|---|---|
+| L4 task | 15/29 | 13/29 |
+| L3 capability | 24/29 | 17/29 |
+| Selected something when nothing fits | 1/7 | 1/7 |
+
+Retrieval, held-out, records first, nDCG@5:
+
+| Arm | Jev | OpenAI Decisions |
+|---|---|---|
+| ontology only | 0.409 | 0.386 |
+| L4 task (0.70 or more) | 0.409 | 0.386 |
+| L4 task (top ranked) | 0.406 | 0.382 |
+| L3 capability (0.70 or more) | 0.411 | 0.388 |
+| L3 capability (top ranked) | 0.411 | 0.388 |
+
+Baseline 0.395; the answer key's capability 0.378.
+
+L3 routing is clearly easier for the models. Retrieval does not move: with a
+capability named, the record search returned the same answer as without it for
+30 of 36 held-out questions (Jev). The graph still has 11 record-to-record
+links, so there is little for any binding to follow.

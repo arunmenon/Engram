@@ -37,6 +37,7 @@ from pipeline import HERE, experiment, load_events
 
 EVENT_DEPTH = 20
 FIXED_INTENTS = ("why", "when", "what", "related", "general", "who_is", "how_does")
+SELECT = 0.70
 PROVIDERS = ("jev", "openai")
 
 
@@ -52,6 +53,13 @@ class Asker:
         self._pack_of_task = {
             task: ontology for ontology, tasks in catalogue["tasks"].items() for task in tasks
         }
+        self._pack_of_task.update(
+            {
+                capability: ontology
+                for ontology, entries in catalogue.get("capabilities", {}).items()
+                for capability in entries
+            }
+        )
 
     async def _call(self, method: str, path: str, body: dict[str, Any] | None) -> dict[str, Any]:
         """One call per distinct request: arms whose inputs agree share the answer."""
@@ -149,6 +157,9 @@ async def main() -> None:
     decisions = {(d["id"], d["provider"]): d for d in json.loads(args.decisions.read_text())}
     labels = json.loads(args.task_labels.read_text()) if args.task_labels.exists() else {}
     known_tasks = {task for tasks in catalogue["tasks"].values() for task in tasks}
+    known_capabilities = {c for entries in catalogue["capabilities"].values() for c in entries}
+    bindings = json.loads((HERE / "inputs" / "taxonomy" / "ontology-bindings-v2.json").read_text())
+    capability_of = {entry["task"]: entry["tree"][2] for entry in bindings["tasks"]}
     out: dict[str, Any] = {}
     async with experiment() as (client, _stores, _registry, report):
         asker = Asker(client, catalogue)
@@ -165,6 +176,19 @@ async def main() -> None:
                 "tasks": labelled,
                 "records_task": [await asker.records(question, task=task) for task in labelled[:2]],
             }
+            # L3: the capabilities the labelled tasks sit under
+            labelled_capabilities = list(
+                dict.fromkeys(
+                    capability_of[t]
+                    for t in labels.get(question["id"], [])
+                    if capability_of.get(t) in known_capabilities
+                )
+            )
+            entry["label"]["capabilities"] = labelled_capabilities
+            entry["label"]["records_capability"] = [
+                await asker.records(question, task=capability)
+                for capability in labelled_capabilities[:2]
+            ]
             for provider in PROVIDERS:
                 decision = decisions.get((question["id"], provider))
                 if decision is None or decision["state"] != "scored":
@@ -173,6 +197,11 @@ async def main() -> None:
                 domains = decision["domains"]
                 tasks = decision["chosen_tasks"][:2]
                 intent = decision["shared_intent"]
+                top_task = [task for _score, task in decision["ranked_tasks"][:1]]
+                capabilities = [
+                    name for score, name in decision["ranked_capabilities"] if score >= SELECT
+                ][:2]
+                top_capability = [name for _score, name in decision["ranked_capabilities"][:1]]
                 entry[provider] = {
                     "state": "scored",
                     "domains": domains,
@@ -186,6 +215,23 @@ async def main() -> None:
                         for task in tasks
                     ],
                     "events_intent": await asker.events(question, intent) if intent else None,
+                    # The best-scored task, whatever its score
+                    "top_task": top_task,
+                    "records_task_top": [
+                        await asker.records(question, selected_packs=domains, task=task)
+                        for task in top_task
+                    ],
+                    # L3: capabilities scored 0.70 or more, and the best-scored one
+                    "capabilities": capabilities,
+                    "records_capability": [
+                        await asker.records(question, selected_packs=domains, task=name)
+                        for name in capabilities
+                    ],
+                    "top_capability": top_capability,
+                    "records_capability_top": [
+                        await asker.records(question, selected_packs=domains, task=name)
+                        for name in top_capability
+                    ],
                 }
             out[question["id"]] = entry
             args.out.write_text(

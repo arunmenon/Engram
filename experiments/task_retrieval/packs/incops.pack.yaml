@@ -432,6 +432,40 @@ retrieval:
       question: Which services are currently over their agreed burn threshold?
       status: deferred
       gap: No dated reliability objectives, budget consumption or complete service population.
+    CAP-F6.2.1:
+      question: 'Incident Response: classify severity; Undeclared customer-visible outage check; Near-miss
+        & partial-degradation capture. Records: incident ↔ severity, affected services, commander, start
+        time.'
+      start_types:
+      - R01Incident
+    CAP-F6.2.2:
+      question: 'Incident Response: Recent-change correlation; Declare Sev-1 outage, assign Tech/Comms
+        leads, correlate recent deploys, and execute traffic shift/rollback; Active incident state & blast-radius
+        view; Recorded mitigation options and actions taken. Records: incident ↔ timeline, roles, actions,
+        related changes, runbooks.'
+      start_types:
+      - R01Incident
+      links:
+      - ASSOCIATED_DEPLOYMENT
+      direction: both
+    CAP-F6.3.1:
+      question: 'Stakeholder Communication: draft an update; Publish 30-minute external status updates
+        and issue RFO (Reason for Outage) summary to enterprise accounts; Incident status-update cadence
+        check; Impacted-customer incident update delivery check. Records: update ↔ incident, affected
+        components, approver, publication time. Message version → supersedes earlier notice → intended
+        recipient → transmission and delivery receipt.'
+      start_types:
+      - R01Incident
+    CAP-F6.4.1:
+      question: 'Learning and Reliability: build a timeline; Facilitate blameless review within 5 business
+        days and track high-priority preventive actions to closure; Postmortem completion & timeliness
+        check; Exact incident timeline & impact audit; Change-triggered vs external outage split; Recorded
+        root cause for one incident. Records: review ↔ incident, timeline, contributing factors, actions.'
+      start_types:
+      - R01Incident
+      links:
+      - ASSOCIATED_DEPLOYMENT
+      direction: both
 extraction:
   sources:
   - core:agent.invoke

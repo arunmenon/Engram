@@ -586,6 +586,62 @@ retrieval:
       status: deferred
       gap: R01Handoff records summary and source and destination sessions. Session IDs do not establish
         a named accepting person or outstanding onboarding milestones.
+    CAP-F7.2.1:
+      question: 'Opportunity and Forecast: prepare a deal review; Active deal state & close-blocker lookup.
+        Records: opportunity ↔ account, contacts, products, amount, stage, close date.'
+      start_types:
+      - R01Deal
+    CAP-F7.2.2:
+      question: 'Opportunity and Forecast: explain forecast movement since last week; Run weekly forecast
+        call and compare current commit against historical stage-conversion benchmarks; Slipped & stalled
+        commit-deal review. Records: forecast ↔ opportunities, category, submitter, snapshot.'
+      start_types:
+      - R01Deal
+    CAP-F7.2.3:
+      question: 'Opportunity and Forecast: analyse losses to one competitor; Closed-lost win/loss reason
+        analysis. Records: closed opportunity ↔ reason, competitor, cycle length.'
+      start_types:
+      - R01Deal
+    CAP-F7.3.2:
+      question: 'Quote to Contract: route a deep-discount request; Route custom 99.99% SLA and committed
+        SSO feature delivery clause for cross-functional approval; Non-standard commercial & SLA term
+        gate; Unbacked / unapproved commitment check. Records: approval ↔ quote, discount level, non-standard
+        terms, approver chain.'
+      start_types:
+      - SalesCommitment
+      - pdlc:Release
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: both
+    CAP-F7.3.3:
+      question: 'Quote to Contract: validate a booking; Contingent billing / acceptance-clause tracking;
+        Historical contract & commitment lineage. Records: contract ↔ order form, signatories, start date,
+        products, billing terms.'
+      start_types:
+      - R01Deal
+    CAP-F7.3.4:
+      question: 'Quote to Contract: Customer delivery commitment register; Post-close handoff completeness;
+        Side-channel / RFP promise capture. Records: handoff ↔ account, commitments, contacts, entitlement.'
+      start_types:
+      - R01Deal
+      - SalesCommitment
+      - pdlc:Change
+      - pdlc:Release
+      links:
+      - FULFILLED_BY_RELEASE
+      - LINKED_CHANGE
+      direction: both
+    CAP-F7.4.1:
+      question: 'Renewals, Expansion and Compensation: assess renewal risk; Commitment-slip revenue/churn
+        alert; Pre-renewal delivery-promise fulfillment check; Upcoming renewal pipeline. Records: renewal
+        ↔ contract, end date, usage, health signals, open cases. Renewal → applicable contract → delivery
+        commitment → work item → released version → customer acceptance.'
+      start_types:
+      - SalesCommitment
+      - pdlc:Release
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: both
 extraction:
   sources:
   - core:agent.invoke

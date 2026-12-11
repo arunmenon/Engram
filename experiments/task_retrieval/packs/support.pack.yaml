@@ -309,6 +309,51 @@ retrieval:
       question: Which responses require coaching under the agreed rubric?
       status: deferred
       gap: No scored agent response, rubric version or coaching decision.
+    CAP-F5.1.1:
+      question: 'Case Management: set priority on a new case; Classify incoming ticket, verify premium-support
+        entitlement, and enforce first-response timer; Account & ticket operational lookup; Unassigned,
+        bouncing, or stalled-ticket check. Records: case ↔ contact, account, entitlement, product area,
+        priority.'
+      start_types:
+      - SupportTicket
+    CAP-F5.1.3:
+      question: 'Case Management: summarise an account''s past six months of cases; Reopened & premature-closure
+        review. Records: case ↔ prior cases, account, root-cause code.'
+      start_types:
+      - SupportTicket
+    CAP-F5.2.3:
+      question: 'Entitlements and Service Levels: prepare a quarterly service review; Historical account
+        support & SLA attainment. Records: account ↔ cases, breaches, uptime, credit terms.'
+      start_types:
+      - SupportTicket
+    CAP-F5.3.2:
+      question: 'Escalation: brief an executive before a customer call; Trigger red-account escalation
+        bridge uniting Support, Engineering, and Account Executive; Pre-renewal open escalation impact
+        check; VIP & renewal-risk escalation alert; Back-channel / untracked escalation capture. Records:
+        escalation ↔ account, executive sponsor, action plan, renewal date.'
+      start_types:
+      - SupportTicket
+      - incops:R01Incident
+      links:
+      - ESCALATED_TO
+      direction: both
+    CAP-F5.3.3:
+      question: 'Escalation: bulk-update cases tied to an incident; Link 200+ outage tickets to master
+        incident, publish macros, and flag contractually eligible credit claims; Multi-account symptom
+        clustering & incident trigger; Active-incident ticket linkage lookup. Records: case ↔ incident,
+        affected service, status update.'
+      start_types:
+      - SupportTicket
+      - incops:R01Incident
+      links:
+      - ESCALATED_TO
+      direction: both
+    CAP-F5.4.2:
+      question: 'Knowledge and Customer Voice: follow up on a low score; Generate quarterly enterprise
+        QBR support scorecard and calibrate agent QA rubric. Records: survey ↔ case, agent, account, score,
+        comment.'
+      start_types:
+      - SupportTicket
 extraction:
   sources:
   - core:agent.invoke

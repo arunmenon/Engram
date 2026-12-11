@@ -307,6 +307,26 @@ retrieval:
       status: deferred
       gap: An order approval names the signer of an order. The pinned definition lacks an amendment, dated
         delegation and its scope for signing contract changes.
+    CAP-C04:
+      question: 'Intake and Sourcing: Active approval-delegate lookup; Required PO approval matrix lookup;
+        Split-requisition threshold bypass check; Historical vendor spend approver audit; Single PO approval
+        provenance; Historical approval authority; Who held signing authority for this amendment on its
+        effective date?. Records: PO or contract amendment → approval → signer → effective delegation,
+        scope, spend limit and currency'
+      start_types:
+      - Approval
+      - PurchaseOrder
+      - hr:Employee
+      links:
+      - APPROVED_BY
+      direction: both
+    CAP-F2.4.1:
+      question: 'Purchase Orders and Receiving: raise a change order; Finalize order form terms and issue
+        matching ERP purchase order; Open PO commitment & burn-down view; PO change order & amendment
+        lineage; Stale open PO & encumbrance cleanup; Historical PO unit-rate pricing audit. Records:
+        PO ↔ request, vendor, lines, approver, change history.'
+      start_types:
+      - PurchaseOrder
 extraction:
   sources:
   - core:agent.invoke

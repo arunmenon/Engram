@@ -260,6 +260,30 @@ retrieval:
       question: Which approved adjustment is due for confidential review?
       status: deferred
       gap: No protected adjustment approval, owner or review due date.
+    CAP-F3.2.2:
+      question: 'Employee Records and Lifecycle: process a transfer; Process promotion/transfer or reconstruct
+        reporting tree for a past audit/commission dispute; Manager reporting-tree lookup; Managerless
+        or unallocated worker check; Role, team, or classification transfer tracking; Audit late entries
+        against HR effective dates; Current headcount & roster by org dimension; Approver current active-role
+        verification. Records: worker ↔ position, manager, department, effective-dated job record.'
+      start_types:
+      - Employee
+      - procure:Approval
+      links:
+      - APPROVED_BY
+      direction: both
+    CAP-F3.2.3:
+      question: 'Employee Records and Lifecycle: run an involuntary termination; Separation effective-time
+        & urgency handoff. Records: worker ↔ termination date, reason, assets, access, final pay items.'
+      start_types:
+      - Employee
+    CAP-C05:
+      question: 'Employee Records and Lifecycle: Worker classification lookup; Point-in-time employment
+        & org reconstruction; Rehire & contractor-to-FTE identity linkage; Recorded employment status;
+        Which earlier service intervals count for this returning worker?. Records: Person → employment
+        or contract intervals → identity transition → effective eligibility policy'
+      start_types:
+      - Employee
 extraction:
   sources:
   - core:agent.invoke

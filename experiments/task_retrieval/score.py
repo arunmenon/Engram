@@ -27,14 +27,19 @@ from pipeline import HERE
 PROVIDERS = ("jev", "openai")
 ORDERS = ("events_only", "records_first", "events_first")
 FIXED_INTENTS = ("why", "when", "what", "related", "general", "who_is", "how_does")
+SETTINGS = ("ontology", "task", "task-top", "capability", "capability-top", "task+intent")
+FIELD = {
+    "task": "records_task",
+    "task-top": "records_task_top",
+    "capability": "records_capability",
+    "capability-top": "records_capability_top",
+    "task+intent": "records_task",
+}
 ARMS = [
     "baseline",
-    *[
-        f"{provider}:{setting}"
-        for provider in PROVIDERS
-        for setting in ("ontology", "task", "task+intent")
-    ],
+    *[f"{provider}:{setting}" for provider in PROVIDERS for setting in SETTINGS],
     "label:task",
+    "label:capability",
     *[f"fixed:{intent}" for intent in FIXED_INTENTS],
 ]
 
@@ -51,14 +56,15 @@ def choose(entry: dict[str, Any], arm: str) -> tuple[list[dict[str, Any]], dict[
     if kind == "fixed":
         events = entry["fixed"][setting]
     elif kind == "label":
-        if entry["label"]["records_task"]:
-            records = entry["label"]["records_task"]
+        field = "records_capability" if setting == "capability" else "records_task"
+        if entry["label"].get(field):
+            records = entry["label"][field]
     elif kind in PROVIDERS and entry[kind].get("state") == "scored":
         chosen = entry[kind]
         if chosen["records_ontology"] is not None:
             records = [chosen["records_ontology"]]
-        if setting.startswith("task") and chosen["records_task"]:
-            records = chosen["records_task"]
+        if setting in FIELD and chosen.get(FIELD[setting]):
+            records = chosen[FIELD[setting]]
         if setting.endswith("intent") and chosen["events_intent"] is not None:
             events = chosen["events_intent"]
     return records, events

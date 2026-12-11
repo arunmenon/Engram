@@ -2850,6 +2850,102 @@ retrieval:
       status: deferred
       gap: The Deployment type lacks a deployer actor. Service, release and deployment evidence cannot
         establish who deployed it.
+    CAP-F8.1.1:
+      question: 'Planning and Backlog: assess a customer-committed feature date; Lock quarterly roadmap
+        balancing enterprise feature commitments against reliability/security backlog; External demand
+        & commitment alignment. Records: initiative ↔ goal, epic, customer requests, owner, target date.'
+      start_types:
+      - Release
+      - sales:SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: both
+    CAP-F8.1.2:
+      question: 'Planning and Backlog: summarise an epic''s progress; Requirement-to-production status
+        lookup; Blocked work & cross-team dependency triage; Silent deferral & scope-drop check. Records:
+        work item ↔ epic, assignee, status history, linked code and cases.'
+      start_types:
+      - Requirement
+      - Spec
+      - WorkItem
+      links:
+      - DECOMPOSES_INTO
+      - REFINES
+      direction: both
+    CAP-N8.1.2:
+      question: 'Planning and Backlog: Approve multi-tenant schema migration RFC and announce 6-month
+        v1 API deprecation. Records: `RFC -> ArchitectureDecisionRecord -> APISchemaVersion -> DeprecationNotice
+        -> AffectedTenants`.'
+      start_types:
+      - DesignApproval
+      - DesignElement
+      links:
+      - APPROVES
+      direction: both
+    CAP-N8.1.3:
+      question: 'Planning and Backlog: Reallocate squad mid-sprint to remediate critical multi-tenant
+        bug and renegotiate slipped customer dates. Records: `InterruptTrigger(Incident/CVE) -> DisplacedEpic
+        -> CommitmentImpact -> StakeholderNotice`.'
+      start_types:
+      - Release
+      - sales:SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: both
+    CAP-F8.2.1:
+      question: 'Build and Review: verify a merged change had independent approval; Orphaned code / unlinked
+        change check. Records: change request ↔ author, reviewers, approvals, checks, work item.'
+      start_types:
+      - Change
+      - Review
+      links:
+      - REVIEWS
+      direction: both
+    CAP-F8.2.2:
+      question: 'Build and Review: diagnose a build that fails intermittently; Merge peer-reviewed PR
+        after passing unit/integration/SAST/SCA checks into immutable container image. Records: build
+        ↔ commit, test results, artefact, dependencies.'
+      start_types:
+      - Change
+      - Review
+      - TestRun
+      links:
+      - RAN_AGAINST
+      - REVIEWS
+      direction: both
+    CAP-F8.3.1:
+      question: 'Release and Change: Point-in-time production state & change audit; Release candidate
+        scope & change-set lookup; Standard deployment history by service. Records: deployment ↔ artefact,
+        environment, deployer, time, change record. Release → immutable artifact digest → deployment and
+        environment → rollback interval.'
+      start_types:
+      - Release
+    CAP-F8.3.2:
+      question: 'Release and Change: approve a change during a freeze; Produce quarterly change-management
+        population proving 100% peer review and CI gate enforcement; Release test & approval gate readiness
+        check; Change-control & SoD compliance check. Records: change ↔ risk level, approver, window,
+        test evidence. Approval and applicable policy → exact artifact digest, environment, gate checks
+        and release.'
+      start_types:
+      - Change
+      - Review
+      - TestRun
+      links:
+      - RAN_AGAINST
+      - REVIEWS
+      direction: both
+    CAP-F8.3.4:
+      question: 'Release and Change: answer whether a customer had a feature enabled when they reported
+        a problem; Roll out new billing/analytics module via 5% canary -> beta tenants -> general availability;
+        Feature-flag, config & infra change visibility. Records: flag ↔ feature, tenant targeting, state
+        history, owner.'
+      start_types:
+      - Release
+    CAP-F8.3.5:
+      question: 'Release and Change: draft notes for a release; Release stakeholder briefing handoff check.
+        Records: release note ↔ release, features, fixed defects, audience.'
+      start_types:
+      - Release
 lifecycle:
   decay:
     Constraint:

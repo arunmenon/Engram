@@ -1,4 +1,372 @@
 {
+ "capabilities": {
+  "finance": {
+   "CAP-F1.3.1": {
+    "links": [
+     "BILLED_AGAINST"
+    ],
+    "question": "Does answering this request need the following business capability? Accounts Payable and Expenses: resolve a price-mismatch hold; Validate vendor bill against PO and release ACH/wire payment run; GL & cost-center coding verification; Duplicate & resubmitted bill check; 3-way match (PO / receipt / invoice); Non-PO & orphan invoice triage; Vendor billing dispute & short-pay tracking. Records: vendor invoice ↔ PO, receipt, vendor, tolerance, approver.",
+    "start_types": [
+     "VendorInvoice",
+     "procure:PurchaseOrder"
+    ]
+   },
+   "CAP-F1.5.3": {
+    "links": [
+     "GRANTED_TO"
+    ],
+    "question": "Does answering this request need the following business capability? Treasury, Tax and Audit: supply evidence of a quarterly access review of the ERP; Fulfill auditor PBC sample proving revenue/expense cutoff. Records: control ↔ evidence, period, performer, exception.",
+    "start_types": [
+     "hr:Employee",
+     "security:AccessGrant"
+    ]
+   }
+  },
+  "hr": {
+   "CAP-C05": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Employee Records and Lifecycle: Worker classification lookup; Point-in-time employment & org reconstruction; Rehire & contractor-to-FTE identity linkage; Recorded employment status; Which earlier service intervals count for this returning worker?. Records: Person → employment or contract intervals → identity transition → effective eligibility policy",
+    "start_types": [
+     "Employee"
+    ]
+   },
+   "CAP-F3.2.2": {
+    "links": [
+     "APPROVED_BY"
+    ],
+    "question": "Does answering this request need the following business capability? Employee Records and Lifecycle: process a transfer; Process promotion/transfer or reconstruct reporting tree for a past audit/commission dispute; Manager reporting-tree lookup; Managerless or unallocated worker check; Role, team, or classification transfer tracking; Audit late entries against HR effective dates; Current headcount & roster by org dimension; Approver current active-role verification. Records: worker ↔ position, manager, department, effective-dated job record.",
+    "start_types": [
+     "Employee",
+     "procure:Approval"
+    ]
+   },
+   "CAP-F3.2.3": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Employee Records and Lifecycle: run an involuntary termination; Separation effective-time & urgency handoff. Records: worker ↔ termination date, reason, assets, access, final pay items.",
+    "start_types": [
+     "Employee"
+    ]
+   }
+  },
+  "incops": {
+   "CAP-F6.2.1": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Incident Response: classify severity; Undeclared customer-visible outage check; Near-miss & partial-degradation capture. Records: incident ↔ severity, affected services, commander, start time.",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "CAP-F6.2.2": {
+    "links": [
+     "ASSOCIATED_DEPLOYMENT"
+    ],
+    "question": "Does answering this request need the following business capability? Incident Response: Recent-change correlation; Declare Sev-1 outage, assign Tech/Comms leads, correlate recent deploys, and execute traffic shift/rollback; Active incident state & blast-radius view; Recorded mitigation options and actions taken. Records: incident ↔ timeline, roles, actions, related changes, runbooks.",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "CAP-F6.3.1": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Stakeholder Communication: draft an update; Publish 30-minute external status updates and issue RFO (Reason for Outage) summary to enterprise accounts; Incident status-update cadence check; Impacted-customer incident update delivery check. Records: update ↔ incident, affected components, approver, publication time. Message version → supersedes earlier notice → intended recipient → transmission and delivery receipt.",
+    "start_types": [
+     "R01Incident"
+    ]
+   },
+   "CAP-F6.4.1": {
+    "links": [
+     "ASSOCIATED_DEPLOYMENT"
+    ],
+    "question": "Does answering this request need the following business capability? Learning and Reliability: build a timeline; Facilitate blameless review within 5 business days and track high-priority preventive actions to closure; Postmortem completion & timeliness check; Exact incident timeline & impact audit; Change-triggered vs external outage split; Recorded root cause for one incident. Records: review ↔ incident, timeline, contributing factors, actions.",
+    "start_types": [
+     "R01Incident"
+    ]
+   }
+  },
+  "pdlc": {
+   "CAP-F8.1.1": {
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "question": "Does answering this request need the following business capability? Planning and Backlog: assess a customer-committed feature date; Lock quarterly roadmap balancing enterprise feature commitments against reliability/security backlog; External demand & commitment alignment. Records: initiative ↔ goal, epic, customer requests, owner, target date.",
+    "start_types": [
+     "Release",
+     "sales:SalesCommitment"
+    ]
+   },
+   "CAP-F8.1.2": {
+    "links": [
+     "DECOMPOSES_INTO",
+     "REFINES"
+    ],
+    "question": "Does answering this request need the following business capability? Planning and Backlog: summarise an epic's progress; Requirement-to-production status lookup; Blocked work & cross-team dependency triage; Silent deferral & scope-drop check. Records: work item ↔ epic, assignee, status history, linked code and cases.",
+    "start_types": [
+     "Requirement",
+     "Spec",
+     "WorkItem"
+    ]
+   },
+   "CAP-F8.2.1": {
+    "links": [
+     "REVIEWS"
+    ],
+    "question": "Does answering this request need the following business capability? Build and Review: verify a merged change had independent approval; Orphaned code / unlinked change check. Records: change request ↔ author, reviewers, approvals, checks, work item.",
+    "start_types": [
+     "Change",
+     "Review"
+    ]
+   },
+   "CAP-F8.2.2": {
+    "links": [
+     "RAN_AGAINST",
+     "REVIEWS"
+    ],
+    "question": "Does answering this request need the following business capability? Build and Review: diagnose a build that fails intermittently; Merge peer-reviewed PR after passing unit/integration/SAST/SCA checks into immutable container image. Records: build ↔ commit, test results, artefact, dependencies.",
+    "start_types": [
+     "Change",
+     "Review",
+     "TestRun"
+    ]
+   },
+   "CAP-F8.3.1": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Release and Change: Point-in-time production state & change audit; Release candidate scope & change-set lookup; Standard deployment history by service. Records: deployment ↔ artefact, environment, deployer, time, change record. Release → immutable artifact digest → deployment and environment → rollback interval.",
+    "start_types": [
+     "Release"
+    ]
+   },
+   "CAP-F8.3.2": {
+    "links": [
+     "RAN_AGAINST",
+     "REVIEWS"
+    ],
+    "question": "Does answering this request need the following business capability? Release and Change: approve a change during a freeze; Produce quarterly change-management population proving 100% peer review and CI gate enforcement; Release test & approval gate readiness check; Change-control & SoD compliance check. Records: change ↔ risk level, approver, window, test evidence. Approval and applicable policy → exact artifact digest, environment, gate checks and release.",
+    "start_types": [
+     "Change",
+     "Review",
+     "TestRun"
+    ]
+   },
+   "CAP-F8.3.4": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Release and Change: answer whether a customer had a feature enabled when they reported a problem; Roll out new billing/analytics module via 5% canary -> beta tenants -> general availability; Feature-flag, config & infra change visibility. Records: flag ↔ feature, tenant targeting, state history, owner.",
+    "start_types": [
+     "Release"
+    ]
+   },
+   "CAP-F8.3.5": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Release and Change: draft notes for a release; Release stakeholder briefing handoff check. Records: release note ↔ release, features, fixed defects, audience.",
+    "start_types": [
+     "Release"
+    ]
+   },
+   "CAP-N8.1.2": {
+    "links": [
+     "APPROVES"
+    ],
+    "question": "Does answering this request need the following business capability? Planning and Backlog: Approve multi-tenant schema migration RFC and announce 6-month v1 API deprecation. Records: `RFC -> ArchitectureDecisionRecord -> APISchemaVersion -> DeprecationNotice -> AffectedTenants`.",
+    "start_types": [
+     "DesignApproval",
+     "DesignElement"
+    ]
+   },
+   "CAP-N8.1.3": {
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "question": "Does answering this request need the following business capability? Planning and Backlog: Reallocate squad mid-sprint to remediate critical multi-tenant bug and renegotiate slipped customer dates. Records: `InterruptTrigger(Incident/CVE) -> DisplacedEpic -> CommitmentImpact -> StakeholderNotice`.",
+    "start_types": [
+     "Release",
+     "sales:SalesCommitment"
+    ]
+   }
+  },
+  "procure": {
+   "CAP-C04": {
+    "links": [
+     "APPROVED_BY"
+    ],
+    "question": "Does answering this request need the following business capability? Intake and Sourcing: Active approval-delegate lookup; Required PO approval matrix lookup; Split-requisition threshold bypass check; Historical vendor spend approver audit; Single PO approval provenance; Historical approval authority; Who held signing authority for this amendment on its effective date?. Records: PO or contract amendment → approval → signer → effective delegation, scope, spend limit and currency",
+    "start_types": [
+     "Approval",
+     "PurchaseOrder",
+     "hr:Employee"
+    ]
+   },
+   "CAP-F2.4.1": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Purchase Orders and Receiving: raise a change order; Finalize order form terms and issue matching ERP purchase order; Open PO commitment & burn-down view; PO change order & amendment lineage; Stale open PO & encumbrance cleanup; Historical PO unit-rate pricing audit. Records: PO ↔ request, vendor, lines, approver, change history.",
+    "start_types": [
+     "PurchaseOrder"
+    ]
+   }
+  },
+  "sales": {
+   "CAP-F7.2.1": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Opportunity and Forecast: prepare a deal review; Active deal state & close-blocker lookup. Records: opportunity ↔ account, contacts, products, amount, stage, close date.",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "CAP-F7.2.2": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Opportunity and Forecast: explain forecast movement since last week; Run weekly forecast call and compare current commit against historical stage-conversion benchmarks; Slipped & stalled commit-deal review. Records: forecast ↔ opportunities, category, submitter, snapshot.",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "CAP-F7.2.3": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Opportunity and Forecast: analyse losses to one competitor; Closed-lost win/loss reason analysis. Records: closed opportunity ↔ reason, competitor, cycle length.",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "CAP-F7.3.2": {
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "question": "Does answering this request need the following business capability? Quote to Contract: route a deep-discount request; Route custom 99.99% SLA and committed SSO feature delivery clause for cross-functional approval; Non-standard commercial & SLA term gate; Unbacked / unapproved commitment check. Records: approval ↔ quote, discount level, non-standard terms, approver chain.",
+    "start_types": [
+     "SalesCommitment",
+     "pdlc:Release"
+    ]
+   },
+   "CAP-F7.3.3": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Quote to Contract: validate a booking; Contingent billing / acceptance-clause tracking; Historical contract & commitment lineage. Records: contract ↔ order form, signatories, start date, products, billing terms.",
+    "start_types": [
+     "R01Deal"
+    ]
+   },
+   "CAP-F7.3.4": {
+    "links": [
+     "FULFILLED_BY_RELEASE",
+     "LINKED_CHANGE"
+    ],
+    "question": "Does answering this request need the following business capability? Quote to Contract: Customer delivery commitment register; Post-close handoff completeness; Side-channel / RFP promise capture. Records: handoff ↔ account, commitments, contacts, entitlement.",
+    "start_types": [
+     "R01Deal",
+     "SalesCommitment",
+     "pdlc:Change",
+     "pdlc:Release"
+    ]
+   },
+   "CAP-F7.4.1": {
+    "links": [
+     "FULFILLED_BY_RELEASE"
+    ],
+    "question": "Does answering this request need the following business capability? Renewals, Expansion and Compensation: assess renewal risk; Commitment-slip revenue/churn alert; Pre-renewal delivery-promise fulfillment check; Upcoming renewal pipeline. Records: renewal ↔ contract, end date, usage, health signals, open cases. Renewal → applicable contract → delivery commitment → work item → released version → customer acceptance.",
+    "start_types": [
+     "SalesCommitment",
+     "pdlc:Release"
+    ]
+   }
+  },
+  "security": {
+   "CAP-F4.1.1": {
+    "links": [
+     "GRANTED_TO"
+    ],
+    "question": "Does answering this request need the following business capability? Identity and Access: approve production database access; Subject effective-access footprint; System/resource privilege roster; Grant approval & expiry provenance; Point-in-time access reconstruction; Pending access request status. Records: grant ↔ identity, role, system, approver, justification, expiry. Time-bounded authorization → technical grant → principal and resource. Disclosure policy is a separate requirement.",
+    "start_types": [
+     "AccessGrant",
+     "hr:Employee"
+    ]
+   },
+   "CAP-F4.1.2": {
+    "links": [
+     "GRANTED_TO"
+    ],
+    "question": "Does answering this request need the following business capability? Identity and Access: run a quarterly review of privileged roles; Segregation-of-duties (SoD) conflict check; Out-of-band / unapproved privilege drift; Overdue access recertification campaign status; Recertification revoke-decision execution check. Records: review ↔ system, reviewer, entitlement snapshot, decisions.",
+    "start_types": [
+     "AccessGrant",
+     "hr:Employee"
+    ]
+   },
+   "CAP-F4.1.3": {
+    "links": [
+     "GRANTED_TO"
+    ],
+    "question": "Does answering this request need the following business capability? Identity and Access: Terminated-worker revocation verification; Role-transfer privilege creep check; Leave-of-absence privilege suspension; Revocation SLA compliance history. Records: identity ↔ worker record, status, accounts.",
+    "start_types": [
+     "AccessGrant",
+     "hr:Employee"
+    ]
+   },
+   "CAP-F4.1.4": {
+    "links": [
+     "GRANTED_TO"
+    ],
+    "question": "Does answering this request need the following business capability? Identity and Access: review an emergency session after use; Grant time-boxed production admin role via break-glass/JIT workflow; Break-glass & JIT elevation usage and expiry check; Break-glass elevation incident-linkage check. Records: emergency grant ↔ incident, approver, session log, expiry.",
+    "start_types": [
+     "AccessGrant",
+     "hr:Employee"
+    ]
+   },
+   "CAP-F4.4.2": {
+    "links": [
+     "REVIEWS"
+    ],
+    "question": "Does answering this request need the following business capability? Governance, Risk and Compliance: collect change-management evidence for a sample; Monitor control drift and assemble Type II audit evidence package. Records: control ↔ test, evidence, period, finding, remediation.",
+    "start_types": [
+     "pdlc:Change",
+     "pdlc:Review"
+    ]
+   }
+  },
+  "support": {
+   "CAP-F5.1.1": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Case Management: set priority on a new case; Classify incoming ticket, verify premium-support entitlement, and enforce first-response timer; Account & ticket operational lookup; Unassigned, bouncing, or stalled-ticket check. Records: case ↔ contact, account, entitlement, product area, priority.",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "CAP-F5.1.3": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Case Management: summarise an account's past six months of cases; Reopened & premature-closure review. Records: case ↔ prior cases, account, root-cause code.",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "CAP-F5.2.3": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Entitlements and Service Levels: prepare a quarterly service review; Historical account support & SLA attainment. Records: account ↔ cases, breaches, uptime, credit terms.",
+    "start_types": [
+     "SupportTicket"
+    ]
+   },
+   "CAP-F5.3.2": {
+    "links": [
+     "ESCALATED_TO"
+    ],
+    "question": "Does answering this request need the following business capability? Escalation: brief an executive before a customer call; Trigger red-account escalation bridge uniting Support, Engineering, and Account Executive; Pre-renewal open escalation impact check; VIP & renewal-risk escalation alert; Back-channel / untracked escalation capture. Records: escalation ↔ account, executive sponsor, action plan, renewal date.",
+    "start_types": [
+     "SupportTicket",
+     "incops:R01Incident"
+    ]
+   },
+   "CAP-F5.3.3": {
+    "links": [
+     "ESCALATED_TO"
+    ],
+    "question": "Does answering this request need the following business capability? Escalation: bulk-update cases tied to an incident; Link 200+ outage tickets to master incident, publish macros, and flag contractually eligible credit claims; Multi-account symptom clustering & incident trigger; Active-incident ticket linkage lookup. Records: case ↔ incident, affected service, status update.",
+    "start_types": [
+     "SupportTicket",
+     "incops:R01Incident"
+    ]
+   },
+   "CAP-F5.4.2": {
+    "links": [],
+    "question": "Does answering this request need the following business capability? Knowledge and Customer Voice: follow up on a low score; Generate quarterly enterprise QBR support scorecard and calibrate agent QA rubric. Records: survey ↔ case, agent, account, score, comment.",
+    "start_types": [
+     "SupportTicket"
+    ]
+   }
+  }
+ },
  "flat_questions": {
   "domain_finance": "Does answering this request require evidence about the following domain? Vendor invoices, billed amounts, settlement and payment dates. An incidental mention is insufficient.",
   "domain_hr": "Does answering this request require evidence about the following domain? Employee identity, department and dated employment status. An incidental mention is insufficient.",

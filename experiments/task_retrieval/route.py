@@ -80,7 +80,13 @@ def route(question: dict, provider: str, catalogue: dict, receipts: Receipts) ->
     text = decision_input(
         question["question"], question.get("prior_turns", []), include_history=True
     )
-    result: dict = {"id": question["id"], "provider": provider, "steps": [], "tasks": []}
+    result: dict = {
+        "id": question["id"],
+        "provider": provider,
+        "steps": [],
+        "tasks": [],
+        "capabilities": [],
+    }
     flat = receipts.score(provider, text, catalogue["flat_questions"], "flat", question["id"])
     result["steps"].append({name: flat.get(name) for name in STEP_FIELDS})
     if "scores" not in flat:
@@ -127,6 +133,26 @@ def route(question: dict, provider: str, catalogue: dict, receipts: Receipts) ->
             (t for t, v in task_scores.items() if v >= SELECT), key=lambda t: -task_scores[t]
         )
         result["tasks"].append({"ontology": ontology, "task_scores": task_scores, "chosen": chosen})
+        # The same ontologies, scored at L3: the capabilities bound to graph elements
+        entries = catalogue.get("capabilities", {}).get(ontology, {})
+        capability_ids = sorted(entries)
+        if capability_ids:
+            predicates = {
+                f"capability_{index:02d}": entries[capability]["question"]
+                for index, capability in enumerate(capability_ids)
+            }
+            receipt = receipts.score(provider, text, predicates, "capability", question["id"])
+            result["steps"].append({name: receipt.get(name) for name in STEP_FIELDS})
+            if "scores" in receipt:
+                result["capabilities"].append(
+                    {
+                        "ontology": ontology,
+                        "scores": {
+                            capability: receipt["scores"][f"capability_{index:02d}"]
+                            for index, capability in enumerate(capability_ids)
+                        },
+                    }
+                )
     ranked = sorted(
         (
             (entry["task_scores"][task], task)
@@ -136,6 +162,23 @@ def route(question: dict, provider: str, catalogue: dict, receipts: Receipts) ->
         reverse=True,
     )
     result["chosen_tasks"] = [task for _score, task in ranked]
+    # Every scored task and capability, best first; the arms apply their own rule
+    result["ranked_tasks"] = sorted(
+        (
+            (score, task)
+            for entry in result["tasks"]
+            for task, score in entry["task_scores"].items()
+        ),
+        reverse=True,
+    )
+    result["ranked_capabilities"] = sorted(
+        (
+            (score, name)
+            for entry in result["capabilities"]
+            for name, score in entry["scores"].items()
+        ),
+        reverse=True,
+    )
     return result
 
 

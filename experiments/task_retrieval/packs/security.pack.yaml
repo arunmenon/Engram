@@ -349,6 +349,60 @@ retrieval:
       question: Which supplier issue needs a security decision before renewal?
       status: deferred
       gap: No linked supplier security issue, renewal deadline or authorized security disposition.
+    CAP-F4.1.1:
+      question: 'Identity and Access: approve production database access; Subject effective-access footprint;
+        System/resource privilege roster; Grant approval & expiry provenance; Point-in-time access reconstruction;
+        Pending access request status. Records: grant ↔ identity, role, system, approver, justification,
+        expiry. Time-bounded authorization → technical grant → principal and resource. Disclosure policy
+        is a separate requirement.'
+      start_types:
+      - AccessGrant
+      - hr:Employee
+      links:
+      - GRANTED_TO
+      direction: both
+    CAP-F4.1.2:
+      question: 'Identity and Access: run a quarterly review of privileged roles; Segregation-of-duties
+        (SoD) conflict check; Out-of-band / unapproved privilege drift; Overdue access recertification
+        campaign status; Recertification revoke-decision execution check. Records: review ↔ system, reviewer,
+        entitlement snapshot, decisions.'
+      start_types:
+      - AccessGrant
+      - hr:Employee
+      links:
+      - GRANTED_TO
+      direction: both
+    CAP-F4.1.3:
+      question: 'Identity and Access: Terminated-worker revocation verification; Role-transfer privilege
+        creep check; Leave-of-absence privilege suspension; Revocation SLA compliance history. Records:
+        identity ↔ worker record, status, accounts.'
+      start_types:
+      - AccessGrant
+      - hr:Employee
+      links:
+      - GRANTED_TO
+      direction: both
+    CAP-F4.1.4:
+      question: 'Identity and Access: review an emergency session after use; Grant time-boxed production
+        admin role via break-glass/JIT workflow; Break-glass & JIT elevation usage and expiry check; Break-glass
+        elevation incident-linkage check. Records: emergency grant ↔ incident, approver, session log,
+        expiry.'
+      start_types:
+      - AccessGrant
+      - hr:Employee
+      links:
+      - GRANTED_TO
+      direction: both
+    CAP-F4.4.2:
+      question: 'Governance, Risk and Compliance: collect change-management evidence for a sample; Monitor
+        control drift and assemble Type II audit evidence package. Records: control ↔ test, evidence,
+        period, finding, remediation.'
+      start_types:
+      - pdlc:Change
+      - pdlc:Review
+      links:
+      - REVIEWS
+      direction: both
 extraction:
   sources:
   - core:agent.invoke

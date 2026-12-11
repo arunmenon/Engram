@@ -336,6 +336,27 @@ retrieval:
       question: Which entity filings lack an acknowledgement for this tax period?
       status: deferred
       gap: No expected filing population, authority receipts or acknowledgement writer.
+    CAP-F1.3.1:
+      question: 'Accounts Payable and Expenses: resolve a price-mismatch hold; Validate vendor bill against
+        PO and release ACH/wire payment run; GL & cost-center coding verification; Duplicate & resubmitted
+        bill check; 3-way match (PO / receipt / invoice); Non-PO & orphan invoice triage; Vendor billing
+        dispute & short-pay tracking. Records: vendor invoice ↔ PO, receipt, vendor, tolerance, approver.'
+      start_types:
+      - VendorInvoice
+      - procure:PurchaseOrder
+      links:
+      - BILLED_AGAINST
+      direction: both
+    CAP-F1.5.3:
+      question: 'Treasury, Tax and Audit: supply evidence of a quarterly access review of the ERP; Fulfill
+        auditor PBC sample proving revenue/expense cutoff. Records: control ↔ evidence, period, performer,
+        exception.'
+      start_types:
+      - hr:Employee
+      - security:AccessGrant
+      links:
+      - GRANTED_TO
+      direction: both
 extraction:
   sources:
   - core:agent.invoke
