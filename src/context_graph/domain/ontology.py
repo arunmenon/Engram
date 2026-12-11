@@ -599,6 +599,8 @@ class Pack(_Strict):
             data.pop("processing", None)
         if not self.open_event_namespaces:
             data.pop("open_event_namespaces", None)
+        if not self.retrieval.tasks:
+            data.get("retrieval", {}).pop("tasks", None)
         for rule in data.get("projection", []):
             for edge in rule.get("edges", []):
                 if edge.get("required") is False:

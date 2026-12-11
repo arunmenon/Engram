@@ -224,6 +224,12 @@ def test_a_cross_pack_start_type_is_allowed() -> None:
     assert registry.intents["TASK-B2.1"].definition.prefer_types == ["PurchaseOrder"]
 
 
+def test_a_pack_without_tasks_keeps_its_version() -> None:
+    orders = Pack.model_validate(_orders({}))
+    assert '"tasks"' not in orders.canonical_json()
+    assert '"tasks"' in Pack.model_validate(_orders()).canonical_json()
+
+
 def test_task_changes_follow_the_pack_change_rules() -> None:
     before = _registry(billing=_billing({}))
     after = _registry()
