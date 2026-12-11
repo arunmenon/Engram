@@ -108,22 +108,27 @@ class ProjectionConsumer(BaseConsumer):
         self._pack_lookup_limit = pack_lookup_limit
         self._session_last_event: OrderedDict[str, Event] = OrderedDict()
         self._buffer: list[tuple[str, dict[str, str]]] = []
-        self._last_flush_time: float = time.monotonic()
+        # When the oldest buffered entry arrived; the batch timeout runs from here
+        self._batch_started: float = time.monotonic()
 
     async def process_message(self, entry_id: str, data: dict[str, str]) -> None:
         """Buffer a stream entry for micro-batch projection.
 
         Events are buffered and flushed when either _BATCH_SIZE is reached
-        or _BATCH_TIMEOUT_MS has elapsed since the last flush. A partial
+        or the oldest buffered event has waited _BATCH_TIMEOUT_MS. The wait
+        is not measured from the previous flush: a flush slower than the
+        timeout would then send every following event alone. A partial
         batch left when traffic stops is flushed by ``on_idle``.
         """
+        if not self._buffer:
+            self._batch_started = time.monotonic()
         self._buffer.append((entry_id, data))
 
         if len(self._buffer) >= self._BATCH_SIZE or self._batch_timeout_elapsed():
             await self._flush_buffer()
 
     def _batch_timeout_elapsed(self) -> bool:
-        elapsed_ms = (time.monotonic() - self._last_flush_time) * 1000.0
+        elapsed_ms = (time.monotonic() - self._batch_started) * 1000.0
         return elapsed_ms >= self._BATCH_TIMEOUT_MS
 
     async def on_idle(self) -> None:
@@ -154,7 +159,6 @@ class ProjectionConsumer(BaseConsumer):
 
         batch = self._buffer[:]
         self._buffer.clear()
-        self._last_flush_time = time.monotonic()
 
         all_nodes = []
         all_edges = []
