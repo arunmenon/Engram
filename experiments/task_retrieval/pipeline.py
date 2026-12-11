@@ -42,9 +42,13 @@ import httpx
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
-HERE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent
+# A dataset is a directory with its own inputs/, cache/ and out/. The default is
+# the agent-trace dataset beside the scripts; EXPERIMENT_DATASET=scenario selects
+# the generated company dataset. Packs and the taxonomy are shared.
+HERE = ROOT / os.environ["EXPERIMENT_DATASET"] if os.environ.get("EXPERIMENT_DATASET") else ROOT
 EVENTS = HERE / "inputs" / "events.jsonl"
-PACKS = HERE / "packs"
+PACKS = ROOT / "packs"
 CACHE = HERE / "cache" / "extraction-responses.jsonl"
 TRUSTED_SOURCE = "synthetic-agent"
 INGEST_BATCH = 200

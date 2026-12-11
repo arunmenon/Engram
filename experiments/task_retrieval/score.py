@@ -22,7 +22,7 @@ from statistics import mean, median
 from typing import Any
 
 from grade_retrieval_evidence import grade_question, summarize
-from pipeline import HERE
+from pipeline import HERE, ROOT
 
 PROVIDERS = ("jev", "openai")
 ORDERS = ("events_only", "records_first", "events_first")
@@ -101,7 +101,28 @@ def assemble(entry: dict[str, Any], arm: str, order: str) -> tuple[dict[str, Any
     }
 
 
+def capability_routing(scored: list, key: dict, capability_of: dict, known: set) -> dict:
+    """L3: how often the best-scored capability is one the key's labels sit under."""
+
+    def labelled(question_id: str) -> list[str]:
+        names = [capability_of.get(t, t) for t in key[question_id]["tasks"]]
+        return [name for name in dict.fromkeys(names) if name in known]
+
+    has = [d for d in scored if labelled(d["id"])]
+    none = [d for d in scored if not labelled(d["id"])]
+    top = {d["id"]: (d.get("ranked_capabilities") or [[0.0, None]])[0] for d in scored}
+    return {
+        "top_capability_is_labelled": f"{sum(top[d['id']][1] in labelled(d['id']) for d in has)}/{len(has)}",
+        "top_capability_labelled_and_selected": f"{sum(top[d['id']][1] in labelled(d['id']) and top[d['id']][0] >= 0.70 for d in has)}/{len(has)}",
+        "selected_a_capability_when_none_fits": f"{sum(top[d['id']][0] >= 0.70 for d in none)}/{len(none)}",
+    }
+
+
 def routing_accuracy(decisions: list[dict[str, Any]], key: dict[str, Any], ids: list[str]) -> dict:
+    bindings = json.loads((ROOT / "inputs" / "taxonomy" / "ontology-bindings-v2.json").read_text())
+    capability_of = {entry["task"]: entry["tree"][2] for entry in bindings["tasks"]}
+    catalogue = json.loads((HERE / "out" / "catalogue.json").read_text())
+    known_capabilities = {c for entries in catalogue["capabilities"].values() for c in entries}
     report = {}
     for provider in PROVIDERS:
         rows = {d["id"]: d for d in decisions if d["provider"] == provider and d["id"] in ids}
@@ -123,6 +144,7 @@ def routing_accuracy(decisions: list[dict[str, Any]], key: dict[str, Any], ids: 
             "top_task_is_a_labelled_task": f"{sum(bool(d['chosen_tasks']) and d['chosen_tasks'][0] in key[d['id']]['tasks'] for d in with_task)}/{len(with_task)}",
             "top_task_is_the_first_label": f"{sum(bool(d['chosen_tasks']) and d['chosen_tasks'][0] == key[d['id']]['tasks'][0] for d in with_task)}/{len(with_task)}",
             "chose_a_task_when_none_fits": f"{sum(bool(d['chosen_tasks']) for d in without_task)}/{len(without_task)}",
+            **capability_routing(scored, key, capability_of, known_capabilities),
             "shared_intent_is_a_label": f"{sum(d['shared_intent'] in key[d['id']]['shared_intents'] for d in with_intent)}/{len(with_intent)}",
         }
     return report

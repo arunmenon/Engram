@@ -109,3 +109,51 @@ L3 routing is clearly easier for the models. Retrieval does not move: with a
 capability named, the record search returned the same answer as without it for
 30 of 36 held-out questions (Jev). The graph still has 11 record-to-record
 links, so there is little for any binding to follow.
+
+## Scenario dataset (2026-12-11, Spanner)
+
+A generated company dataset (`build_scenario.py`, `EXPERIMENT_DATASET=scenario`):
+1,890 events of the packs' own event types, projected by the packs' rules with
+no language model. Graph: 3,175 nodes, 4,511 edges, about 1,150 record-to-record
+links across all seven cross-pack link types (the trace graph has 11).
+Questions and key by Gemini from a sample of the events; its second pass
+accepted 54 and rejected 6 (all six "describe" questions), which were dropped.
+54 questions: 13 development, 41 held out.
+
+Routing, held-out (41): top ontology correct Jev 36/38, OpenAI 35/38; top
+capability is a labelled one Jev 38/41, OpenAI 35/41.
+
+Retrieval, held-out, records first, nDCG@5:
+
+| Arm | With pack filter | Capability without pack filter |
+|---|---|---|
+| baseline | 0.456 | 0.456 |
+| jev: ontology (pack filter only) | 0.390 | 0.390 |
+| jev: capability (0.70 or more) | 0.386 | 0.413 |
+| openai: ontology (pack filter only) | 0.378 | 0.378 |
+| openai: capability (0.70 or more) | 0.315 | 0.340 |
+| answer key's capability | 0.372 | 0.473 |
+
+By group, without the pack filter (baseline / answer key's capability):
+narrow 0.529 / 0.558, link 0.366 / 0.441, hops 0.207 / 0.148, lookup 0.819 / 0.836.
+
+Findings:
+
+- Limiting the search to the chosen packs is a hard filter. It removes records
+  of other packs, including the record the question names and the far end of
+  cross-pack links. On the development questions, a correct capability with its
+  own pack as the filter found 3 of 20 required evidence groups; without the
+  filter, 16 of 20 (the baseline also finds 16).
+- With the filter removed, the right capability is slightly ahead of the
+  baseline on narrow and link questions and behind on two-hop questions: a
+  capability follows only its own links, one step.
+- The models' capability arms stay below the baseline.
+- Some questions cannot be answered by any arm: an approval has no link to its
+  purchase order in the procure pack (only a `po_id` field).
+- Links carry no source event, so the event that states a link cannot be
+  returned as evidence through the record search.
+
+Storage, with the projection batching fix merged: 1,890 events projected in
+58.7 s (about 32 events/s; the trace run without the fix did 1.7 events/s on a
+different dataset). The extraction worker took 245 s to pass over events it had
+nothing to extract from.

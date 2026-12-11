@@ -33,7 +33,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from pipeline import HERE, experiment, load_events
+from pipeline import HERE, ROOT, experiment, load_events
 
 EVENT_DEPTH = 20
 FIXED_INTENTS = ("why", "when", "what", "related", "general", "who_is", "how_does")
@@ -112,7 +112,10 @@ class Asker:
         body: dict[str, Any] = {"query": question["question"]}
         if task:
             body["task"] = task
-            selected_packs = sorted({*(selected_packs or []), self._pack_of_task[task]})
+            # A task or capability already says which links to follow. Limiting the
+            # search to chosen packs as well removes records of other packs, among
+            # them the record the question names (found on the scenario dataset).
+            selected_packs = None
         if selected_packs:
             body["selected_packs"] = selected_packs
         result = await self._call("POST", "/v1/query/artifacts", body)
@@ -158,7 +161,7 @@ async def main() -> None:
     labels = json.loads(args.task_labels.read_text()) if args.task_labels.exists() else {}
     known_tasks = {task for tasks in catalogue["tasks"].values() for task in tasks}
     known_capabilities = {c for entries in catalogue["capabilities"].values() for c in entries}
-    bindings = json.loads((HERE / "inputs" / "taxonomy" / "ontology-bindings-v2.json").read_text())
+    bindings = json.loads((ROOT / "inputs" / "taxonomy" / "ontology-bindings-v2.json").read_text())
     capability_of = {entry["task"]: entry["tree"][2] for entry in bindings["tasks"]}
     out: dict[str, Any] = {}
     async with experiment() as (client, _stores, _registry, report):
@@ -179,9 +182,9 @@ async def main() -> None:
             # L3: the capabilities the labelled tasks sit under
             labelled_capabilities = list(
                 dict.fromkeys(
-                    capability_of[t]
+                    capability_of.get(t, t)
                     for t in labels.get(question["id"], [])
-                    if capability_of.get(t) in known_capabilities
+                    if capability_of.get(t, t) in known_capabilities
                 )
             )
             entry["label"]["capabilities"] = labelled_capabilities

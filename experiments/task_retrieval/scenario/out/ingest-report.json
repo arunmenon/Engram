@@ -1,0 +1,165 @@
+{
+ "backend": "spanner",
+ "packs": [
+  [
+   "core",
+   "1.1.0"
+  ],
+  [
+   "memory",
+   "1.0.0"
+  ],
+  [
+   "user",
+   "1.1.0"
+  ],
+  [
+   "pdlc",
+   "2.1.0"
+  ],
+  [
+   "finance",
+   "2.0.0"
+  ],
+  [
+   "hr",
+   "2.0.0"
+  ],
+  [
+   "procure",
+   "2.0.0"
+  ],
+  [
+   "incops",
+   "2.0.0"
+  ],
+  [
+   "sales",
+   "2.0.0"
+  ],
+  [
+   "security",
+   "2.0.0"
+  ],
+  [
+   "support",
+   "2.0.0"
+  ]
+ ],
+ "ontology_version": "sha256:e33612a3a842af2b",
+ "extraction_profiles": {
+  "pdlc": [
+   "Constraint",
+   "Decision",
+   "Lesson"
+  ],
+  "finance": [
+   "BILLED_AGAINST",
+   "PurchaseOrder",
+   "VendorInvoice"
+  ],
+  "hr": [
+   "Employee"
+  ],
+  "procure": [
+   "APPROVED_BY",
+   "Approval",
+   "Employee",
+   "PurchaseOrder"
+  ],
+  "incops": [
+   "ASSOCIATED_DEPLOYMENT",
+   "Deployment",
+   "R01Incident"
+  ],
+  "sales": [
+   "Change",
+   "LINKED_CHANGE",
+   "R01Deal",
+   "SalesCommitment"
+  ],
+  "security": [
+   "AccessGrant",
+   "Employee",
+   "GRANTED_TO"
+  ],
+  "support": [
+   "ESCALATED_TO",
+   "R01Incident",
+   "SupportTicket"
+  ]
+ },
+ "model_digest": "efe31ff16cf7cf684626d28892f96a325adc8bca3850d4898527c3c24053f61d",
+ "events_accepted": 1890,
+ "extraction_answers_used": 0,
+ "seconds": {
+  "submit_events": 2.4,
+  "projection": 58.7,
+  "extraction": 245.1
+ },
+ "resumed": false,
+ "graph_sha256": "b1dc7e7b977fde5235f81ac8edf22e49721fa0891d68463f7a4ff7b8fae2b10a",
+ "nodes": 3175,
+ "edges": 4511,
+ "nodes_by_type": {
+  "AccessGrant": 170,
+  "Approval": 100,
+  "Change": 160,
+  "Component": 8,
+  "Deployment": 60,
+  "Employee": 40,
+  "Event": 1890,
+  "OntologyState": 1,
+  "PurchaseOrder": 110,
+  "R01Deal": 40,
+  "R01Handoff": 30,
+  "R01Incident": 40,
+  "Release": 20,
+  "Review": 116,
+  "SalesCommitment": 30,
+  "SupportTicket": 130,
+  "VendorInvoice": 150,
+  "WorkItem": 80
+ },
+ "records_by_pack": {
+  "?": 1,
+  "finance": 150,
+  "hr": 40,
+  "incops": 40,
+  "pdlc": 444,
+  "procure": 210,
+  "sales": 100,
+  "security": 170,
+  "support": 130
+ },
+ "edges_by_type": {
+  "AccessGrant -DERIVED_FROM-> Event": 170,
+  "AccessGrant -GRANTED_TO-> Employee": 170,
+  "Approval -APPROVED_BY-> Employee": 100,
+  "Approval -DERIVED_FROM-> Event": 100,
+  "Change -DERIVED_FROM-> Event": 320,
+  "Change -IMPLEMENTS-> WorkItem": 160,
+  "Component -DERIVED_FROM-> Event": 60,
+  "Deployment -DEPLOYED_TO-> Component": 60,
+  "Deployment -DEPLOYS-> Change": 178,
+  "Deployment -DERIVED_FROM-> Event": 60,
+  "Employee -DERIVED_FROM-> Event": 50,
+  "Event -FOLLOWS-> Event": 1809,
+  "PurchaseOrder -DERIVED_FROM-> Event": 110,
+  "R01Deal -DERIVED_FROM-> Event": 64,
+  "R01Deal -LINKED_CHANGE-> Change": 30,
+  "R01Handoff -DERIVED_FROM-> Event": 30,
+  "R01Incident -ASSOCIATED_DEPLOYMENT-> Deployment": 30,
+  "R01Incident -DERIVED_FROM-> Event": 113,
+  "Release -DERIVED_FROM-> Event": 20,
+  "Release -INCLUDES-> Change": 108,
+  "Review -DERIVED_FROM-> Event": 116,
+  "Review -REVIEWS-> Change": 116,
+  "SalesCommitment -DERIVED_FROM-> Event": 30,
+  "SalesCommitment -FULFILLED_BY_RELEASE-> Release": 20,
+  "SupportTicket -DERIVED_FROM-> Event": 130,
+  "SupportTicket -ESCALATED_TO-> R01Incident": 72,
+  "VendorInvoice -BILLED_AGAINST-> PurchaseOrder": 135,
+  "VendorInvoice -DERIVED_FROM-> Event": 150
+ }
+}

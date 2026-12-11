@@ -18,7 +18,7 @@ import json
 from collections import Counter, defaultdict
 
 import yaml
-from pipeline import HERE
+from pipeline import HERE, ROOT
 from score import assemble
 
 PROVIDERS = ("jev", "openai")
@@ -51,7 +51,7 @@ def main() -> None:
     source_of = {e["event_id"]: e["payload"].get("source_event_id") for e in events}
 
     tasks = {}
-    for path in sorted((HERE / "packs").glob("*.pack.yaml")):
+    for path in sorted((ROOT / "packs").glob("*.pack.yaml")):
         pack = yaml.safe_load(path.read_text())
         for task_id, task in ((pack.get("retrieval") or {}).get("tasks") or {}).items():
             if task.get("status", "active") == "active":
