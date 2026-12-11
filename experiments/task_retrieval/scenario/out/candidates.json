@@ -1,0 +1,6173 @@
+{
+ "run": {
+  "backend": "spanner",
+  "packs": [
+   [
+    "core",
+    "1.1.0"
+   ],
+   [
+    "memory",
+    "1.0.0"
+   ],
+   [
+    "user",
+    "1.1.0"
+   ],
+   [
+    "pdlc",
+    "2.1.0"
+   ],
+   [
+    "finance",
+    "2.0.0"
+   ],
+   [
+    "hr",
+    "2.0.0"
+   ],
+   [
+    "procure",
+    "2.0.0"
+   ],
+   [
+    "incops",
+    "2.0.0"
+   ],
+   [
+    "sales",
+    "2.0.0"
+   ],
+   [
+    "security",
+    "2.0.0"
+   ],
+   [
+    "support",
+    "2.0.0"
+   ]
+  ],
+  "ontology_version": "sha256:e33612a3a842af2b",
+  "extraction_profiles": {
+   "pdlc": [
+    "Constraint",
+    "Decision",
+    "Lesson"
+   ],
+   "finance": [
+    "BILLED_AGAINST",
+    "PurchaseOrder",
+    "VendorInvoice"
+   ],
+   "hr": [
+    "Employee"
+   ],
+   "procure": [
+    "APPROVED_BY",
+    "Approval",
+    "Employee",
+    "PurchaseOrder"
+   ],
+   "incops": [
+    "ASSOCIATED_DEPLOYMENT",
+    "Deployment",
+    "R01Incident"
+   ],
+   "sales": [
+    "Change",
+    "LINKED_CHANGE",
+    "R01Deal",
+    "SalesCommitment"
+   ],
+   "security": [
+    "AccessGrant",
+    "Employee",
+    "GRANTED_TO"
+   ],
+   "support": [
+    "ESCALATED_TO",
+    "R01Incident",
+    "SupportTicket"
+   ]
+  },
+  "model_digest": "efe31ff16cf7cf684626d28892f96a325adc8bca3850d4898527c3c24053f61d"
+ },
+ "questions": {
+  "d01": {
+   "status": 200,
+   "elapsed_ms": 882.2,
+   "seeds": [
+    "Employee:EMP-1006"
+   ],
+   "records": [
+    {
+     "id": "Employee:EMP-1006",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "direct",
+     "attributes": {
+      "effective_on": "2026-02-27",
+      "employee_id": "EMP-1006",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0023"
+    },
+    {
+     "id": "AccessGrant:GRT-30072",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30072",
+      "granted_on": "2026-03-23",
+      "resource": "deploy pipeline"
+     },
+     "source_event": "sec-grant-0149"
+    },
+    {
+     "id": "AccessGrant:GRT-30087",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30087",
+      "granted_on": "2026-03-09",
+      "resource": "customer data warehouse"
+     },
+     "source_event": "sec-grant-0126"
+    },
+    {
+     "id": "AccessGrant:GRT-30162",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30162",
+      "granted_on": "2026-02-12",
+      "resource": "prod database (billing)"
+     },
+     "source_event": "sec-grant-0074"
+    },
+    {
+     "id": "Approval:APR-70002",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70002",
+      "approved_on": "2026-01-05",
+      "po_id": "PO-50068"
+     },
+     "source_event": "prc-apr-0001"
+    },
+    {
+     "id": "Approval:APR-70005",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70005",
+      "approved_on": "2026-01-08",
+      "po_id": "PO-50023"
+     },
+     "source_event": "prc-apr-0006"
+    },
+    {
+     "id": "Approval:APR-70044",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70044",
+      "approved_on": "2026-03-12",
+      "po_id": "PO-50108"
+     },
+     "source_event": "prc-apr-0079"
+    },
+    {
+     "id": "Approval:APR-70051",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70051",
+      "approved_on": "2026-03-07",
+      "po_id": "PO-50056"
+     },
+     "source_event": "prc-apr-0071"
+    },
+    {
+     "id": "Approval:APR-70052",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70052",
+      "approved_on": "2026-02-15",
+      "po_id": "PO-50055"
+     },
+     "source_event": "prc-apr-0048"
+    },
+    {
+     "id": "Approval:APR-70060",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70060",
+      "approved_on": "2026-03-08",
+      "po_id": "PO-50027"
+     },
+     "source_event": "prc-apr-0076"
+    },
+    {
+     "id": "Approval:APR-70062",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70062",
+      "approved_on": "2026-03-23",
+      "po_id": "PO-50032"
+     },
+     "source_event": "prc-apr-0087"
+    },
+    {
+     "id": "Approval:APR-70064",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70064",
+      "approved_on": "2026-02-11",
+      "po_id": "PO-50048"
+     },
+     "source_event": "prc-apr-0039"
+    },
+    {
+     "id": "Approval:APR-70071",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70071",
+      "approved_on": "2026-02-12",
+      "po_id": "PO-50104"
+     },
+     "source_event": "prc-apr-0044"
+    },
+    {
+     "id": "Approval:APR-70073",
+     "type": "Approval",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "approval_id": "APR-70073",
+      "approved_on": "2026-01-07",
+      "po_id": "PO-50087"
+     },
+     "source_event": "prc-apr-0004"
+    }
+   ],
+   "edges": [
+    [
+     "AccessGrant:GRT-30072",
+     "GRANTED_TO",
+     "Employee:EMP-1006"
+    ],
+    [
+     "AccessGrant:GRT-30087",
+     "GRANTED_TO",
+     "Employee:EMP-1006"
+    ],
+    [
+     "AccessGrant:GRT-30162",
+     "GRANTED_TO",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70002",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70005",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70044",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70051",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70052",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70060",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70062",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70064",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70071",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ],
+    [
+     "Approval:APR-70073",
+     "APPROVED_BY",
+     "Employee:EMP-1006"
+    ]
+   ]
+  },
+  "d02": {
+   "status": 200,
+   "elapsed_ms": 786.3,
+   "seeds": [
+    "PurchaseOrder:PO-50018"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50018",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-02-25",
+      "po_id": "PO-50018",
+      "supplier": "Halcyon Cloud"
+     },
+     "source_event": "prc-po-0066"
+    },
+    {
+     "id": "VendorInvoice:INV-80131",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "41273.80",
+      "currency": "GBP",
+      "invoice_id": "INV-80131",
+      "supplier": "Halcyon Cloud"
+     },
+     "source_event": "fin-inv-0007"
+    },
+    {
+     "id": "VendorInvoice:INV-80133",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "69886.25",
+      "currency": "USD",
+      "invoice_id": "INV-80133",
+      "supplier": "Halcyon Cloud"
+     },
+     "source_event": "fin-inv-0147"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80131",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50018"
+    ],
+    [
+     "VendorInvoice:INV-80133",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50018"
+    ]
+   ]
+  },
+  "d03": {
+   "status": 200,
+   "elapsed_ms": 1241.7,
+   "seeds": [
+    "R01Incident:prod|INC-9030"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9030",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a traffic spike",
+      "incident_key": "INC-9030",
+      "message": "Failed over to the standby region.",
+      "region": "us-east",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "shipping",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that checkout page times out.",
+      "title": "shipping: checkout page times out",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0005"
+    },
+    {
+     "id": "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4056",
+      "environment": "staging",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-05T13:29:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-05T13:29:00+00:00"
+     },
+     "source_event": "eng-dep-0025"
+    },
+    {
+     "id": "SupportTicket:SUP-60004",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Morven Textiles",
+      "opened_on": "2026-04-21",
+      "summary": "Morven Textiles says login loops back to the sign-in page.",
+      "ticket_id": "SUP-60004"
+     },
+     "source_event": "sup-tkt-0041"
+    },
+    {
+     "id": "SupportTicket:SUP-60052",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Penrose Insurance",
+      "opened_on": "2026-04-27",
+      "summary": "Penrose Insurance says address lookup is slow.",
+      "ticket_id": "SUP-60052"
+     },
+     "source_event": "sup-tkt-0068"
+    },
+    {
+     "id": "SupportTicket:SUP-60073",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Wexcombe Legal",
+      "opened_on": "2026-04-19",
+      "summary": "Wexcombe Legal says reports export is empty.",
+      "ticket_id": "SUP-60073"
+     },
+     "source_event": "sup-tkt-0031"
+    },
+    {
+     "id": "Change:acme/shipping|104",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add EU region routing in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "2739dd147d67",
+      "merge_sha": "2739dd147d67",
+      "number": 104,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-22T20:47:00+00:00",
+      "title": "Add EU region routing"
+     },
+     "source_event": "eng-merge-0035"
+    },
+    {
+     "id": "Change:acme/shipping|106",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Tighten session timeout in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "0927cd46c3b9",
+      "merge_sha": "0927cd46c3b9",
+      "number": 106,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-18T12:44:00+00:00",
+      "title": "Tighten session timeout"
+     },
+     "source_event": "eng-merge-0027"
+    },
+    {
+     "id": "Change:acme/shipping|114",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Rework search ranking in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "2df733b76993",
+      "merge_sha": "2df733b76993",
+      "number": 114,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-25T17:06:00+00:00",
+      "title": "Rework search ranking"
+     },
+     "source_event": "eng-merge-0100"
+    },
+    {
+     "id": "Change:acme/shipping|119",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Fix duplicate charge on retry in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "be9a4f71f269",
+      "merge_sha": "be9a4f71f269",
+      "number": 119,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-11T02:58:00+00:00",
+      "title": "Fix duplicate charge on retry"
+     },
+     "source_event": "eng-merge-0119"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2016",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2016",
+      "status": "open",
+      "status_changed_at": "2026-01-22T18:38:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2028",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2028",
+      "status": "open",
+      "status_changed_at": "2026-01-18T11:19:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2056",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2056",
+      "status": "open",
+      "status_changed_at": "2026-02-15T09:13:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2074",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2074",
+      "status": "open",
+      "status_changed_at": "2026-02-06T19:46:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Component:shipping",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "shipping",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T22:13:00+00:00"
+     },
+     "source_event": "eng-dep-0058"
+    },
+    {
+     "id": "Review:acme/shipping|104|RV-9033",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 104,
+      "repo": "acme/shipping",
+      "review_id": "RV-9033",
+      "reviewer": "EMP-1031",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0028"
+    },
+    {
+     "id": "Review:acme/shipping|106|RV-9056",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 106,
+      "repo": "acme/shipping",
+      "review_id": "RV-9056",
+      "reviewer": "EMP-1028",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0021"
+    },
+    {
+     "id": "Review:acme/shipping|114|RV-9113",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 114,
+      "repo": "acme/shipping",
+      "review_id": "RV-9113",
+      "reviewer": "EMP-1014",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0072"
+    },
+    {
+     "id": "Release:acme/shipping|4.6.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": false,
+      "released_at": "2026-04-05T18:59:00+00:00",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "version": "4.6.0"
+     },
+     "source_event": "eng-rel-0009"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/shipping|104",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2016"
+    ],
+    [
+     "Change:acme/shipping|106",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2028"
+    ],
+    [
+     "Change:acme/shipping|114",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2056"
+    ],
+    [
+     "Change:acme/shipping|119",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2074"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|104"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|106"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|114"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|119"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYED_TO",
+     "Component:shipping"
+    ],
+    [
+     "R01Incident:prod|INC-9030",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00"
+    ],
+    [
+     "Release:acme/shipping|4.6.0",
+     "INCLUDES",
+     "Change:acme/shipping|104"
+    ],
+    [
+     "Review:acme/shipping|104|RV-9033",
+     "REVIEWS",
+     "Change:acme/shipping|104"
+    ],
+    [
+     "Review:acme/shipping|106|RV-9056",
+     "REVIEWS",
+     "Change:acme/shipping|106"
+    ],
+    [
+     "Review:acme/shipping|114|RV-9113",
+     "REVIEWS",
+     "Change:acme/shipping|114"
+    ],
+    [
+     "SupportTicket:SUP-60004",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9030"
+    ],
+    [
+     "SupportTicket:SUP-60052",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9030"
+    ],
+    [
+     "SupportTicket:SUP-60073",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9030"
+    ]
+   ]
+  },
+  "d04": {
+   "status": 200,
+   "elapsed_ms": 502.5,
+   "seeds": [
+    "PurchaseOrder:PO-50023"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50023",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-01-20",
+      "po_id": "PO-50023",
+      "supplier": "Sable Analytics"
+     },
+     "source_event": "prc-po-0018"
+    }
+   ],
+   "edges": []
+  },
+  "d05": {
+   "status": 200,
+   "elapsed_ms": 1026.9,
+   "seeds": [
+    "SupportTicket:SUP-60001"
+   ],
+   "records": [
+    {
+     "id": "SupportTicket:SUP-60001",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "direct",
+     "attributes": {
+      "account": "Yarrow Cosmetics",
+      "opened_on": "2026-05-07",
+      "summary": "Yarrow Cosmetics says checkout page times out.",
+      "ticket_id": "SUP-60001"
+     },
+     "source_event": "sup-tkt-0114"
+    },
+    {
+     "id": "R01Incident:prod|INC-9007",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "proactive",
+     "attributes": {
+      "confirmed_root_cause": "a config typo",
+      "incident_key": "INC-9007",
+      "message": "Failed over to the standby region.",
+      "region": "eu-west",
+      "resolution_summary": "Upstream provider recovered.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that invoices show the wrong tax.",
+      "title": "identity: invoices show the wrong tax",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0012"
+    },
+    {
+     "id": "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4030",
+      "environment": "staging",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-06T18:07:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-06T18:07:00+00:00"
+     },
+     "source_event": "eng-dep-0038"
+    },
+    {
+     "id": "Change:acme/identity|103",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add bulk order upload in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "1fd7d916e056",
+      "merge_sha": "1fd7d916e056",
+      "number": 103,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-18T15:25:00+00:00",
+      "title": "Add bulk order upload"
+     },
+     "source_event": "eng-merge-0132"
+    },
+    {
+     "id": "Change:acme/identity|112",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Tighten session timeout in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "9360fa3271ff",
+      "merge_sha": "9360fa3271ff",
+      "number": 112,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-04T04:16:00+00:00",
+      "title": "Tighten session timeout"
+     },
+     "source_event": "eng-merge-0057"
+    },
+    {
+     "id": "Change:acme/identity|114",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add retry to payment capture in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "3eb64f0677d0",
+      "merge_sha": "3eb64f0677d0",
+      "number": 114,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-14T19:43:00+00:00",
+      "title": "Add retry to payment capture"
+     },
+     "source_event": "eng-merge-0017"
+    },
+    {
+     "id": "Change:acme/identity|121",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add retry to payment capture in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "e34832af34d5",
+      "merge_sha": "e34832af34d5",
+      "number": 121,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-26T22:46:00+00:00",
+      "title": "Add retry to payment capture"
+     },
+     "source_event": "eng-merge-0101"
+    },
+    {
+     "id": "Component:identity",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "identity",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T13:21:00+00:00"
+     },
+     "source_event": "eng-dep-0050"
+    }
+   ],
+   "edges": [
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|103"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|112"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|114"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|121"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYED_TO",
+     "Component:identity"
+    ],
+    [
+     "R01Incident:prod|INC-9007",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00"
+    ],
+    [
+     "SupportTicket:SUP-60001",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9007"
+    ]
+   ]
+  },
+  "d06": {
+   "status": 200,
+   "elapsed_ms": 515.9,
+   "seeds": [
+    "R01Deal:na|DEAL-4004"
+   ],
+   "records": [
+    {
+     "id": "R01Deal:na|DEAL-4004",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Wexcombe Legal",
+      "amount_usd": 888000,
+      "closing_note": "Lost on price.",
+      "deal_key": "DEAL-4004",
+      "final_amount_usd": 888000,
+      "outcome": "lost",
+      "region": "na",
+      "scope": "na",
+      "stage": "qualified",
+      "summary": "Wexcombe Legal wants audit log export."
+     },
+     "source_event": "sal-close-0012"
+    }
+   ],
+   "edges": []
+  },
+  "d07": {
+   "status": 200,
+   "elapsed_ms": 516.1,
+   "seeds": [
+    "VendorInvoice:INV-80003"
+   ],
+   "records": [
+    {
+     "id": "VendorInvoice:INV-80003",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "direct",
+     "attributes": {
+      "amount_decimal": "26727.00",
+      "currency": "USD",
+      "invoice_id": "INV-80003",
+      "settled_on": "2026-02-08",
+      "supplier": "Garnet Insurance Brokers"
+     },
+     "source_event": "fin-inv-0058"
+    }
+   ],
+   "edges": []
+  },
+  "d08": {
+   "status": 200,
+   "elapsed_ms": 816.4,
+   "seeds": [
+    "Employee:EMP-1015"
+   ],
+   "records": [
+    {
+     "id": "Employee:EMP-1015",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "direct",
+     "attributes": {
+      "effective_on": "2026-03-26",
+      "employee_id": "EMP-1015",
+      "employment_status": "terminated"
+     },
+     "source_event": "hr-status-0009"
+    },
+    {
+     "id": "AccessGrant:GRT-30045",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30045",
+      "granted_on": "2026-02-18",
+      "resource": "secrets vault"
+     },
+     "source_event": "sec-grant-0090"
+    },
+    {
+     "id": "AccessGrant:GRT-30077",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30077",
+      "granted_on": "2026-02-09",
+      "resource": "VPN gateway"
+     },
+     "source_event": "sec-grant-0067"
+    },
+    {
+     "id": "AccessGrant:GRT-30084",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30084",
+      "granted_on": "2026-02-13",
+      "resource": "prod database (orders)"
+     },
+     "source_event": "sec-grant-0076"
+    },
+    {
+     "id": "AccessGrant:GRT-30158",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30158",
+      "granted_on": "2026-03-24",
+      "resource": "secrets vault"
+     },
+     "source_event": "sec-grant-0151"
+    }
+   ],
+   "edges": [
+    [
+     "AccessGrant:GRT-30045",
+     "GRANTED_TO",
+     "Employee:EMP-1015"
+    ],
+    [
+     "AccessGrant:GRT-30077",
+     "GRANTED_TO",
+     "Employee:EMP-1015"
+    ],
+    [
+     "AccessGrant:GRT-30084",
+     "GRANTED_TO",
+     "Employee:EMP-1015"
+    ],
+    [
+     "AccessGrant:GRT-30158",
+     "GRANTED_TO",
+     "Employee:EMP-1015"
+    ]
+   ]
+  },
+  "d09": {
+   "status": 200,
+   "elapsed_ms": 403.1,
+   "seeds": [
+    "SalesCommitment:COM-2008"
+   ],
+   "records": [
+    {
+     "id": "SalesCommitment:COM-2008",
+     "type": "SalesCommitment",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Skerry Outdoor",
+      "commitment_id": "COM-2008",
+      "promise": "single sign-on for all staff",
+      "signed_on": "2026-05-03"
+     },
+     "source_event": "sal-com-0026"
+    }
+   ],
+   "edges": []
+  },
+  "d10": {
+   "status": 200,
+   "elapsed_ms": 760.1,
+   "seeds": [
+    "VendorInvoice:INV-80001"
+   ],
+   "records": [
+    {
+     "id": "VendorInvoice:INV-80001",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "direct",
+     "attributes": {
+      "amount_decimal": "23318.25",
+      "currency": "GBP",
+      "invoice_id": "INV-80001",
+      "settled_on": "2026-03-15",
+      "supplier": "Vesper Energy"
+     },
+     "source_event": "fin-inv-0121"
+    },
+    {
+     "id": "PurchaseOrder:PO-50092",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "issued_on": "2026-02-08",
+      "po_id": "PO-50092",
+      "supplier": "Vesper Energy"
+     },
+     "source_event": "prc-po-0051"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80001",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50092"
+    ]
+   ]
+  },
+  "d11": {
+   "status": 200,
+   "elapsed_ms": 544.6,
+   "seeds": [
+    "Employee:EMP-1033"
+   ],
+   "records": [
+    {
+     "id": "Employee:EMP-1033",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "direct",
+     "attributes": {
+      "effective_on": "2026-03-26",
+      "employee_id": "EMP-1033",
+      "employment_status": "on_leave"
+     },
+     "source_event": "hr-status-0010"
+    }
+   ],
+   "edges": []
+  },
+  "d12": {
+   "status": 200,
+   "elapsed_ms": 785.9,
+   "seeds": [
+    "VendorInvoice:INV-80008"
+   ],
+   "records": [
+    {
+     "id": "VendorInvoice:INV-80008",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "direct",
+     "attributes": {
+      "amount_decimal": "87800.00",
+      "currency": "GBP",
+      "invoice_id": "INV-80008",
+      "settled_on": "2026-01-25",
+      "supplier": "Garnet Insurance Brokers"
+     },
+     "source_event": "fin-inv-0036"
+    },
+    {
+     "id": "PurchaseOrder:PO-50085",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "issued_on": "2026-01-09",
+      "po_id": "PO-50085",
+      "supplier": "Garnet Insurance Brokers"
+     },
+     "source_event": "prc-po-0008"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80008",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50085"
+    ]
+   ]
+  },
+  "d15": {
+   "status": 200,
+   "elapsed_ms": 504.8,
+   "seeds": [
+    "R01Incident:prod|INC-9010"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9010",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "incident_key": "INC-9010",
+      "message": "Scaled the service up.",
+      "region": "eu-west",
+      "scope": "prod",
+      "service": "checkout",
+      "severity": "SEV3",
+      "status": "mitigating",
+      "summary": "Customers report that reports export is empty.",
+      "title": "checkout: reports export is empty",
+      "update_seq": 1
+     },
+     "source_event": "inc-upd-0003"
+    }
+   ],
+   "edges": []
+  },
+  "h01": {
+   "status": 200,
+   "elapsed_ms": 814.4,
+   "seeds": [
+    "Employee:EMP-1008"
+   ],
+   "records": [
+    {
+     "id": "Employee:EMP-1008",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "direct",
+     "attributes": {
+      "effective_on": "2026-03-22",
+      "employee_id": "EMP-1008",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0034"
+    },
+    {
+     "id": "AccessGrant:GRT-30085",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30085",
+      "granted_on": "2026-02-07",
+      "resource": "secrets vault"
+     },
+     "source_event": "sec-grant-0058"
+    },
+    {
+     "id": "AccessGrant:GRT-30114",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30114",
+      "granted_on": "2026-01-24",
+      "resource": "HR records system"
+     },
+     "source_event": "sec-grant-0027"
+    }
+   ],
+   "edges": [
+    [
+     "AccessGrant:GRT-30085",
+     "GRANTED_TO",
+     "Employee:EMP-1008"
+    ],
+    [
+     "AccessGrant:GRT-30114",
+     "GRANTED_TO",
+     "Employee:EMP-1008"
+    ]
+   ]
+  },
+  "h02": {
+   "status": 200,
+   "elapsed_ms": 1200.7,
+   "seeds": [
+    "R01Incident:prod|INC-9001"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9001",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a config typo",
+      "incident_key": "INC-9001",
+      "message": "Failed over to the standby region.",
+      "region": "ap-south",
+      "resolution_summary": "Config fix deployed.",
+      "scope": "prod",
+      "service": "billing",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that checkout page times out.",
+      "title": "billing: checkout page times out",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0011"
+    },
+    {
+     "id": "Deployment:prod|build-4005|2026-04-08T09:33:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4005",
+      "environment": "prod",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "started_at": "2026-04-08T09:33:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-08T09:33:00+00:00"
+     },
+     "source_event": "eng-dep-0054"
+    },
+    {
+     "id": "SupportTicket:SUP-60050",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Harrow Motors",
+      "opened_on": "2026-05-10",
+      "summary": "Harrow Motors says duplicate charges appear.",
+      "ticket_id": "SUP-60050"
+     },
+     "source_event": "sup-tkt-0128"
+    },
+    {
+     "id": "Change:acme/billing|106",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Move images to object storage in acme/billing.",
+      "files": [
+       "src/billing/main.py"
+      ],
+      "head_sha": "20d95324c483",
+      "merge_sha": "20d95324c483",
+      "number": 106,
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-08T21:35:00+00:00",
+      "title": "Move images to object storage"
+     },
+     "source_event": "eng-merge-0113"
+    },
+    {
+     "id": "Change:acme/billing|108",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Fix duplicate charge on retry in acme/billing.",
+      "files": [
+       "src/billing/main.py"
+      ],
+      "head_sha": "6736cb624bbe",
+      "merge_sha": "6736cb624bbe",
+      "number": 108,
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-19T01:58:00+00:00",
+      "title": "Fix duplicate charge on retry"
+     },
+     "source_event": "eng-merge-0133"
+    },
+    {
+     "id": "Change:acme/billing|114",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add SSO login in acme/billing.",
+      "files": [
+       "src/billing/main.py"
+      ],
+      "head_sha": "d1912b1da583",
+      "merge_sha": "d1912b1da583",
+      "number": 114,
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-22T23:27:00+00:00",
+      "title": "Add SSO login"
+     },
+     "source_event": "eng-merge-0097"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2025",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2025",
+      "status": "open",
+      "status_changed_at": "2026-02-17T10:08:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2033",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2033",
+      "status": "open",
+      "status_changed_at": "2026-02-15T05:45:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2069",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2069",
+      "status": "open",
+      "status_changed_at": "2026-01-05T17:54:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Component:billing",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "billing",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T20:07:00+00:00"
+     },
+     "source_event": "eng-dep-0059"
+    },
+    {
+     "id": "Review:acme/billing|106|RV-9050",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 106,
+      "repo": "acme/billing",
+      "review_id": "RV-9050",
+      "reviewer": "EMP-1030",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0082"
+    },
+    {
+     "id": "R01Deal:emea|DEAL-4011",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Penrose Insurance",
+      "amount_usd": 800000,
+      "closing_note": "Signed with a pilot first.",
+      "deal_key": "DEAL-4011",
+      "final_amount_usd": 800000,
+      "outcome": "won",
+      "region": "emea",
+      "scope": "emea",
+      "stage": "qualified",
+      "summary": "Penrose Insurance wants role-based reporting."
+     },
+     "source_event": "sal-close-0004"
+    },
+    {
+     "id": "Release:acme/billing|3.12.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": true,
+      "released_at": "2026-04-07T22:57:00+00:00",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "version": "3.12.0"
+     },
+     "source_event": "eng-rel-0017"
+    },
+    {
+     "id": "Release:acme/billing|3.14.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": false,
+      "released_at": "2026-04-08T19:59:00+00:00",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "version": "3.14.0"
+     },
+     "source_event": "eng-rel-0020"
+    },
+    {
+     "id": "Release:acme/billing|3.16.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": false,
+      "released_at": "2026-04-07T04:51:00+00:00",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "version": "3.16.0"
+     },
+     "source_event": "eng-rel-0015"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/billing|106",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2025"
+    ],
+    [
+     "Change:acme/billing|108",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2033"
+    ],
+    [
+     "Change:acme/billing|114",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2069"
+    ],
+    [
+     "Deployment:prod|build-4005|2026-04-08T09:33:00+00:00",
+     "DEPLOYS",
+     "Change:acme/billing|106"
+    ],
+    [
+     "Deployment:prod|build-4005|2026-04-08T09:33:00+00:00",
+     "DEPLOYS",
+     "Change:acme/billing|108"
+    ],
+    [
+     "Deployment:prod|build-4005|2026-04-08T09:33:00+00:00",
+     "DEPLOYS",
+     "Change:acme/billing|114"
+    ],
+    [
+     "Deployment:prod|build-4005|2026-04-08T09:33:00+00:00",
+     "DEPLOYED_TO",
+     "Component:billing"
+    ],
+    [
+     "R01Deal:emea|DEAL-4011",
+     "LINKED_CHANGE",
+     "Change:acme/billing|108"
+    ],
+    [
+     "R01Incident:prod|INC-9001",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4005|2026-04-08T09:33:00+00:00"
+    ],
+    [
+     "Release:acme/billing|3.12.0",
+     "INCLUDES",
+     "Change:acme/billing|106"
+    ],
+    [
+     "Release:acme/billing|3.12.0",
+     "INCLUDES",
+     "Change:acme/billing|114"
+    ],
+    [
+     "Release:acme/billing|3.14.0",
+     "INCLUDES",
+     "Change:acme/billing|114"
+    ],
+    [
+     "Release:acme/billing|3.16.0",
+     "INCLUDES",
+     "Change:acme/billing|108"
+    ],
+    [
+     "Release:acme/billing|3.16.0",
+     "INCLUDES",
+     "Change:acme/billing|114"
+    ],
+    [
+     "Review:acme/billing|106|RV-9050",
+     "REVIEWS",
+     "Change:acme/billing|106"
+    ],
+    [
+     "SupportTicket:SUP-60050",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9001"
+    ]
+   ]
+  },
+  "h03": {
+   "status": 200,
+   "elapsed_ms": 771.9,
+   "seeds": [
+    "R01Incident:prod|INC-9010"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9010",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "incident_key": "INC-9010",
+      "message": "Scaled the service up.",
+      "region": "eu-west",
+      "scope": "prod",
+      "service": "checkout",
+      "severity": "SEV3",
+      "status": "mitigating",
+      "summary": "Customers report that reports export is empty.",
+      "title": "checkout: reports export is empty",
+      "update_seq": 1
+     },
+     "source_event": "inc-upd-0003"
+    },
+    {
+     "id": "Deployment:prod|build-4016|2026-04-07T22:04:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4016",
+      "environment": "prod",
+      "repo": "acme/checkout",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T22:04:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T22:04:00+00:00"
+     },
+     "source_event": "eng-dep-0048"
+    }
+   ],
+   "edges": [
+    [
+     "R01Incident:prod|INC-9010",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4016|2026-04-07T22:04:00+00:00"
+    ]
+   ]
+  },
+  "h04": {
+   "status": 200,
+   "elapsed_ms": 505.1,
+   "seeds": [
+    "PurchaseOrder:PO-50053"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50053",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-01-07",
+      "po_id": "PO-50053",
+      "supplier": "Brightwater Labor Group"
+     },
+     "source_event": "prc-po-0005"
+    }
+   ],
+   "edges": []
+  },
+  "h05": {
+   "status": 200,
+   "elapsed_ms": 790.4,
+   "seeds": [
+    "PurchaseOrder:PO-50076"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50076",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-03-29",
+      "po_id": "PO-50076",
+      "supplier": "Thistle Packaging"
+     },
+     "source_event": "prc-po-0108"
+    },
+    {
+     "id": "VendorInvoice:INV-80048",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "83301.80",
+      "currency": "EUR",
+      "invoice_id": "INV-80048",
+      "settled_on": "2026-01-16",
+      "supplier": "Thistle Packaging"
+     },
+     "source_event": "fin-inv-0022"
+    },
+    {
+     "id": "VendorInvoice:INV-80067",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "91139.80",
+      "currency": "EUR",
+      "invoice_id": "INV-80067",
+      "supplier": "Thistle Packaging"
+     },
+     "source_event": "fin-inv-0107"
+    },
+    {
+     "id": "VendorInvoice:INV-80102",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "50711.25",
+      "currency": "GBP",
+      "invoice_id": "INV-80102",
+      "settled_on": "2026-03-23",
+      "supplier": "Thistle Packaging"
+     },
+     "source_event": "fin-inv-0132"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80048",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50076"
+    ],
+    [
+     "VendorInvoice:INV-80067",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50076"
+    ],
+    [
+     "VendorInvoice:INV-80102",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50076"
+    ]
+   ]
+  },
+  "h06": {
+   "status": 200,
+   "elapsed_ms": 529.4,
+   "seeds": [
+    "PurchaseOrder:PO-50096"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50096",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-02-22",
+      "po_id": "PO-50096",
+      "supplier": "Alder Fleet Leasing"
+     },
+     "source_event": "prc-po-0058"
+    }
+   ],
+   "edges": []
+  },
+  "h07": {
+   "status": 200,
+   "elapsed_ms": 1244.7,
+   "seeds": [
+    "R01Incident:prod|INC-9007"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9007",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a config typo",
+      "incident_key": "INC-9007",
+      "message": "Failed over to the standby region.",
+      "region": "eu-west",
+      "resolution_summary": "Upstream provider recovered.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that invoices show the wrong tax.",
+      "title": "identity: invoices show the wrong tax",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0012"
+    },
+    {
+     "id": "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4030",
+      "environment": "staging",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-06T18:07:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-06T18:07:00+00:00"
+     },
+     "source_event": "eng-dep-0038"
+    },
+    {
+     "id": "SupportTicket:SUP-60001",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Yarrow Cosmetics",
+      "opened_on": "2026-05-07",
+      "summary": "Yarrow Cosmetics says checkout page times out.",
+      "ticket_id": "SUP-60001"
+     },
+     "source_event": "sup-tkt-0114"
+    },
+    {
+     "id": "Change:acme/identity|103",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add bulk order upload in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "1fd7d916e056",
+      "merge_sha": "1fd7d916e056",
+      "number": 103,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-18T15:25:00+00:00",
+      "title": "Add bulk order upload"
+     },
+     "source_event": "eng-merge-0132"
+    },
+    {
+     "id": "Change:acme/identity|112",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Tighten session timeout in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "9360fa3271ff",
+      "merge_sha": "9360fa3271ff",
+      "number": 112,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-04T04:16:00+00:00",
+      "title": "Tighten session timeout"
+     },
+     "source_event": "eng-merge-0057"
+    },
+    {
+     "id": "Change:acme/identity|114",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add retry to payment capture in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "3eb64f0677d0",
+      "merge_sha": "3eb64f0677d0",
+      "number": 114,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-14T19:43:00+00:00",
+      "title": "Add retry to payment capture"
+     },
+     "source_event": "eng-merge-0017"
+    },
+    {
+     "id": "Change:acme/identity|121",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add retry to payment capture in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "e34832af34d5",
+      "merge_sha": "e34832af34d5",
+      "number": 121,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-26T22:46:00+00:00",
+      "title": "Add retry to payment capture"
+     },
+     "source_event": "eng-merge-0101"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2009",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2009",
+      "status": "open",
+      "status_changed_at": "2026-02-17T04:41:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2045",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2045",
+      "status": "open",
+      "status_changed_at": "2026-02-04T01:28:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2048",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2048",
+      "status": "open",
+      "status_changed_at": "2026-01-14T16:52:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2073",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2073",
+      "status": "open",
+      "status_changed_at": "2026-02-26T20:30:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Component:identity",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "identity",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T13:21:00+00:00"
+     },
+     "source_event": "eng-dep-0050"
+    },
+    {
+     "id": "Review:acme/identity|103|RV-9019",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 103,
+      "repo": "acme/identity",
+      "review_id": "RV-9019",
+      "reviewer": "EMP-1036",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0093"
+    },
+    {
+     "id": "Review:acme/identity|112|RV-9090",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 112,
+      "repo": "acme/identity",
+      "review_id": "RV-9090",
+      "reviewer": "EMP-1024",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0046"
+    },
+    {
+     "id": "Review:acme/identity|114|RV-9096",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 114,
+      "repo": "acme/identity",
+      "review_id": "RV-9096",
+      "reviewer": "EMP-1025",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0014"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/identity|103",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2009"
+    ],
+    [
+     "Change:acme/identity|112",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2045"
+    ],
+    [
+     "Change:acme/identity|114",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2048"
+    ],
+    [
+     "Change:acme/identity|121",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2073"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|103"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|112"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|114"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|121"
+    ],
+    [
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00",
+     "DEPLOYED_TO",
+     "Component:identity"
+    ],
+    [
+     "R01Incident:prod|INC-9007",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:staging|build-4030|2026-04-06T18:07:00+00:00"
+    ],
+    [
+     "Review:acme/identity|103|RV-9019",
+     "REVIEWS",
+     "Change:acme/identity|103"
+    ],
+    [
+     "Review:acme/identity|112|RV-9090",
+     "REVIEWS",
+     "Change:acme/identity|112"
+    ],
+    [
+     "Review:acme/identity|114|RV-9096",
+     "REVIEWS",
+     "Change:acme/identity|114"
+    ],
+    [
+     "SupportTicket:SUP-60001",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9007"
+    ]
+   ]
+  },
+  "h08": {
+   "status": 200,
+   "elapsed_ms": 774.5,
+   "seeds": [
+    "R01Incident:prod|INC-9015"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9015",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a bad deploy",
+      "incident_key": "INC-9015",
+      "message": "Failed over to the standby region.",
+      "region": "us-east",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "identity: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0002"
+    },
+    {
+     "id": "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4013",
+      "environment": "prod",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-04T10:03:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-04T10:03:00+00:00"
+     },
+     "source_event": "eng-dep-0013"
+    }
+   ],
+   "edges": [
+    [
+     "R01Incident:prod|INC-9015",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00"
+    ]
+   ]
+  },
+  "h09": {
+   "status": 200,
+   "elapsed_ms": 800.3,
+   "seeds": [
+    "PurchaseOrder:PO-50027"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50027",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-03-17",
+      "po_id": "PO-50027",
+      "supplier": "Corbel Training Institute"
+     },
+     "source_event": "prc-po-0088"
+    },
+    {
+     "id": "VendorInvoice:INV-80097",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "28135.80",
+      "currency": "USD",
+      "invoice_id": "INV-80097",
+      "supplier": "Corbel Training Institute"
+     },
+     "source_event": "fin-inv-0080"
+    },
+    {
+     "id": "VendorInvoice:INV-80101",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "13288.50",
+      "currency": "USD",
+      "invoice_id": "INV-80101",
+      "settled_on": "2026-03-12",
+      "supplier": "Corbel Training Institute"
+     },
+     "source_event": "fin-inv-0116"
+    },
+    {
+     "id": "VendorInvoice:INV-80123",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "46425.25",
+      "currency": "USD",
+      "invoice_id": "INV-80123",
+      "settled_on": "2026-01-26",
+      "supplier": "Corbel Training Institute"
+     },
+     "source_event": "fin-inv-0040"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80097",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50027"
+    ],
+    [
+     "VendorInvoice:INV-80101",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50027"
+    ],
+    [
+     "VendorInvoice:INV-80123",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50027"
+    ]
+   ]
+  },
+  "h10": {
+   "status": 200,
+   "elapsed_ms": 546.8,
+   "seeds": [
+    "PurchaseOrder:PO-50082"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50082",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-02-23",
+      "po_id": "PO-50082",
+      "supplier": "Pike Street Design"
+     },
+     "source_event": "prc-po-0063"
+    }
+   ],
+   "edges": []
+  },
+  "h11": {
+   "status": 200,
+   "elapsed_ms": 847.8,
+   "seeds": [
+    "PurchaseOrder:PO-50093"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50093",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-03-28",
+      "po_id": "PO-50093",
+      "supplier": "Sable Analytics"
+     },
+     "source_event": "prc-po-0106"
+    },
+    {
+     "id": "VendorInvoice:INV-80079",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "34950.00",
+      "currency": "USD",
+      "invoice_id": "INV-80079",
+      "settled_on": "2026-03-18",
+      "supplier": "Sable Analytics"
+     },
+     "source_event": "fin-inv-0125"
+    },
+    {
+     "id": "VendorInvoice:INV-80085",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "77556.50",
+      "currency": "EUR",
+      "invoice_id": "INV-80085",
+      "supplier": "Sable Analytics"
+     },
+     "source_event": "fin-inv-0099"
+    },
+    {
+     "id": "VendorInvoice:INV-80125",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "86977.25",
+      "currency": "EUR",
+      "invoice_id": "INV-80125",
+      "supplier": "Sable Analytics"
+     },
+     "source_event": "fin-inv-0017"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80079",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50093"
+    ],
+    [
+     "VendorInvoice:INV-80085",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50093"
+    ],
+    [
+     "VendorInvoice:INV-80125",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50093"
+    ]
+   ]
+  },
+  "h12": {
+   "status": 200,
+   "elapsed_ms": 774.7,
+   "seeds": [
+    "PurchaseOrder:PO-50098"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50098",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-03-28",
+      "po_id": "PO-50098",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "prc-po-0107"
+    },
+    {
+     "id": "VendorInvoice:INV-80004",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "19204.80",
+      "currency": "GBP",
+      "invoice_id": "INV-80004",
+      "settled_on": "2026-03-30",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "fin-inv-0145"
+    },
+    {
+     "id": "VendorInvoice:INV-80019",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "11046.25",
+      "currency": "GBP",
+      "invoice_id": "INV-80019",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "fin-inv-0068"
+    },
+    {
+     "id": "VendorInvoice:INV-80099",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "6446.80",
+      "currency": "EUR",
+      "invoice_id": "INV-80099",
+      "settled_on": "2026-01-29",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "fin-inv-0044"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80004",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50098"
+    ],
+    [
+     "VendorInvoice:INV-80019",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50098"
+    ],
+    [
+     "VendorInvoice:INV-80099",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50098"
+    ]
+   ]
+  },
+  "h13": {
+   "status": 200,
+   "elapsed_ms": 407.9,
+   "seeds": [
+    "SupportTicket:SUP-60004"
+   ],
+   "records": [
+    {
+     "id": "SupportTicket:SUP-60004",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "direct",
+     "attributes": {
+      "account": "Morven Textiles",
+      "opened_on": "2026-04-21",
+      "summary": "Morven Textiles says login loops back to the sign-in page.",
+      "ticket_id": "SUP-60004"
+     },
+     "source_event": "sup-tkt-0041"
+    }
+   ],
+   "edges": []
+  },
+  "h14": {
+   "status": 200,
+   "elapsed_ms": 526.6,
+   "seeds": [
+    "R01Deal:na|DEAL-4006"
+   ],
+   "records": [
+    {
+     "id": "R01Deal:na|DEAL-4006",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Benthic Shipping",
+      "amount_usd": 762000,
+      "closing_note": "Signed after security review.",
+      "deal_key": "DEAL-4006",
+      "final_amount_usd": 762000,
+      "outcome": "won",
+      "region": "na",
+      "scope": "na",
+      "stage": "qualified",
+      "summary": "Benthic Shipping wants role-based reporting."
+     },
+     "source_event": "sal-close-0019"
+    }
+   ],
+   "edges": []
+  },
+  "h15": {
+   "status": 200,
+   "elapsed_ms": 501.8,
+   "seeds": [
+    "R01Deal:na|DEAL-4014"
+   ],
+   "records": [
+    {
+     "id": "R01Deal:na|DEAL-4014",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Ullswater Dairy",
+      "amount_usd": 247000,
+      "closing_note": "Signed with a pilot first.",
+      "deal_key": "DEAL-4014",
+      "final_amount_usd": 247000,
+      "outcome": "won",
+      "region": "na",
+      "scope": "na",
+      "stage": "qualified",
+      "summary": "Ullswater Dairy wants single sign-on for all staff."
+     },
+     "source_event": "sal-close-0024"
+    }
+   ],
+   "edges": []
+  },
+  "h16": {
+   "status": 200,
+   "elapsed_ms": 525.2,
+   "seeds": [
+    "PurchaseOrder:PO-50018"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50018",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-02-25",
+      "po_id": "PO-50018",
+      "supplier": "Halcyon Cloud"
+     },
+     "source_event": "prc-po-0066"
+    }
+   ],
+   "edges": []
+  },
+  "h17": {
+   "status": 200,
+   "elapsed_ms": 415.8,
+   "seeds": [
+    "SupportTicket:SUP-60008"
+   ],
+   "records": [
+    {
+     "id": "SupportTicket:SUP-60008",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "direct",
+     "attributes": {
+      "account": "Nettlebed Schools",
+      "opened_on": "2026-05-03",
+      "summary": "Nettlebed Schools says login loops back to the sign-in page.",
+      "ticket_id": "SUP-60008"
+     },
+     "source_event": "sup-tkt-0097"
+    }
+   ],
+   "edges": []
+  },
+  "h18": {
+   "status": 200,
+   "elapsed_ms": 1048.9,
+   "seeds": [
+    "SupportTicket:SUP-60013"
+   ],
+   "records": [
+    {
+     "id": "SupportTicket:SUP-60013",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "direct",
+     "attributes": {
+      "account": "Nettlebed Schools",
+      "opened_on": "2026-04-30",
+      "summary": "Nettlebed Schools says reports export is empty.",
+      "ticket_id": "SUP-60013"
+     },
+     "source_event": "sup-tkt-0086"
+    },
+    {
+     "id": "R01Incident:prod|INC-9015",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "proactive",
+     "attributes": {
+      "confirmed_root_cause": "a bad deploy",
+      "incident_key": "INC-9015",
+      "message": "Failed over to the standby region.",
+      "region": "us-east",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "identity: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0002"
+    },
+    {
+     "id": "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4013",
+      "environment": "prod",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-04T10:03:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-04T10:03:00+00:00"
+     },
+     "source_event": "eng-dep-0013"
+    },
+    {
+     "id": "Change:acme/identity|117",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Fix tax rounding in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "0e24bf825816",
+      "merge_sha": "0e24bf825816",
+      "number": 117,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-01T15:43:00+00:00",
+      "title": "Fix tax rounding"
+     },
+     "source_event": "eng-merge-0052"
+    },
+    {
+     "id": "Change:acme/identity|121",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add retry to payment capture in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "e34832af34d5",
+      "merge_sha": "e34832af34d5",
+      "number": 121,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-26T22:46:00+00:00",
+      "title": "Add retry to payment capture"
+     },
+     "source_event": "eng-merge-0101"
+    },
+    {
+     "id": "Component:identity",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "identity",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T13:21:00+00:00"
+     },
+     "source_event": "eng-dep-0050"
+    }
+   ],
+   "edges": [
+    [
+     "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|117"
+    ],
+    [
+     "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|121"
+    ],
+    [
+     "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00",
+     "DEPLOYED_TO",
+     "Component:identity"
+    ],
+    [
+     "R01Incident:prod|INC-9015",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00"
+    ],
+    [
+     "SupportTicket:SUP-60013",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9015"
+    ]
+   ]
+  },
+  "h19": {
+   "status": 200,
+   "elapsed_ms": 1133.6,
+   "seeds": [
+    "R01Deal:emea|DEAL-4005"
+   ],
+   "records": [
+    {
+     "id": "R01Deal:emea|DEAL-4005",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Aldgate Retail",
+      "amount_usd": 852000,
+      "closing_note": "Signed after security review.",
+      "deal_key": "DEAL-4005",
+      "final_amount_usd": 852000,
+      "outcome": "lost",
+      "region": "emea",
+      "scope": "emea",
+      "stage": "qualified",
+      "summary": "Aldgate Retail wants EU data residency."
+     },
+     "source_event": "sal-close-0017"
+    },
+    {
+     "id": "Change:acme/search|111",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Move images to object storage in acme/search.",
+      "files": [
+       "src/search/main.py"
+      ],
+      "head_sha": "a943586e29da",
+      "merge_sha": "a943586e29da",
+      "number": 111,
+      "repo": "acme/search",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-13T11:03:00+00:00",
+      "title": "Move images to object storage"
+     },
+     "source_event": "eng-merge-0013"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2027",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2027",
+      "status": "open",
+      "status_changed_at": "2026-01-10T20:44:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Review:acme/search|111|RV-9054",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 111,
+      "repo": "acme/search",
+      "review_id": "RV-9054",
+      "reviewer": "EMP-1033",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0010"
+    },
+    {
+     "id": "Deployment:prod|build-4032|2026-04-06T00:23:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4032",
+      "environment": "prod",
+      "repo": "acme/search",
+      "source_trust": "trusted",
+      "started_at": "2026-04-06T00:23:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-06T00:23:00+00:00"
+     },
+     "source_event": "eng-dep-0030"
+    },
+    {
+     "id": "Deployment:prod|build-4047|2026-04-05T22:28:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4047",
+      "environment": "prod",
+      "repo": "acme/search",
+      "source_trust": "trusted",
+      "started_at": "2026-04-05T22:28:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-05T22:28:00+00:00"
+     },
+     "source_event": "eng-dep-0029"
+    },
+    {
+     "id": "Deployment:staging|build-4028|2026-04-08T10:56:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4028",
+      "environment": "staging",
+      "repo": "acme/search",
+      "source_trust": "trusted",
+      "started_at": "2026-04-08T10:56:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-08T10:56:00+00:00"
+     },
+     "source_event": "eng-dep-0056"
+    },
+    {
+     "id": "Release:acme/search|3.7.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": false,
+      "released_at": "2026-04-03T10:44:00+00:00",
+      "repo": "acme/search",
+      "source_trust": "trusted",
+      "version": "3.7.0"
+     },
+     "source_event": "eng-rel-0001"
+    },
+    {
+     "id": "R01Incident:prod|INC-9016",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "proactive",
+     "attributes": {
+      "confirmed_root_cause": "a database lock",
+      "incident_key": "INC-9016",
+      "message": "Rolled back the latest build.",
+      "region": "eu-west",
+      "resolution_summary": "Capacity added.",
+      "scope": "prod",
+      "service": "search",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that saved carts disappear.",
+      "title": "search: saved carts disappear",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0014"
+    },
+    {
+     "id": "SalesCommitment:COM-2007",
+     "type": "SalesCommitment",
+     "pack": "sales",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Dunmore Health",
+      "commitment_id": "COM-2007",
+      "promise": "real-time shipment tracking",
+      "signed_on": "2026-04-30"
+     },
+     "source_event": "sal-com-0023"
+    },
+    {
+     "id": "Component:search",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "search",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T10:20:00+00:00"
+     },
+     "source_event": "eng-dep-0057"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/search|111",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2027"
+    ],
+    [
+     "Deployment:prod|build-4032|2026-04-06T00:23:00+00:00",
+     "DEPLOYS",
+     "Change:acme/search|111"
+    ],
+    [
+     "Deployment:prod|build-4032|2026-04-06T00:23:00+00:00",
+     "DEPLOYED_TO",
+     "Component:search"
+    ],
+    [
+     "Deployment:prod|build-4047|2026-04-05T22:28:00+00:00",
+     "DEPLOYS",
+     "Change:acme/search|111"
+    ],
+    [
+     "Deployment:prod|build-4047|2026-04-05T22:28:00+00:00",
+     "DEPLOYED_TO",
+     "Component:search"
+    ],
+    [
+     "Deployment:staging|build-4028|2026-04-08T10:56:00+00:00",
+     "DEPLOYS",
+     "Change:acme/search|111"
+    ],
+    [
+     "Deployment:staging|build-4028|2026-04-08T10:56:00+00:00",
+     "DEPLOYED_TO",
+     "Component:search"
+    ],
+    [
+     "R01Deal:emea|DEAL-4005",
+     "LINKED_CHANGE",
+     "Change:acme/search|111"
+    ],
+    [
+     "R01Incident:prod|INC-9016",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4047|2026-04-05T22:28:00+00:00"
+    ],
+    [
+     "Release:acme/search|3.7.0",
+     "INCLUDES",
+     "Change:acme/search|111"
+    ],
+    [
+     "Review:acme/search|111|RV-9054",
+     "REVIEWS",
+     "Change:acme/search|111"
+    ],
+    [
+     "SalesCommitment:COM-2007",
+     "FULFILLED_BY_RELEASE",
+     "Release:acme/search|3.7.0"
+    ]
+   ]
+  },
+  "h20": {
+   "status": 200,
+   "elapsed_ms": 505.4,
+   "seeds": [
+    "R01Deal:emea|DEAL-4011"
+   ],
+   "records": [
+    {
+     "id": "R01Deal:emea|DEAL-4011",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Penrose Insurance",
+      "amount_usd": 800000,
+      "closing_note": "Signed with a pilot first.",
+      "deal_key": "DEAL-4011",
+      "final_amount_usd": 800000,
+      "outcome": "won",
+      "region": "emea",
+      "scope": "emea",
+      "stage": "qualified",
+      "summary": "Penrose Insurance wants role-based reporting."
+     },
+     "source_event": "sal-close-0004"
+    }
+   ],
+   "edges": []
+  },
+  "h21": {
+   "status": 200,
+   "elapsed_ms": 1206.2,
+   "seeds": [
+    "R01Deal:na|DEAL-4003"
+   ],
+   "records": [
+    {
+     "id": "R01Deal:na|DEAL-4003",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Skerry Outdoor",
+      "amount_usd": 441000,
+      "closing_note": "Lost on price.",
+      "deal_key": "DEAL-4003",
+      "final_amount_usd": 441000,
+      "outcome": "won",
+      "region": "na",
+      "scope": "na",
+      "stage": "qualified",
+      "summary": "Skerry Outdoor wants 99.9% uptime reporting."
+     },
+     "source_event": "sal-close-0001"
+    },
+    {
+     "id": "Change:acme/identity|105",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Fix duplicate charge on retry in acme/identity.",
+      "files": [
+       "src/identity/main.py"
+      ],
+      "head_sha": "6401700bc77b",
+      "merge_sha": "6401700bc77b",
+      "number": 105,
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-18T02:37:00+00:00",
+      "title": "Fix duplicate charge on retry"
+     },
+     "source_event": "eng-merge-0088"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2021",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2021",
+      "status": "open",
+      "status_changed_at": "2026-02-18T01:07:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Deployment:prod|build-4020|2026-04-03T13:21:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4020",
+      "environment": "prod",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-03T13:21:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-03T13:21:00+00:00"
+     },
+     "source_event": "eng-dep-0003"
+    },
+    {
+     "id": "Deployment:prod|build-4058|2026-04-07T11:43:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4058",
+      "environment": "prod",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T11:43:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T11:43:00+00:00"
+     },
+     "source_event": "eng-dep-0043"
+    },
+    {
+     "id": "R01Incident:prod|INC-9020",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "proactive",
+     "attributes": {
+      "confirmed_root_cause": "a bad deploy",
+      "incident_key": "INC-9020",
+      "message": "Scaled the service up.",
+      "region": "us-east",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV1",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "identity: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0030"
+    },
+    {
+     "id": "R01Incident:prod|INC-9023",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "proactive",
+     "attributes": {
+      "confirmed_root_cause": "a bad deploy",
+      "incident_key": "INC-9023",
+      "message": "Scaled the service up.",
+      "region": "ap-south",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV1",
+      "status": "mitigating",
+      "summary": "Customers report that address lookup is slow.",
+      "title": "identity: address lookup is slow",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0004"
+    },
+    {
+     "id": "Component:identity",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "identity",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T13:21:00+00:00"
+     },
+     "source_event": "eng-dep-0050"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/identity|105",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2021"
+    ],
+    [
+     "Deployment:prod|build-4020|2026-04-03T13:21:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|105"
+    ],
+    [
+     "Deployment:prod|build-4020|2026-04-03T13:21:00+00:00",
+     "DEPLOYED_TO",
+     "Component:identity"
+    ],
+    [
+     "Deployment:prod|build-4058|2026-04-07T11:43:00+00:00",
+     "DEPLOYS",
+     "Change:acme/identity|105"
+    ],
+    [
+     "Deployment:prod|build-4058|2026-04-07T11:43:00+00:00",
+     "DEPLOYED_TO",
+     "Component:identity"
+    ],
+    [
+     "R01Deal:na|DEAL-4003",
+     "LINKED_CHANGE",
+     "Change:acme/identity|105"
+    ],
+    [
+     "R01Incident:prod|INC-9020",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4058|2026-04-07T11:43:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9023",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4058|2026-04-07T11:43:00+00:00"
+    ]
+   ]
+  },
+  "h22": {
+   "status": 200,
+   "elapsed_ms": 842.8,
+   "seeds": [
+    "Employee:EMP-1017"
+   ],
+   "records": [
+    {
+     "id": "Employee:EMP-1017",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "direct",
+     "attributes": {
+      "effective_on": "2026-03-16",
+      "employee_id": "EMP-1017",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0030"
+    },
+    {
+     "id": "AccessGrant:GRT-30018",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30018",
+      "granted_on": "2026-03-07",
+      "resource": "VPN gateway"
+     },
+     "source_event": "sec-grant-0122"
+    },
+    {
+     "id": "AccessGrant:GRT-30047",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30047",
+      "granted_on": "2026-03-13",
+      "resource": "payroll console"
+     },
+     "source_event": "sec-grant-0134"
+    },
+    {
+     "id": "AccessGrant:GRT-30048",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30048",
+      "granted_on": "2026-02-03",
+      "resource": "data export tool"
+     },
+     "source_event": "sec-grant-0053"
+    },
+    {
+     "id": "AccessGrant:GRT-30134",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "proactive",
+     "attributes": {
+      "grant_id": "GRT-30134",
+      "granted_on": "2026-02-06",
+      "resource": "finance reporting"
+     },
+     "source_event": "sec-grant-0057"
+    }
+   ],
+   "edges": [
+    [
+     "AccessGrant:GRT-30018",
+     "GRANTED_TO",
+     "Employee:EMP-1017"
+    ],
+    [
+     "AccessGrant:GRT-30047",
+     "GRANTED_TO",
+     "Employee:EMP-1017"
+    ],
+    [
+     "AccessGrant:GRT-30048",
+     "GRANTED_TO",
+     "Employee:EMP-1017"
+    ],
+    [
+     "AccessGrant:GRT-30134",
+     "GRANTED_TO",
+     "Employee:EMP-1017"
+    ]
+   ]
+  },
+  "h23": {
+   "status": 200,
+   "elapsed_ms": 819.0,
+   "seeds": [
+    "VendorInvoice:INV-80007"
+   ],
+   "records": [
+    {
+     "id": "VendorInvoice:INV-80007",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "direct",
+     "attributes": {
+      "amount_decimal": "58858.50",
+      "currency": "GBP",
+      "invoice_id": "INV-80007",
+      "settled_on": "2026-03-20",
+      "supplier": "Alder Fleet Leasing"
+     },
+     "source_event": "fin-inv-0127"
+    },
+    {
+     "id": "PurchaseOrder:PO-50006",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "issued_on": "2026-03-06",
+      "po_id": "PO-50006",
+      "supplier": "Alder Fleet Leasing"
+     },
+     "source_event": "prc-po-0075"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80007",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50006"
+    ]
+   ]
+  },
+  "h24": {
+   "status": 200,
+   "elapsed_ms": 444.4,
+   "seeds": [
+    "SupportTicket:SUP-60005"
+   ],
+   "records": [
+    {
+     "id": "SupportTicket:SUP-60005",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "direct",
+     "attributes": {
+      "account": "Jessamy Pharma",
+      "opened_on": "2026-04-28",
+      "summary": "Jessamy Pharma says duplicate charges appear.",
+      "ticket_id": "SUP-60005"
+     },
+     "source_event": "sup-tkt-0075"
+    }
+   ],
+   "edges": []
+  },
+  "h25": {
+   "status": 200,
+   "elapsed_ms": 832.6,
+   "seeds": [
+    "R01Incident:prod|INC-9002"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9002",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "an expired certificate",
+      "incident_key": "INC-9002",
+      "message": "Failed over to the standby region.",
+      "region": "us-east",
+      "resolution_summary": "Upstream provider recovered.",
+      "scope": "prod",
+      "service": "shipping",
+      "severity": "SEV3",
+      "status": "mitigating",
+      "summary": "Customers report that order confirmation emails are delayed.",
+      "title": "shipping: order confirmation emails are delayed",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0016"
+    },
+    {
+     "id": "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4021",
+      "environment": "prod",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-03T22:13:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-03T22:13:00+00:00"
+     },
+     "source_event": "eng-dep-0008"
+    }
+   ],
+   "edges": [
+    [
+     "R01Incident:prod|INC-9002",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00"
+    ]
+   ]
+  },
+  "h26": {
+   "status": 200,
+   "elapsed_ms": 1202.1,
+   "seeds": [
+    "R01Deal:emea|DEAL-4015"
+   ],
+   "records": [
+    {
+     "id": "R01Deal:emea|DEAL-4015",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Everline Airways",
+      "amount_usd": 398000,
+      "closing_note": "Signed after security review.",
+      "deal_key": "DEAL-4015",
+      "final_amount_usd": 398000,
+      "outcome": "won",
+      "region": "emea",
+      "scope": "emea",
+      "stage": "qualified",
+      "summary": "Everline Airways wants custom invoice templates."
+     },
+     "source_event": "sal-close-0016"
+    },
+    {
+     "id": "Change:acme/reporting|117",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add audit log export in acme/reporting.",
+      "files": [
+       "src/reporting/main.py"
+      ],
+      "head_sha": "946a3e310e2e",
+      "merge_sha": "946a3e310e2e",
+      "number": 117,
+      "repo": "acme/reporting",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-03T11:34:00+00:00",
+      "title": "Add audit log export"
+     },
+     "source_event": "eng-merge-0105"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2047",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2047",
+      "status": "open",
+      "status_changed_at": "2026-01-31T15:17:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Review:acme/reporting|117|RV-9095",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 117,
+      "repo": "acme/reporting",
+      "review_id": "RV-9095",
+      "reviewer": "EMP-1022",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0076"
+    },
+    {
+     "id": "Deployment:prod|build-4019|2026-04-08T05:26:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4019",
+      "environment": "prod",
+      "repo": "acme/reporting",
+      "source_trust": "trusted",
+      "started_at": "2026-04-08T05:26:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-08T05:26:00+00:00"
+     },
+     "source_event": "eng-dep-0051"
+    },
+    {
+     "id": "Component:reporting",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "reporting",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-04T06:54:00+00:00"
+     },
+     "source_event": "eng-dep-0060"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/reporting|117",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2047"
+    ],
+    [
+     "Deployment:prod|build-4019|2026-04-08T05:26:00+00:00",
+     "DEPLOYS",
+     "Change:acme/reporting|117"
+    ],
+    [
+     "Deployment:prod|build-4019|2026-04-08T05:26:00+00:00",
+     "DEPLOYED_TO",
+     "Component:reporting"
+    ],
+    [
+     "R01Deal:emea|DEAL-4015",
+     "LINKED_CHANGE",
+     "Change:acme/reporting|117"
+    ],
+    [
+     "Review:acme/reporting|117|RV-9095",
+     "REVIEWS",
+     "Change:acme/reporting|117"
+    ]
+   ]
+  },
+  "h27": {
+   "status": 200,
+   "elapsed_ms": 1122.8,
+   "seeds": [
+    "SupportTicket:SUP-60009"
+   ],
+   "records": [
+    {
+     "id": "SupportTicket:SUP-60009",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "direct",
+     "attributes": {
+      "account": "Harrow Motors",
+      "opened_on": "2026-04-18",
+      "summary": "Harrow Motors says reports export is empty.",
+      "ticket_id": "SUP-60009"
+     },
+     "source_event": "sup-tkt-0027"
+    },
+    {
+     "id": "R01Incident:prod|INC-9019",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "proactive",
+     "attributes": {
+      "confirmed_root_cause": "a database lock",
+      "incident_key": "INC-9019",
+      "message": "Failed over to the standby region.",
+      "region": "eu-west",
+      "resolution_summary": "Upstream provider recovered.",
+      "scope": "prod",
+      "service": "shipping",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "shipping: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0003"
+    },
+    {
+     "id": "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4021",
+      "environment": "prod",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-03T22:13:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-03T22:13:00+00:00"
+     },
+     "source_event": "eng-dep-0008"
+    },
+    {
+     "id": "Change:acme/shipping|103",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Tighten session timeout in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "a9975977717e",
+      "merge_sha": "a9975977717e",
+      "number": 103,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-21T04:48:00+00:00",
+      "title": "Tighten session timeout"
+     },
+     "source_event": "eng-merge-0137"
+    },
+    {
+     "id": "Change:acme/shipping|112",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Speed up report export in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "09e6511749ae",
+      "merge_sha": "09e6511749ae",
+      "number": 112,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-10T02:52:00+00:00",
+      "title": "Speed up report export"
+     },
+     "source_event": "eng-merge-0070"
+    },
+    {
+     "id": "Change:acme/shipping|116",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add SSO login in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "194822d456b8",
+      "merge_sha": "194822d456b8",
+      "number": 116,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-22T22:05:00+00:00",
+      "title": "Add SSO login"
+     },
+     "source_event": "eng-merge-0141"
+    },
+    {
+     "id": "Component:shipping",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "shipping",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T22:13:00+00:00"
+     },
+     "source_event": "eng-dep-0058"
+    }
+   ],
+   "edges": [
+    [
+     "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|103"
+    ],
+    [
+     "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|112"
+    ],
+    [
+     "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|116"
+    ],
+    [
+     "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "DEPLOYED_TO",
+     "Component:shipping"
+    ],
+    [
+     "R01Incident:prod|INC-9019",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00"
+    ],
+    [
+     "SupportTicket:SUP-60009",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9019"
+    ]
+   ]
+  },
+  "h28": {
+   "status": 200,
+   "elapsed_ms": 842.6,
+   "seeds": [
+    "R01Incident:prod|INC-9008"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9008",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a database lock",
+      "incident_key": "INC-9008",
+      "message": "Disabled the new feature flag.",
+      "region": "ap-south",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "notifications",
+      "severity": "SEV3",
+      "status": "mitigating",
+      "summary": "Customers report that shipping labels fail to print.",
+      "title": "notifications: shipping labels fail to print",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0013"
+    },
+    {
+     "id": "Deployment:prod|build-4039|2026-04-07T20:27:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4039",
+      "environment": "prod",
+      "repo": "acme/notifications",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T20:27:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T20:27:00+00:00"
+     },
+     "source_event": "eng-dep-0047"
+    }
+   ],
+   "edges": [
+    [
+     "R01Incident:prod|INC-9008",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4039|2026-04-07T20:27:00+00:00"
+    ]
+   ]
+  },
+  "h29": {
+   "status": 200,
+   "elapsed_ms": 443.0,
+   "seeds": [
+    "SalesCommitment:COM-2004"
+   ],
+   "records": [
+    {
+     "id": "SalesCommitment:COM-2004",
+     "type": "SalesCommitment",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Nettlebed Schools",
+      "commitment_id": "COM-2004",
+      "promise": "real-time shipment tracking",
+      "signed_on": "2026-04-15"
+     },
+     "source_event": "sal-com-0006"
+    }
+   ],
+   "edges": []
+  },
+  "h30": {
+   "status": 200,
+   "elapsed_ms": 1535.0,
+   "seeds": [
+    "SalesCommitment:COM-2014"
+   ],
+   "records": [
+    {
+     "id": "SalesCommitment:COM-2014",
+     "type": "SalesCommitment",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Rathlin Telecom",
+      "commitment_id": "COM-2014",
+      "promise": "bulk order upload",
+      "signed_on": "2026-04-21"
+     },
+     "source_event": "sal-com-0013"
+    },
+    {
+     "id": "Release:acme/shipping|4.17.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": false,
+      "released_at": "2026-04-06T03:13:00+00:00",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "version": "4.17.0"
+     },
+     "source_event": "eng-rel-0011"
+    },
+    {
+     "id": "Change:acme/shipping|102",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add multi-currency totals in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "af2a2aedcd6d",
+      "merge_sha": "af2a2aedcd6d",
+      "number": 102,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-04T15:24:00+00:00",
+      "title": "Add multi-currency totals"
+     },
+     "source_event": "eng-merge-0060"
+    },
+    {
+     "id": "Change:acme/shipping|105",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Speed up report export in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "fb750becff2e",
+      "merge_sha": "fb750becff2e",
+      "number": 105,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-10T11:29:00+00:00",
+      "title": "Speed up report export"
+     },
+     "source_event": "eng-merge-0007"
+    },
+    {
+     "id": "Change:acme/shipping|116",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add SSO login in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "194822d456b8",
+      "merge_sha": "194822d456b8",
+      "number": 116,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-22T22:05:00+00:00",
+      "title": "Add SSO login"
+     },
+     "source_event": "eng-merge-0141"
+    },
+    {
+     "id": "Change:acme/shipping|118",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Speed up report export in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "8d689f09878e",
+      "merge_sha": "8d689f09878e",
+      "number": 118,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-19T21:28:00+00:00",
+      "title": "Speed up report export"
+     },
+     "source_event": "eng-merge-0134"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2011",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2011",
+      "status": "open",
+      "status_changed_at": "2026-02-04T11:45:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2024",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2024",
+      "status": "open",
+      "status_changed_at": "2026-01-10T07:22:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2063",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2063",
+      "status": "open",
+      "status_changed_at": "2026-02-10T12:34:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2073",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2073",
+      "status": "open",
+      "status_changed_at": "2026-02-26T20:30:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Deployment:prod|build-4012|2026-04-05T07:47:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4012",
+      "environment": "prod",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-05T07:47:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-05T07:47:00+00:00"
+     },
+     "source_event": "eng-dep-0023"
+    },
+    {
+     "id": "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4021",
+      "environment": "prod",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-03T22:13:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-03T22:13:00+00:00"
+     },
+     "source_event": "eng-dep-0008"
+    },
+    {
+     "id": "Deployment:prod|build-4031|2026-04-04T01:06:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4031",
+      "environment": "prod",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-04T01:06:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-04T01:06:00+00:00"
+     },
+     "source_event": "eng-dep-0010"
+    },
+    {
+     "id": "Deployment:staging|build-4026|2026-04-08T14:41:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4026",
+      "environment": "staging",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-08T14:41:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-08T14:41:00+00:00"
+     },
+     "source_event": "eng-dep-0058"
+    },
+    {
+     "id": "Review:acme/shipping|102|RV-9022",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 102,
+      "repo": "acme/shipping",
+      "review_id": "RV-9022",
+      "reviewer": "EMP-1033",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0048"
+    },
+    {
+     "id": "Review:acme/shipping|105|RV-9048",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 105,
+      "repo": "acme/shipping",
+      "review_id": "RV-9048",
+      "reviewer": "EMP-1036",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0004"
+    },
+    {
+     "id": "Review:acme/shipping|116|RV-9126",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 116,
+      "repo": "acme/shipping",
+      "review_id": "RV-9126",
+      "reviewer": "EMP-1014",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0100"
+    },
+    {
+     "id": "Review:acme/shipping|118|RV-9146",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 118,
+      "repo": "acme/shipping",
+      "review_id": "RV-9146",
+      "reviewer": "EMP-1016",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0094"
+    },
+    {
+     "id": "Component:shipping",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "shipping",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T22:13:00+00:00"
+     },
+     "source_event": "eng-dep-0058"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/shipping|102",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2011"
+    ],
+    [
+     "Change:acme/shipping|105",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2024"
+    ],
+    [
+     "Change:acme/shipping|116",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2063"
+    ],
+    [
+     "Change:acme/shipping|118",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2073"
+    ],
+    [
+     "Deployment:prod|build-4012|2026-04-05T07:47:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|102"
+    ],
+    [
+     "Deployment:prod|build-4012|2026-04-05T07:47:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|105"
+    ],
+    [
+     "Deployment:prod|build-4012|2026-04-05T07:47:00+00:00",
+     "DEPLOYED_TO",
+     "Component:shipping"
+    ],
+    [
+     "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|116"
+    ],
+    [
+     "Deployment:prod|build-4021|2026-04-03T22:13:00+00:00",
+     "DEPLOYED_TO",
+     "Component:shipping"
+    ],
+    [
+     "Deployment:prod|build-4031|2026-04-04T01:06:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|116"
+    ],
+    [
+     "Deployment:prod|build-4031|2026-04-04T01:06:00+00:00",
+     "DEPLOYED_TO",
+     "Component:shipping"
+    ],
+    [
+     "Deployment:staging|build-4026|2026-04-08T14:41:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|102"
+    ],
+    [
+     "Deployment:staging|build-4026|2026-04-08T14:41:00+00:00",
+     "DEPLOYED_TO",
+     "Component:shipping"
+    ],
+    [
+     "Release:acme/shipping|4.17.0",
+     "INCLUDES",
+     "Change:acme/shipping|102"
+    ],
+    [
+     "Release:acme/shipping|4.17.0",
+     "INCLUDES",
+     "Change:acme/shipping|105"
+    ],
+    [
+     "Release:acme/shipping|4.17.0",
+     "INCLUDES",
+     "Change:acme/shipping|116"
+    ],
+    [
+     "Release:acme/shipping|4.17.0",
+     "INCLUDES",
+     "Change:acme/shipping|118"
+    ],
+    [
+     "Review:acme/shipping|102|RV-9022",
+     "REVIEWS",
+     "Change:acme/shipping|102"
+    ],
+    [
+     "Review:acme/shipping|105|RV-9048",
+     "REVIEWS",
+     "Change:acme/shipping|105"
+    ],
+    [
+     "Review:acme/shipping|116|RV-9126",
+     "REVIEWS",
+     "Change:acme/shipping|116"
+    ],
+    [
+     "Review:acme/shipping|118|RV-9146",
+     "REVIEWS",
+     "Change:acme/shipping|118"
+    ],
+    [
+     "SalesCommitment:COM-2014",
+     "FULFILLED_BY_RELEASE",
+     "Release:acme/shipping|4.17.0"
+    ]
+   ]
+  },
+  "h31": {
+   "status": 200,
+   "elapsed_ms": 840.3,
+   "seeds": [
+    "PurchaseOrder:PO-50101"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50101",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-01-07",
+      "po_id": "PO-50101",
+      "supplier": "Garnet Insurance Brokers"
+     },
+     "source_event": "prc-po-0003"
+    },
+    {
+     "id": "VendorInvoice:INV-80003",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "26727.00",
+      "currency": "USD",
+      "invoice_id": "INV-80003",
+      "settled_on": "2026-02-08",
+      "supplier": "Garnet Insurance Brokers"
+     },
+     "source_event": "fin-inv-0058"
+    },
+    {
+     "id": "VendorInvoice:INV-80088",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "90513.00",
+      "currency": "GBP",
+      "invoice_id": "INV-80088",
+      "settled_on": "2026-02-17",
+      "supplier": "Garnet Insurance Brokers"
+     },
+     "source_event": "fin-inv-0077"
+    },
+    {
+     "id": "VendorInvoice:INV-80104",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "proactive",
+     "attributes": {
+      "amount_decimal": "92330.00",
+      "currency": "GBP",
+      "invoice_id": "INV-80104",
+      "supplier": "Garnet Insurance Brokers"
+     },
+     "source_event": "fin-inv-0108"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80003",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50101"
+    ],
+    [
+     "VendorInvoice:INV-80088",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50101"
+    ],
+    [
+     "VendorInvoice:INV-80104",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50101"
+    ]
+   ]
+  },
+  "h32": {
+   "status": 200,
+   "elapsed_ms": 546.4,
+   "seeds": [
+    "R01Incident:prod|INC-9022"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9022",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "an expired certificate",
+      "incident_key": "INC-9022",
+      "message": "Disabled the new feature flag.",
+      "region": "ap-south",
+      "resolution_summary": "Config fix deployed.",
+      "scope": "prod",
+      "service": "reporting",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that login loops back to the sign-in page.",
+      "title": "reporting: login loops back to the sign-in page",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0027"
+    }
+   ],
+   "edges": []
+  },
+  "h33": {
+   "status": 200,
+   "elapsed_ms": 1198.6,
+   "seeds": [
+    "R01Deal:emea|DEAL-4022"
+   ],
+   "records": [
+    {
+     "id": "R01Deal:emea|DEAL-4022",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Benthic Shipping",
+      "amount_usd": 149000,
+      "closing_note": "Signed with a pilot first.",
+      "deal_key": "DEAL-4022",
+      "final_amount_usd": 149000,
+      "outcome": "won",
+      "region": "emea",
+      "scope": "emea",
+      "stage": "qualified",
+      "summary": "Benthic Shipping wants 99.9% uptime reporting."
+     },
+     "source_event": "sal-close-0005"
+    },
+    {
+     "id": "Change:acme/catalog|104",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Fix duplicate charge on retry in acme/catalog.",
+      "files": [
+       "src/catalog/main.py"
+      ],
+      "head_sha": "88232cdae708",
+      "merge_sha": "88232cdae708",
+      "number": 104,
+      "repo": "acme/catalog",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-25T11:11:00+00:00",
+      "title": "Fix duplicate charge on retry"
+     },
+     "source_event": "eng-merge-0040"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2019",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2019",
+      "status": "open",
+      "status_changed_at": "2026-01-15T02:38:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Review:acme/catalog|104|RV-9039",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 104,
+      "repo": "acme/catalog",
+      "review_id": "RV-9039",
+      "reviewer": "EMP-1010",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0033"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/catalog|104",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2019"
+    ],
+    [
+     "R01Deal:emea|DEAL-4022",
+     "LINKED_CHANGE",
+     "Change:acme/catalog|104"
+    ],
+    [
+     "Review:acme/catalog|104|RV-9039",
+     "REVIEWS",
+     "Change:acme/catalog|104"
+    ]
+   ]
+  },
+  "h34": {
+   "status": 200,
+   "elapsed_ms": 1110.8,
+   "seeds": [
+    "SalesCommitment:COM-2012"
+   ],
+   "records": [
+    {
+     "id": "SalesCommitment:COM-2012",
+     "type": "SalesCommitment",
+     "pack": "sales",
+     "reason": "direct",
+     "attributes": {
+      "account": "Quillfeather Books",
+      "commitment_id": "COM-2012",
+      "promise": "bulk order upload",
+      "signed_on": "2026-05-06"
+     },
+     "source_event": "sal-com-0028"
+    },
+    {
+     "id": "Release:acme/billing|4.2.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": false,
+      "released_at": "2026-04-05T04:28:00+00:00",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "version": "4.2.0"
+     },
+     "source_event": "eng-rel-0006"
+    },
+    {
+     "id": "Change:acme/billing|104",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Rework search ranking in acme/billing.",
+      "files": [
+       "src/billing/main.py"
+      ],
+      "head_sha": "c740638a6f74",
+      "merge_sha": "c740638a6f74",
+      "number": 104,
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-20T21:32:00+00:00",
+      "title": "Rework search ranking"
+     },
+     "source_event": "eng-merge-0093"
+    },
+    {
+     "id": "Change:acme/billing|105",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Tighten session timeout in acme/billing.",
+      "files": [
+       "src/billing/main.py"
+      ],
+      "head_sha": "500f4233fd12",
+      "merge_sha": "500f4233fd12",
+      "number": 105,
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-14T15:54:00+00:00",
+      "title": "Tighten session timeout"
+     },
+     "source_event": "eng-merge-0079"
+    },
+    {
+     "id": "Change:acme/billing|109",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add bulk order upload in acme/billing.",
+      "files": [
+       "src/billing/main.py"
+      ],
+      "head_sha": "2cbe3bdcda14",
+      "merge_sha": "2cbe3bdcda14",
+      "number": 109,
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-11T08:14:00+00:00",
+      "title": "Add bulk order upload"
+     },
+     "source_event": "eng-merge-0120"
+    },
+    {
+     "id": "Change:acme/billing|112",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Validate shipping addresses in acme/billing.",
+      "files": [
+       "src/billing/main.py"
+      ],
+      "head_sha": "502ef8eb6797",
+      "merge_sha": "502ef8eb6797",
+      "number": 112,
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-21T08:27:00+00:00",
+      "title": "Validate shipping addresses"
+     },
+     "source_event": "eng-merge-0031"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2014",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2014",
+      "status": "open",
+      "status_changed_at": "2026-02-20T21:11:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2017",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2017",
+      "status": "open",
+      "status_changed_at": "2026-01-26T09:50:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2045",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2045",
+      "status": "open",
+      "status_changed_at": "2026-02-04T01:28:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2059",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2059",
+      "status": "open",
+      "status_changed_at": "2026-01-21T05:48:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Review:acme/billing|105|RV-9034",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 105,
+      "repo": "acme/billing",
+      "review_id": "RV-9034",
+      "reviewer": "EMP-1038",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0062"
+    },
+    {
+     "id": "Review:acme/billing|112|RV-9119",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 112,
+      "repo": "acme/billing",
+      "review_id": "RV-9119",
+      "reviewer": "EMP-1009",
+      "source_trust": "trusted",
+      "verdict": "approved"
+     },
+     "source_event": "eng-rev-0025"
+    },
+    {
+     "id": "R01Deal:na|DEAL-4027",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Rathlin Telecom",
+      "amount_usd": 665000,
+      "deal_key": "DEAL-4027",
+      "region": "na",
+      "scope": "na",
+      "stage": "qualified",
+      "summary": "Rathlin Telecom wants EU data residency."
+     },
+     "source_event": "sal-deal-0038"
+    },
+    {
+     "id": "Deployment:prod|build-4008|2026-04-07T10:41:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4008",
+      "environment": "prod",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T10:41:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T10:41:00+00:00"
+     },
+     "source_event": "eng-dep-0042"
+    },
+    {
+     "id": "Deployment:staging|build-4048|2026-04-03T20:07:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4048",
+      "environment": "staging",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "started_at": "2026-04-03T20:07:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-03T20:07:00+00:00"
+     },
+     "source_event": "eng-dep-0006"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/billing|104",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2014"
+    ],
+    [
+     "Change:acme/billing|105",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2017"
+    ],
+    [
+     "Change:acme/billing|109",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2045"
+    ],
+    [
+     "Change:acme/billing|112",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2059"
+    ],
+    [
+     "Deployment:prod|build-4008|2026-04-07T10:41:00+00:00",
+     "DEPLOYS",
+     "Change:acme/billing|112"
+    ],
+    [
+     "Deployment:staging|build-4048|2026-04-03T20:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/billing|105"
+    ],
+    [
+     "Deployment:staging|build-4048|2026-04-03T20:07:00+00:00",
+     "DEPLOYS",
+     "Change:acme/billing|112"
+    ],
+    [
+     "R01Deal:na|DEAL-4027",
+     "LINKED_CHANGE",
+     "Change:acme/billing|105"
+    ],
+    [
+     "Release:acme/billing|4.2.0",
+     "INCLUDES",
+     "Change:acme/billing|104"
+    ],
+    [
+     "Release:acme/billing|4.2.0",
+     "INCLUDES",
+     "Change:acme/billing|105"
+    ],
+    [
+     "Release:acme/billing|4.2.0",
+     "INCLUDES",
+     "Change:acme/billing|109"
+    ],
+    [
+     "Release:acme/billing|4.2.0",
+     "INCLUDES",
+     "Change:acme/billing|112"
+    ],
+    [
+     "Review:acme/billing|105|RV-9034",
+     "REVIEWS",
+     "Change:acme/billing|105"
+    ],
+    [
+     "Review:acme/billing|112|RV-9119",
+     "REVIEWS",
+     "Change:acme/billing|112"
+    ],
+    [
+     "SalesCommitment:COM-2012",
+     "FULFILLED_BY_RELEASE",
+     "Release:acme/billing|4.2.0"
+    ]
+   ]
+  },
+  "h35": {
+   "status": 200,
+   "elapsed_ms": 1105.7,
+   "seeds": [
+    "SupportTicket:SUP-60004"
+   ],
+   "records": [
+    {
+     "id": "SupportTicket:SUP-60004",
+     "type": "SupportTicket",
+     "pack": "support",
+     "reason": "direct",
+     "attributes": {
+      "account": "Morven Textiles",
+      "opened_on": "2026-04-21",
+      "summary": "Morven Textiles says login loops back to the sign-in page.",
+      "ticket_id": "SUP-60004"
+     },
+     "source_event": "sup-tkt-0041"
+    },
+    {
+     "id": "R01Incident:prod|INC-9030",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "proactive",
+     "attributes": {
+      "confirmed_root_cause": "a traffic spike",
+      "incident_key": "INC-9030",
+      "message": "Failed over to the standby region.",
+      "region": "us-east",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "shipping",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that checkout page times out.",
+      "title": "shipping: checkout page times out",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0005"
+    },
+    {
+     "id": "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4056",
+      "environment": "staging",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-05T13:29:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-05T13:29:00+00:00"
+     },
+     "source_event": "eng-dep-0025"
+    },
+    {
+     "id": "Change:acme/shipping|104",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Add EU region routing in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "2739dd147d67",
+      "merge_sha": "2739dd147d67",
+      "number": 104,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-22T20:47:00+00:00",
+      "title": "Add EU region routing"
+     },
+     "source_event": "eng-merge-0035"
+    },
+    {
+     "id": "Change:acme/shipping|106",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Tighten session timeout in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "0927cd46c3b9",
+      "merge_sha": "0927cd46c3b9",
+      "number": 106,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-18T12:44:00+00:00",
+      "title": "Tighten session timeout"
+     },
+     "source_event": "eng-merge-0027"
+    },
+    {
+     "id": "Change:acme/shipping|114",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Rework search ranking in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "2df733b76993",
+      "merge_sha": "2df733b76993",
+      "number": 114,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-25T17:06:00+00:00",
+      "title": "Rework search ranking"
+     },
+     "source_event": "eng-merge-0100"
+    },
+    {
+     "id": "Change:acme/shipping|119",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Fix duplicate charge on retry in acme/shipping.",
+      "files": [
+       "src/shipping/main.py"
+      ],
+      "head_sha": "be9a4f71f269",
+      "merge_sha": "be9a4f71f269",
+      "number": 119,
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-11T02:58:00+00:00",
+      "title": "Fix duplicate charge on retry"
+     },
+     "source_event": "eng-merge-0119"
+    },
+    {
+     "id": "Component:shipping",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "shipping",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-03T22:13:00+00:00"
+     },
+     "source_event": "eng-dep-0058"
+    }
+   ],
+   "edges": [
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|104"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|106"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|114"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYS",
+     "Change:acme/shipping|119"
+    ],
+    [
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "DEPLOYED_TO",
+     "Component:shipping"
+    ],
+    [
+     "R01Incident:prod|INC-9030",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00"
+    ],
+    [
+     "SupportTicket:SUP-60004",
+     "ESCALATED_TO",
+     "R01Incident:prod|INC-9030"
+    ]
+   ]
+  },
+  "h36": {
+   "status": 200,
+   "elapsed_ms": 1270.9,
+   "seeds": [
+    "R01Incident:prod|INC-9018"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9018",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a traffic spike",
+      "incident_key": "INC-9018",
+      "message": "Rolled back the latest build.",
+      "region": "ap-south",
+      "resolution_summary": "Capacity added.",
+      "scope": "prod",
+      "service": "reporting",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that saved carts disappear.",
+      "title": "reporting: saved carts disappear",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0031"
+    },
+    {
+     "id": "Deployment:prod|build-4057|2026-04-04T17:51:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4057",
+      "environment": "prod",
+      "repo": "acme/reporting",
+      "source_trust": "trusted",
+      "started_at": "2026-04-04T17:51:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-04T17:51:00+00:00"
+     },
+     "source_event": "eng-dep-0017"
+    },
+    {
+     "id": "Change:acme/reporting|106",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Cache catalog lookups in acme/reporting.",
+      "files": [
+       "src/reporting/main.py"
+      ],
+      "head_sha": "0180023a9cbe",
+      "merge_sha": "0180023a9cbe",
+      "number": 106,
+      "repo": "acme/reporting",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-03-06T09:07:00+00:00",
+      "title": "Cache catalog lookups"
+     },
+     "source_event": "eng-merge-0109"
+    },
+    {
+     "id": "Change:acme/reporting|114",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Validate shipping addresses in acme/reporting.",
+      "files": [
+       "src/reporting/main.py"
+      ],
+      "head_sha": "b9a3f178d0a5",
+      "merge_sha": "b9a3f178d0a5",
+      "number": 114,
+      "repo": "acme/reporting",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-02-05T08:55:00+00:00",
+      "title": "Validate shipping addresses"
+     },
+     "source_event": "eng-merge-0061"
+    },
+    {
+     "id": "Change:acme/reporting|119",
+     "type": "Change",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "body": "Fix tax rounding in acme/reporting.",
+      "files": [
+       "src/reporting/main.py"
+      ],
+      "head_sha": "c5912c19f8b2",
+      "merge_sha": "c5912c19f8b2",
+      "number": 119,
+      "repo": "acme/reporting",
+      "source_trust": "trusted",
+      "status": "merged",
+      "status_changed_at": "2026-01-31T01:47:00+00:00",
+      "title": "Fix tax rounding"
+     },
+     "source_event": "eng-merge-0050"
+    },
+    {
+     "id": "WorkItem:jira|ENG-2011",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2011",
+      "status": "open",
+      "status_changed_at": "2026-02-04T11:45:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2037",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2037",
+      "status": "open",
+      "status_changed_at": "2026-02-05T05:13:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "WorkItem:jira|ENG-2061",
+     "type": "WorkItem",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "external_key": "ENG-2061",
+      "status": "open",
+      "status_changed_at": "2026-01-13T19:34:00+00:00",
+      "tracker": "jira"
+     },
+     "source_event": null
+    },
+    {
+     "id": "Component:reporting",
+     "type": "Component",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "catalog_name": "reporting",
+      "source_trust": "trusted",
+      "status": "production",
+      "status_changed_at": "2026-04-04T06:54:00+00:00"
+     },
+     "source_event": "eng-dep-0060"
+    },
+    {
+     "id": "Review:acme/reporting|114|RV-9075",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 114,
+      "repo": "acme/reporting",
+      "review_id": "RV-9075",
+      "reviewer": "EMP-1008",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0049"
+    },
+    {
+     "id": "Review:acme/reporting|119|RV-9122",
+     "type": "Review",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "number": 119,
+      "repo": "acme/reporting",
+      "review_id": "RV-9122",
+      "reviewer": "EMP-1009",
+      "source_trust": "trusted",
+      "verdict": "changes_requested"
+     },
+     "source_event": "eng-rev-0041"
+    },
+    {
+     "id": "R01Deal:na|DEAL-4004",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Wexcombe Legal",
+      "amount_usd": 888000,
+      "closing_note": "Lost on price.",
+      "deal_key": "DEAL-4004",
+      "final_amount_usd": 888000,
+      "outcome": "lost",
+      "region": "na",
+      "scope": "na",
+      "stage": "qualified",
+      "summary": "Wexcombe Legal wants audit log export."
+     },
+     "source_event": "sal-close-0012"
+    },
+    {
+     "id": "R01Deal:na|DEAL-4021",
+     "type": "R01Deal",
+     "pack": "sales",
+     "reason": "proactive",
+     "attributes": {
+      "account": "Jessamy Pharma",
+      "amount_usd": 393000,
+      "deal_key": "DEAL-4021",
+      "region": "na",
+      "scope": "na",
+      "stage": "qualified",
+      "summary": "Jessamy Pharma wants multi-currency checkout."
+     },
+     "source_event": "sal-deal-0023"
+    },
+    {
+     "id": "Release:acme/reporting|3.13.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": false,
+      "released_at": "2026-04-06T21:34:00+00:00",
+      "repo": "acme/reporting",
+      "source_trust": "trusted",
+      "version": "3.13.0"
+     },
+     "source_event": "eng-rel-0013"
+    },
+    {
+     "id": "Release:acme/reporting|4.4.0",
+     "type": "Release",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "breaking": true,
+      "released_at": "2026-04-08T02:44:00+00:00",
+      "repo": "acme/reporting",
+      "source_trust": "trusted",
+      "version": "4.4.0"
+     },
+     "source_event": "eng-rel-0019"
+    }
+   ],
+   "edges": [
+    [
+     "Change:acme/reporting|106",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2011"
+    ],
+    [
+     "Change:acme/reporting|114",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2037"
+    ],
+    [
+     "Change:acme/reporting|119",
+     "IMPLEMENTS",
+     "WorkItem:jira|ENG-2061"
+    ],
+    [
+     "Deployment:prod|build-4057|2026-04-04T17:51:00+00:00",
+     "DEPLOYS",
+     "Change:acme/reporting|106"
+    ],
+    [
+     "Deployment:prod|build-4057|2026-04-04T17:51:00+00:00",
+     "DEPLOYS",
+     "Change:acme/reporting|114"
+    ],
+    [
+     "Deployment:prod|build-4057|2026-04-04T17:51:00+00:00",
+     "DEPLOYS",
+     "Change:acme/reporting|119"
+    ],
+    [
+     "Deployment:prod|build-4057|2026-04-04T17:51:00+00:00",
+     "DEPLOYED_TO",
+     "Component:reporting"
+    ],
+    [
+     "R01Deal:na|DEAL-4004",
+     "LINKED_CHANGE",
+     "Change:acme/reporting|119"
+    ],
+    [
+     "R01Deal:na|DEAL-4021",
+     "LINKED_CHANGE",
+     "Change:acme/reporting|119"
+    ],
+    [
+     "R01Incident:prod|INC-9018",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4057|2026-04-04T17:51:00+00:00"
+    ],
+    [
+     "Release:acme/reporting|3.13.0",
+     "INCLUDES",
+     "Change:acme/reporting|114"
+    ],
+    [
+     "Release:acme/reporting|4.4.0",
+     "INCLUDES",
+     "Change:acme/reporting|106"
+    ],
+    [
+     "Review:acme/reporting|114|RV-9075",
+     "REVIEWS",
+     "Change:acme/reporting|114"
+    ],
+    [
+     "Review:acme/reporting|119|RV-9122",
+     "REVIEWS",
+     "Change:acme/reporting|119"
+    ]
+   ]
+  },
+  "h41": {
+   "status": 200,
+   "elapsed_ms": 841.8,
+   "seeds": [
+    "VendorInvoice:INV-80006"
+   ],
+   "records": [
+    {
+     "id": "VendorInvoice:INV-80006",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "direct",
+     "attributes": {
+      "amount_decimal": "86595.80",
+      "currency": "EUR",
+      "invoice_id": "INV-80006",
+      "supplier": "Ironbridge Tooling"
+     },
+     "source_event": "fin-inv-0014"
+    },
+    {
+     "id": "PurchaseOrder:PO-50079",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "proactive",
+     "attributes": {
+      "issued_on": "2026-02-03",
+      "po_id": "PO-50079",
+      "supplier": "Ironbridge Tooling"
+     },
+     "source_event": "prc-po-0042"
+    }
+   ],
+   "edges": [
+    [
+     "VendorInvoice:INV-80006",
+     "BILLED_AGAINST",
+     "PurchaseOrder:PO-50079"
+    ]
+   ]
+  },
+  "h42": {
+   "status": 200,
+   "elapsed_ms": 586.8,
+   "seeds": [
+    "Employee:EMP-1016"
+   ],
+   "records": [
+    {
+     "id": "Employee:EMP-1016",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "direct",
+     "attributes": {
+      "effective_on": "2026-01-19",
+      "employee_id": "EMP-1016",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0008"
+    }
+   ],
+   "edges": []
+  },
+  "h43": {
+   "status": 200,
+   "elapsed_ms": 1438.0,
+   "seeds": [
+    "AccessGrant:GRT-30002",
+    "AccessGrant:GRT-30024",
+    "AccessGrant:GRT-30046",
+    "AccessGrant:GRT-30068",
+    "AccessGrant:GRT-30079",
+    "AccessGrant:GRT-30081",
+    "AccessGrant:GRT-30088",
+    "AccessGrant:GRT-30090",
+    "AccessGrant:GRT-30092",
+    "AccessGrant:GRT-30098"
+   ],
+   "records": [
+    {
+     "id": "AccessGrant:GRT-30002",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30002",
+      "granted_on": "2026-02-24",
+      "resource": "badge system"
+     },
+     "source_event": "sec-grant-0102"
+    },
+    {
+     "id": "AccessGrant:GRT-30024",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30024",
+      "granted_on": "2026-02-27",
+      "resource": "HR records system"
+     },
+     "source_event": "sec-grant-0109"
+    },
+    {
+     "id": "AccessGrant:GRT-30046",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30046",
+      "granted_on": "2026-01-10",
+      "resource": "badge system"
+     },
+     "source_event": "sec-grant-0009"
+    },
+    {
+     "id": "AccessGrant:GRT-30068",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30068",
+      "granted_on": "2026-03-26",
+      "resource": "badge system"
+     },
+     "source_event": "sec-grant-0154"
+    },
+    {
+     "id": "AccessGrant:GRT-30079",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30079",
+      "granted_on": "2026-02-15",
+      "resource": "HR records system"
+     },
+     "source_event": "sec-grant-0081"
+    },
+    {
+     "id": "AccessGrant:GRT-30081",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30081",
+      "granted_on": "2026-03-31",
+      "resource": "HR records system"
+     },
+     "source_event": "sec-grant-0167"
+    },
+    {
+     "id": "AccessGrant:GRT-30088",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30088",
+      "granted_on": "2026-01-22",
+      "resource": "badge system"
+     },
+     "source_event": "sec-grant-0024"
+    },
+    {
+     "id": "AccessGrant:GRT-30090",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30090",
+      "granted_on": "2026-01-20",
+      "resource": "HR records system"
+     },
+     "source_event": "sec-grant-0023"
+    },
+    {
+     "id": "AccessGrant:GRT-30092",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30092",
+      "granted_on": "2026-02-03",
+      "resource": "HR records system"
+     },
+     "source_event": "sec-grant-0052"
+    },
+    {
+     "id": "AccessGrant:GRT-30098",
+     "type": "AccessGrant",
+     "pack": "security",
+     "reason": "direct",
+     "attributes": {
+      "grant_id": "GRT-30098",
+      "granted_on": "2026-03-14",
+      "resource": "HR records system"
+     },
+     "source_event": "sec-grant-0138"
+    },
+    {
+     "id": "Employee:EMP-1011",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-02-20",
+      "employee_id": "EMP-1011",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0017"
+    },
+    {
+     "id": "Employee:EMP-1013",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-02-09",
+      "employee_id": "EMP-1013",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0016"
+    },
+    {
+     "id": "Employee:EMP-1014",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-03-03",
+      "employee_id": "EMP-1014",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0024"
+    },
+    {
+     "id": "Employee:EMP-1016",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-01-19",
+      "employee_id": "EMP-1016",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0008"
+    },
+    {
+     "id": "Employee:EMP-1019",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-02-05",
+      "employee_id": "EMP-1019",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0015"
+    },
+    {
+     "id": "Employee:EMP-1020",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-01-10",
+      "employee_id": "EMP-1020",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0005"
+    },
+    {
+     "id": "Employee:EMP-1025",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-02-21",
+      "employee_id": "EMP-1025",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0018"
+    },
+    {
+     "id": "Employee:EMP-1033",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-03-26",
+      "employee_id": "EMP-1033",
+      "employment_status": "on_leave"
+     },
+     "source_event": "hr-status-0010"
+    },
+    {
+     "id": "Employee:EMP-1034",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-02-27",
+      "employee_id": "EMP-1034",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0022"
+    },
+    {
+     "id": "Employee:EMP-1035",
+     "type": "Employee",
+     "pack": "hr",
+     "reason": "proactive",
+     "attributes": {
+      "effective_on": "2026-03-19",
+      "employee_id": "EMP-1035",
+      "employment_status": "active"
+     },
+     "source_event": "hr-emp-0033"
+    }
+   ],
+   "edges": [
+    [
+     "AccessGrant:GRT-30002",
+     "GRANTED_TO",
+     "Employee:EMP-1020"
+    ],
+    [
+     "AccessGrant:GRT-30024",
+     "GRANTED_TO",
+     "Employee:EMP-1034"
+    ],
+    [
+     "AccessGrant:GRT-30046",
+     "GRANTED_TO",
+     "Employee:EMP-1011"
+    ],
+    [
+     "AccessGrant:GRT-30068",
+     "GRANTED_TO",
+     "Employee:EMP-1035"
+    ],
+    [
+     "AccessGrant:GRT-30079",
+     "GRANTED_TO",
+     "Employee:EMP-1019"
+    ],
+    [
+     "AccessGrant:GRT-30081",
+     "GRANTED_TO",
+     "Employee:EMP-1016"
+    ],
+    [
+     "AccessGrant:GRT-30088",
+     "GRANTED_TO",
+     "Employee:EMP-1013"
+    ],
+    [
+     "AccessGrant:GRT-30090",
+     "GRANTED_TO",
+     "Employee:EMP-1033"
+    ],
+    [
+     "AccessGrant:GRT-30092",
+     "GRANTED_TO",
+     "Employee:EMP-1025"
+    ],
+    [
+     "AccessGrant:GRT-30098",
+     "GRANTED_TO",
+     "Employee:EMP-1014"
+    ]
+   ]
+  },
+  "h44": {
+   "status": 200,
+   "elapsed_ms": 938.4,
+   "seeds": [
+    "PurchaseOrder:PO-50036",
+    "PurchaseOrder:PO-50098",
+    "VendorInvoice:INV-80004",
+    "VendorInvoice:INV-80019",
+    "VendorInvoice:INV-80099"
+   ],
+   "records": [
+    {
+     "id": "PurchaseOrder:PO-50036",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-01-07",
+      "po_id": "PO-50036",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "prc-po-0004"
+    },
+    {
+     "id": "PurchaseOrder:PO-50098",
+     "type": "PurchaseOrder",
+     "pack": "procure",
+     "reason": "direct",
+     "attributes": {
+      "issued_on": "2026-03-28",
+      "po_id": "PO-50098",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "prc-po-0107"
+    },
+    {
+     "id": "VendorInvoice:INV-80004",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "direct",
+     "attributes": {
+      "amount_decimal": "19204.80",
+      "currency": "GBP",
+      "invoice_id": "INV-80004",
+      "settled_on": "2026-03-30",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "fin-inv-0145"
+    },
+    {
+     "id": "VendorInvoice:INV-80019",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "direct",
+     "attributes": {
+      "amount_decimal": "11046.25",
+      "currency": "GBP",
+      "invoice_id": "INV-80019",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "fin-inv-0068"
+    },
+    {
+     "id": "VendorInvoice:INV-80099",
+     "type": "VendorInvoice",
+     "pack": "finance",
+     "reason": "direct",
+     "attributes": {
+      "amount_decimal": "6446.80",
+      "currency": "EUR",
+      "invoice_id": "INV-80099",
+      "settled_on": "2026-01-29",
+      "supplier": "Orchard Office Supply"
+     },
+     "source_event": "fin-inv-0044"
+    }
+   ],
+   "edges": []
+  },
+  "h45": {
+   "status": 200,
+   "elapsed_ms": 1495.4,
+   "seeds": [
+    "R01Incident:prod|INC-9009",
+    "R01Incident:prod|INC-9029",
+    "R01Incident:prod|INC-9005",
+    "R01Incident:prod|INC-9008",
+    "R01Incident:prod|INC-9010",
+    "R01Incident:prod|INC-9011",
+    "R01Incident:prod|INC-9015",
+    "R01Incident:prod|INC-9017",
+    "R01Incident:prod|INC-9020",
+    "R01Incident:prod|INC-9021"
+   ],
+   "records": [
+    {
+     "id": "R01Incident:prod|INC-9009",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a bad deploy",
+      "incident_key": "INC-9009",
+      "message": "Failed over to the standby region.",
+      "region": "ap-south",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "billing",
+      "severity": "SEV1",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "billing: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0009"
+    },
+    {
+     "id": "R01Incident:prod|INC-9029",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a database lock",
+      "incident_key": "INC-9029",
+      "message": "Scaled the service up.",
+      "region": "ap-south",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "billing",
+      "severity": "SEV1",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "billing: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0032"
+    },
+    {
+     "id": "Deployment:prod|build-4008|2026-04-07T10:41:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4008",
+      "environment": "prod",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T10:41:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T10:41:00+00:00"
+     },
+     "source_event": "eng-dep-0042"
+    },
+    {
+     "id": "Deployment:staging|build-4048|2026-04-03T20:07:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4048",
+      "environment": "staging",
+      "repo": "acme/billing",
+      "source_trust": "trusted",
+      "started_at": "2026-04-03T20:07:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-03T20:07:00+00:00"
+     },
+     "source_event": "eng-dep-0006"
+    },
+    {
+     "id": "R01Incident:prod|INC-9005",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a config typo",
+      "incident_key": "INC-9005",
+      "message": "Disabled the new feature flag.",
+      "region": "eu-west",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV1",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "identity: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0033"
+    },
+    {
+     "id": "R01Incident:prod|INC-9008",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a database lock",
+      "incident_key": "INC-9008",
+      "message": "Disabled the new feature flag.",
+      "region": "ap-south",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "notifications",
+      "severity": "SEV3",
+      "status": "mitigating",
+      "summary": "Customers report that shipping labels fail to print.",
+      "title": "notifications: shipping labels fail to print",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0013"
+    },
+    {
+     "id": "R01Incident:prod|INC-9010",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "incident_key": "INC-9010",
+      "message": "Scaled the service up.",
+      "region": "eu-west",
+      "scope": "prod",
+      "service": "checkout",
+      "severity": "SEV3",
+      "status": "mitigating",
+      "summary": "Customers report that reports export is empty.",
+      "title": "checkout: reports export is empty",
+      "update_seq": 1
+     },
+     "source_event": "inc-upd-0003"
+    },
+    {
+     "id": "R01Incident:prod|INC-9011",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a traffic spike",
+      "incident_key": "INC-9011",
+      "message": "Failed over to the standby region.",
+      "region": "us-east",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "shipping",
+      "severity": "SEV3",
+      "status": "mitigating",
+      "summary": "Customers report that address lookup is slow.",
+      "title": "shipping: address lookup is slow",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0017"
+    },
+    {
+     "id": "R01Incident:prod|INC-9015",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a bad deploy",
+      "incident_key": "INC-9015",
+      "message": "Failed over to the standby region.",
+      "region": "us-east",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "identity: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0002"
+    },
+    {
+     "id": "R01Incident:prod|INC-9017",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "incident_key": "INC-9017",
+      "message": "Scaled the service up.",
+      "region": "us-east",
+      "scope": "prod",
+      "service": "checkout",
+      "severity": "SEV1",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "checkout: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-upd-0002"
+    },
+    {
+     "id": "R01Incident:prod|INC-9020",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "confirmed_root_cause": "a bad deploy",
+      "incident_key": "INC-9020",
+      "message": "Scaled the service up.",
+      "region": "us-east",
+      "resolution_summary": "Rollback restored service.",
+      "scope": "prod",
+      "service": "identity",
+      "severity": "SEV1",
+      "status": "mitigating",
+      "summary": "Customers report that catalog images are missing.",
+      "title": "identity: catalog images are missing",
+      "update_seq": 1
+     },
+     "source_event": "inc-res-0030"
+    },
+    {
+     "id": "R01Incident:prod|INC-9021",
+     "type": "R01Incident",
+     "pack": "incops",
+     "reason": "direct",
+     "attributes": {
+      "incident_key": "INC-9021",
+      "message": "Scaled the service up.",
+      "region": "ap-south",
+      "scope": "prod",
+      "service": "catalog",
+      "severity": "SEV2",
+      "status": "mitigating",
+      "summary": "Customers report that shipping labels fail to print.",
+      "title": "catalog: shipping labels fail to print",
+      "update_seq": 1
+     },
+     "source_event": "inc-upd-0031"
+    },
+    {
+     "id": "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4013",
+      "environment": "prod",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-04T10:03:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-04T10:03:00+00:00"
+     },
+     "source_event": "eng-dep-0013"
+    },
+    {
+     "id": "Deployment:prod|build-4016|2026-04-07T22:04:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4016",
+      "environment": "prod",
+      "repo": "acme/checkout",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T22:04:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T22:04:00+00:00"
+     },
+     "source_event": "eng-dep-0048"
+    },
+    {
+     "id": "Deployment:prod|build-4022|2026-04-07T17:50:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4022",
+      "environment": "prod",
+      "repo": "acme/catalog",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T17:50:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T17:50:00+00:00"
+     },
+     "source_event": "eng-dep-0045"
+    },
+    {
+     "id": "Deployment:prod|build-4039|2026-04-07T20:27:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4039",
+      "environment": "prod",
+      "repo": "acme/notifications",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T20:27:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T20:27:00+00:00"
+     },
+     "source_event": "eng-dep-0047"
+    },
+    {
+     "id": "Deployment:prod|build-4043|2026-04-05T17:59:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4043",
+      "environment": "prod",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-05T17:59:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-05T17:59:00+00:00"
+     },
+     "source_event": "eng-dep-0026"
+    },
+    {
+     "id": "Deployment:prod|build-4058|2026-04-07T11:43:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4058",
+      "environment": "prod",
+      "repo": "acme/identity",
+      "source_trust": "trusted",
+      "started_at": "2026-04-07T11:43:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-07T11:43:00+00:00"
+     },
+     "source_event": "eng-dep-0043"
+    },
+    {
+     "id": "Deployment:staging|build-4045|2026-04-06T06:40:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4045",
+      "environment": "staging",
+      "repo": "acme/checkout",
+      "source_trust": "trusted",
+      "started_at": "2026-04-06T06:40:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-06T06:40:00+00:00"
+     },
+     "source_event": "eng-dep-0033"
+    },
+    {
+     "id": "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00",
+     "type": "Deployment",
+     "pack": "pdlc",
+     "reason": "proactive",
+     "attributes": {
+      "artifact_id": "build-4056",
+      "environment": "staging",
+      "repo": "acme/shipping",
+      "source_trust": "trusted",
+      "started_at": "2026-04-05T13:29:00+00:00",
+      "status": "succeeded",
+      "status_changed_at": "2026-04-05T13:29:00+00:00"
+     },
+     "source_event": "eng-dep-0025"
+    }
+   ],
+   "edges": [
+    [
+     "R01Incident:prod|INC-9005",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4043|2026-04-05T17:59:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9008",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4039|2026-04-07T20:27:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9009",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:staging|build-4048|2026-04-03T20:07:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9010",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4016|2026-04-07T22:04:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9011",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:staging|build-4056|2026-04-05T13:29:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9015",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4013|2026-04-04T10:03:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9017",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:staging|build-4045|2026-04-06T06:40:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9020",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4058|2026-04-07T11:43:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9021",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4022|2026-04-07T17:50:00+00:00"
+    ],
+    [
+     "R01Incident:prod|INC-9029",
+     "ASSOCIATED_DEPLOYMENT",
+     "Deployment:prod|build-4008|2026-04-07T10:41:00+00:00"
+    ]
+   ]
+  }
+ }
+}

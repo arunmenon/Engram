@@ -1,0 +1,441 @@
+{
+ "new_requests": 2,
+ "strategies": {
+  "engine": {
+   "development": {
+    "ndcg_at_5": 0.49111507246346325,
+    "required_evidence_recall_at_5": 0.6666666666666666,
+    "all_required_evidence_at_5": 0.6666666666666666
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.1728147874419965
+   },
+   "development/link": {
+    "ndcg_at_5": 0.4985813333133454
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.5132394625417434
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.45631457186564445,
+    "required_evidence_recall_at_5": 0.6944444444444444,
+    "all_required_evidence_at_5": 0.6944444444444444
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.2074423333446661
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.3660284252758914
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.8192629666369448
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.5292091633130428
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "ideal": {
+   "development": {
+    "ndcg_at_5": 0.623382709870459,
+    "required_evidence_recall_at_5": 0.75,
+    "all_required_evidence_at_5": 0.75
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.37569130075383406
+   },
+   "development/link": {
+    "ndcg_at_5": 0.5904187361547292
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.6890069376478145
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.6020149045024044,
+    "required_evidence_recall_at_5": 0.7222222222222222,
+    "all_required_evidence_at_5": 0.7222222222222222
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.3096483585475236
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.5244330061206589
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.8736793756553003
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.7436440021784262
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "capability:jev": {
+   "development": {
+    "ndcg_at_5": 0.5203416430596083,
+    "required_evidence_recall_at_5": 0.6666666666666666,
+    "all_required_evidence_at_5": 0.6666666666666666
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.1447434094266902
+   },
+   "development/link": {
+    "ndcg_at_5": 0.5904187361547292
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.7285822053500086
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.6453622173177561
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.5035662666817957,
+    "required_evidence_recall_at_5": 0.6944444444444444,
+    "all_required_evidence_at_5": 0.6944444444444444
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.22336470286236698
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.4419768512103359
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.7094852025336589
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.6569500332240306
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "path:jev": {
+   "development": {
+    "ndcg_at_5": 0.5454699641289745,
+    "required_evidence_recall_at_5": 0.6666666666666666,
+    "all_required_evidence_at_5": 0.6666666666666666
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.16785843045574161
+   },
+   "development/link": {
+    "ndcg_at_5": 0.5447935839269619
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.6453622173177561
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.49870617722593263,
+    "required_evidence_recall_at_5": 0.6944444444444444,
+    "all_required_evidence_at_5": 0.6944444444444444
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.2057902143492478
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.45497630336083544
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.7428607351166695
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.6291132758369006
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "model:jev": {
+   "development": {
+    "ndcg_at_5": 0.49078370024150364,
+    "required_evidence_recall_at_5": 0.5416666666666666,
+    "all_required_evidence_at_5": 0.5
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.046230042058102806
+   },
+   "development/link": {
+    "ndcg_at_5": 0.5213939094272291
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.590074472828372
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.48666622644955504,
+    "required_evidence_recall_at_5": 0.5949074074074074,
+    "all_required_evidence_at_5": 0.5555555555555556
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.2589284744295107
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.24197912183952486
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.8736793756553003
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.6474782943192382
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "hybrid:jev": {
+   "development": {
+    "ndcg_at_5": 0.5634641965375884,
+    "required_evidence_recall_at_5": 0.6666666666666666,
+    "all_required_evidence_at_5": 0.6666666666666666
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.16785843045574161
+   },
+   "development/link": {
+    "ndcg_at_5": 0.5676061600408455
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.6822354824581849
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.5548697549919162,
+    "required_evidence_recall_at_5": 0.6944444444444444,
+    "all_required_evidence_at_5": 0.6944444444444444
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.26463449435121195
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.4454363563113789
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.8676694478747425
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.6982214030414342
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "capability:openai": {
+   "development": {
+    "ndcg_at_5": 0.5568762521859164,
+    "required_evidence_recall_at_5": 0.6666666666666666,
+    "all_required_evidence_at_5": 0.6666666666666666
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.16785843045574161
+   },
+   "development/link": {
+    "ndcg_at_5": 0.5904187361547292
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.6453622173177561
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.4725456476795323,
+    "required_evidence_recall_at_5": 0.6944444444444444,
+    "all_required_evidence_at_5": 0.6944444444444444
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.2251083026891348
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.4194534690035696
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.7243757263158436
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.5720277511111468
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "path:openai": {
+   "development": {
+    "ndcg_at_5": 0.5467090533755383,
+    "required_evidence_recall_at_5": 0.6666666666666666,
+    "all_required_evidence_at_5": 0.6666666666666666
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.1728147874419965
+   },
+   "development/link": {
+    "ndcg_at_5": 0.5447935839269619
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.6453622173177561
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.45877953084061945,
+    "required_evidence_recall_at_5": 0.6944444444444444,
+    "all_required_evidence_at_5": 0.6944444444444444
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.2057902143492478
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.4042450849276472
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.7577512588988543
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.5399364886147601
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "model:openai": {
+   "development": {
+    "ndcg_at_5": 0.46293005545964927,
+    "required_evidence_recall_at_5": 0.5277777777777778,
+    "all_required_evidence_at_5": 0.5
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.04525835281075836
+   },
+   "development/link": {
+    "ndcg_at_5": 0.4985813333133454
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.52435173750373
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.4927659546285463,
+    "required_evidence_recall_at_5": 0.5972222222222222,
+    "all_required_evidence_at_5": 0.5833333333333334
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.2885936493322657
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.31313295807543945
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.8676694478747425
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.5931681843924886
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  },
+  "hybrid:openai": {
+   "development": {
+    "ndcg_at_5": 0.49760740587313596,
+    "required_evidence_recall_at_5": 0.6666666666666666,
+    "all_required_evidence_at_5": 0.6666666666666666
+   },
+   "development/hops": {
+    "ndcg_at_5": 0.12202603848605376
+   },
+   "development/link": {
+    "ndcg_at_5": 0.4985813333133454
+   },
+   "development/lookup": {
+    "ndcg_at_5": 0.91311732856428
+   },
+   "development/narrow": {
+    "ndcg_at_5": 0.5708080244877185
+   },
+   "development/none": {
+    "ndcg_at_5": null
+   },
+   "held_out": {
+    "ndcg_at_5": 0.5098594547418466,
+    "required_evidence_recall_at_5": 0.6388888888888888,
+    "all_required_evidence_at_5": 0.6388888888888888
+   },
+   "held_out/hops": {
+    "ndcg_at_5": 0.3076307292094351
+   },
+   "held_out/link": {
+    "ndcg_at_5": 0.3667892199149701
+   },
+   "held_out/lookup": {
+    "ndcg_at_5": 0.8644873684152313
+   },
+   "held_out/narrow": {
+    "ndcg_at_5": 0.59151971817462
+   },
+   "held_out/none": {
+    "ndcg_at_5": null
+   }
+  }
+ },
+ "cost": {
+  "model:jev": {
+   "requests": 54,
+   "median_ms": 316,
+   "max_ms": 497,
+   "mean_items": 9.4,
+   "mean_input_tokens": 1064
+  },
+  "model:openai": {
+   "requests": 52,
+   "median_ms": 193,
+   "max_ms": 2016,
+   "mean_items": 9.1,
+   "mean_input_tokens": 1951
+  }
+ }
+}
