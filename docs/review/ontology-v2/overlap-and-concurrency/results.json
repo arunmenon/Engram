@@ -1,0 +1,687 @@
+{
+  "measured_at": "2026-12-10T10:09:54.629484+00:00",
+  "levels": [
+    1,
+    4,
+    8
+  ],
+  "requests_per_level": 48,
+  "rows_by_searched_type": {
+    "PurchaseOrder": 11131,
+    "Supplier": 5044
+  },
+  "probe_rows": 5008,
+  "text_discovery": {
+    "same_answers_with_and_without_the_index": true,
+    "whole read": {
+      "questions": [
+        {
+          "question": "words, no company",
+          "text": "kestrel fasteners",
+          "answer": {
+            "ids": [
+              "Supplier:textprobe2|KES-000",
+              "Supplier:textprobe2|KES-001",
+              "Supplier:textprobe2|KES-002",
+              "Supplier:textprobe2|KES-003",
+              "Supplier:textprobe2|KES-004",
+              "Supplier:textprobe2|KES-005",
+              "Supplier:textprobe2|KES-006",
+              "Supplier:textprobe2|KES-007",
+              "Supplier:textprobe|KES-000",
+              "Supplier:textprobe|KES-001"
+            ],
+            "body": "0968940759e53ee9a7119bc9a312e1888ba4d56b9e260931503f3c4e4b8ab136"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": null
+        },
+        {
+          "question": "identifier, no company",
+          "text": "KES-004",
+          "answer": {
+            "ids": [
+              "Supplier:textprobe2|KES-004",
+              "Supplier:textprobe|KES-004"
+            ],
+            "body": "5c33f2a24a9c0e6579b00edf728774f6ac873ce1d453fdfe5c93ad4b163a4d7a"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": null
+        },
+        {
+          "question": "identifier in the first company",
+          "text": "textprobe KES-004",
+          "answer": {
+            "ids": [
+              "Supplier:textprobe2|KES-004",
+              "Supplier:textprobe|KES-004"
+            ],
+            "body": "5c33f2a24a9c0e6579b00edf728774f6ac873ce1d453fdfe5c93ad4b163a4d7a"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": false
+        },
+        {
+          "question": "identifier in the second company",
+          "text": "textprobe2 KES-004",
+          "answer": {
+            "ids": [
+              "Supplier:textprobe2|KES-004",
+              "Supplier:textprobe|KES-004"
+            ],
+            "body": "5c33f2a24a9c0e6579b00edf728774f6ac873ce1d453fdfe5c93ad4b163a4d7a"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": false
+        },
+        {
+          "question": "nothing matches",
+          "text": "ZZX-777777777 quasar",
+          "answer": {
+            "ids": [],
+            "body": "18608fc122b6afb8d4e7c3be02c098d4fd2dbc140f3be0316ce576105a150c28"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": null
+        }
+      ],
+      "under_load": [
+        {
+          "requests_in_flight": 1,
+          "requests": 48,
+          "failed_requests": 0,
+          "answers_different_from_single_request": 0,
+          "requests_per_second": 0.9,
+          "p50_ms": 979.3,
+          "p95_ms": 1879.3,
+          "p99_ms": 2178.0,
+          "max_ms": 2178.0
+        },
+        {
+          "requests_in_flight": 4,
+          "requests": 48,
+          "failed_requests": 0,
+          "answers_different_from_single_request": 0,
+          "requests_per_second": 1.7,
+          "p50_ms": 2270.9,
+          "p95_ms": 3349.2,
+          "p99_ms": 3548.8,
+          "max_ms": 3548.8
+        },
+        {
+          "requests_in_flight": 8,
+          "requests": 48,
+          "failed_requests": 0,
+          "answers_different_from_single_request": 0,
+          "requests_per_second": 1.8,
+          "p50_ms": 4000.6,
+          "p95_ms": 6742.9,
+          "p99_ms": 7062.4,
+          "max_ms": 7062.4
+        }
+      ]
+    },
+    "search index": {
+      "questions": [
+        {
+          "question": "words, no company",
+          "text": "kestrel fasteners",
+          "answer": {
+            "ids": [
+              "Supplier:textprobe2|KES-000",
+              "Supplier:textprobe2|KES-001",
+              "Supplier:textprobe2|KES-002",
+              "Supplier:textprobe2|KES-003",
+              "Supplier:textprobe2|KES-004",
+              "Supplier:textprobe2|KES-005",
+              "Supplier:textprobe2|KES-006",
+              "Supplier:textprobe2|KES-007",
+              "Supplier:textprobe|KES-000",
+              "Supplier:textprobe|KES-001"
+            ],
+            "body": "0968940759e53ee9a7119bc9a312e1888ba4d56b9e260931503f3c4e4b8ab136"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": null
+        },
+        {
+          "question": "identifier, no company",
+          "text": "KES-004",
+          "answer": {
+            "ids": [
+              "Supplier:textprobe2|KES-004",
+              "Supplier:textprobe|KES-004"
+            ],
+            "body": "5c33f2a24a9c0e6579b00edf728774f6ac873ce1d453fdfe5c93ad4b163a4d7a"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": null
+        },
+        {
+          "question": "identifier in the first company",
+          "text": "textprobe KES-004",
+          "answer": {
+            "ids": [
+              "Supplier:textprobe2|KES-004",
+              "Supplier:textprobe|KES-004"
+            ],
+            "body": "5c33f2a24a9c0e6579b00edf728774f6ac873ce1d453fdfe5c93ad4b163a4d7a"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": false
+        },
+        {
+          "question": "identifier in the second company",
+          "text": "textprobe2 KES-004",
+          "answer": {
+            "ids": [
+              "Supplier:textprobe2|KES-004",
+              "Supplier:textprobe|KES-004"
+            ],
+            "body": "5c33f2a24a9c0e6579b00edf728774f6ac873ce1d453fdfe5c93ad4b163a4d7a"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": false
+        },
+        {
+          "question": "nothing matches",
+          "text": "ZZX-777777777 quasar",
+          "answer": {
+            "ids": [],
+            "body": "18608fc122b6afb8d4e7c3be02c098d4fd2dbc140f3be0316ce576105a150c28"
+          },
+          "same_answer_on_repeat": true,
+          "unrelated_ids_returned": [],
+          "only_the_named_company": null
+        }
+      ],
+      "under_load": [
+        {
+          "requests_in_flight": 1,
+          "requests": 48,
+          "failed_requests": 0,
+          "answers_different_from_single_request": 0,
+          "requests_per_second": 4.0,
+          "p50_ms": 247.0,
+          "p95_ms": 304.7,
+          "p99_ms": 311.7,
+          "max_ms": 311.7
+        },
+        {
+          "requests_in_flight": 4,
+          "requests": 48,
+          "failed_requests": 0,
+          "answers_different_from_single_request": 0,
+          "requests_per_second": 13.3,
+          "p50_ms": 298.4,
+          "p95_ms": 358.7,
+          "p99_ms": 364.1,
+          "max_ms": 364.1
+        },
+        {
+          "requests_in_flight": 8,
+          "requests": 48,
+          "failed_requests": 0,
+          "answers_different_from_single_request": 0,
+          "requests_per_second": 28.9,
+          "p50_ms": 260.9,
+          "p95_ms": 335.9,
+          "p99_ms": 338.7,
+          "max_ms": 338.7
+        }
+      ]
+    }
+  },
+  "newest_source_event": {
+    "records": [
+      {
+        "record": "Supplier:latest-probe-us|D00002",
+        "source_events": 2,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D00002"
+          ],
+          "cited": "latest-probe-us-00002-2c6ff8e488b2f8ec46f8",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D00002",
+        "source_events": 2,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D00002"
+          ],
+          "cited": "latest-probe-eu-00002-zzzz-newest",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-us|D00003",
+        "source_events": 3,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D00003"
+          ],
+          "cited": "latest-probe-us-00003-6ee33e8a5d821a4e10fc",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D00003",
+        "source_events": 3,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D00003"
+          ],
+          "cited": "latest-probe-eu-00003-zzzz-newest",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-us|D00004",
+        "source_events": 4,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D00004"
+          ],
+          "cited": "latest-probe-us-00004-cdeedb4909bed6f8a6ba",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D00004",
+        "source_events": 4,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D00004"
+          ],
+          "cited": "latest-probe-eu-00004-zzzz-newest",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-us|D00008",
+        "source_events": 8,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D00008"
+          ],
+          "cited": "latest-probe-us-00008-7c751415eef9ccc8b15a",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D00008",
+        "source_events": 8,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D00008"
+          ],
+          "cited": "latest-probe-eu-00008-zzzz-newest",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-us|D00199",
+        "source_events": 199,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D00199"
+          ],
+          "cited": "latest-probe-us-00199-9aba1a931686fa51332d",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D00199",
+        "source_events": 199,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D00199"
+          ],
+          "cited": "latest-probe-eu-00199-zzzz-newest",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-us|D00200",
+        "source_events": 200,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D00200"
+          ],
+          "cited": "latest-probe-us-00200-10e9c7cba6f7b9ca0849",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D00200",
+        "source_events": 200,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D00200"
+          ],
+          "cited": "latest-probe-eu-00200-zzzz-newest",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-us|D00201",
+        "source_events": 201,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D00201"
+          ],
+          "cited": "latest-probe-us-00201-0bd6139408fb0f55ac91",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D00201",
+        "source_events": 201,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D00201"
+          ],
+          "cited": "latest-probe-eu-00201-zzzz-newest",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-us|D01000",
+        "source_events": 1000,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D01000"
+          ],
+          "cited": "latest-probe-us-01000-876fcbba1ccd3dd6922a",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D01000",
+        "source_events": 1000,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D01000"
+          ],
+          "cited": "latest-probe-eu-01000-zzzz-newest",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-us|D06000",
+        "source_events": 6000,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-us|D06000"
+          ],
+          "cited": "latest-probe-us-06000-5f2c4637f32409c9880d",
+          "truncated": true
+        },
+        "cites_newest": false,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-eu|D06000",
+        "source_events": 6000,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-eu|D06000"
+          ],
+          "cited": "latest-probe-eu-06000-cbba1730b95ad6032da8",
+          "truncated": true
+        },
+        "cites_newest": false,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-tie|D00004",
+        "source_events": 4,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-tie|D00004"
+          ],
+          "cited": "latest-probe-tie-00004-zzzz-tie-a",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-tie|D00008",
+        "source_events": 8,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-tie|D00008"
+          ],
+          "cited": "latest-probe-tie-00008-zzzz-tie-a",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      },
+      {
+        "record": "Supplier:latest-probe-tie|D00201",
+        "source_events": 201,
+        "answer": {
+          "ids": [
+            "Supplier:latest-probe-tie|D00201"
+          ],
+          "cited": "latest-probe-tie-00201-zzzz-tie-a",
+          "truncated": false
+        },
+        "cites_newest": true,
+        "silently_wrong": false,
+        "same_name_record_of_other_company_returned": false,
+        "cited_event_belongs_to_record": true
+      }
+    ],
+    "under_load": [
+      {
+        "requests_in_flight": 1,
+        "requests": 48,
+        "failed_requests": 0,
+        "answers_different_from_single_request": 0,
+        "requests_per_second": 4.8,
+        "p50_ms": 197.8,
+        "p95_ms": 293.9,
+        "p99_ms": 311.4,
+        "max_ms": 311.4
+      },
+      {
+        "requests_in_flight": 4,
+        "requests": 48,
+        "failed_requests": 0,
+        "answers_different_from_single_request": 0,
+        "requests_per_second": 17.0,
+        "p50_ms": 220.1,
+        "p95_ms": 313.6,
+        "p99_ms": 331.4,
+        "max_ms": 331.4
+      },
+      {
+        "requests_in_flight": 8,
+        "requests": 48,
+        "failed_requests": 0,
+        "answers_different_from_single_request": 0,
+        "requests_per_second": 21.4,
+        "p50_ms": 272.3,
+        "p95_ms": 787.9,
+        "p99_ms": 999.6,
+        "max_ms": 999.6
+      }
+    ]
+  },
+  "neighbour_reads": {
+    "reads": [
+      {
+        "case": "sparse-100",
+        "answer": {
+          "returned": 10,
+          "body": "085f331e4d99752a461602e7b3630600a96185c012f5c933fc730aa15006435b"
+        }
+      },
+      {
+        "case": "sparse-1000",
+        "answer": {
+          "returned": 10,
+          "body": "4389fee17eed4b263c5a04eafedc462abd88131cc2c4c87615991e500cbd2a6e"
+        }
+      },
+      {
+        "case": "sparse-10000",
+        "answer": {
+          "returned": 10,
+          "body": "b9dbbd8d48072cc6eea982b25f09361d8486d879e57961aab40d758ca4495e00"
+        }
+      },
+      {
+        "case": "dense-100",
+        "answer": {
+          "returned": 50,
+          "body": "1e0e470cd54ba874dfba1c70b75b3510bb326130e7c2e4b8a38c90c42046227a"
+        }
+      },
+      {
+        "case": "dense-1000",
+        "answer": {
+          "returned": 50,
+          "body": "67a34335d2fd374680cd4f848b73551adac8ee929fa41a85ebd7ade195c06d3d"
+        }
+      },
+      {
+        "case": "dense-10000",
+        "answer": {
+          "returned": 50,
+          "body": "85c16940e8540b64d8d011840f8800b01392fa43ac86b85fc0e32d3d222e5ad8"
+        }
+      },
+      {
+        "case": "all six hubs, both types, both directions",
+        "answer": {
+          "returned": 50,
+          "body": "1f069be7030766db40d05f8362a52a0b8c38a7c1a1edf58efa877f4d1b1cc1f8"
+        }
+      }
+    ],
+    "under_load": [
+      {
+        "requests_in_flight": 1,
+        "requests": 48,
+        "failed_requests": 0,
+        "answers_different_from_single_request": 0,
+        "requests_per_second": 6.3,
+        "p50_ms": 154.0,
+        "p95_ms": 190.3,
+        "p99_ms": 272.8,
+        "max_ms": 272.8
+      },
+      {
+        "requests_in_flight": 4,
+        "requests": 48,
+        "failed_requests": 0,
+        "answers_different_from_single_request": 0,
+        "requests_per_second": 24.0,
+        "p50_ms": 161.2,
+        "p95_ms": 196.3,
+        "p99_ms": 208.4,
+        "max_ms": 208.4
+      },
+      {
+        "requests_in_flight": 8,
+        "requests": 48,
+        "failed_requests": 0,
+        "answers_different_from_single_request": 0,
+        "requests_per_second": 43.7,
+        "p50_ms": 167.8,
+        "p95_ms": 214.4,
+        "p99_ms": 218.1,
+        "max_ms": 218.1
+      }
+    ]
+  }
+}
