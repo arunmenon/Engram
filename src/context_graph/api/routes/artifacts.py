@@ -17,6 +17,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from context_graph.domain.ontology import OPEN_PACKS
 from context_graph.retrieval.artifacts import (
     AmbiguousSeedError,
     ArtifactQuery,
@@ -38,6 +39,11 @@ class ArtifactQueryRequest(BaseModel):
     seed_node_ids: list[str] = Field(default_factory=list)
     seed_mode: Literal["discover", "explicit"] = "discover"
     intent: str | None = None
+    # A curated task id from a pack's ``retrieval.tasks``, in place of ``intent``
+    task: str | None = None
+    # Domain packs this question is about; the others' intents, tasks and edge
+    # weights are not used. Omitted: every active pack
+    selected_packs: list[str] | None = Field(default=None, min_length=1)
     max_depth: int | None = Field(default=None, ge=1)
     max_nodes: int | None = Field(default=None, ge=1)
     # Untrusted items without trusted corroboration, marked ``untrusted``
@@ -73,12 +79,33 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
         return _invalid(f"seed_node_ids has at most {ontology.retrieval_max_seed_ids} ids")
     if body.intent is not None and body.intent not in retriever.intents:
         return _invalid(f"intent must be one of {sorted(retriever.intents)}")
+    if body.task is not None and body.intent is not None:
+        return _invalid("give an intent or a task, not both")
+    if body.task is not None and body.task not in retriever.tasks:
+        return _invalid(f"task must be one of {sorted(retriever.tasks)}")
+    registry = request.app.state.ontology
+    domain_packs = {pack.name for pack in registry.packs if pack.name not in OPEN_PACKS}
+    unselected: frozenset[str] = frozenset()
+    if body.selected_packs is not None:
+        unknown = sorted(set(body.selected_packs) - domain_packs)
+        if unknown:
+            return _invalid(
+                f"selected_packs names {unknown}; the active domain packs are "
+                f"{sorted(domain_packs)}"
+            )
+        unselected = frozenset(domain_packs - set(body.selected_packs))
+    chosen = body.task if body.task is not None else body.intent
+    if chosen is not None and registry.intents[chosen].pack in unselected:
+        return _invalid(
+            f"{'task' if body.task is not None else 'intent'} {chosen!r} belongs to pack "
+            f"{registry.intents[chosen].pack!r}, which selected_packs leaves out"
+        )
     # Decision 10: packs whose evaluation set has not passed on this graph
     pending: frozenset[str] = frozenset()
     if not ontology.serve_unevaluated:
         pending = await request.app.state.eval_pending.packs()
-    if body.intent is not None and request.app.state.ontology.intents[body.intent].pack in pending:
-        pack = request.app.state.ontology.intents[body.intent].pack
+    if chosen is not None and registry.intents[chosen].pack in pending:
+        pack = registry.intents[chosen].pack
         readiness = getattr(request.app.state.eval_pending, "readiness", None)
         remedy = (
             readiness["next_action"]
@@ -91,7 +118,8 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
         return ORJSONResponse(
             status_code=409,
             content={
-                "detail": f"intent {body.intent!r} belongs to pack {pack!r}, whose evaluation "
+                "detail": f"{'task' if body.task is not None else 'intent'} {chosen!r} "
+                f"belongs to pack {pack!r}, whose evaluation "
                 f"set is not eligible on this graph; {remedy}"
             },
         )
@@ -107,6 +135,8 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
                     seed_node_ids=tuple(body.seed_node_ids),
                     seed_mode=body.seed_mode,
                     intent=body.intent,
+                    task=body.task,
+                    unselected_packs=unselected,
                     max_depth=body.max_depth,
                     max_nodes=body.max_nodes or limits.default_max_nodes,
                     include_untrusted=body.include_untrusted,

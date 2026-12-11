@@ -105,6 +105,11 @@ PROPERTY_NAME = re.compile(r"^[a-z_][a-z0-9_]*$")
 # Same shape as the event envelope's event_type (domain/models.py)
 EVENT_TYPE_NAME = re.compile(r"^[a-z][a-z0-9]*(\.[a-z][a-z0-9_]*)+$")
 LOWER_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
+# A curated task id (``TASK-F1.3.1``): starts upper case and has a ``-`` or ``.``
+# separator, so it can never equal an intent name
+TASK_ID = re.compile(r"^[A-Z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)+$")
+# Weight a task gives each link it follows (the strongest weight packs use)
+TASK_LINK_WEIGHT = 5.0
 
 # Packs restating today's schema; their event namespaces stay open at ingest
 OPEN_PACKS = frozenset({"core", "memory", "user"})
@@ -490,6 +495,26 @@ class IntentDef(_Strict):
     _weights = field_validator("weights")(_finite_weights)
 
 
+class TaskDef(_Strict):
+    """A curated business task the pack can answer: where to start and what to follow.
+
+    An ``active`` task is offered to retrieval as an intent named by the
+    task id: the question's key finds a record of a start type, and the
+    listed links are followed in ``direction``. A task with no links is a
+    direct lookup. A ``deferred`` task records a known gap; it is kept with
+    the pack and stays outside the retrieval catalogue.
+    """
+
+    question: str = ""
+    status: Literal["active", "deferred"] = "active"
+    start_types: list[str] = Field(default_factory=list)
+    links: list[str] = Field(default_factory=list)
+    direction: Literal["outbound", "inbound", "both"] = "outbound"
+    max_depth: int | None = Field(default=None, ge=1)
+    # What is missing, for a deferred task or a partly supported one
+    gap: str = ""
+
+
 class AdmissionRuleDef(_Open):
     default: str | None = None
     include_for_intents: list[str] = Field(default_factory=list)
@@ -502,6 +527,8 @@ class RetrievalSection(_Strict):
     # as the type's most specific key value
     key_patterns: dict[str, str] = Field(default_factory=dict)
     intents: dict[str, IntentDef] = Field(default_factory=dict)
+    # Curated tasks by task id (``TASK-F1.3.1``)
+    tasks: dict[str, TaskDef] = Field(default_factory=dict)
     admission: dict[str, AdmissionRuleDef] = Field(default_factory=dict)
     # Weights this pack adds to intents another pack declares
     core_intent_weights: dict[str, dict[str, float]] = Field(default_factory=dict)
@@ -572,6 +599,8 @@ class Pack(_Strict):
             data.pop("processing", None)
         if not self.open_event_namespaces:
             data.pop("open_event_namespaces", None)
+        if not self.retrieval.tasks:
+            data.get("retrieval", {}).pop("tasks", None)
         for rule in data.get("projection", []):
             for edge in rule.get("edges", []):
                 if edge.get("required") is False:
@@ -636,6 +665,8 @@ class Intent:
     pack: str
     definition: IntentDef
     weights: dict[str, float] = field(default_factory=dict)
+    # Generated from a curated task (``retrieval.tasks``): chosen by id, never by keywords
+    task: bool = False
 
     @property
     def keywords(self) -> list[str]:
@@ -792,7 +823,8 @@ class OntologyRegistry:
             "node_types": len(self.node_types),
             "edge_types": len(self.edge_types),
             "event_types": len(self.event_types),
-            "intents": sorted(self.intents),
+            "intents": sorted(name for name, intent in self.intents.items() if not intent.task),
+            "tasks": sorted(name for name, intent in self.intents.items() if intent.task),
         }
 
     def inert_settings(self) -> list[str]:
@@ -947,6 +979,23 @@ class OntologyRegistry:
                     f"intent {name!r} declared by {self.intents[name].pack} and {pack.name}"
                 )
             self.intents[name] = Intent(name, pack.name, intent, dict(intent.weights))
+        for name, task in pack.retrieval.tasks.items():
+            if task.status != "active":
+                continue
+            if name in self.intents:
+                problems.append(
+                    f"task {name!r} declared by {self.intents[name].pack} and {pack.name}"
+                )
+            generated = IntentDef(
+                description=task.question,
+                weights=dict.fromkeys(task.links, TASK_LINK_WEIGHT),
+                prefer_types=[ref.rpartition(":")[2] for ref in task.start_types],
+                direction=task.direction,
+                max_depth=task.max_depth or (1 if task.links else None),
+            )
+            self.intents[name] = Intent(
+                name, pack.name, generated, dict(generated.weights), task=True
+            )
         policy = pack.types.link_policy
         policy_edges = set(policy.applies_to) if policy else set()
         for name, edge in pack.types.edges.items():
@@ -1057,6 +1106,8 @@ class OntologyRegistry:
                 problems.append(f"{pack.name}: node type name {name!r} is reserved")
         for name in pack.retrieval.intents:
             check(LOWER_NAME, name, "intent name", "lowercase letters, digits and underscores")
+        for name in pack.retrieval.tasks:
+            check(TASK_ID, name, "task id", "an upper-case prefix and '-' or '.' separated parts")
 
     def _validate_types(self, pack: Pack, problems: list[str]) -> None:
         for name, interface in pack.interfaces.items():
@@ -1405,6 +1456,7 @@ class OntologyRegistry:
                     problems.append(
                         f"{pack.name}: intent {name} prefers unknown type {type_name!r}"
                     )
+        self._validate_tasks(pack, problems)
         for name, rule in retrieval.admission.items():
             settings = ADMISSION_RULES.get(name)
             if settings is None:
@@ -1419,6 +1471,39 @@ class OntologyRegistry:
                 if intent_name not in self.intents:
                     problems.append(
                         f"{pack.name}: admission {name} names unknown intent {intent_name!r}"
+                    )
+
+    def _validate_tasks(self, pack: Pack, problems: list[str]) -> None:
+        """Active tasks start at a seed type and follow links that leave (or reach) it."""
+        seed_types = {name for other in self.packs for name in other.retrieval.seed_types}
+        for name, task in pack.retrieval.tasks.items():
+            if task.status != "active":
+                continue
+            where = f"task {name}"
+            if not task.start_types:
+                problems.append(f"{pack.name}: {where} is active and names no start type")
+            starts: list[str] = []
+            for ref in task.start_types:
+                resolved = self._resolve_type(pack.name, ref, problems, where)
+                if resolved is None:
+                    continue
+                if resolved not in seed_types:
+                    problems.append(
+                        f"{pack.name}: {where} starts at {resolved}, which no pack lists "
+                        "in retrieval.seed_types"
+                    )
+                starts.append(resolved)
+            for link in task.links:
+                if link not in self.edge_types:
+                    problems.append(f"{pack.name}: {where} follows unknown edge {link!r}")
+                    continue
+                leaves = any(self.allows(link, s, t) for s in starts for t in self.node_types)
+                reaches = any(self.allows(link, t, s) for s in starts for t in self.node_types)
+                joined = {"outbound": leaves, "inbound": reaches, "both": leaves or reaches}
+                if starts and not joined[task.direction]:
+                    problems.append(
+                        f"{pack.name}: {where} follows {link} {task.direction}, which does "
+                        f"not connect to {', '.join(starts)}"
                     )
 
     def _validate_lifecycle(self, pack: Pack, problems: list[str]) -> None:

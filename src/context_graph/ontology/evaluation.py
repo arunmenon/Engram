@@ -177,8 +177,12 @@ def load_eval_set(path: Path) -> EvalSet:
 
 
 def packs_needing_eval(registry: OntologyRegistry) -> list[str]:
-    """Active packs, beyond today's, that declare retrieval intents."""
-    return [p.name for p in registry.packs if p.name not in OPEN_PACKS and p.retrieval.intents]
+    """Active packs, beyond today's, that declare retrieval intents or curated tasks."""
+    return [
+        p.name
+        for p in registry.packs
+        if p.name not in OPEN_PACKS and (p.retrieval.intents or p.retrieval.tasks)
+    ]
 
 
 def _reading(response: AtlasResponse, reading: AnswerReading) -> set[str]:
