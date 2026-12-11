@@ -158,12 +158,14 @@ def schema_statements(embedding_dimensions: int) -> list[str]:
 #     and Python do not fold every letter alike.
 NODE_SEARCH_COLUMNS = ("search_tokens", "search_always")
 NODE_SEARCH_INDEXES = ("GraphNodesSearch", "GraphNodesSearchAlways")
+# Written with only the tokens the schema check reads (entity_index._tokens: no
+# ``!=``), so a database that has these columns still passes ``schema_differences``.
 NODE_SEARCH_STATEMENTS = [
     "ALTER TABLE GraphNodes ADD COLUMN search_tokens TOKENLIST AS ("
-    "TOKENIZE_SUBSTRING(IF(label != 'Event', TO_JSON_STRING(props), NULL))) HIDDEN",
+    "TOKENIZE_SUBSTRING(IF(label = 'Event', NULL, TO_JSON_STRING(props)))) HIDDEN",
     "ALTER TABLE GraphNodes ADD COLUMN search_always BOOL AS ("
-    "IF(label != 'Event' AND REGEXP_CONTAINS(TO_JSON_STRING(props), "
-    "r'[^\\x00-\\x7F]|\\\\u'), TRUE, NULL)) STORED",
+    "IF(label = 'Event', NULL, IF(REGEXP_CONTAINS(TO_JSON_STRING(props), "
+    "r'[^\\x00-\\x7F]|\\\\u'), TRUE, NULL))) STORED",
     "CREATE SEARCH INDEX GraphNodesSearch ON GraphNodes(search_tokens) PARTITION BY label",
     "CREATE NULL_FILTERED INDEX GraphNodesSearchAlways ON GraphNodes(label, search_always)",
 ]
