@@ -55,6 +55,10 @@ def observe(
             receipt["scores"] = read_probabilities(
                 provider, body, model=model, predicates=predicates
             )
+            if provider == "openai":
+                receipt["refused_predicates"] = sorted(
+                    a["name"] for a in body["answers"] if a.get("type") == "refusal"
+                )
             receipt["usage"] = body.get("usage")
         else:
             receipt["error"] = "provider_http_error"

@@ -46,10 +46,16 @@ LINKS = {
     "invoice_order": ("a vendor invoice and the purchase order it bills", ("finance", "procure")),
     "approval_employee": ("an approval and the employee who signed it", ("procure", "hr")),
     "grant_employee": ("an access grant and the employee who holds it", ("security", "hr")),
-    "ticket_incident": ("a support ticket and the incident it was raised to", ("support", "incops")),
+    "ticket_incident": (
+        "a support ticket and the incident it was raised to",
+        ("support", "incops"),
+    ),
     "incident_deployment": ("an incident and the deployment tied to it", ("incops", "pdlc")),
     "deal_change": ("a deal and the code change requested for it", ("sales", "pdlc")),
-    "commitment_release": ("a sales commitment and the release that delivers it", ("sales", "pdlc")),
+    "commitment_release": (
+        "a sales commitment and the release that delivers it",
+        ("sales", "pdlc"),
+    ),
 }
 
 
@@ -62,7 +68,10 @@ def main() -> None:
         load_credential_file(args.credential_file)
     questions = json.loads((HERE / "inputs" / "questions.json").read_text())
     key = json.loads((HERE / "inputs" / "answer-key.json").read_text())
-    decisions = {(d["id"], d["provider"]): d for d in json.loads((HERE / "out" / "decisions.json").read_text())}
+    decisions = {
+        (d["id"], d["provider"]): d
+        for d in json.loads((HERE / "out" / "decisions.json").read_text())
+    }
     candidates = json.loads((HERE / "out" / "candidates.json").read_text())["questions"]
     catalogue = json.loads((HERE / "out" / "catalogue.json").read_text())["capabilities"]
     packs_of_capability = {
@@ -86,7 +95,9 @@ def main() -> None:
             decision = decisions[(qid, provider)]
             if decision["state"] != "scored":
                 continue
-            text = decision_input(question["question"], question.get("prior_turns", []), include_history=True)
+            text = decision_input(
+                question["question"], question.get("prior_turns", []), include_history=True
+            )
             receipt = receipts.score(provider, text, predicates, "ontology_set", qid)
             if "scores" not in receipt:
                 continue
@@ -97,19 +108,36 @@ def main() -> None:
             options: dict[str, set[str] | bool] = {}
             for t in (0.7, 0.5, 0.3):
                 options[f"domain@{t}"] = {n for n, v in domain.items() if v >= t} | {top}
-                options[f"needs_record@{t}"] = {n for n in DOMAINS if scores[f"needs_{n}"] >= t} | {top}
-                options[f"links@{t}"] = {e for n, (_x, ends) in LINKS.items() if scores[f"link_{n}"] >= t for e in ends} | {top}
+                options[f"needs_record@{t}"] = {n for n in DOMAINS if scores[f"needs_{n}"] >= t} | {
+                    top
+                }
+                options[f"links@{t}"] = {
+                    e for n, (_x, ends) in LINKS.items() if scores[f"link_{n}"] >= t for e in ends
+                } | {top}
             options["multi"] = scores["multi"] >= 0.5
-            capabilities = [name for score, name in decision["ranked_capabilities"] if score >= 0.7] or [name for _s, name in decision["ranked_capabilities"][:1]]
-            options["capability"] = {p for name in capabilities for p in packs_of_capability.get(name, ())} | {top}
+            capabilities = [
+                name for score, name in decision["ranked_capabilities"] if score >= 0.7
+            ] or [name for _s, name in decision["ranked_capabilities"][:1]]
+            options["capability"] = {
+                p for name in capabilities for p in packs_of_capability.get(name, ())
+            } | {top}
             seeds = set(candidates[qid]["seeds"])
-            options["seeds"] = {r["pack"] for r in candidates[qid]["records"] if r["id"] in seeds and r["pack"]} | options["domain@0.7"]
+            options["seeds"] = {
+                r["pack"] for r in candidates[qid]["records"] if r["id"] in seeds and r["pack"]
+            } | options["domain@0.7"]
             options["capability+seeds"] = options["capability"] | options["seeds"]
             options["capability+links@0.5"] = options["capability"] | options["links@0.5"]
-            options["capability+seeds+links@0.5"] = options["capability+seeds"] | options["links@0.5"]
-            options["needs_record@0.5+capability+seeds"] = options["needs_record@0.5"] | options["capability+seeds"]
+            options["capability+seeds+links@0.5"] = (
+                options["capability+seeds"] | options["links@0.5"]
+            )
+            options["needs_record@0.5+capability+seeds"] = (
+                options["needs_record@0.5"] | options["capability+seeds"]
+            )
             chosen[qid] = options
-        report["extra_request"][provider] = {"requests": len(times), "median_ms": round(median(times)) if times else None}
+        report["extra_request"][provider] = {
+            "requests": len(times),
+            "median_ms": round(median(times)) if times else None,
+        }
         for split in ("development", "held_out"):
             ids = [q["id"] for q in answerable if q["split"] == split and q["id"] in chosen]
             for name in next(iter(chosen.values())):
@@ -126,14 +154,42 @@ def main() -> None:
                     extra += len(got - need)
                 row = {"questions": len(ids), "single_or_cross_right": kind}
                 if name != "multi":
-                    row.update({"covers_all_needed": covers, "exactly_right": exact, "extra_per_question": round(extra / len(ids), 2)})
+                    row.update(
+                        {
+                            "covers_all_needed": covers,
+                            "exactly_right": exact,
+                            "extra_per_question": round(extra / len(ids), 2),
+                        }
+                    )
+                # The same counts for questions the key says need one ontology, and several
+                for scope, wanted in (("single_ontology", False), ("cross_ontology", True)):
+                    members = [qid for qid in ids if (len(key[qid]["ontologies"]) > 1) == wanted]
+                    got_sets = [(chosen[qid][name], set(key[qid]["ontologies"])) for qid in members]
+                    row[scope] = {
+                        "questions": len(members),
+                        "single_or_cross_right": sum(
+                            (got if isinstance(got, bool) else len(got) > 1) == wanted
+                            for got, _need in got_sets
+                        ),
+                    }
+                    if name != "multi":
+                        row[scope]["covers_all_needed"] = sum(got >= need for got, need in got_sets)
                 report["options"].setdefault(provider, {}).setdefault(name, {})[split] = row
     (HERE / "out" / "ontology-set.json").write_text(json.dumps(report, indent=1) + "\n")
+    for provider in PROVIDERS:
+        for name, rows in report["options"][provider].items():
+            h = rows["held_out"]
+            print(f"{provider:6} {name:36} held " + " | ".join(
+                f"{scope[:6]} n={h[scope]['questions']} kind {h[scope]['single_or_cross_right']} covers {h[scope].get('covers_all_needed', '-')}"
+                for scope in ("single_ontology", "cross_ontology")
+            ))  # fmt: skip
     print(json.dumps({"new_requests": receipts.new_requests, **report["extra_request"]}))
     for provider in PROVIDERS:
         for name, rows in report["options"][provider].items():
             d, h = rows["development"], rows["held_out"]
-            print(f"{provider:6} {name:36} dev covers {d.get('covers_all_needed', '-')}/{d['questions']} kind {d['single_or_cross_right']}/{d['questions']} | held covers {h.get('covers_all_needed', '-')}/{h['questions']} exact {h.get('exactly_right', '-')} kind {h['single_or_cross_right']}/{h['questions']} extra {h.get('extra_per_question', '-')}")
+            print(
+                f"{provider:6} {name:36} dev covers {d.get('covers_all_needed', '-')}/{d['questions']} kind {d['single_or_cross_right']}/{d['questions']} | held covers {h.get('covers_all_needed', '-')}/{h['questions']} exact {h.get('exactly_right', '-')} kind {h['single_or_cross_right']}/{h['questions']} extra {h.get('extra_per_question', '-')}"
+            )
 
 
 if __name__ == "__main__":

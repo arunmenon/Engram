@@ -162,3 +162,57 @@ Backend: spanner. Ontology version: sha256:e33612a3a842af2b.
 | fixed:who_is | 0.323 | 0.472 | 0.472 | 0.878 | 1833.1 | 0 |
 | fixed:how_does | 0.323 | 0.472 | 0.472 | 0.878 | 1626.0 | 0 |
 
+### development, records_first, by how many ontologies the answer needs
+
+| Arm | nDCG@5 single (2) | Required in top 5 single | nDCG@5 cross (10) | Required in top 5 cross |
+|---|---|---|---|---|
+| baseline | 0.913 | 1.000 | 0.407 | 0.600 |
+| jev:ontology | 0.913 | 1.000 | 0.281 | 0.400 |
+| jev:task | 0.913 | 1.000 | 0.268 | 0.300 |
+| jev:task-top | 0.913 | 1.000 | 0.171 | 0.000 |
+| jev:capability | 0.913 | 1.000 | 0.334 | 0.300 |
+| jev:capability-top | 0.913 | 1.000 | 0.334 | 0.300 |
+| jev:task+intent | 0.913 | 1.000 | 0.268 | 0.300 |
+| openai:ontology | 0.913 | 1.000 | 0.307 | 0.500 |
+| openai:task | 0.913 | 1.000 | 0.303 | 0.400 |
+| openai:task-top | 0.913 | 1.000 | 0.171 | 0.000 |
+| openai:capability | 0.913 | 1.000 | 0.407 | 0.500 |
+| openai:capability-top | 0.913 | 1.000 | 0.372 | 0.400 |
+| openai:task+intent | 0.913 | 1.000 | 0.303 | 0.400 |
+| label:task | 0.913 | 1.000 | 0.407 | 0.600 |
+| label:capability | 0.913 | 1.000 | 0.463 | 0.600 |
+| fixed:why | 0.913 | 1.000 | 0.407 | 0.600 |
+| fixed:when | 0.913 | 1.000 | 0.407 | 0.600 |
+| fixed:what | 0.913 | 1.000 | 0.407 | 0.600 |
+| fixed:related | 0.913 | 1.000 | 0.407 | 0.600 |
+| fixed:general | 0.913 | 1.000 | 0.407 | 0.600 |
+| fixed:who_is | 0.913 | 1.000 | 0.407 | 0.600 |
+| fixed:how_does | 0.913 | 1.000 | 0.407 | 0.600 |
+
+### held_out, records_first, by how many ontologies the answer needs
+
+| Arm | nDCG@5 single (6) | Required in top 5 single | nDCG@5 cross (30) | Required in top 5 cross |
+|---|---|---|---|---|
+| baseline | 0.819 | 0.833 | 0.384 | 0.667 |
+| jev:ontology | 0.834 | 0.833 | 0.302 | 0.500 |
+| jev:task | 0.837 | 0.833 | 0.303 | 0.500 |
+| jev:task-top | 0.839 | 0.833 | 0.252 | 0.333 |
+| jev:capability | 0.836 | 0.833 | 0.328 | 0.500 |
+| jev:capability-top | 0.836 | 0.833 | 0.252 | 0.300 |
+| jev:task+intent | 0.837 | 0.833 | 0.303 | 0.500 |
+| openai:ontology | 0.834 | 0.833 | 0.287 | 0.500 |
+| openai:task | 0.839 | 0.833 | 0.269 | 0.433 |
+| openai:task-top | 0.839 | 0.833 | 0.254 | 0.333 |
+| openai:capability | 0.836 | 0.833 | 0.241 | 0.300 |
+| openai:capability-top | 0.836 | 0.833 | 0.278 | 0.367 |
+| openai:task+intent | 0.839 | 0.833 | 0.269 | 0.433 |
+| label:task | 0.819 | 0.833 | 0.384 | 0.667 |
+| label:capability | 0.836 | 0.833 | 0.400 | 0.633 |
+| fixed:why | 0.819 | 0.833 | 0.384 | 0.667 |
+| fixed:when | 0.819 | 0.833 | 0.384 | 0.667 |
+| fixed:what | 0.819 | 0.833 | 0.384 | 0.667 |
+| fixed:related | 0.819 | 0.833 | 0.384 | 0.667 |
+| fixed:general | 0.819 | 0.833 | 0.384 | 0.667 |
+| fixed:who_is | 0.819 | 0.833 | 0.384 | 0.667 |
+| fixed:how_does | 0.819 | 0.833 | 0.384 | 0.667 |
+

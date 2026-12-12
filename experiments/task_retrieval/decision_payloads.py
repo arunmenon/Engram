@@ -60,9 +60,10 @@ def read_probabilities(
     if provider == "jev":
         scores = {key: item["noul"] for key, item in answers.items()}
     elif provider == "openai":
-        if any(a.get("type") != "predicate" for a in answers):
+        if any(a.get("type") not in ("predicate", "refusal") for a in answers):
             raise ValueError("Unexpected answer type")
-        scores = {a["name"]: a["probability"] for a in answers}
+        # A refused predicate counts as not selected; ``refused_predicates`` names them
+        scores = {a["name"]: a["probability"] if a["type"] == "predicate" else 0.0 for a in answers}
         if len(scores) != len(answers):
             raise ValueError("Duplicate decision answer")
     else:

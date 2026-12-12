@@ -5,8 +5,8 @@
    "median_ms": 322
   },
   "openai": {
-   "requests": 19,
-   "median_ms": 216
+   "requests": 48,
+   "median_ms": 217
   }
  },
  "options": {
@@ -17,14 +17,34 @@
      "single_or_cross_right": 9,
      "covers_all_needed": 6,
      "exactly_right": 5,
-     "extra_per_question": 0.42
+     "extra_per_question": 0.42,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 8,
+      "covers_all_needed": 4
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 23,
      "covers_all_needed": 23,
      "exactly_right": 13,
-     "extra_per_question": 0.39
+     "extra_per_question": 0.39,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 3,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 20,
+      "covers_all_needed": 17
+     }
     }
    },
    "needs_record@0.7": {
@@ -33,14 +53,34 @@
      "single_or_cross_right": 7,
      "covers_all_needed": 5,
      "exactly_right": 5,
-     "extra_per_question": 0.0
+     "extra_per_question": 0.0,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 5,
+      "covers_all_needed": 3
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 16,
      "covers_all_needed": 14,
      "exactly_right": 11,
-     "extra_per_question": 0.11
+     "extra_per_question": 0.11,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 5,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 11,
+      "covers_all_needed": 8
+     }
     }
    },
    "links@0.7": {
@@ -49,14 +89,34 @@
      "single_or_cross_right": 12,
      "covers_all_needed": 12,
      "exactly_right": 11,
-     "extra_per_question": 0.17
+     "extra_per_question": 0.17,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 36,
      "covers_all_needed": 35,
      "exactly_right": 26,
-     "extra_per_question": 0.31
+     "extra_per_question": 0.31,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 6,
+      "covers_all_needed": 5
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "domain@0.5": {
@@ -65,14 +125,34 @@
      "single_or_cross_right": 9,
      "covers_all_needed": 7,
      "exactly_right": 5,
-     "extra_per_question": 0.42
+     "extra_per_question": 0.42,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 8,
+      "covers_all_needed": 5
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 27,
      "covers_all_needed": 26,
      "exactly_right": 6,
-     "extra_per_question": 0.78
+     "extra_per_question": 0.78,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 26,
+      "covers_all_needed": 20
+     }
     }
    },
    "needs_record@0.5": {
@@ -81,14 +161,34 @@
      "single_or_cross_right": 10,
      "covers_all_needed": 9,
      "exactly_right": 6,
-     "extra_per_question": 0.58
+     "extra_per_question": 0.58,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 9,
+      "covers_all_needed": 7
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 28,
      "covers_all_needed": 33,
      "exactly_right": 12,
-     "extra_per_question": 0.86
+     "extra_per_question": 0.86,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 28,
+      "covers_all_needed": 27
+     }
     }
    },
    "links@0.5": {
@@ -97,14 +197,34 @@
      "single_or_cross_right": 12,
      "covers_all_needed": 12,
      "exactly_right": 8,
-     "extra_per_question": 0.58
+     "extra_per_question": 0.58,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 31,
      "covers_all_needed": 36,
      "exactly_right": 11,
-     "extra_per_question": 1.08
+     "extra_per_question": 1.08,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "domain@0.3": {
@@ -113,14 +233,34 @@
      "single_or_cross_right": 9,
      "covers_all_needed": 11,
      "exactly_right": 4,
-     "extra_per_question": 0.75
+     "extra_per_question": 0.75,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 9,
+      "covers_all_needed": 9
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 29,
      "covers_all_needed": 32,
      "exactly_right": 5,
-     "extra_per_question": 1.08
+     "extra_per_question": 1.08,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 29,
+      "covers_all_needed": 26
+     }
     }
    },
    "needs_record@0.3": {
@@ -129,14 +269,34 @@
      "single_or_cross_right": 10,
      "covers_all_needed": 12,
      "exactly_right": 0,
-     "extra_per_question": 4.08
+     "extra_per_question": 4.08,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 30,
      "covers_all_needed": 35,
      "exactly_right": 0,
-     "extra_per_question": 3.94
+     "extra_per_question": 3.94,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 29
+     }
     }
    },
    "links@0.3": {
@@ -145,24 +305,60 @@
      "single_or_cross_right": 11,
      "covers_all_needed": 12,
      "exactly_right": 4,
-     "extra_per_question": 1.5
+     "extra_per_question": 1.5,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 30,
      "covers_all_needed": 36,
      "exactly_right": 2,
-     "extra_per_question": 2.11
+     "extra_per_question": 2.11,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "multi": {
     "development": {
      "questions": 12,
-     "single_or_cross_right": 3
+     "single_or_cross_right": 3,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 1
+     }
     },
     "held_out": {
      "questions": 36,
-     "single_or_cross_right": 11
+     "single_or_cross_right": 11,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 5
+     }
     }
    },
    "capability": {
@@ -171,14 +367,34 @@
      "single_or_cross_right": 7,
      "covers_all_needed": 8,
      "exactly_right": 4,
-     "extra_per_question": 0.33
+     "extra_per_question": 0.33,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 7,
+      "covers_all_needed": 6
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 24,
      "covers_all_needed": 23,
      "exactly_right": 21,
-     "extra_per_question": 0.08
+     "extra_per_question": 0.08,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 4,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 20,
+      "covers_all_needed": 17
+     }
     }
    },
    "seeds": {
@@ -187,14 +403,34 @@
      "single_or_cross_right": 11,
      "covers_all_needed": 10,
      "exactly_right": 7,
-     "extra_per_question": 0.42
+     "extra_per_question": 0.42,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 8
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 33,
      "covers_all_needed": 32,
      "exactly_right": 22,
-     "extra_per_question": 0.39
+     "extra_per_question": 0.39,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 3,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 26
+     }
     }
    },
    "capability+seeds": {
@@ -203,14 +439,34 @@
      "single_or_cross_right": 10,
      "covers_all_needed": 12,
      "exactly_right": 5,
-     "extra_per_question": 0.67
+     "extra_per_question": 0.67,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 32,
      "covers_all_needed": 35,
      "exactly_right": 21,
-     "extra_per_question": 0.42
+     "extra_per_question": 0.42,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 29
+     }
     }
    },
    "capability+links@0.5": {
@@ -219,14 +475,34 @@
      "single_or_cross_right": 10,
      "covers_all_needed": 12,
      "exactly_right": 5,
-     "extra_per_question": 0.83
+     "extra_per_question": 0.83,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 31,
      "covers_all_needed": 36,
      "exactly_right": 11,
-     "extra_per_question": 1.08
+     "extra_per_question": 1.08,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "capability+seeds+links@0.5": {
@@ -235,14 +511,34 @@
      "single_or_cross_right": 10,
      "covers_all_needed": 12,
      "exactly_right": 4,
-     "extra_per_question": 1.08
+     "extra_per_question": 1.08,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 30,
      "covers_all_needed": 36,
      "exactly_right": 7,
-     "extra_per_question": 1.19
+     "extra_per_question": 1.19,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "needs_record@0.5+capability+seeds": {
@@ -251,266 +547,602 @@
      "single_or_cross_right": 10,
      "covers_all_needed": 12,
      "exactly_right": 5,
-     "extra_per_question": 1.0
+     "extra_per_question": 1.0,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
      "questions": 36,
      "single_or_cross_right": 30,
      "covers_all_needed": 36,
      "exactly_right": 12,
-     "extra_per_question": 1.0
+     "extra_per_question": 1.0,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    }
   },
   "openai": {
    "domain@0.7": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 6,
-     "covers_all_needed": 5,
-     "exactly_right": 5,
-     "extra_per_question": 0.14
+     "questions": 12,
+     "single_or_cross_right": 9,
+     "covers_all_needed": 7,
+     "exactly_right": 7,
+     "extra_per_question": 0.17,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 7,
+      "covers_all_needed": 5
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 6,
-     "covers_all_needed": 7,
-     "exactly_right": 3,
-     "extra_per_question": 0.42
+     "questions": 36,
+     "single_or_cross_right": 22,
+     "covers_all_needed": 21,
+     "exactly_right": 12,
+     "extra_per_question": 0.36,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 3,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 19,
+      "covers_all_needed": 15
+     }
     }
    },
    "needs_record@0.7": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 6,
-     "exactly_right": 0,
-     "extra_per_question": 2.86
+     "questions": 12,
+     "single_or_cross_right": 9,
+     "covers_all_needed": 10,
+     "exactly_right": 1,
+     "extra_per_question": 2.0,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 9,
+      "covers_all_needed": 8
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 11,
-     "exactly_right": 2,
-     "extra_per_question": 2.33
+     "questions": 36,
+     "single_or_cross_right": 27,
+     "covers_all_needed": 30,
+     "exactly_right": 5,
+     "extra_per_question": 1.64,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 26,
+      "covers_all_needed": 24
+     }
     }
    },
    "links@0.7": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 7,
+     "questions": 12,
+     "single_or_cross_right": 10,
+     "covers_all_needed": 12,
      "exactly_right": 0,
-     "extra_per_question": 4.14
+     "extra_per_question": 3.33,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 12,
-     "exactly_right": 2,
-     "extra_per_question": 2.67
+     "questions": 36,
+     "single_or_cross_right": 30,
+     "covers_all_needed": 36,
+     "exactly_right": 3,
+     "extra_per_question": 3.14,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "domain@0.5": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 7,
-     "covers_all_needed": 5,
-     "exactly_right": 4,
-     "extra_per_question": 0.43
+     "questions": 12,
+     "single_or_cross_right": 11,
+     "covers_all_needed": 9,
+     "exactly_right": 7,
+     "extra_per_question": 0.33,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 9,
+      "covers_all_needed": 7
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 9,
-     "exactly_right": 4,
-     "extra_per_question": 0.5
+     "questions": 36,
+     "single_or_cross_right": 26,
+     "covers_all_needed": 26,
+     "exactly_right": 13,
+     "extra_per_question": 0.47,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 3,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 23,
+      "covers_all_needed": 20
+     }
     }
    },
    "needs_record@0.5": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 6,
+     "questions": 12,
+     "single_or_cross_right": 9,
+     "covers_all_needed": 10,
      "exactly_right": 0,
-     "extra_per_question": 4.86
+     "extra_per_question": 3.58,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 9,
+      "covers_all_needed": 8
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 12,
-     "exactly_right": 0,
-     "extra_per_question": 4.33
+     "questions": 36,
+     "single_or_cross_right": 27,
+     "covers_all_needed": 31,
+     "exactly_right": 1,
+     "extra_per_question": 2.75,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 1,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 26,
+      "covers_all_needed": 25
+     }
     }
    },
    "links@0.5": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 7,
+     "questions": 12,
+     "single_or_cross_right": 10,
+     "covers_all_needed": 12,
      "exactly_right": 0,
-     "extra_per_question": 5.14
+     "extra_per_question": 4.17,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 12,
+     "questions": 36,
+     "single_or_cross_right": 30,
+     "covers_all_needed": 36,
      "exactly_right": 2,
-     "extra_per_question": 3.75
+     "extra_per_question": 4.42,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "domain@0.3": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 7,
-     "covers_all_needed": 5,
-     "exactly_right": 3,
-     "extra_per_question": 0.57
+     "questions": 12,
+     "single_or_cross_right": 11,
+     "covers_all_needed": 9,
+     "exactly_right": 6,
+     "extra_per_question": 0.42,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 9,
+      "covers_all_needed": 7
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 9,
-     "covers_all_needed": 10,
-     "exactly_right": 5,
-     "extra_per_question": 0.5
+     "questions": 36,
+     "single_or_cross_right": 27,
+     "covers_all_needed": 28,
+     "exactly_right": 14,
+     "extra_per_question": 0.5,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 3,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 24,
+      "covers_all_needed": 22
+     }
     }
    },
    "needs_record@0.3": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 6,
+     "questions": 12,
+     "single_or_cross_right": 9,
+     "covers_all_needed": 10,
      "exactly_right": 0,
-     "extra_per_question": 5.43
+     "extra_per_question": 4.25,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 9,
+      "covers_all_needed": 8
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 12,
+     "questions": 36,
+     "single_or_cross_right": 26,
+     "covers_all_needed": 31,
      "exactly_right": 0,
-     "extra_per_question": 5.17
+     "extra_per_question": 3.25,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 26,
+      "covers_all_needed": 25
+     }
     }
    },
    "links@0.3": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 7,
+     "questions": 12,
+     "single_or_cross_right": 10,
+     "covers_all_needed": 12,
      "exactly_right": 0,
-     "extra_per_question": 5.43
+     "extra_per_question": 4.83,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 12,
+     "questions": 36,
+     "single_or_cross_right": 30,
+     "covers_all_needed": 36,
      "exactly_right": 1,
-     "extra_per_question": 4.67
+     "extra_per_question": 5.31,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "multi": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 4
+     "questions": 12,
+     "single_or_cross_right": 5,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 3
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 5
+     "questions": 36,
+     "single_or_cross_right": 9,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 3
+     }
     }
    },
    "capability": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 4,
-     "covers_all_needed": 5,
-     "exactly_right": 3,
-     "extra_per_question": 0.29
+     "questions": 12,
+     "single_or_cross_right": 7,
+     "covers_all_needed": 7,
+     "exactly_right": 5,
+     "extra_per_question": 0.17,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 7,
+      "covers_all_needed": 5
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 10,
-     "covers_all_needed": 12,
-     "exactly_right": 10,
-     "extra_per_question": 0.17
+     "questions": 36,
+     "single_or_cross_right": 22,
+     "covers_all_needed": 20,
+     "exactly_right": 18,
+     "extra_per_question": 0.08,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 4,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 18,
+      "covers_all_needed": 14
+     }
     }
    },
    "seeds": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 7,
-     "covers_all_needed": 5,
-     "exactly_right": 5,
-     "extra_per_question": 0.14
+     "questions": 12,
+     "single_or_cross_right": 12,
+     "covers_all_needed": 10,
+     "exactly_right": 9,
+     "extra_per_question": 0.17,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 8
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 9,
-     "exactly_right": 5,
-     "extra_per_question": 0.42
+     "questions": 36,
+     "single_or_cross_right": 30,
+     "covers_all_needed": 32,
+     "exactly_right": 20,
+     "extra_per_question": 0.36,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 3,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 27,
+      "covers_all_needed": 26
+     }
     }
    },
    "capability+seeds": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 7,
-     "exactly_right": 4,
-     "extra_per_question": 0.43
+     "questions": 12,
+     "single_or_cross_right": 10,
+     "covers_all_needed": 12,
+     "exactly_right": 8,
+     "extra_per_question": 0.33,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 9,
-     "covers_all_needed": 12,
-     "exactly_right": 6,
-     "extra_per_question": 0.5
+     "questions": 36,
+     "single_or_cross_right": 31,
+     "covers_all_needed": 35,
+     "exactly_right": 21,
+     "extra_per_question": 0.39,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 2,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 29,
+      "covers_all_needed": 29
+     }
     }
    },
    "capability+links@0.5": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 7,
+     "questions": 12,
+     "single_or_cross_right": 10,
+     "covers_all_needed": 12,
      "exactly_right": 0,
-     "extra_per_question": 5.14
+     "extra_per_question": 4.17,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 12,
+     "questions": 36,
+     "single_or_cross_right": 30,
+     "covers_all_needed": 36,
      "exactly_right": 2,
-     "extra_per_question": 3.75
+     "extra_per_question": 4.42,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "capability+seeds+links@0.5": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 7,
+     "questions": 12,
+     "single_or_cross_right": 10,
+     "covers_all_needed": 12,
      "exactly_right": 0,
-     "extra_per_question": 5.14
+     "extra_per_question": 4.17,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 12,
+     "questions": 36,
+     "single_or_cross_right": 30,
+     "covers_all_needed": 36,
      "exactly_right": 1,
-     "extra_per_question": 4.0
+     "extra_per_question": 4.5,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    },
    "needs_record@0.5+capability+seeds": {
     "development": {
-     "questions": 7,
-     "single_or_cross_right": 5,
-     "covers_all_needed": 7,
-     "exactly_right": 0,
-     "extra_per_question": 5.0
+     "questions": 12,
+     "single_or_cross_right": 10,
+     "covers_all_needed": 12,
+     "exactly_right": 1,
+     "extra_per_question": 3.75,
+     "single_ontology": {
+      "questions": 2,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 2
+     },
+     "cross_ontology": {
+      "questions": 10,
+      "single_or_cross_right": 10,
+      "covers_all_needed": 10
+     }
     },
     "held_out": {
-     "questions": 12,
-     "single_or_cross_right": 8,
-     "covers_all_needed": 12,
-     "exactly_right": 0,
-     "extra_per_question": 4.33
+     "questions": 36,
+     "single_or_cross_right": 30,
+     "covers_all_needed": 36,
+     "exactly_right": 2,
+     "extra_per_question": 2.86,
+     "single_ontology": {
+      "questions": 6,
+      "single_or_cross_right": 0,
+      "covers_all_needed": 6
+     },
+     "cross_ontology": {
+      "questions": 30,
+      "single_or_cross_right": 30,
+      "covers_all_needed": 30
+     }
     }
    }
   }

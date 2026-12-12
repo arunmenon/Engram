@@ -39,7 +39,11 @@ def bare(name: str) -> str:
 
 
 def describe(kind: str, fields: dict) -> str:
-    shown = {k: v for k, v in fields.items() if k not in ("source_event_id", "head_sha", "merge_sha", "files", "body")}
+    shown = {
+        k: v
+        for k, v in fields.items()
+        if k not in ("source_event_id", "head_sha", "merge_sha", "files", "body")
+    }
     return f"{ASK}{kind}: {json.dumps(shown, ensure_ascii=False, separators=(', ', ': '))[:400]}"
 
 
@@ -54,7 +58,10 @@ def main() -> None:
     key = json.loads((HERE / "inputs" / "answer-key.json").read_text())
     candidates = json.loads((HERE / "out" / "candidates.json").read_text())["questions"]
     retrieval = json.loads((HERE / "out" / "retrieval.json").read_text())["questions"]
-    decisions = {(d["id"], d["provider"]): d for d in json.loads((HERE / "out" / "decisions.json").read_text())}
+    decisions = {
+        (d["id"], d["provider"]): d
+        for d in json.loads((HERE / "out" / "decisions.json").read_text())
+    }
     catalogue = json.loads((HERE / "out" / "catalogue.json").read_text())["capabilities"]
     bindings = {name: entry for entries in catalogue.values() for name, entry in entries.items()}
     events = {e["payload"]["source_event_id"]: e for e in load_events()}
@@ -86,8 +93,16 @@ def main() -> None:
         orders["ideal"] = order([relevance.get(item["evidence"], 0) for item in items])
         for provider in PROVIDERS:
             decision = decisions.get((qid, provider))
-            scored = decision["ranked_capabilities"] if decision and decision["state"] == "scored" else []
-            chosen = [(score, bindings[name]) for score, name in scored if score >= 0.3 and name in bindings]
+            scored = (
+                decision["ranked_capabilities"]
+                if decision and decision["state"] == "scored"
+                else []
+            )
+            chosen = [
+                (score, bindings[name])
+                for score, name in scored
+                if score >= 0.3 and name in bindings
+            ]
 
             def capability_score(record: dict | None) -> float:
                 if record is None:
@@ -95,7 +110,9 @@ def main() -> None:
                 best = 0.0
                 for score, binding in chosen:
                     links = set(binding["links"])
-                    over_link = any(edge in links for edge, _other in neighbours.get(record["id"], ()))
+                    over_link = any(
+                        edge in links for edge, _other in neighbours.get(record["id"], ())
+                    )
                     if over_link and record["id"] not in seeds:
                         best = max(best, score)
                     elif record["type"] in {bare(t) for t in binding["start_types"]}:
@@ -107,24 +124,50 @@ def main() -> None:
             links = {link for score, binding in chosen if score >= 0.5 for link in binding["links"]}
             reached, frontier = set(), set(seeds)
             for _step in range(2):
-                frontier = {other for node in frontier for edge, other in neighbours.get(node, ()) if edge in links} - reached - seeds
+                frontier = (
+                    {
+                        other
+                        for node in frontier
+                        for edge, other in neighbours.get(node, ())
+                        if edge in links
+                    }
+                    - reached
+                    - seeds
+                )
                 reached |= frontier
             orders[f"path:{provider}"] = order(
-                [0.0 if item["record"] is None else 2.0 if item["record"]["id"] in reached else 1.0 if item["record"]["id"] in seeds else 0.5 for item in items]
+                [
+                    0.0
+                    if item["record"] is None
+                    else 2.0
+                    if item["record"]["id"] in reached
+                    else 1.0
+                    if item["record"]["id"] in seeds
+                    else 0.5
+                    for item in items
+                ]
             )
             # The provider grades each item: all records, and the first events
             graded_items = [i for i, item in enumerate(items) if item["record"] is not None][:20]
-            graded_items += [i for i, item in enumerate(items) if item["record"] is None][:EVENTS_GRADED]
+            graded_items += [i for i, item in enumerate(items) if item["record"] is None][
+                :EVENTS_GRADED
+            ]
             if graded_items:
                 predicates = {}
                 for position, index in enumerate(graded_items):
                     record = items[index]["record"]
                     if record is not None:
-                        predicates[f"item_{position:02d}"] = describe(record["type"], record["attributes"])
+                        predicates[f"item_{position:02d}"] = describe(
+                            record["type"], record["attributes"]
+                        )
                     else:
                         event = events[items[index]["evidence"]]
-                        predicates[f"item_{position:02d}"] = describe(event["event_type"], event["payload"])
-                text = decision_input(question["question"], question.get("prior_turns", []), include_history=True)
+                        predicates[f"item_{position:02d}"] = describe(
+                            event["event_type"], event["payload"]
+                        )
+                text = decision_input(
+                    question["question"], question.get("prior_turns", []), include_history=True
+                )
                 receipt = receipts.score(provider, text, predicates, "rerank", qid)
                 if "scores" in receipt:
                     scores = [-1.0] * len(items)
@@ -136,7 +179,11 @@ def main() -> None:
                         [by_capability[i] + max(scores[i], 0.0) for i in range(len(items))]
                     )
                     cost.setdefault(f"model:{provider}", []).append(
-                        {"elapsed_ms": receipt.get("elapsed_ms"), "items": len(graded_items), **(receipt.get("usage") or {})}
+                        {
+                            "elapsed_ms": receipt.get("elapsed_ms"),
+                            "items": len(graded_items),
+                            **(receipt.get("usage") or {}),
+                        }
                     )
             orders.setdefault(f"model:{provider}", orders["engine"])
             orders.setdefault(f"hybrid:{provider}", orders[f"capability:{provider}"])
@@ -151,11 +198,36 @@ def main() -> None:
         for split in ("development", "held_out"):
             ids = [q["id"] for q in questions if q["split"] == split]
             summary = summarize([per_question[i] for i in ids])
-            block[split] = {k: summary[k] for k in ("ndcg_at_5", "required_evidence_recall_at_5", "all_required_evidence_at_5")}
+            block[split] = {
+                k: summary[k]
+                for k in (
+                    "ndcg_at_5",
+                    "required_evidence_recall_at_5",
+                    "all_required_evidence_at_5",
+                )
+            }
             for group in sorted({q["group"] for q in questions}):
-                members = [q["id"] for q in questions if q["split"] == split and q["group"] == group]
+                members = [
+                    q["id"] for q in questions if q["split"] == split and q["group"] == group
+                ]
                 if members:
-                    block[f"{split}/{group}"] = {"ndcg_at_5": summarize([per_question[i] for i in members])["ndcg_at_5"]}
+                    block[f"{split}/{group}"] = {
+                        "ndcg_at_5": summarize([per_question[i] for i in members])["ndcg_at_5"]
+                    }
+            # Single ontology or several: answerable questions, by how many ontologies the key needs
+            for scope, wanted in (("single_ontology", False), ("cross_ontology", True)):
+                members = [
+                    q["id"] for q in questions
+                    if q["split"] == split and key[q["id"]]["expected_outcome"] == "answer"
+                    and (len(key[q["id"]]["ontologies"]) > 1) == wanted
+                ]  # fmt: skip
+                if members:
+                    summary = summarize([per_question[i] for i in members])
+                    block[f"{split}/{scope}"] = {
+                        "questions": len(members),
+                        "ndcg_at_5": summary["ndcg_at_5"],
+                        "required_evidence_recall_at_5": summary["required_evidence_recall_at_5"],
+                    }
         report["strategies"][name] = block
     for name, calls in cost.items():
         times = [c["elapsed_ms"] for c in calls if c.get("elapsed_ms")]
@@ -171,6 +243,11 @@ def main() -> None:
         d, h = block["development"], block["held_out"]
         print(f"{name:20} dev {d['ndcg_at_5']:.3f} | held {h['ndcg_at_5']:.3f} recall {h['required_evidence_recall_at_5']:.3f} | "
               + " ".join(f"{g} {block[f'held_out/{g}']['ndcg_at_5']:.3f}" for g in ("narrow", "hops", "link", "lookup") if f"held_out/{g}" in block and block[f"held_out/{g}"]["ndcg_at_5"] is not None))  # fmt: skip
+    for name, block in report["strategies"].items():
+        print(f"{name:20} " + " | ".join(
+            f"{split[:4]} {scope[:6]} n={block[f'{split}/{scope}']['questions']} ndcg {block[f'{split}/{scope}']['ndcg_at_5']:.3f} recall {block[f'{split}/{scope}']['required_evidence_recall_at_5']:.3f}"
+            for split in ("development", "held_out") for scope in ("single_ontology", "cross_ontology") if f"{split}/{scope}" in block
+        ))  # fmt: skip
     print(json.dumps(report["cost"]))
 
 

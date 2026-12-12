@@ -168,6 +168,11 @@ def main() -> None:
             f"{question['split']}/{question['scope']}",
         ):
             slices.setdefault(name, []).append(question["id"])
+        # Answerable questions by how many ontologies the key says the answer needs
+        if key[question["id"]]["expected_outcome"] == "answer":
+            several = len(key[question["id"]]["ontologies"]) > 1
+            scope = "cross_ontology" if several else "single_ontology"
+            slices.setdefault(f"{question['split']}/{scope}", []).append(question["id"])
     scores: dict[str, Any] = {"run": stored["run"], "routing": {}, "retrieval": {}}
     for split in ("development", "held_out"):
         scores["routing"][split] = routing_accuracy(decisions, key, slices[split])
@@ -220,6 +225,27 @@ def main() -> None:
                     f"| {arm} | {cell(s['ndcg_at_5'])} | {cell(s['required_evidence_recall_at_5'])} | {cell(s['all_required_evidence_at_5'])} | {cell(s['outcome_matches'])} | {s['median_latency_ms']} | {s['failed_calls']} |"
                 )
             lines.append("")
+    for split in ("development", "held_out"):
+        counts = {
+            scope: len(slices.get(f"{split}/{scope}", []))
+            for scope in ("single_ontology", "cross_ontology")
+        }
+        lines += [
+            f"### {split}, records_first, by how many ontologies the answer needs",
+            "",
+            f"| Arm | nDCG@5 single ({counts['single_ontology']}) | Required in top 5 single | nDCG@5 cross ({counts['cross_ontology']}) | Required in top 5 cross |",
+            "|---|---|---|---|---|",
+        ]  # fmt: skip
+        for arm in ARMS:
+            block = scores["retrieval"][f"records_first|{arm}"]
+            one, many = (
+                block.get(f"{split}/single_ontology", {}),
+                block.get(f"{split}/cross_ontology", {}),
+            )
+            lines.append(
+                f"| {arm} | {cell(one.get('ndcg_at_5'))} | {cell(one.get('required_evidence_recall_at_5'))} | {cell(many.get('ndcg_at_5'))} | {cell(many.get('required_evidence_recall_at_5'))} |"
+            )
+        lines.append("")
     (args.out / "results.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines[: 2 + 3 * (len(ARMS) + 4)]))
 
