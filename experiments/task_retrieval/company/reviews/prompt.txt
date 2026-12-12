@@ -1,0 +1,391 @@
+Do not call any tools. Answer from this message alone.
+
+You are reviewing a SYNTHETIC business dataset for realism. It will be used to compare
+several ways of searching a graph of business records. You are not told which way is
+expected to do well; judge only whether the data is shaped like what a real mid-sized
+software company (about 600 people) would produce in one year in its finance, procurement,
+HR, access-control, software-delivery, incident, support and sales systems.
+
+The record types and link types are fixed by existing schemas and cannot change in this
+round: Employee, PurchaseOrder, Approval, VendorInvoice, AccessGrant, Change (a code change),
+Deployment, Release, Incident, SupportTicket, Deal, SalesCommitment. Links: invoice billed
+against purchase order; approval of a purchase order by an employee; access grant held by an
+employee; change reviewed by an employee; deployment ships changes; release includes changes;
+incident associated with a deployment; support ticket escalated to an incident; deal handed
+off to a code change; sales commitment fulfilled by a release.
+
+== 1. The generator's stated design, volumes, unevenness and mess rates (Python) ==
+"""Generate the company dataset: one year of a fictional 600-person company's domain events.
+
+The scenario dataset (``build_scenario.py``) is small and clean: every record has a
+handful of links, so a search that follows every link returns a few records and has
+nothing to get wrong. This generator keeps the same event types (the ontology packs'
+own, so projection rules build records and links with no language model) and changes
+the shape of the data:
+
+- uneven connections: a few suppliers, approvers, services, accounts and incidents
+  carry most of the links, most carry a few (rank-weighted draws, ``SKEW``);
+- time that behaves like a business: weekdays, office hours, month-end invoice
+  bursts, and every follow-up after the thing it follows;
+- mess, at the rates in ``MESS``: missing links, a supplier spelled differently on
+  an invoice, re-recorded invoices, access never revoked after someone leaves;
+- look-alike records: the same supplier across quarters, the same service across
+  incidents, suppliers and accounts whose names share a word;
+- cause links between events (``parent_event_id``), so the core intents have
+  something to weigh.
+
+Every count in ``VOLUME`` and every rate in ``MESS`` is an assumption written down
+before any retrieval was run on this dataset; ``profile_company.py`` measures what
+was actually generated. Deterministic: the same seed and scale write the same file.
+
+Run: ``python experiments/task_retrieval/build_company.py [--scale 1.0]``
+"""
+
+from __future__ import annotations
+
+import argparse
+import bisect
+import json
+import random
+import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+SEED = 177
+NAMESPACE = uuid.UUID("6f1f6b0e-0177-4c6e-9a55-5ce0a2d0c0de")
+START = datetime(2026, 1, 5, tzinfo=UTC)
+DAYS = 364
+
+# Records per year at scale 1.0 (assumed for a 600-person software company)
+VOLUME = {
+    "employees": 600,
+    "suppliers": 400,
+    "purchase_orders": 6000,
+    "access_grants": 8000,
+    "resources": 120,
+    "services": 40,
+    "changes": 12000,
+    "deployments": 4000,
+    "releases": 300,
+    "incidents": 500,
+    "accounts": 600,
+    "tickets": 10000,
+    "deals": 900,
+    "commitments": 500,
+}
+# How uneven each draw is: weight of rank n is 1 / n**skew (0 is even)
+SKEW = {
+    "supplier": 1.0,
+    "approver": 0.8,
+    "holder": 0.6,
+    "resource": 0.9,
+    "service": 0.9,
+    "reviewer": 0.9,
+    "account": 0.8,
+    "incident_tickets": 1.2,
+}
+# Shares of records that carry each kind of mess
+MESS = {
+    "order_without_approval": 0.10,
+    "order_approved_twice": 0.04,
+    "invoice_without_order": 0.08,
+    "invoice_supplier_spelled_differently": 0.06,
+    "invoice_recorded_again": 0.02,
+    "grant_revoked": 0.25,
+    "leaver_grant_not_revoked": 0.30,
+    "employee_status_change": 0.12,
+    "change_without_review": 0.30,
+    "incident_without_deployment": 0.30,
+    "incident_unresolved": 0.15,
+    "ticket_escalated": 0.12,
+    "deal_with_handoff": 0.35,
+    "deal_closed": 0.60,
+    "commitment_fulfilled": 0.60,
+}
+
+
+
+== 2. Measured profile of the generated data ==
+{
+ "events": 103286,
+ "first": "2026-01-05T02:42:45Z",
+ "last": "2027-03-04T18:37:21Z",
+ "events_with_a_cause": 0.635,
+ "events_per_area": {
+  "pdlc": 36682,
+  "finance": 20240,
+  "security": 17916,
+  "procure": 11636,
+  "support": 11210,
+  "incops": 2497,
+  "sales": 2446,
+  "hr": 659
+ },
+ "records": {
+  "AccessGrant": 8000,
+  "Approval": 5636,
+  "Change": 12000,
+  "Deal": 900,
+  "Deployment": 3999,
+  "Employee": 600,
+  "Incident": 500,
+  "PurchaseOrder": 6000,
+  "Release": 292,
+  "SalesCommitment": 500,
+  "SupportTicket": 10000,
+  "VendorInvoice": 10412
+ },
+ "records_total": 58839,
+ "links_per_record": {
+  "access grants per employee": {
+   "records": 600,
+   "median": 11.0,
+   "p90": 25,
+   "p99": 56,
+   "most": 92
+  },
+  "approvals per approver": {
+   "records": 60,
+   "median": 54.5,
+   "p90": 218,
+   "p99": 817,
+   "most": 817
+  },
+  "changes per deployment": {
+   "records": 3999,
+   "median": 3,
+   "p90": 6,
+   "p99": 6,
+   "most": 6
+  },
+  "changes per release": {
+   "records": 292,
+   "median": 28.0,
+   "p90": 30,
+   "p99": 30,
+   "most": 30
+  },
+  "changes per service": {
+   "records": 40,
+   "median": 163.0,
+   "p90": 675,
+   "p99": 2390,
+   "most": 2390
+  },
+  "deals per account": {
+   "records": 338,
+   "median": 1.0,
+   "p90": 5,
+   "p99": 20,
+   "most": 60
+  },
+  "deployments per service": {
+   "records": 40,
+   "median": 52.5,
+   "p90": 218,
+   "p99": 841,
+   "most": 841
+  },
+  "incidents per service": {
+   "records": 40,
+   "median": 6.5,
+   "p90": 34,
+   "p99": 95,
+   "most": 95
+  },
+  "invoices per purchase order": {
+   "records": 5331,
+   "median": 1,
+   "p90": 3,
+   "p99": 10,
+   "most": 12
+  },
+  "purchase orders per supplier": {
+   "records": 394,
+   "median": 5.0,
+   "p90": 24,
+   "p99": 234,
+   "most": 943
+  },
+  "reviews per reviewer": {
+   "records": 591,
+   "median": 6,
+   "p90": 23,
+   "p99": 172,
+   "most": 887
+  },
+  "tickets per account": {
+   "records": 600,
+   "median": 8.0,
+   "p90": 30,
+   "p99": 170,
+   "most": 714
+  },
+  "tickets per incident": {
+   "records": 216,
+   "median": 1.0,
+   "p90": 8,
+   "p99": 84,
+   "most": 291
+  }
+ },
+ "share_missing_a_usual_link": {
+  "purchase orders never approved": 0.097,
+  "invoices with no purchase order": 0.076,
+  "changes never reviewed": 0.301,
+  "changes never deployed": 0.396,
+  "incidents with no deployment": 0.28,
+  "tickets not tied to an incident": 0.879,
+  "commitments not yet met by a release": 0.53,
+  "deals with no engineering handoff": 0.65
+ },
+ "access_grants_revoked": 0.239,
+ "look_alikes": {
+  "suppliers": 394,
+  "suppliers sharing a first word with another": 394,
+  "suppliers written more than one way on invoices": 101
+ },
+ "events_per_session": {
+  "records": 2751,
+  "median": 28,
+  "p90": 91,
+  "p99": 162,
+  "most": 732
+ }
+}
+
+== 3. Four random events of every type ==
+{"event_id": "85db97d7-0eab-59fe-8274-18824fc7cfbb", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-09-11T02:39:20Z", "session_id": "finance-20260911", "agent_id": "finance-system", "payload": {"invoice_id": "INV-82709", "po_id": "PO-51602", "source_event_id": "fin-bill-009239"}, "parent_event_id": "7bf50670-f1bc-557e-8927-d425815a234c", "trace_id": "92114b37-6dcd-5166-be78-72629b700678", "payload_ref": "synthetic:85db97d7-0eab-59fe-8274-18824fc7cfbb"}
+{"event_id": "96842ff3-bd5f-58d0-be04-6a0963bcba09", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-11-05T16:14:58Z", "session_id": "finance-20261105", "agent_id": "finance-system", "payload": {"invoice_id": "INV-85715", "po_id": "PO-53435", "source_event_id": "fin-bill-018867"}, "parent_event_id": "aeec20fa-3763-5583-9ab2-6d4905419775", "trace_id": "9dc15cc5-8309-52f9-abf6-86f02759775f", "payload_ref": "synthetic:96842ff3-bd5f-58d0-be04-6a0963bcba09"}
+{"event_id": "c5b41357-bf48-525e-a2eb-2552a684d699", "event_type": "finance.billed_against.recorded", "occurred_at": "2027-01-03T22:32:07Z", "session_id": "finance-20270103", "agent_id": "finance-system", "payload": {"invoice_id": "INV-84993", "po_id": "PO-52959", "source_event_id": "fin-bill-016472"}, "parent_event_id": "1e6a093b-33cf-5016-8fdc-446c65d653e5", "trace_id": "79f65a60-adfa-59df-895c-0513b8c44e4d", "payload_ref": "synthetic:c5b41357-bf48-525e-a2eb-2552a684d699"}
+{"event_id": "08517991-2da7-5038-8bc3-70f5c0b91b5f", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-03-11T12:58:21Z", "session_id": "finance-20260311", "agent_id": "finance-system", "payload": {"invoice_id": "INV-83991", "po_id": "PO-52354", "source_event_id": "fin-bill-013280"}, "parent_event_id": "7f1aa82b-c7a9-59dc-8fe4-b4fc74316c0f", "trace_id": "46fbaa6a-fc8e-5c5f-82c8-ca9e2a481a0b", "payload_ref": "synthetic:08517991-2da7-5038-8bc3-70f5c0b91b5f"}
+{"event_id": "472ba184-11aa-5fb8-88e7-7072cde0411e", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-11-30T15:42:01Z", "session_id": "finance-20261130", "agent_id": "finance-system", "payload": {"invoice_id": "INV-88860", "supplier": "Pike Travel Partners", "currency": "USD", "amount_decimal": "127322.00", "settled_on": "2026-12-20", "source_event_id": "fin-inv-028992"}, "parent_event_id": "8e011af0-52bb-54bf-ae4c-d1724ca83052", "trace_id": "4166939e-b897-57a7-9c2d-108fb9ef8a12", "payload_ref": "synthetic:472ba184-11aa-5fb8-88e7-7072cde0411e"}
+{"event_id": "f6ac6fdf-98e7-5395-8bb3-6a94c1cc25f8", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-08-23T02:56:46Z", "session_id": "finance-20260823", "agent_id": "finance-system", "payload": {"invoice_id": "INV-82904", "supplier": "Quarry Travel Partners", "currency": "GBP", "amount_decimal": "17982.50", "source_event_id": "fin-inv-009865"}, "parent_event_id": "b89dcc70-1fb1-52a3-8fbc-763d80b1e033", "trace_id": "720388c4-2371-5a35-b0d3-3d741bcad10b", "payload_ref": "synthetic:f6ac6fdf-98e7-5395-8bb3-6a94c1cc25f8"}
+{"event_id": "d9d5a2b6-58db-53d1-9b4e-7362a24f95bb", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-03-30T01:05:19Z", "session_id": "finance-20260330", "agent_id": "finance-system", "payload": {"invoice_id": "INV-89353", "supplier": "Vesper Hardware", "currency": "USD", "amount_decimal": "7633.25", "settled_on": "2026-04-13", "source_event_id": "fin-inv-030566"}, "parent_event_id": "5338666d-c8c8-56d9-a294-432abab4a58f", "trace_id": "ee73e03c-ab2e-58c3-a065-7611916207b1", "payload_ref": "synthetic:d9d5a2b6-58db-53d1-9b4e-7362a24f95bb"}
+{"event_id": "6848d4df-842a-5537-8b6b-16bcfd013bc3", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-22T10:32:05Z", "session_id": "finance-20260622", "agent_id": "finance-system", "payload": {"invoice_id": "INV-86290", "supplier": "Nettle Office Supply", "currency": "USD", "amount_decimal": "879.25", "settled_on": "2026-07-24", "source_event_id": "fin-inv-020778"}, "parent_event_id": "467c898d-9d98-56dd-b2b9-d4d39955cf1e", "trace_id": "9794f38c-8419-5419-a371-a82ca0325b7c", "payload_ref": "synthetic:6848d4df-842a-5537-8b6b-16bcfd013bc3"}
+{"event_id": "f2ef9b53-c086-57af-aa3c-45a178e56b03", "event_type": "generic.handoff.logged", "occurred_at": "2026-04-10T05:00:00Z", "session_id": "sales-20260410", "agent_id": "sales-system", "payload": {"scope": "na", "handoff_key": "HND-5254", "deal_key": "DEAL-4255", "deal_scope": "na", "repo": "acme/payments", "number": 363, "summary": "Engineering change needed for Pellucid Motors.", "source_event_id": "sal-hand-102075"}, "parent_event_id": "898f8229-ac95-52f4-8618-55d0ac95432c", "trace_id": "cd8dbb5a-f489-5845-a10c-6f164def5693", "payload_ref": "synthetic:f2ef9b53-c086-57af-aa3c-45a178e56b03"}
+{"event_id": "1b766a4b-13f7-57f5-9ee8-50eb471e65aa", "event_type": "generic.handoff.logged", "occurred_at": "2026-09-19T18:08:00Z", "session_id": "sales-20260919", "agent_id": "sales-system", "payload": {"scope": "na", "handoff_key": "HND-5403", "deal_key": "DEAL-4404", "deal_scope": "na", "repo": "acme/subscriptions", "number": 174, "summary": "Engineering change needed for Wexcombe Retail.", "source_event_id": "sal-hand-102350"}, "parent_event_id": "0afc90ed-070b-58c6-ae9e-430ffde80611", "trace_id": "bbd3ca07-df33-5a6f-ae21-a4a4611820bd", "payload_ref": "synthetic:1b766a4b-13f7-57f5-9ee8-50eb471e65aa"}
+{"event_id": "7c55f9f7-992a-59d4-8ae8-a18c28ea1c6f", "event_type": "generic.handoff.logged", "occurred_at": "2026-11-07T19:35:37Z", "session_id": "sales-20261107", "agent_id": "sales-system", "payload": {"scope": "na", "handoff_key": "HND-5878", "deal_key": "DEAL-4879", "deal_scope": "na", "repo": "acme/billing", "number": 1028, "summary": "Engineering change needed for Brightwater Media.", "source_event_id": "sal-hand-103265"}, "parent_event_id": "2827fc0f-4a9c-5bda-82ec-fa1fc11d67ef", "trace_id": "841c345f-1a86-5c51-aceb-6dbea05cf699", "payload_ref": "synthetic:7c55f9f7-992a-59d4-8ae8-a18c28ea1c6f"}
+{"event_id": "5b6cffa5-1c6a-5e3b-bec2-45587bb8703d", "event_type": "generic.handoff.logged", "occurred_at": "2026-07-06T07:53:47Z", "session_id": "sales-20260706", "agent_id": "sales-system", "payload": {"scope": "na", "handoff_key": "HND-5177", "deal_key": "DEAL-4178", "deal_scope": "na", "repo": "acme/billing", "number": 147, "summary": "Engineering change needed for Jessamy Dairy.", "source_event_id": "sal-hand-101920"}, "parent_event_id": "8ab9fd9c-f3eb-57ca-a1da-1fb38a03d27f", "trace_id": "e11672f3-0720-540b-9f58-be767e4c5707", "payload_ref": "synthetic:5b6cffa5-1c6a-5e3b-bec2-45587bb8703d"}
+{"event_id": "a8c373c9-3536-5deb-861b-993ec878c0ab", "event_type": "hr.employment.recorded", "occurred_at": "2026-01-05T14:29:00Z", "session_id": "hr-20260105", "agent_id": "hr-system", "payload": {"employee_id": "EMP-1390", "employment_status": "active", "effective_on": "2026-01-05", "source_event_id": "hr-emp-000429"}, "trace_id": "f961ea11-3e5e-5dd5-aef9-3457fa08080d", "payload_ref": "synthetic:a8c373c9-3536-5deb-861b-993ec878c0ab"}
+{"event_id": "c1163961-1293-5c02-9441-09ab734abcfa", "event_type": "hr.employment.recorded", "occurred_at": "2026-06-02T10:38:32Z", "session_id": "hr-20260602", "agent_id": "hr-system", "payload": {"employee_id": "EMP-1546", "employment_status": "active", "effective_on": "2026-06-02", "source_event_id": "hr-emp-000599"}, "trace_id": "22ce753d-5799-5663-9ea5-5e0d846d39a3", "payload_ref": "synthetic:c1163961-1293-5c02-9441-09ab734abcfa"}
+{"event_id": "dc00bc94-3493-53ba-ba58-07679bac2c47", "event_type": "hr.employment.recorded", "occurred_at": "2026-01-05T09:44:00Z", "session_id": "hr-20260105", "agent_id": "hr-system", "payload": {"employee_id": "EMP-1105", "employment_status": "active", "effective_on": "2026-01-05", "source_event_id": "hr-emp-000111"}, "trace_id": "f961ea11-3e5e-5dd5-aef9-3457fa08080d", "payload_ref": "synthetic:dc00bc94-3493-53ba-ba58-07679bac2c47"}
+{"event_id": "0136b4af-68a2-592b-983a-1ca6f7376648", "event_type": "hr.employment.recorded", "occurred_at": "2026-07-23T12:28:18Z", "session_id": "hr-20260723", "agent_id": "hr-system", "payload": {"employee_id": "EMP-1587", "employment_status": "active", "effective_on": "2026-07-23", "source_event_id": "hr-emp-000647"}, "trace_id": "f1786959-6877-5162-b905-56dd09d6f611", "payload_ref": "synthetic:0136b4af-68a2-592b-983a-1ca6f7376648"}
+{"event_id": "3ecb7cc2-36e8-597d-bea6-34ad3d5b3ef9", "event_type": "incops.associated_deployment.recorded", "occurred_at": "2026-06-05T09:04:01Z", "session_id": "incops-20260605", "agent_id": "incops-system", "payload": {"incident_scope": "prod", "incident_key": "INC-9365", "environment": "prod", "artifact_id": "build-41502", "started_at": "2026-05-30T12:09:13Z", "source_event_id": "inc-dep-089696"}, "parent_event_id": "04ba8dc3-e2a8-56d7-9f54-a8a336646f43", "trace_id": "44493e74-6b4f-5c0d-a875-d1a24fdc87ce", "payload_ref": "synthetic:3ecb7cc2-36e8-597d-bea6-34ad3d5b3ef9"}
+{"event_id": "e3944999-c906-55cc-b7de-6cc318a8999d", "event_type": "incops.associated_deployment.recorded", "occurred_at": "2026-01-30T15:24:55Z", "session_id": "incops-20260130", "agent_id": "incops-system", "payload": {"incident_scope": "prod", "incident_key": "INC-9144", "environment": "prod", "artifact_id": "build-40695", "started_at": "2026-01-30T09:08:51Z", "source_event_id": "inc-dep-088576"}, "parent_event_id": "dcceb287-dccc-5fb2-bf42-067776930bca", "trace_id": "cda1cc4f-7b3d-5cbe-b46f-82293a8366d0", "payload_ref": "synthetic:e3944999-c906-55cc-b7de-6cc318a8999d"}
+{"event_id": "101d0a5a-f374-5ff9-b46e-a3f2865bce44", "event_type": "incops.associated_deployment.recorded", "occurred_at": "2026-05-15T12:43:37Z", "session_id": "incops-20260515", "agent_id": "incops-system", "payload": {"incident_scope": "prod", "incident_key": "INC-9155", "environment": "prod", "artifact_id": "build-40397", "started_at": "2026-05-14T14:18:17Z", "source_event_id": "inc-dep-088626"}, "parent_event_id": "d8eac575-895c-57c2-ba65-c210604f129d", "trace_id": "516d3621-980e-5f0f-a878-e305781554dd", "payload_ref": "synthetic:101d0a5a-f374-5ff9-b46e-a3f2865bce44"}
+{"event_id": "d3ad836e-4a34-50f4-b92a-06530f1dceb2", "event_type": "incops.associated_deployment.recorded", "occurred_at": "2026-08-13T14:03:36Z", "session_id": "incops-20260813", "agent_id": "incops-system", "payload": {"incident_scope": "prod", "incident_key": "INC-9350", "environment": "prod", "artifact_id": "build-43088", "started_at": "2026-08-03T18:01:43Z", "source_event_id": "inc-dep-089614"}, "parent_event_id": "e86336f6-ee0b-5f30-b626-cbce8b1f54f7", "trace_id": "e9b6af28-a0ab-5751-89fb-ca0d68b7947a", "payload_ref": "synthetic:d3ad836e-4a34-50f4-b92a-06530f1dceb2"}
+{"event_id": "9ef62a44-e259-5476-824c-0798ca09937e", "event_type": "incops.incident.opened", "occurred_at": "2026-05-08T10:57:58Z", "session_id": "incops-20260508", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9270", "service": "checkout", "severity": "SEV2", "title": "checkout: bulk uploads fail halfway", "region": "eu-west", "summary": "Customers report that bulk uploads fail halfway.", "source_event_id": "inc-open-089212"}, "trace_id": "a6cd7ce1-ca7c-57f1-918c-e66e83098f0a", "payload_ref": "synthetic:9ef62a44-e259-5476-824c-0798ca09937e"}
+{"event_id": "e0578a3f-33e6-5a1e-87f2-fdb75f268e4a", "event_type": "incops.incident.opened", "occurred_at": "2026-04-03T19:09:53Z", "session_id": "incops-20260403", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9148", "service": "consent", "severity": "SEV3", "title": "consent: address lookup is slow", "region": "us-east", "summary": "Customers report that address lookup is slow.", "source_event_id": "inc-open-088592"}, "trace_id": "d6d834da-4c54-52be-8f89-79ae13f22d13", "payload_ref": "synthetic:e0578a3f-33e6-5a1e-87f2-fdb75f268e4a"}
+{"event_id": "018394a9-a70c-51f4-885b-8e929fbde495", "event_type": "incops.incident.opened", "occurred_at": "2026-12-09T11:52:34Z", "session_id": "incops-20261209", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9256", "service": "imports", "severity": "SEV2", "title": "imports: the mobile app shows a blank order history", "region": "us-east", "summary": "Customers report that the mobile app shows a blank order history.", "source_event_id": "inc-open-089136"}, "trace_id": "86255aa4-e2cf-5e47-b5b0-cbbc814504e0", "payload_ref": "synthetic:018394a9-a70c-51f4-885b-8e929fbde495"}
+{"event_id": "336ddef2-1ef9-5bea-bc46-9899205c7f96", "event_type": "incops.incident.opened", "occurred_at": "2026-11-27T11:31:20Z", "session_id": "incops-20261127", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9190", "service": "shipping", "severity": "SEV3", "title": "shipping: shipping labels fail to print", "region": "ap-south", "summary": "Customers report that shipping labels fail to print.", "source_event_id": "inc-open-088809"}, "parent_event_id": "d870b2e5-4673-516c-beae-68e135cc6b42", "trace_id": "5663db76-dff9-5fbb-8b75-21036c1de16d", "payload_ref": "synthetic:336ddef2-1ef9-5bea-bc46-9899205c7f96"}
+{"event_id": "bdd5794a-732e-57a8-993c-d1ae7ee95a65", "event_type": "incops.incident.resolved", "occurred_at": "2026-12-17T12:47:11Z", "session_id": "incops-20261217", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9348", "service": "shipping", "resolution_summary": "Upstream provider recovered.", "confirmed_root_cause": "a traffic spike", "source_event_id": "inc-res-089607"}, "parent_event_id": "ad69d9a0-7d6f-501d-b3e4-5310cd71a445", "trace_id": "bd2873db-ad30-5858-a74d-b1173a470ef1", "payload_ref": "synthetic:bdd5794a-732e-57a8-993c-d1ae7ee95a65"}
+{"event_id": "dc6cd14f-681a-55f7-88b6-79d55f853cbd", "event_type": "incops.incident.resolved", "occurred_at": "2026-07-21T13:21:32Z", "session_id": "incops-20260721", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9475", "service": "profiles", "resolution_summary": "Capacity added.", "confirmed_root_cause": "a bad deploy", "source_event_id": "inc-res-090255"}, "parent_event_id": "c5de16a8-4e61-553f-b142-7a19a41a97ac", "trace_id": "c037e25d-c9a5-5b9f-8a72-2b885a12b965", "payload_ref": "synthetic:dc6cd14f-681a-55f7-88b6-79d55f853cbd"}
+{"event_id": "17b176b0-8c25-5b3c-b109-d289081b9f07", "event_type": "incops.incident.resolved", "occurred_at": "2026-04-07T21:55:46Z", "session_id": "incops-20260407", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9459", "service": "checkout", "resolution_summary": "Config fix deployed.", "confirmed_root_cause": "a slow upstream provider", "source_event_id": "inc-res-090177"}, "parent_event_id": "dd27c247-adb5-5a67-b826-34c040ded4cd", "trace_id": "9fc3f0ab-0334-5cdc-a909-68bef6b614d1", "payload_ref": "synthetic:17b176b0-8c25-5b3c-b109-d289081b9f07"}
+{"event_id": "aca02ff0-72d2-56b6-b883-ad024c5f60ac", "event_type": "incops.incident.resolved", "occurred_at": "2026-12-17T06:51:47Z", "session_id": "incops-20261217", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9072", "service": "pricing", "resolution_summary": "Config fix deployed.", "confirmed_root_cause": "a bad deploy", "source_event_id": "inc-res-088225"}, "parent_event_id": "b1112043-e894-56f3-ac71-c9141bdd5b1d", "trace_id": "bd2873db-ad30-5858-a74d-b1173a470ef1", "payload_ref": "synthetic:aca02ff0-72d2-56b6-b883-ad024c5f60ac"}
+{"event_id": "b4cc803c-36cd-5c95-9b10-7f1780e317f3", "event_type": "incops.incident.updated", "occurred_at": "2026-03-02T17:12:56Z", "session_id": "incops-20260302", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9162", "service": "webhooks", "status": "mitigating", "message": "Routed traffic away from the bad zone.", "update_seq": 3, "source_event_id": "inc-upd-088669"}, "parent_event_id": "61b71e24-4883-525f-9604-4f882f281bd7", "trace_id": "2466fc24-a50c-5fe2-959c-7b49dd4e49a7", "payload_ref": "synthetic:b4cc803c-36cd-5c95-9b10-7f1780e317f3"}
+{"event_id": "0aa4b754-60dd-51de-bfa5-674b5b9a2f82", "event_type": "incops.incident.updated", "occurred_at": "2026-04-16T21:30:19Z", "session_id": "incops-20260416", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9039", "service": "wishlists", "status": "mitigating", "message": "Disabled the new feature flag.", "update_seq": 3, "source_event_id": "inc-upd-088058"}, "parent_event_id": "275aaa9e-7a42-5c5b-a351-8ee288fc203c", "trace_id": "8c9d4210-6707-5f9d-9c0e-292a8446514f", "payload_ref": "synthetic:0aa4b754-60dd-51de-bfa5-674b5b9a2f82"}
+{"event_id": "7940d8b6-833c-559f-9e32-427fffe6ec54", "event_type": "incops.incident.updated", "occurred_at": "2026-10-09T23:16:57Z", "session_id": "incops-20261009", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9267", "service": "media", "status": "mitigating", "message": "Scaled the service up.", "update_seq": 4, "source_event_id": "inc-upd-089197"}, "parent_event_id": "cb9e760f-ad7b-5e0e-b3e3-aa015da50e67", "trace_id": "7bed332a-5de9-5eb7-9f2d-969a9fef5d6b", "payload_ref": "synthetic:7940d8b6-833c-559f-9e32-427fffe6ec54"}
+{"event_id": "60838118-b88f-5c90-888f-e5aef0dbd1a6", "event_type": "incops.incident.updated", "occurred_at": "2026-04-08T05:14:41Z", "session_id": "incops-20260408", "agent_id": "incops-system", "payload": {"scope": "prod", "incident_key": "INC-9238", "service": "billing", "status": "mitigating", "message": "Routed traffic away from the bad zone.", "update_seq": 3, "source_event_id": "inc-upd-089047"}, "parent_event_id": "ced021fb-5739-5ea4-b0ea-a244b21876b0", "trace_id": "1ef6aaae-45d6-5f8a-8a22-27514282ad65", "payload_ref": "synthetic:60838118-b88f-5c90-888f-e5aef0dbd1a6"}
+{"event_id": "70d532fa-2098-5a26-9712-b74d6b95ad62", "event_type": "pdlc.change.created", "occurred_at": "2026-03-23T10:55:36Z", "session_id": "pdlc-20260323", "agent_id": "pdlc-system", "payload": {"repo": "acme/shipping", "number": 360, "title": "Batch dependency upgrade", "body": "Batch dependency upgrade in the shipping service.", "head_sha": "80f286b2e7ae", "files": ["src/shipping/config.py"], "work_items": [{"tracker": "jira", "external_key": "ENG-6149"}], "source_event_id": "eng-chg-073595"}, "trace_id": "7ffc188e-6801-5741-8a0e-cba754975ada", "payload_ref": "synthetic:70d532fa-2098-5a26-9712-b74d6b95ad62"}
+{"event_id": "2e256d8a-4234-553e-ab62-63c5ec39d643", "event_type": "pdlc.change.created", "occurred_at": "2026-01-06T02:42:00Z", "session_id": "pdlc-20260106", "agent_id": "pdlc-system", "payload": {"repo": "acme/checkout", "number": 2403, "title": "Validate feature flag cleanup", "body": "Validate feature flag cleanup in the checkout service.", "head_sha": "24ce129c5a0b", "files": ["src/checkout/api.py"], "work_items": [{"tracker": "jira", "external_key": "ENG-7793"}], "source_event_id": "eng-chg-082475"}, "trace_id": "81a27048-a9f9-532a-bbcc-b747d50a4285", "payload_ref": "synthetic:2e256d8a-4234-553e-ab62-63c5ec39d643"}
+{"event_id": "8cfd3ac8-7414-565b-9da4-8a6add32cc68", "event_type": "pdlc.change.created", "occurred_at": "2026-01-08T08:47:05Z", "session_id": "pdlc-20260108", "agent_id": "pdlc-system", "payload": {"repo": "acme/invoicing", "number": 130, "title": "Log ranking of results", "body": "Log ranking of results in the invoicing service.", "head_sha": "7509eefb1614", "files": ["src/invoicing/jobs.py"], "work_items": [{"tracker": "jira", "external_key": "ENG-3571"}], "source_event_id": "eng-chg-059679"}, "trace_id": "aeb54a18-75da-5d36-8daa-1c6525ae412a", "payload_ref": "synthetic:8cfd3ac8-7414-565b-9da4-8a6add32cc68"}
+{"event_id": "0081539d-6a16-5d7d-b2d7-2d288420abb7", "event_type": "pdlc.change.created", "occurred_at": "2026-04-30T13:38:53Z", "session_id": "pdlc-20260430", "agent_id": "pdlc-system", "payload": {"repo": "acme/sessions", "number": 232, "title": "Validate background job queue", "body": "Validate background job queue in the sessions service.", "head_sha": "0b6ed3846d17", "files": ["src/sessions/main.py"], "work_items": [{"tracker": "jira", "external_key": "ENG-6497"}], "source_event_id": "eng-chg-075477"}, "trace_id": "38b87a17-6530-5e27-b84c-ca4f97559bbb", "payload_ref": "synthetic:0081539d-6a16-5d7d-b2d7-2d288420abb7"}
+{"event_id": "493c3466-7f1a-531b-afb7-6c2ef19daeba", "event_type": "pdlc.change.merged", "occurred_at": "2026-05-05T19:01:35Z", "session_id": "pdlc-20260505", "agent_id": "pdlc-system", "payload": {"repo": "acme/catalog", "number": 615, "title": "Log image storage", "body": "Log image storage in the catalog service.", "files": ["src/catalog/main.py"], "merge_sha": "7e7be16d69a1", "source_event_id": "eng-merge-069736"}, "parent_event_id": "39b51b30-50f1-5f09-9dd7-a0ba5b1dbcc6", "trace_id": "a85d5edc-7d85-5589-8b9e-ffc4856266fe", "payload_ref": "synthetic:493c3466-7f1a-531b-afb7-6c2ef19daeba"}
+{"event_id": "82bcfff0-1033-559d-8f91-7708ea5d63b9", "event_type": "pdlc.change.merged", "occurred_at": "2026-04-10T00:20:17Z", "session_id": "pdlc-20260410", "agent_id": "pdlc-system", "payload": {"repo": "acme/checkout", "number": 1614, "title": "Batch feature flag cleanup", "body": "Batch feature flag cleanup in the checkout service.", "files": ["src/checkout/jobs.py"], "merge_sha": "109f23b03b49", "source_event_id": "eng-merge-071865"}, "parent_event_id": "08bc9381-e5b6-5487-86dd-51b3b1f28f18", "trace_id": "c86282c8-9517-511c-978a-5233f343fbfd", "payload_ref": "synthetic:82bcfff0-1033-559d-8f91-7708ea5d63b9"}
+{"event_id": "38682557-551b-5762-ae11-51cbdea17396", "event_type": "pdlc.change.merged", "occurred_at": "2026-04-10T07:02:44Z", "session_id": "pdlc-20260410", "agent_id": "pdlc-system", "payload": {"repo": "acme/search", "number": 257, "title": "Cache access checks", "body": "Cache access checks in the search service.", "files": ["src/search/api.py"], "merge_sha": "ca86637b268f", "source_event_id": "eng-merge-059200"}, "parent_event_id": "8be6bc88-8fa8-514f-aca5-f62d0b157de5", "trace_id": "c86282c8-9517-511c-978a-5233f343fbfd", "payload_ref": "synthetic:38682557-551b-5762-ae11-51cbdea17396"}
+{"event_id": "fa38ecc3-45f8-5733-8263-d566a7f24e85", "event_type": "pdlc.change.merged", "occurred_at": "2026-06-12T09:44:22Z", "session_id": "pdlc-20260612", "agent_id": "pdlc-system", "payload": {"repo": "acme/onboarding", "number": 185, "title": "Cache single sign-on login", "body": "Cache single sign-on login in the onboarding service.", "files": ["src/onboarding/api.py"], "merge_sha": "594293133e01", "source_event_id": "eng-merge-074145"}, "parent_event_id": "758b3bb1-9b08-584e-aaca-6e1f9a9c637b", "trace_id": "de3d21da-d145-5517-8042-7ce5927cf376", "payload_ref": "synthetic:fa38ecc3-45f8-5733-8263-d566a7f24e85"}
+{"event_id": "361a1687-8cb2-5f55-bb3b-f82cbeeb5746", "event_type": "pdlc.change.reviewed", "occurred_at": "2026-08-28T08:51:19Z", "session_id": "pdlc-20260828", "agent_id": "pdlc-system", "payload": {"repo": "acme/shipping", "number": 465, "review_id": "RV-101195", "verdict": "approved", "reviewer": "EMP-1520", "source_event_id": "eng-rev-081429"}, "parent_event_id": "410b3202-77eb-570b-947a-210b14949e6f", "trace_id": "a5bbf580-aa09-57f4-b4f3-bb2be60d7689", "payload_ref": "synthetic:361a1687-8cb2-5f55-bb3b-f82cbeeb5746"}
+{"event_id": "429df100-f217-5a28-b4d4-37293b96256b", "event_type": "pdlc.change.reviewed", "occurred_at": "2026-06-10T22:18:23Z", "session_id": "pdlc-20260610", "agent_id": "pdlc-system", "payload": {"repo": "acme/recommendations", "number": 264, "review_id": "RV-97466", "verdict": "approved", "reviewer": "EMP-1109", "source_event_id": "eng-rev-071353"}, "parent_event_id": "c75c7e15-c955-50e6-9934-e6f56244aac6", "trace_id": "a5ad9657-1fc7-5e9a-b7f4-23f7de2c5067", "payload_ref": "synthetic:429df100-f217-5a28-b4d4-37293b96256b"}
+{"event_id": "698ec233-754a-5629-b837-066a7653b70b", "event_type": "pdlc.change.reviewed", "occurred_at": "2026-06-15T13:00:03Z", "session_id": "pdlc-20260615", "agent_id": "pdlc-system", "payload": {"repo": "acme/inventory", "number": 318, "review_id": "RV-99451", "verdict": "changes_requested", "reviewer": "EMP-1309", "source_event_id": "eng-rev-076703"}, "parent_event_id": "f777ad41-2add-53b4-9dee-ccd1fb5e7214", "trace_id": "93b7ac97-4d2c-588b-894a-cf904d8c147f", "payload_ref": "synthetic:698ec233-754a-5629-b837-066a7653b70b"}
+{"event_id": "90761e8a-b4f9-5e9a-90c1-23b781124dfc", "event_type": "pdlc.change.reviewed", "occurred_at": "2026-05-28T19:35:05Z", "session_id": "pdlc-20260528", "agent_id": "pdlc-system", "payload": {"repo": "acme/catalog", "number": 106, "review_id": "RV-90071", "verdict": "approved", "reviewer": "EMP-1373", "source_event_id": "eng-rev-051400"}, "parent_event_id": "1958b8ab-44bc-5574-81c0-179b1eaf623e", "trace_id": "089e6788-5a30-5515-804f-73e3021a0b42", "payload_ref": "synthetic:90761e8a-b4f9-5e9a-90c1-23b781124dfc"}
+{"event_id": "ae36311e-f8e3-55f0-b4c0-563c4a24509f", "event_type": "pdlc.release.published", "occurred_at": "2026-05-19T09:03:18Z", "session_id": "pdlc-20260519", "agent_id": "pdlc-system", "payload": {"repo": "acme/checkout", "version": "3.9.0", "has_breaking": false, "entries": [{"pr_number": 826, "section": "Features"}, {"pr_number": 1696, "section": "Fixes"}, {"pr_number": 1230, "section": "Features"}, {"pr_number": 1740, "section": "Fixes"}, {"pr_number": 1171, "section": "Fixes"}, {"pr_number": 2347, "section": "Features"}, {"pr_number": 1290, "section": "Fixes"}, {"pr_number": 2470, "section": "Fixes"}, {"pr_number": 1667, "section": "Fixes"}, {"pr_number": 1041, "section": "Fixes"}, {"pr_number": 2481, "section": "Fixes"}, {"pr_number": 384, "section": "Features"}, {"pr_number": 2174, "section": "Features"}, {"pr_number": 848, "section": "Fixes"}, {"pr_number": 216, "section": "Fixes"}, {"pr_number": 2405, "section": "Fixes"}, {"pr_number": 1404, "section": "Features"}, {"pr_number": 2059, "section": "Fixes"}, {"pr_number": 2199, "section": "Features"}, {"pr_number": 1826, "section": "Features"}], "source_event_id": "eng-rel-087685"}, "parent_event_id": "d44112f4-2fe3-5ffa-ba61-d8e5e7858ee8", "trace_id": "10797e62-23ec-59d1-a026-dcf788cb32f4", "payload_ref": "synthetic:ae36311e-f8e3-55f0-b4c0-563c4a24509f"}
+{"event_id": "540789d3-5e91-5ed2-8282-8c6bcd65544e", "event_type": "pdlc.release.published", "occurred_at": "2026-09-11T13:54:46Z", "session_id": "pdlc-20260911", "agent_id": "pdlc-system", "payload": {"repo": "acme/experiments", "version": "2.2.0", "has_breaking": false, "entries": [{"pr_number": 152, "section": "Features"}, {"pr_number": 212, "section": "Fixes"}, {"pr_number": 207, "section": "Features"}, {"pr_number": 109, "section": "Fixes"}, {"pr_number": 171, "section": "Features"}, {"pr_number": 118, "section": "Fixes"}, {"pr_number": 124, "section": "Fixes"}, {"pr_number": 194, "section": "Fixes"}, {"pr_number": 224, "section": "Fixes"}, {"pr_number": 206, "section": "Fixes"}, {"pr_number": 147, "section": "Features"}, {"pr_number": 190, "section": "Fixes"}, {"pr_number": 163, "section": "Fixes"}, {"pr_number": 120, "section": "Features"}, {"pr_number": 117, "section": "Features"}, {"pr_number": 153, "section": "Features"}, {"pr_number": 160, "section": "Features"}, {"pr_number": 154, "section": "Fixes"}, {"pr_number": 150, "section": "Fixes"}, {"pr_number": 125, "section": "Fixes"}, {"pr_number": 113, "section": "Fixes"}, {"pr_number": 198, "section": "Fixes"}, {"pr_number": 140, "section": "Fixes"}, {"pr_number": 156, "section": "Fixes"}, {"pr_number": 169, "section": "Fixes"}, {"pr_number": 114, "section": "Features"}, {"pr_number": 146, "section": "Fixes"}, {"pr_number": 179, "section": "Fixes"}, {"pr_number": 175, "section": "Fixes"}, {"pr_number": 170, "section": "Fixes"}], "source_event_id": "eng-rel-087781"}, "parent_event_id": "0f6774ba-6e62-5ca1-9dd2-370bc18c7970", "trace_id": "5af3c92f-155f-5a8c-844f-9eecd1110380", "payload_ref": "synthetic:540789d3-5e91-5ed2-8282-8c6bcd65544e"}
+{"event_id": "d5f62772-75ee-5862-87f8-969d72e3b75c", "event_type": "pdlc.release.published", "occurred_at": "2026-07-20T11:10:47Z", "session_id": "pdlc-20260720", "agent_id": "pdlc-system", "payload": {"repo": "acme/pricing", "version": "2.1.0", "has_breaking": false, "entries": [{"pr_number": 374, "section": "Fixes"}, {"pr_number": 362, "section": "Features"}, {"pr_number": 108, "section": "Fixes"}, {"pr_number": 273, "section": "Features"}, {"pr_number": 130, "section": "Fixes"}, {"pr_number": 325, "section": "Features"}, {"pr_number": 329, "section": "Fixes"}, {"pr_number": 356, "section": "Features"}, {"pr_number": 231, "section": "Fixes"}, {"pr_number": 408, "section": "Fixes"}, {"pr_number": 330, "section": "Fixes"}, {"pr_number": 125, "section": "Fixes"}, {"pr_number": 167, "section": "Fixes"}, {"pr_number": 212, "section": "Fixes"}, {"pr_number": 380, "section": "Features"}, {"pr_number": 291, "section": "Fixes"}, {"pr_number": 210, "section": "Fixes"}, {"pr_number": 105, "section": "Fixes"}, {"pr_number": 346, "section": "Features"}, {"pr_number": 372, "section": "Fixes"}, {"pr_number": 333, "section": "Features"}, {"pr_number": 320, "section": "Fixes"}, {"pr_number": 250, "section": "Fixes"}, {"pr_number": 202, "section": "Features"}, {"pr_number": 185, "section": "Fixes"}, {"pr_number": 232, "section": "Features"}, {"pr_number": 128, "section": "Features"}, {"pr_number": 271, "section": "Fixes"}, {"pr_number": 205, "section": "Fixes"}, {"pr_number": 292, "section": "Fixes"}], "source_event_id": "eng-rel-087737"}, "parent_event_id": "3a9b3ece-5953-5b6b-8ab1-9a6a12eededa", "trace_id": "835c49d1-a04c-5929-a649-e079ac91e15f", "payload_ref": "synthetic:d5f62772-75ee-5862-87f8-969d72e3b75c"}
+{"event_id": "57e20c64-ce35-522d-92d3-9fff98958f76", "event_type": "pdlc.release.published", "occurred_at": "2026-02-09T15:30:19Z", "session_id": "pdlc-20260209", "agent_id": "pdlc-system", "payload": {"repo": "acme/invoicing", "version": "2.0.0", "has_breaking": false, "entries": [{"pr_number": 137, "section": "Fixes"}, {"pr_number": 130, "section": "Fixes"}, {"pr_number": 189, "section": "Fixes"}, {"pr_number": 201, "section": "Fixes"}, {"pr_number": 144, "section": "Fixes"}, {"pr_number": 211, "section": "Features"}, {"pr_number": 216, "section": "Fixes"}, {"pr_number": 207, "section": "Fixes"}, {"pr_number": 147, "section": "Features"}, {"pr_number": 197, "section": "Fixes"}, {"pr_number": 111, "section": "Features"}, {"pr_number": 191, "section": "Features"}, {"pr_number": 235, "section": "Fixes"}, {"pr_number": 210, "section": "Fixes"}, {"pr_number": 196, "section": "Fixes"}], "source_event_id": "eng-rel-087596"}, "parent_event_id": "16f28e40-114e-5b8f-a74c-4fc1afbbbc7c", "trace_id": "ddbcc826-c1ce-5acf-8db3-d0e883e4c274", "payload_ref": "synthetic:57e20c64-ce35-522d-92d3-9fff98958f76"}
+{"event_id": "1f8e4189-95f1-5c7d-91a7-bb34663b05fe", "event_type": "pdlc.service.deployed", "occurred_at": "2026-06-08T13:51:21Z", "session_id": "pdlc-20260608", "agent_id": "pdlc-system", "payload": {"service": "payments", "environment": "prod", "artifact_id": "build-40745", "repo": "acme/payments", "change_numbers": [166, 183], "source_event_id": "eng-dep-084331"}, "parent_event_id": "38f68a78-2b48-5fc0-9703-b3ff4c30002f", "trace_id": "7ab25764-d945-5336-a076-1a7fff4d949c", "payload_ref": "synthetic:1f8e4189-95f1-5c7d-91a7-bb34663b05fe"}
+{"event_id": "01f9036f-c243-5e1f-94fe-2a630abe7a2a", "event_type": "pdlc.service.deployed", "occurred_at": "2026-06-26T14:12:06Z", "session_id": "pdlc-20260626", "agent_id": "pdlc-system", "payload": {"service": "ledger", "environment": "prod", "artifact_id": "build-40855", "repo": "acme/ledger", "change_numbers": [102, 121, 173, 187], "source_event_id": "eng-dep-084441"}, "parent_event_id": "0c91405c-59e0-5ad9-b78b-10132d179296", "trace_id": "801dac79-310a-56db-86c9-14fa038490f1", "payload_ref": "synthetic:01f9036f-c243-5e1f-94fe-2a630abe7a2a"}
+{"event_id": "4c36341d-493a-5907-a076-2c1c93e21e3c", "event_type": "pdlc.service.deployed", "occurred_at": "2026-03-25T16:18:59Z", "session_id": "pdlc-20260325", "agent_id": "pdlc-system", "payload": {"service": "returns", "environment": "prod", "artifact_id": "build-43814", "repo": "acme/returns", "change_numbers": [132, 161, 224], "source_event_id": "eng-dep-087399"}, "parent_event_id": "73ef5ebf-30cd-5fc5-9056-6665ad39927d", "trace_id": "90c38e58-a336-5085-a385-79012803bfd9", "payload_ref": "synthetic:4c36341d-493a-5907-a076-2c1c93e21e3c"}
+{"event_id": "9c48f44a-3e5f-51a6-a646-b426f44bf835", "event_type": "pdlc.service.deployed", "occurred_at": "2026-12-21T13:13:59Z", "session_id": "pdlc-20261221", "agent_id": "pdlc-system", "payload": {"service": "checkout", "environment": "prod", "artifact_id": "build-42054", "repo": "acme/checkout", "change_numbers": [536], "source_event_id": "eng-dep-085640"}, "parent_event_id": "2f76df7b-42ba-59fa-92b0-d15b920556ba", "trace_id": "972c6dbe-1ff2-5aba-aff0-cbf81c4c8090", "payload_ref": "synthetic:9c48f44a-3e5f-51a6-a646-b426f44bf835"}
+{"event_id": "db8a5720-bebc-5040-b54a-a588361e8a3b", "event_type": "procure.approval.recorded", "occurred_at": "2026-04-08T00:32:56Z", "session_id": "procure-20260408", "agent_id": "procure-system", "payload": {"approval_id": "APR-73312", "po_id": "PO-53522", "approved_on": "2026-04-08", "employee_id": "EMP-1001", "source_event_id": "prc-apr-019298"}, "parent_event_id": "91216f86-67f9-5df8-96df-d8006301286a", "trace_id": "633d1f43-f85c-511f-90a5-9931565be7b8", "payload_ref": "synthetic:db8a5720-bebc-5040-b54a-a588361e8a3b"}
+{"event_id": "22739186-b4b0-5e1c-928c-1b0f5f18f99c", "event_type": "procure.approval.recorded", "occurred_at": "2026-06-08T15:52:49Z", "session_id": "procure-20260608", "agent_id": "procure-system", "payload": {"approval_id": "APR-70305", "po_id": "PO-50327", "approved_on": "2026-06-08", "employee_id": "EMP-1016", "source_event_id": "prc-apr-002414"}, "parent_event_id": "1bd830e7-2087-5909-81a3-1f4afc77c6ad", "trace_id": "462be5c8-4b90-5698-959c-a20a15ee638b", "payload_ref": "synthetic:22739186-b4b0-5e1c-928c-1b0f5f18f99c"}
+{"event_id": "196b3468-aa59-564e-a1b8-10e1237fb395", "event_type": "procure.approval.recorded", "occurred_at": "2026-02-23T09:06:51Z", "session_id": "procure-20260223", "agent_id": "procure-system", "payload": {"approval_id": "APR-72100", "po_id": "PO-52250", "approved_on": "2026-02-23", "employee_id": "EMP-1011", "source_event_id": "prc-apr-012728"}, "parent_event_id": "8eeb5897-59bd-51a0-b82b-097dd85555f1", "trace_id": "b7e4533a-ffe7-5134-a164-f2b9e83da41d", "payload_ref": "synthetic:196b3468-aa59-564e-a1b8-10e1237fb395"}
+{"event_id": "48a5d2bf-dddb-588e-a433-23bd5bd0f06e", "event_type": "procure.approval.recorded", "occurred_at": "2026-07-15T20:59:30Z", "session_id": "procure-20260715", "agent_id": "procure-system", "payload": {"approval_id": "APR-73448", "po_id": "PO-53669", "approved_on": "2026-07-15", "employee_id": "EMP-1057", "source_event_id": "prc-apr-020032"}, "parent_event_id": "5de69b92-8142-5a89-a4e5-5bc23135071f", "trace_id": "23c08844-070b-5be5-b71e-6a004c6a6456", "payload_ref": "synthetic:48a5d2bf-dddb-588e-a433-23bd5bd0f06e"}
+{"event_id": "64bafdb2-a34d-5427-b35d-95c15162f179", "event_type": "procure.purchaseorder.recorded", "occurred_at": "2026-06-15T16:53:22Z", "session_id": "procure-20260615", "agent_id": "procure-system", "payload": {"po_id": "PO-54316", "supplier": "Inchmore Energy", "issued_on": "2026-06-15", "source_event_id": "prc-po-023375"}, "trace_id": "16c2eda1-651d-5cb2-8fac-5407e7a19983", "payload_ref": "synthetic:64bafdb2-a34d-5427-b35d-95c15162f179"}
+{"event_id": "50b03187-5ea5-534a-b2e7-8bded07d7b9a", "event_type": "procure.purchaseorder.recorded", "occurred_at": "2026-11-05T14:32:06Z", "session_id": "procure-20261105", "agent_id": "procure-system", "payload": {"po_id": "PO-54573", "supplier": "Pike Travel Partners", "issued_on": "2026-11-05", "source_event_id": "prc-po-024865"}, "trace_id": "5ad4eba9-c17d-5b9a-b541-58a3e46feb6b", "payload_ref": "synthetic:50b03187-5ea5-534a-b2e7-8bded07d7b9a"}
+{"event_id": "b1dda0fe-be5c-516d-9f1c-1df0e0378316", "event_type": "procure.purchaseorder.recorded", "occurred_at": "2026-10-29T13:02:02Z", "session_id": "procure-20261029", "agent_id": "procure-system", "payload": {"po_id": "PO-55940", "supplier": "Oakline Legal Services", "issued_on": "2026-10-29", "source_event_id": "prc-po-031931"}, "trace_id": "538edf2d-a637-525e-b84a-6d92e97da57e", "payload_ref": "synthetic:b1dda0fe-be5c-516d-9f1c-1df0e0378316"}
+{"event_id": "a5fc94c7-a25c-55b0-83ec-bd548834f998", "event_type": "procure.purchaseorder.recorded", "occurred_at": "2026-01-06T13:27:52Z", "session_id": "procure-20260106", "agent_id": "procure-system", "payload": {"po_id": "PO-52522", "supplier": "Brightwater Telecom", "issued_on": "2026-01-06", "source_event_id": "prc-po-014167"}, "trace_id": "fc7dadd8-1268-5a21-890b-3d2fc24e15e8", "payload_ref": "synthetic:a5fc94c7-a25c-55b0-83ec-bd548834f998"}
+{"event_id": "af5c6c69-9ced-587e-8c0e-928be75f290d", "event_type": "sales.deal.closed", "occurred_at": "2026-10-26T07:09:17Z", "session_id": "sales-20261026", "agent_id": "sales-system", "payload": {"scope": "na", "deal_key": "DEAL-4502", "account": "Morven Schools", "outcome": "lost", "final_amount_usd": 188000, "closing_note": "Signed after a discount on year one.", "source_event_id": "sal-close-102541"}, "parent_event_id": "f3a58069-7130-5454-9019-78cb96369f43", "trace_id": "e7987a2a-c046-5056-91f3-db22a59e5d07", "payload_ref": "synthetic:af5c6c69-9ced-587e-8c0e-928be75f290d"}
+{"event_id": "c46a23fc-64bf-5fd0-b947-f3a0f6fb01dd", "event_type": "sales.deal.closed", "occurred_at": "2026-11-19T21:04:48Z", "session_id": "sales-20261119", "agent_id": "sales-system", "payload": {"scope": "apac", "deal_key": "DEAL-4877", "account": "Ironbridge Shipping", "outcome": "won", "final_amount_usd": 625000, "closing_note": "Lost on price.", "source_event_id": "sal-close-103262"}, "parent_event_id": "e325a9d4-8b22-540a-b29d-8bcc2827769b", "trace_id": "a13c3312-45ce-5241-ae90-436a5299f876", "payload_ref": "synthetic:c46a23fc-64bf-5fd0-b947-f3a0f6fb01dd"}
+{"event_id": "801fab80-95f8-5817-8367-8771401a262f", "event_type": "sales.deal.closed", "occurred_at": "2026-12-01T15:40:14Z", "session_id": "sales-20261201", "agent_id": "sales-system", "payload": {"scope": "na", "deal_key": "DEAL-4034", "account": "Garnet Media", "outcome": "won", "final_amount_usd": 771000, "closing_note": "Lost to an incumbent vendor.", "source_event_id": "sal-close-101645"}, "parent_event_id": "3e1f5a0c-359b-5408-9071-01e007214da2", "trace_id": "0389d3bf-cc5e-53cd-a307-4f80f87a4af5", "payload_ref": "synthetic:801fab80-95f8-5817-8367-8771401a262f"}
+{"event_id": "f1a66410-00e4-59c4-a624-2bca7b115f00", "event_type": "sales.deal.closed", "occurred_at": "2026-07-14T15:08:42Z", "session_id": "sales-20260714", "agent_id": "sales-system", "payload": {"scope": "na", "deal_key": "DEAL-4713", "account": "Tallis Outdoor", "outcome": "won", "final_amount_usd": 123000, "closing_note": "Signed after security review.", "source_event_id": "sal-close-102952"}, "parent_event_id": "28eb48ea-ce9f-5fee-ba32-b268259672d8", "trace_id": "3f9d7d35-2bb6-5de4-b07c-94badc5930c0", "payload_ref": "synthetic:f1a66410-00e4-59c4-a624-2bca7b115f00"}
+{"event_id": "aab492fb-d54f-5db4-8805-cc1b7aa0f319", "event_type": "sales.deal.created", "occurred_at": "2026-02-11T09:17:32Z", "session_id": "sales-20260211", "agent_id": "sales-system", "payload": {"scope": "apac", "deal_key": "DEAL-4417", "account": "Oronsay Energy", "region": "apac", "stage": "qualified", "summary": "Oronsay Energy wants audit log export.", "amount_usd": 600000, "source_event_id": "sal-deal-102380"}, "trace_id": "d55ac0ac-40f5-5a04-a7f8-4f0205a899b1", "payload_ref": "synthetic:aab492fb-d54f-5db4-8805-cc1b7aa0f319"}
+{"event_id": "e27d9f5f-416b-5615-b8d3-20975dc17756", "event_type": "sales.deal.created", "occurred_at": "2026-05-21T10:08:33Z", "session_id": "sales-20260521", "agent_id": "sales-system", "payload": {"scope": "emea", "deal_key": "DEAL-4642", "account": "Quill Mining", "region": "emea", "stage": "qualified", "summary": "Quill Mining wants a dedicated support line.", "amount_usd": 681000, "source_event_id": "sal-deal-102802"}, "trace_id": "d7f24665-141f-57f2-bee8-f7ce9470ecd2", "payload_ref": "synthetic:e27d9f5f-416b-5615-b8d3-20975dc17756"}
+{"event_id": "40b0a62b-f3a7-5fe3-bdf4-bf9de23b3947", "event_type": "sales.deal.created", "occurred_at": "2026-06-16T12:51:15Z", "session_id": "sales-20260616", "agent_id": "sales-system", "payload": {"scope": "na", "deal_key": "DEAL-4028", "account": "Brightwater Motors", "region": "na", "stage": "qualified", "summary": "Brightwater Motors wants quarterly security reviews.", "amount_usd": 185000, "source_event_id": "sal-deal-101636"}, "trace_id": "55530ced-aabf-5796-90b7-5c402be492e1", "payload_ref": "synthetic:40b0a62b-f3a7-5fe3-bdf4-bf9de23b3947"}
+{"event_id": "4cf3b683-0806-53dd-9517-31ac58a44707", "event_type": "sales.deal.created", "occurred_at": "2026-12-13T14:55:59Z", "session_id": "sales-20261213", "agent_id": "sales-system", "payload": {"scope": "emea", "deal_key": "DEAL-4299", "account": "Marlow Bank", "region": "emea", "stage": "qualified", "summary": "Marlow Bank wants audit log export.", "amount_usd": 744000, "source_event_id": "sal-deal-102156"}, "trace_id": "f1fb6dfc-ee13-527b-85db-abe244ce4539", "payload_ref": "synthetic:4cf3b683-0806-53dd-9517-31ac58a44707"}
+{"event_id": "cf8cfe4f-b4f3-5b76-900b-d121a71d203d", "event_type": "sales.fulfilled_by_release.recorded", "occurred_at": "2026-06-06T06:30:34Z", "session_id": "sales-20260606", "agent_id": "sales-system", "payload": {"commitment_id": "COM-2099", "repo": "acme/checkout", "version": "4.3.0", "source_event_id": "sal-ful-103450"}, "parent_event_id": "7e1c7789-a59e-5db6-b389-10fe27495059", "trace_id": "976455db-be43-5ab3-b96b-799e440da694", "payload_ref": "synthetic:cf8cfe4f-b4f3-5b76-900b-d121a71d203d"}
+{"event_id": "19dd8161-c77b-5932-910f-1c4c28881956", "event_type": "sales.fulfilled_by_release.recorded", "occurred_at": "2026-08-13T07:49:28Z", "session_id": "sales-20260813", "agent_id": "sales-system", "payload": {"commitment_id": "COM-2040", "repo": "acme/recommendations", "version": "2.2.0", "source_event_id": "sal-ful-103362"}, "parent_event_id": "3bddf769-9932-56a8-955e-98d673e33e56", "trace_id": "be204007-c15e-58ea-8cf1-a20d89f70629", "payload_ref": "synthetic:19dd8161-c77b-5932-910f-1c4c28881956"}
+{"event_id": "74ccae4f-4e7a-53c5-abd1-1b6c1704875d", "event_type": "sales.fulfilled_by_release.recorded", "occurred_at": "2026-11-07T09:52:40Z", "session_id": "sales-20261107", "agent_id": "sales-system", "payload": {"commitment_id": "COM-2369", "repo": "acme/pricing", "version": "2.3.0", "source_event_id": "sal-ful-103848"}, "parent_event_id": "5c2369ac-9854-5c4e-98f4-ec27eacc8890", "trace_id": "841c345f-1a86-5c51-aceb-6dbea05cf699", "payload_ref": "synthetic:74ccae4f-4e7a-53c5-abd1-1b6c1704875d"}
+{"event_id": "8cc770b5-b7f6-56c2-a3a2-9e3b3a884b9d", "event_type": "sales.fulfilled_by_release.recorded", "occurred_at": "2026-06-10T07:35:47Z", "session_id": "sales-20260610", "agent_id": "sales-system", "payload": {"commitment_id": "COM-2221", "repo": "acme/checkout", "version": "4.4.0", "source_event_id": "sal-ful-103632"}, "parent_event_id": "69cc00de-5a22-5db1-afac-55769242e619", "trace_id": "be470b12-3a48-5291-951e-c1d33186768f", "payload_ref": "synthetic:8cc770b5-b7f6-56c2-a3a2-9e3b3a884b9d"}
+{"event_id": "9e33f997-40aa-5ec4-a722-db030be0b933", "event_type": "sales.salescommitment.recorded", "occurred_at": "2026-04-03T03:55:58Z", "session_id": "sales-20260403", "agent_id": "sales-system", "payload": {"commitment_id": "COM-2332", "account": "Penrose Foods", "promise": "a dedicated support line", "signed_on": "2026-04-03", "source_event_id": "sal-com-103792"}, "trace_id": "36e446b5-9926-5057-ad82-61781e4e5665", "payload_ref": "synthetic:9e33f997-40aa-5ec4-a722-db030be0b933"}
+{"event_id": "4495c180-742c-5e16-bb83-def2093eef8b", "event_type": "sales.salescommitment.recorded", "occurred_at": "2026-07-10T16:41:59Z", "session_id": "sales-20260710", "agent_id": "sales-system", "payload": {"commitment_id": "COM-2134", "account": "Yarrow Hotels", "promise": "a sandbox environment", "signed_on": "2026-07-10", "source_event_id": "sal-com-103500"}, "trace_id": "b3012bb2-2f5e-5db9-9f44-ad477137b802", "payload_ref": "synthetic:4495c180-742c-5e16-bb83-def2093eef8b"}
+{"event_id": "98869b19-0fb2-53db-a817-804108d6fe8a", "event_type": "sales.salescommitment.recorded", "occurred_at": "2026-07-07T10:46:09Z", "session_id": "sales-20260707", "agent_id": "sales-system", "payload": {"commitment_id": "COM-2083", "account": "Tallis Airways", "promise": "single sign-on for all staff", "signed_on": "2026-07-07", "source_event_id": "sal-com-103424"}, "trace_id": "f8e56665-cec1-58d6-a7eb-0f477e7795da", "payload_ref": "synthetic:98869b19-0fb2-53db-a817-804108d6fe8a"}
+{"event_id": "5649ab95-86c1-5883-ba21-e4e1c517776c", "event_type": "sales.salescommitment.recorded", "occurred_at": "2026-10-09T11:24:00Z", "session_id": "sales-20261009", "agent_id": "sales-system", "payload": {"commitment_id": "COM-2139", "account": "Kestrel Rail", "promise": "role-based reporting", "signed_on": "2026-10-09", "source_event_id": "sal-com-103507"}, "trace_id": "fe4001ca-6af5-5ec3-bf91-34ef487660b1", "payload_ref": "synthetic:5649ab95-86c1-5883-ba21-e4e1c517776c"}
+{"event_id": "04de11a7-0211-538e-afa7-17df7576c42c", "event_type": "security.accessgrant.recorded", "occurred_at": "2026-05-01T23:31:47Z", "session_id": "security-20260501", "agent_id": "security-system", "payload": {"grant_id": "GRT-30254", "resource": "firewall console (admin)", "granted_on": "2026-04-02", "revoked_on": "2026-05-01", "source_event_id": "sec-revoke-033592"}, "parent_event_id": "db642680-73e4-5f34-b23a-3439b663b82e", "trace_id": "a10a83a4-e7d4-5231-a03e-bf0534c06bf9", "payload_ref": "synthetic:04de11a7-0211-538e-afa7-17df7576c42c"}
+{"event_id": "d26fda7f-2cce-5765-bc83-054027670e92", "event_type": "security.accessgrant.recorded", "occurred_at": "2026-02-16T08:49:09Z", "session_id": "security-20260216", "agent_id": "security-system", "payload": {"grant_id": "GRT-36441", "resource": "payroll console (write)", "granted_on": "2026-02-16", "source_event_id": "sec-grant-047651"}, "trace_id": "b79b3367-0569-57d8-b031-291fdffea989", "payload_ref": "synthetic:d26fda7f-2cce-5765-bc83-054027670e92"}
+{"event_id": "ecebfa3f-4fc3-558e-95e3-23303aa92a12", "event_type": "security.accessgrant.recorded", "occurred_at": "2026-06-19T12:55:42Z", "session_id": "security-20260619", "agent_id": "security-system", "payload": {"grant_id": "GRT-33484", "resource": "cloud billing console (read)", "granted_on": "2026-06-19", "source_event_id": "sec-grant-040919"}, "trace_id": "c707af1e-c06f-5391-b3d2-e1ac4ac44b63", "payload_ref": "synthetic:ecebfa3f-4fc3-558e-95e3-23303aa92a12"}
+{"event_id": "535cfb55-8df5-5b66-963e-47b0b8c89b69", "event_type": "security.accessgrant.recorded", "occurred_at": "2026-01-22T19:08:12Z", "session_id": "security-20260122", "agent_id": "security-system", "payload": {"grant_id": "GRT-31541", "resource": "payroll console (admin)", "granted_on": "2026-01-22", "source_event_id": "sec-grant-036521"}, "trace_id": "71f96706-5ca0-5d9a-9698-5cfc3da31013", "payload_ref": "synthetic:535cfb55-8df5-5b66-963e-47b0b8c89b69"}
+{"event_id": "9913d7d4-2a68-5202-90af-4bcbe412dfe5", "event_type": "security.granted_to.recorded", "occurred_at": "2026-12-24T14:05:40Z", "session_id": "security-20261224", "agent_id": "security-system", "payload": {"grant_id": "GRT-35480", "employee_id": "EMP-1546", "source_event_id": "sec-holder-045473"}, "parent_event_id": "719df537-50fc-5403-9eae-a9b45b38a65e", "trace_id": "d24fbea2-a643-5aff-af6f-ad42a1d9fa9f", "payload_ref": "synthetic:9913d7d4-2a68-5202-90af-4bcbe412dfe5"}
+{"event_id": "c104a03a-2397-597f-8137-8235797b10bf", "event_type": "security.granted_to.recorded", "occurred_at": "2026-10-13T12:50:34Z", "session_id": "security-20261013", "agent_id": "security-system", "payload": {"grant_id": "GRT-31034", "employee_id": "EMP-1022", "source_event_id": "sec-holder-035369"}, "parent_event_id": "c158e2b0-e807-5645-9a28-c3dd285e8cc5", "trace_id": "e0ea9af2-cb54-5db8-a817-52e1d61511dc", "payload_ref": "synthetic:c104a03a-2397-597f-8137-8235797b10bf"}
+{"event_id": "93a457bf-9a08-5776-9698-96cb22c0a94f", "event_type": "security.granted_to.recorded", "occurred_at": "2026-05-20T10:27:22Z", "session_id": "security-20260520", "agent_id": "security-system", "payload": {"grant_id": "GRT-33796", "employee_id": "EMP-1509", "source_event_id": "sec-holder-041641"}, "parent_event_id": "6351e02b-90c1-5bc0-9100-5ebc70954e67", "trace_id": "16e6b085-f9f5-5b1c-847c-7520c4b699c6", "payload_ref": "synthetic:93a457bf-9a08-5776-9698-96cb22c0a94f"}
+{"event_id": "40f9a63f-7ce4-56dd-940d-e088830d42ee", "event_type": "security.granted_to.recorded", "occurred_at": "2026-11-16T15:26:55Z", "session_id": "security-20261116", "agent_id": "security-system", "payload": {"grant_id": "GRT-35564", "employee_id": "EMP-1104", "source_event_id": "sec-holder-045657"}, "parent_event_id": "8032d0a1-9cbc-5531-830f-78b5e36ad882", "trace_id": "eb457137-5582-585f-8135-e7c91e6f8292", "payload_ref": "synthetic:40f9a63f-7ce4-56dd-940d-e088830d42ee"}
+{"event_id": "d9f1e474-6118-50e1-8b6f-628731445ce7", "event_type": "support.escalated_to.recorded", "occurred_at": "2026-10-30T02:47:56Z", "session_id": "support-20261030", "agent_id": "support-system", "payload": {"ticket_id": "SUP-67527", "incident_scope": "prod", "incident_key": "INC-9030", "source_event_id": "sup-esc-098822"}, "parent_event_id": "53ee0e9c-fac2-5d47-be6f-ca8d342afba9", "trace_id": "0cd7669e-b638-58a4-9754-d9d25647f7ba", "payload_ref": "synthetic:d9f1e474-6118-50e1-8b6f-628731445ce7"}
+{"event_id": "3c2d2a9f-9f57-512b-b6d7-1468e62ce33a", "event_type": "support.escalated_to.recorded", "occurred_at": "2026-02-13T12:42:11Z", "session_id": "support-20260213", "agent_id": "support-system", "payload": {"ticket_id": "SUP-65712", "incident_scope": "prod", "incident_key": "INC-9293", "source_event_id": "sup-esc-096786"}, "parent_event_id": "2a003870-69f4-5fa9-b7a8-e62f9cdef7d8", "trace_id": "263be2f7-be98-5a2c-863f-8f0356a21fcd", "payload_ref": "synthetic:3c2d2a9f-9f57-512b-b6d7-1468e62ce33a"}
+{"event_id": "df86db28-0baf-570e-9135-52cd1945e8e7", "event_type": "support.escalated_to.recorded", "occurred_at": "2026-12-17T15:21:10Z", "session_id": "support-20261217", "agent_id": "support-system", "payload": {"ticket_id": "SUP-62080", "incident_scope": "prod", "incident_key": "INC-9348", "source_event_id": "sup-esc-092704"}, "parent_event_id": "ca95e42a-4a2e-5400-9708-dc0b1792a238", "trace_id": "0fffacb4-1139-559d-86c4-93034b0759e1", "payload_ref": "synthetic:df86db28-0baf-570e-9135-52cd1945e8e7"}
+{"event_id": "3ddeabc3-ce75-5d8e-ae93-f664603c9b1d", "event_type": "support.escalated_to.recorded", "occurred_at": "2026-11-11T15:43:36Z", "session_id": "support-20261111", "agent_id": "support-system", "payload": {"ticket_id": "SUP-64527", "incident_scope": "prod", "incident_key": "INC-9276", "source_event_id": "sup-esc-095460"}, "parent_event_id": "55429898-9b18-5cbb-9a34-ff6a086e0c58", "trace_id": "158c4f13-a18b-595e-a888-398a22dd582e", "payload_ref": "synthetic:3ddeabc3-ce75-5d8e-ae93-f664603c9b1d"}
+{"event_id": "71207653-c865-52c0-8e52-016010f6af52", "event_type": "support.supportticket.recorded", "occurred_at": "2026-08-20T11:24:07Z", "session_id": "support-20260820", "agent_id": "support-system", "payload": {"ticket_id": "SUP-63922", "account": "Lindis Hotels", "opened_on": "2026-08-20", "closed_on": "2026-08-20", "summary": "Lindis Hotels says saved carts disappear.", "source_event_id": "sup-tkt-094770"}, "trace_id": "a09fe2cb-d351-576a-a6a5-3aec3ea4c2f8", "payload_ref": "synthetic:71207653-c865-52c0-8e52-016010f6af52"}
+{"event_id": "a6e37001-6893-5d59-ae35-b8d7bfcdeb70", "event_type": "support.supportticket.recorded", "occurred_at": "2026-08-27T10:14:18Z", "session_id": "support-20260827", "agent_id": "support-system", "payload": {"ticket_id": "SUP-64911", "account": "Morven Telecom", "opened_on": "2026-08-27", "closed_on": "2026-09-04", "summary": "Morven Telecom reports that shipping labels fail to print since this morning.", "source_event_id": "sup-tkt-095882"}, "trace_id": "cc413f61-15b8-5723-abe0-e2f37318c292", "payload_ref": "synthetic:a6e37001-6893-5d59-ae35-b8d7bfcdeb70"}
+{"event_id": "4dc9551e-89d3-5378-b74c-67b39d8fa7c0", "event_type": "support.supportticket.recorded", "occurred_at": "2026-12-17T11:36:26Z", "session_id": "support-20261217", "agent_id": "support-system", "payload": {"ticket_id": "SUP-68699", "account": "Jessamy Dairy", "opened_on": "2026-12-17", "closed_on": "2026-12-17", "summary": "Customer Jessamy Dairy: search returns no results. Several users affected.", "source_event_id": "sup-tkt-100130"}, "parent_event_id": "2b44704a-4a75-5c77-bd99-62beb20b5a33", "trace_id": "0fffacb4-1139-559d-86c4-93034b0759e1", "payload_ref": "synthetic:4dc9551e-89d3-5378-b74c-67b39d8fa7c0"}
+{"event_id": "dfcea38c-de6e-58e4-9b59-e00e07cb62bb", "event_type": "support.supportticket.recorded", "occurred_at": "2026-01-13T11:34:51Z", "session_id": "support-20260113", "agent_id": "support-system", "payload": {"ticket_id": "SUP-62994", "account": "Fennel Telecom", "opened_on": "2026-01-13", "closed_on": "2026-01-15", "summary": "Fennel Telecom called again, order confirmation emails are delayed.", "source_event_id": "sup-tkt-093725"}, "trace_id": "9269ebad-e27c-5e51-99ee-a93e145b41e8", "payload_ref": "synthetic:dfcea38c-de6e-58e4-9b59-e00e07cb62bb"}
+
+== 4. The first 25 finance events of one day, in order ==
+{"event_id": "79add078-1757-5bfe-abdd-cc7ebf46b5d7", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T00:16:33Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-88536", "supplier": "Harrow Training", "currency": "USD", "amount_decimal": "632.99", "settled_on": "2026-08-08", "source_event_id": "fin-inv-027935"}, "parent_event_id": "b4e1ad05-86cf-5e02-8f7c-5445e890f7ee", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:79add078-1757-5bfe-abdd-cc7ebf46b5d7"}
+{"event_id": "c2bb6bf4-2b55-589b-a46a-b594509eb126", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T00:20:02Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-88540", "supplier": "Ullswater Facilities", "currency": "GBP", "amount_decimal": "65053.50", "settled_on": "2026-07-10", "source_event_id": "fin-inv-027951"}, "parent_event_id": "ed0b0e5e-398b-5758-aa3c-a72d835d2106", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:c2bb6bf4-2b55-589b-a46a-b594509eb126"}
+{"event_id": "e78867b5-0962-5324-a714-62ce726b6b11", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T00:24:53Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-89403", "po_id": "PO-55706", "source_event_id": "fin-bill-030718"}, "parent_event_id": "bd36b3b8-c7ce-5135-9d17-c2591b7c8aec", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:e78867b5-0962-5324-a714-62ce726b6b11"}
+{"event_id": "1e8ed401-d6d4-5103-8656-8ef35c7c2871", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T01:56:10Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-82583", "supplier": "Corbel Print Works Ltd.", "currency": "USD", "amount_decimal": "235159.80", "settled_on": "2026-07-30", "source_event_id": "fin-inv-008820"}, "parent_event_id": "b2c3bad4-0e4f-521c-97ed-fa041d4a431f", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:1e8ed401-d6d4-5103-8656-8ef35c7c2871"}
+{"event_id": "9f6f71f7-9bb1-5999-a251-e52d5ac641c6", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T02:00:13Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-80266", "po_id": "PO-50164", "source_event_id": "fin-bill-001522"}, "parent_event_id": "3f984f2b-c6a2-5c78-8f8e-52a089c5ff4a", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:9f6f71f7-9bb1-5999-a251-e52d5ac641c6"}
+{"event_id": "3a81a145-1818-58f5-b2f4-af22ee24fa93", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T03:10:49Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-87846", "po_id": "PO-54745", "source_event_id": "fin-bill-025716"}, "parent_event_id": "5cf4c48d-17d1-5c41-a004-21614d547bbf", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:3a81a145-1818-58f5-b2f4-af22ee24fa93"}
+{"event_id": "e654fd28-b6b6-5974-8d46-0d4e42229b6d", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T03:31:56Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-89171", "supplier": "Kestrel Freight", "currency": "USD", "amount_decimal": "8436.00", "settled_on": "2026-07-18", "source_event_id": "fin-inv-029962"}, "parent_event_id": "845d6087-5404-5803-9146-add971e4022f", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:e654fd28-b6b6-5974-8d46-0d4e42229b6d"}
+{"event_id": "0f397d99-7d71-5065-9065-be2706bd0589", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T03:50:54Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-84481", "supplier": "Vane Energy", "currency": "GBP", "amount_decimal": "880.99", "settled_on": "2026-09-11", "source_event_id": "fin-inv-014827"}, "parent_event_id": "03bdd8c2-b7a3-5756-bf5a-2e8e2f922cfd", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:0f397d99-7d71-5065-9065-be2706bd0589"}
+{"event_id": "b5b62846-f94a-5c21-b946-6873dd981a22", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T03:58:17Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-82983", "supplier": "Vane Energy", "currency": "EUR", "amount_decimal": "4221.50", "settled_on": "2026-07-24", "source_event_id": "fin-inv-010144"}, "parent_event_id": "4f6c92b8-bbc9-55e5-8ad2-18158b32d755", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:b5b62846-f94a-5c21-b946-6873dd981a22"}
+{"event_id": "360e705d-85cf-506b-a37b-57753eb2535b", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T04:55:55Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-82660", "po_id": "PO-51574", "source_event_id": "fin-bill-009084"}, "parent_event_id": "8fa8986b-1392-544f-8047-3c64de9c259e", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:360e705d-85cf-506b-a37b-57753eb2535b"}
+{"event_id": "9f3bcde3-c129-5c0e-893d-348a68c92fc7", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T05:21:03Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-88076", "po_id": "PO-54876", "source_event_id": "fin-bill-026440"}, "parent_event_id": "f7b59ed7-6d2f-5bd7-8f2a-c8b2821e75a8", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:9f3bcde3-c129-5c0e-893d-348a68c92fc7"}
+{"event_id": "06fa0ed7-ebe6-570d-84aa-910995ec8b02", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T05:44:16Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-81531", "supplier": "Calder Freight Ltd.", "currency": "USD", "amount_decimal": "148287.50", "settled_on": "2026-08-13", "source_event_id": "fin-inv-005523"}, "parent_event_id": "75a36949-4b90-531d-a0ce-7f49f89d8180", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:06fa0ed7-ebe6-570d-84aa-910995ec8b02"}
+{"event_id": "4ddad2c4-ccc8-542a-bc27-8bae260d997b", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T06:33:27Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-86231", "supplier": "Marlow Marine Logistics", "currency": "GBP", "amount_decimal": "98006.00", "settled_on": "2026-07-25", "source_event_id": "fin-inv-020581"}, "parent_event_id": "5c9b9f19-f66d-5790-984e-6444b2b2e157", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:4ddad2c4-ccc8-542a-bc27-8bae260d997b"}
+{"event_id": "75f2f07d-9acb-5d58-884e-3d9e46662a68", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T07:13:22Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-87583", "po_id": "PO-54567", "source_event_id": "fin-bill-024837"}, "parent_event_id": "17729d58-1529-571a-b1cd-ad10efb0e58d", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:75f2f07d-9acb-5d58-884e-3d9e46662a68"}
+{"event_id": "10125ceb-2538-55f8-a9a8-412006367b88", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T07:46:28Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-81666", "po_id": "PO-50995", "source_event_id": "fin-bill-005957"}, "parent_event_id": "80a10ec3-bc91-5207-829c-83f509b654f9", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:10125ceb-2538-55f8-a9a8-412006367b88"}
+{"event_id": "07a9ee13-8655-5d2d-8f1a-096681dddffd", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T07:49:31Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-83576", "po_id": "PO-52105", "source_event_id": "fin-bill-011951"}, "parent_event_id": "9b283520-78f3-5470-96c1-673c203f466f", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:07a9ee13-8655-5d2d-8f1a-096681dddffd"}
+{"event_id": "3818f14e-be98-5055-ac6c-7c089899e29e", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T07:49:37Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-84220", "supplier": "Dunmore Telecom", "currency": "USD", "amount_decimal": "365.25", "source_event_id": "fin-inv-014003"}, "parent_event_id": "3eba9cb3-2162-586f-92cc-bc1e186b6ed2", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:3818f14e-be98-5055-ac6c-7c089899e29e"}
+{"event_id": "affd764a-2d79-5348-80d7-26dd3887d9db", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T08:19:39Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-90295", "supplier": "Benthic Marine Logistics", "currency": "EUR", "amount_decimal": "60.99", "source_event_id": "fin-inv-032659"}, "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:affd764a-2d79-5348-80d7-26dd3887d9db"}
+{"event_id": "4b00ebe0-a0d8-55fa-bb89-5d269cdc8052", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T08:24:42Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-86924", "po_id": "PO-54215", "source_event_id": "fin-bill-022830"}, "parent_event_id": "a5cda0ee-1c99-52e7-ae08-e207e1ad1a3c", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:4b00ebe0-a0d8-55fa-bb89-5d269cdc8052"}
+{"event_id": "57ba92ec-4002-58e0-97d8-40cc7cbbc278", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T08:47:55Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-83242", "po_id": "PO-51934", "source_event_id": "fin-bill-010956"}, "parent_event_id": "46697c35-de79-551d-9709-767c994ad42d", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:57ba92ec-4002-58e0-97d8-40cc7cbbc278"}
+{"event_id": "ade26c85-9745-56f5-9874-44dd763ae65f", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T08:53:56Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-86823", "po_id": "PO-54163", "source_event_id": "fin-bill-022522"}, "parent_event_id": "964d57a2-d529-5af0-ad6c-b189a07e7d2f", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:ade26c85-9745-56f5-9874-44dd763ae65f"}
+{"event_id": "0c09e04f-6ab8-5963-870f-8df5b654d885", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T08:54:13Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-87486", "po_id": "PO-54528", "source_event_id": "fin-bill-024563"}, "parent_event_id": "18072199-7b40-5992-8465-483f4597bc18", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:0c09e04f-6ab8-5963-870f-8df5b654d885"}
+{"event_id": "6f9bf197-d639-527e-b241-a3f1cc9bb643", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T09:00:52Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-90313", "supplier": "Cobalt Labor Group", "currency": "USD", "amount_decimal": "427.80", "settled_on": "2026-07-22", "source_event_id": "fin-inv-032678"}, "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:6f9bf197-d639-527e-b241-a3f1cc9bb643"}
+{"event_id": "0cc01d04-028c-5cfb-bc29-25e98282da5f", "event_type": "finance.billed_against.recorded", "occurred_at": "2026-06-30T09:11:19Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-83653", "po_id": "PO-52152", "source_event_id": "fin-bill-012197"}, "parent_event_id": "36f9f120-7ba2-541c-b6dc-ddcf98378050", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:0cc01d04-028c-5cfb-bc29-25e98282da5f"}
+{"event_id": "16474e88-e758-5297-830a-1457d034873f", "event_type": "finance.vendorinvoice.recorded", "occurred_at": "2026-06-30T09:12:18Z", "session_id": "finance-20260630", "agent_id": "finance-system", "payload": {"invoice_id": "INV-89018", "supplier": "Inchmore Energy", "currency": "USD", "amount_decimal": "5323.80", "settled_on": "2026-08-23", "source_event_id": "fin-inv-029493"}, "parent_event_id": "2f6b890d-90d2-56e6-be6c-a78a7f3c1ff1", "trace_id": "bb60be21-ccde-5f62-8ef2-c396e650bfaf", "payload_ref": "synthetic:16474e88-e758-5297-830a-1457d034873f"}
+
+== What to return ==
+Return one JSON object and nothing else:
+{
+ "overall": "realistic enough to test search on" | "needs changes first" | "not usable",
+ "dimensions": [  // one entry for each of: overall size; mix of record kinds; links per record (typical and extreme); missing-link rates; timing and ordering; names and look-alikes; free-text wording variety; mess and data-quality problems; cause links between events
+   {"dimension": "...", "verdict": "realistic" | "too clean" | "too extreme" | "wrong" | "cannot tell", "evidence": "the number or example you are judging", "what_real_data_looks_like": "your expectation, with a number or range where you can give one, and how sure you are (high/medium/low)", "change": "the concrete change to make, or null"}
+ ],
+ "tells": ["things that would let a person spot this as synthetic at a glance"],
+ "missing_kinds_of_mess": ["real-world problems absent here that would matter to a search over these records"],
+ "top_changes": ["at most 7 changes, most important first, each one specific enough to implement"],
+ "limits_of_this_review": "what you could not judge from this message"
+}
+Be specific and numeric. Where you are guessing, say so. Do not praise.

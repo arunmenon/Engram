@@ -1,147 +1,163 @@
 {
- "events": 103366,
- "first": "2025-10-06T02:42:45Z",
- "last": "2026-12-03T17:55:23Z",
- "events_with_a_cause": 0.635,
+ "events": 120551,
+ "first": "2025-12-01T08:00:00Z",
+ "last": "2026-11-30T23:53:23Z",
+ "events_with_a_cause": 0.575,
  "events_per_area": {
-  "pdlc": 36678,
-  "finance": 20243,
-  "security": 17975,
-  "procure": 11636,
-  "support": 11213,
-  "incops": 2502,
-  "sales": 2460,
-  "hr": 659
+  "pdlc": 63122,
+  "support": 18862,
+  "finance": 15482,
+  "security": 14649,
+  "procure": 4834,
+  "sales": 1521,
+  "incops": 1426,
+  "hr": 655
  },
  "records": {
-  "AccessGrant": 8000,
-  "Approval": 5636,
-  "Change": 12000,
+  "AccessGrant": 6548,
+  "Approval": 2434,
+  "Change": 18651,
   "Deal": 900,
-  "Deployment": 3999,
+  "Deployment": 4964,
   "Employee": 600,
-  "Incident": 500,
-  "PurchaseOrder": 6000,
-  "Release": 291,
-  "SalesCommitment": 500,
+  "Incident": 300,
+  "PurchaseOrder": 2400,
+  "Release": 293,
+  "SalesCommitment": 79,
   "SupportTicket": 10000,
-  "VendorInvoice": 10412
+  "VendorInvoice": 6557
  },
- "records_total": 58838,
+ "records_total": 53726,
  "links_per_record": {
   "access grants per employee": {
    "records": 600,
-   "median": 11.0,
-   "p90": 23,
-   "p99": 58,
-   "most": 87
+   "median": 10.0,
+   "p90": 16,
+   "p99": 28,
+   "most": 45
   },
   "approvals per approver": {
-   "records": 60,
-   "median": 54.5,
-   "p90": 218,
-   "p99": 817,
-   "most": 817
+   "records": 65,
+   "median": 36,
+   "p90": 56,
+   "p99": 72,
+   "most": 72
   },
   "changes per deployment": {
-   "records": 3999,
-   "median": 3,
-   "p90": 6,
-   "p99": 6,
-   "most": 6
+   "records": 4964,
+   "median": 5.0,
+   "p90": 14,
+   "p99": 29,
+   "most": 60
   },
   "changes per release": {
-   "records": 291,
-   "median": 29,
-   "p90": 30,
-   "p99": 30,
-   "most": 30
+   "records": 293,
+   "median": 35,
+   "p90": 111,
+   "p99": 200,
+   "most": 200
   },
   "changes per service": {
    "records": 40,
-   "median": 163.0,
-   "p90": 675,
-   "p99": 2391,
-   "most": 2391
+   "median": 247.5,
+   "p90": 1089,
+   "p99": 3593,
+   "most": 3593
   },
   "deals per account": {
-   "records": 340,
-   "median": 1.0,
-   "p90": 5,
-   "p99": 20,
-   "most": 58
+   "records": 471,
+   "median": 2,
+   "p90": 4,
+   "p99": 7,
+   "most": 8
   },
   "deployments per service": {
    "records": 40,
-   "median": 52.0,
-   "p90": 218,
-   "p99": 841,
-   "most": 841
+   "median": 64.0,
+   "p90": 300,
+   "p99": 969,
+   "most": 969
   },
   "incidents per service": {
    "records": 40,
-   "median": 6.5,
-   "p90": 36,
-   "p99": 94,
-   "most": 94
+   "median": 6.0,
+   "p90": 14,
+   "p99": 29,
+   "most": 29
   },
   "invoices per purchase order": {
-   "records": 5331,
+   "records": 2051,
    "median": 1,
    "p90": 3,
-   "p99": 10,
+   "p99": 9,
    "most": 12
   },
   "purchase orders per supplier": {
-   "records": 394,
-   "median": 5.0,
-   "p90": 24,
-   "p99": 234,
-   "most": 943
+   "records": 344,
+   "median": 4.0,
+   "p90": 13,
+   "p99": 57,
+   "most": 158
   },
   "reviews per reviewer": {
-   "records": 590,
-   "median": 6.0,
-   "p90": 23,
-   "p99": 172,
-   "most": 887
+   "records": 240,
+   "median": 65.5,
+   "p90": 139,
+   "p99": 409,
+   "most": 736
   },
   "tickets per account": {
-   "records": 600,
-   "median": 8.0,
-   "p90": 30,
-   "p99": 170,
-   "most": 715
+   "records": 1004,
+   "median": 12.0,
+   "p90": 39,
+   "p99": 149,
+   "most": 583
   },
   "tickets per incident": {
-   "records": 217,
+   "records": 127,
    "median": 1,
-   "p90": 8,
-   "p99": 84,
-   "most": 292
+   "p90": 5,
+   "p99": 30,
+   "most": 63
   }
  },
  "share_missing_a_usual_link": {
-  "purchase orders never approved": 0.097,
-  "invoices with no purchase order": 0.076,
-  "changes never reviewed": 0.301,
-  "changes never deployed": 0.396,
-  "incidents with no deployment": 0.282,
-  "tickets not tied to an incident": 0.879,
-  "commitments not yet met by a release": 0.516,
-  "deals with no engineering handoff": 0.647
+  "purchase orders never approved": 0.029,
+  "invoices with no purchase order": 0.373,
+  "changes never reviewed": 0.072,
+  "changes never deployed": 0.139,
+  "incidents with no deployment": 0.787,
+  "tickets not tied to an incident": 0.962,
+  "commitments not yet met by a release": 0.557,
+  "deals with no engineering handoff": 0.932
  },
- "access_grants_revoked": 0.247,
+ "access_grants_revoked": 0.237,
  "look_alikes": {
-  "suppliers": 394,
-  "suppliers sharing a first word with another": 394,
-  "suppliers written more than one way on invoices": 101
+  "suppliers": 344,
+  "suppliers sharing a first word with another": 75,
+  "suppliers written more than one way on invoices": 95
  },
  "events_per_session": {
-  "records": 2749,
-  "median": 27,
-  "p90": 91,
-  "p99": 164,
-  "most": 790
+  "records": 2242,
+  "median": 18.0,
+  "p90": 198,
+  "p99": 321,
+  "most": 2167
+ },
+ "events_per_record": 2.24,
+ "integrity": {
+  "people_events_in_weekday_office_hours": 0.974,
+  "causes_missing_or_later_than_their_effect": 0,
+  "identifiers_created_out_of_number_order": {
+   "grant_id": 0,
+   "ticket_id": 0,
+   "po_id": 0,
+   "deal_key": 0,
+   "approval_id": 0,
+   "incident_key": 0
+  },
+  "closed_deals_whose_note_contradicts_the_outcome": 0,
+  "business_dates_later_than_the_event": 0,
+  "distinct_trace_ids": 51292
  }
 }
