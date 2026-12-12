@@ -1,0 +1,35 @@
+# What the extraction model may propose from ordinary events, per pack.
+# Each pack proposes its own record types and links, plus the record types its
+# links end at, so a link and both of its ends can come from one event.
+# sales FULFILLED_BY_RELEASE is left out: its end, the pdlc Release, cannot be
+# proposed from text (its key is not a plain field).
+sources: ["core:agent.invoke", "core:observation.input", "core:tool.execute", "application.notification"]
+packs:
+  hr:
+    Employee: "An employee identified by an employee ID (EMP-...), with the stated employment status and its effective date."
+  procure:
+    PurchaseOrder: "A purchase order identified by its PO number (PO-...), with the stated supplier and issue date."
+    Approval: "An explicitly completed purchase order approval, including its stated identifiers and date."
+    Employee: "An employee identified by an employee ID (EMP-...) who is explicitly named as signing an approval."
+    APPROVED_BY: "The employee explicitly identified as signing the purchase order approval."
+  finance:
+    VendorInvoice: "A vendor invoice identified in the source, with its stated supplier, amount, currency and settlement date."
+    PurchaseOrder: "A purchase order identified by its PO number (PO-...) that an invoice is explicitly billed against."
+    BILLED_AGAINST: "The purchase order a vendor invoice is explicitly stated to bill."
+  security:
+    AccessGrant: "An access grant identified by a grant ID (GRT-...), with the stated resource and the dates it was granted or revoked."
+    Employee: "An employee identified by an employee ID (EMP-...) who explicitly holds an access grant."
+    GRANTED_TO: "The employee an access grant is explicitly stated to belong to."
+  support:
+    SupportTicket: "A support ticket identified by a ticket ID (TKT-...), with the stated account, summary and open or close dates."
+    R01Incident: "An incident identified by an incident key (INC-...) that a support ticket is explicitly escalated to."
+    ESCALATED_TO: "The incident a support ticket is explicitly stated to be escalated to."
+  incops:
+    R01Incident: "An operational incident identified by an incident key (INC-...), with its stated severity, service, status and summary."
+    Deployment: "A deployment identified by its environment, artifact and start time that an incident is explicitly associated with."
+    ASSOCIATED_DEPLOYMENT: "The deployment an incident is explicitly stated to be associated with."
+  sales:
+    R01Deal: "A sales deal identified by a deal key (DEAL-...), with its stated account, stage, amount and outcome."
+    SalesCommitment: "A commitment made to a customer, identified by a commitment ID (CMT-...), with the account, the promise and the signing date."
+    Change: "A code change identified by repository and number that a deal is explicitly linked to."
+    LINKED_CHANGE: "The code change a deal is explicitly stated to be linked to."

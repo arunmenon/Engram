@@ -1,0 +1,93 @@
+pack:
+  name: finance
+  version: 1.0.0
+  owner: decision-evaluation
+  requires:
+  - core>=1.1
+  - procure>=1.0
+types:
+  nodes:
+    VendorInvoice:
+      key:
+      - invoice_id
+      properties:
+        invoice_id: string
+        supplier: string
+        settled_on: string
+        currency: string
+        amount_decimal: string
+  edges:
+    BILLED_AGAINST:
+      from:
+      - VendorInvoice
+      to:
+      - procure:PurchaseOrder
+events:
+  finance.vendorinvoice.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        invoice_id:
+          type: string
+          required: true
+        supplier:
+          type: string
+          required: true
+        settled_on:
+          type: string
+          required: false
+        currency:
+          type: string
+          required: true
+        amount_decimal:
+          type: string
+          required: true
+  finance.billed_against.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        invoice_id:
+          type: string
+          required: true
+        po_id:
+          type: string
+          required: true
+projection:
+- event: finance.vendorinvoice.recorded
+  upsert:
+  - type: VendorInvoice
+    key:
+      invoice_id: $.invoice_id
+    set:
+      supplier: $.supplier
+      settled_on: $.settled_on
+      currency: $.currency
+      amount_decimal: $.amount_decimal
+- event: finance.billed_against.recorded
+  edges:
+  - type: BILLED_AGAINST
+    from:
+      type: VendorInvoice
+      key:
+        invoice_id: $.invoice_id
+    to:
+      type: procure:PurchaseOrder
+      key:
+        po_id: $.po_id
+retrieval:
+  seed_types:
+  - VendorInvoice
+  key_patterns:
+    VendorInvoice: INV-\d+
+  intents:
+    invoice_order:
+      description: Identify the purchase order billed by an invoice
+      keywords:
+      - billed
+      - invoice
+      weights:
+        BILLED_AGAINST: 5

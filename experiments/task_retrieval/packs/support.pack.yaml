@@ -1,0 +1,371 @@
+pack:
+  name: support
+  version: 2.0.0
+  owner: decision-evaluation
+  requires:
+  - core>=1.1
+  - incops>=1.0
+  - procure>=1.0
+types:
+  nodes:
+    SupportTicket:
+      key:
+      - ticket_id
+      properties:
+        ticket_id: string
+        account: string
+        summary: string
+        opened_on: string
+        closed_on: string
+  edges:
+    ESCALATED_TO:
+      from:
+      - SupportTicket
+      to:
+      - incops:R01Incident
+events:
+  support.supportticket.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        ticket_id:
+          type: string
+          required: true
+        account:
+          type: string
+          required: true
+        summary:
+          type: string
+          required: true
+        opened_on:
+          type: string
+          required: true
+        closed_on:
+          type: string
+          required: false
+  support.escalated_to.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        ticket_id:
+          type: string
+          required: true
+        incident_scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+projection:
+- event: support.supportticket.recorded
+  upsert:
+  - type: SupportTicket
+    key:
+      ticket_id: $.ticket_id
+    set:
+      account: $.account
+      summary: $.summary
+      opened_on: $.opened_on
+      closed_on: $.closed_on
+- event: support.escalated_to.recorded
+  edges:
+  - type: ESCALATED_TO
+    from:
+      type: SupportTicket
+      key:
+        ticket_id: $.ticket_id
+    to:
+      type: incops:R01Incident
+      key:
+        scope: $.incident_scope
+        incident_key: $.incident_key
+retrieval:
+  seed_types:
+  - SupportTicket
+  key_patterns:
+    SupportTicket: TKT-\d+
+  intents:
+    escalation:
+      description: Find the incident associated with a customer report
+      keywords:
+      - escalated
+      - escalation
+      weights:
+        ESCALATED_TO: 5
+  tasks:
+    TASK-F5.1.1:
+      question: set priority on a new case
+      status: deferred
+      gap: The ticket summary supplies the reported problem; no priority field, prioritization rules or
+        priority-change writer.
+    TASK-F5.1.2:
+      question: draft a reply for a known issue
+      status: deferred
+      gap: Ticket summary is available; no verified known-issue match, approved workaround or response
+        article.
+    TASK-F5.1.3:
+      question: For an identified ticket, which account opened it, when, and what was reported?
+      start_types:
+      - SupportTicket
+      gap: Individual tickets have account, summary and opening date. No declared account-and-period route
+        establishing complete history.
+    SUP-TKT-14:
+      question: Applicable customer service terms
+      status: deferred
+      gap: Support consumes this information for ticket triage. This synthetic bundle lacks a contract
+        revision and a validated source owner. Sales and Incident Operations can need the same evidence.
+    TASK-F5.2.2:
+      question: list cases about to breach
+      status: deferred
+      gap: No contractual response deadline, first response or paused service clock.
+    TASK-F5.2.3:
+      question: For an identified ticket, which account opened it, when, and what was reported?
+      start_types:
+      - SupportTicket
+      gap: Ticket dates and account support individual examples. No complete quarterly population or service
+        commitments for scoring.
+    TASK-F5.3.1:
+      question: escalate a suspected defect
+      status: deferred
+      gap: ESCALATED_TO links a ticket to an incident. No verified defect identity, reproduction or engineering
+        acceptance.
+    TASK-F5.3.2:
+      question: Which incident is this particular ticket linked to?
+      start_types:
+      - SupportTicket
+      links:
+      - ESCALATED_TO
+      direction: outbound
+      gap: Ticket summary and its linked incident can inform a briefing. No account-wide risk assessment,
+        approved wording or executive briefing receipt.
+    TASK-F5.3.3:
+      question: Which incident is this particular ticket linked to?
+      start_types:
+      - SupportTicket
+      links:
+      - ESCALATED_TO
+      direction: outbound
+      gap: The declared edge runs from ticket to incident; identifying every affected ticket and confirming
+        bulk updates requires additional evidence.
+    TASK-F5.4.1:
+      question: flag articles made stale by a release
+      status: deferred
+      gap: No article revision, affected-instructions mapping or publication writer.
+    TASK-F5.4.2:
+      question: follow up on a low score
+      status: deferred
+      gap: No customer rating, follow-up assignment or contact outcome.
+    TASK-F5.4.3:
+      question: quantify demand for a feature
+      status: deferred
+      gap: No normalized feature requests, deduplicated population or validated demand counts.
+    TASK-N5.1.1:
+      question: Which account submitted this ticket and when did its recorded clock start?
+      start_types:
+      - SupportTicket
+      gap: The ticket carries account and opening date. Premium entitlement, first response and contractual
+        deadline are missing.
+    TASK-N5.1.2:
+      question: Diagnose customer config issue using time-limited, customer-authorized workspace impersonation
+      status: deferred
+      gap: No consent interval, scoped impersonation session or audit receipt.
+    TASK-N5.1.3:
+      question: Trigger red-account escalation bridge uniting Support, Engineering, and Account Executive
+      status: deferred
+      gap: The ticket can point to an incident; no executive escalation roster, bridge activation or participation
+        evidence.
+    TASK-N5.2.2:
+      question: Which incident is this particular ticket linked to?
+      start_types:
+      - SupportTicket
+      links:
+      - ESCALATED_TO
+      direction: outbound
+      gap: ESCALATED_TO establishes a single link. Coverage of the entire ticket population, macro publication
+        and contractual credit eligibility need separate sources.
+    TASK-N5.2.3:
+      question: Analyze quarter-over-quarter top contact drivers post-major UI release
+      status: deferred
+      gap: Ticket text and dates support individual examples; no normalized driver, complete population
+        or causal connection to a release.
+    TASK-N5.3.1:
+      question: Publish updated troubleshooting guide alongside breaking API/UI release
+      status: deferred
+      gap: No troubleshooting guide revision, release-specific applicability or publication record.
+    TASK-N5.3.2:
+      question: For an identified ticket, which account opened it, when, and what was reported?
+      start_types:
+      - SupportTicket
+      gap: Opened and closed dates exist for one ticket. No verified account population, agent QA scores
+        or rubric revisions.
+    TASK-N5.3.3:
+      question: Permanently redact accidentally uploaded API keys/PII and alert customer to rotate secrets
+      status: deferred
+      gap: No sensitive attachment redaction receipt, rotation request or confirmation of customer notification.
+    SLS-DL-09c:
+      question: Pre-renewal open escalation impact check
+      status: deferred
+      gap: Requires complete authorized account tickets/escalations and their open state from Support.
+    SUP-TKT-01:
+      question: For an identified ticket, which account opened it, when, and what was reported?
+      start_types:
+      - SupportTicket
+      gap: 'Partially unsupported: support only seeds on support:SupportTicket(ticket_id) (pattern TKT-\d+)
+        with account as an unindexed string and optional closed_on; missing Customer/Account seed and
+        account-listing intent/plugin, missing lifecycle status, missing sla_tier/bespoke contractual
+        SLA store, missing ticket owner/assignee or OWNED_BY edge, and missing user_email/product_area/support_tier
+        alt-start fields.'
+    SUP-TKT-02:
+      question: SLA breach & at-risk triage
+      status: deferred
+      gap: 'Unsupported: no first-response timestamp, SLA tier/deadline/policy, SLA clock-pause events
+        (Pending Customer or Waiting on Engineering), bespoke SLA location, blocker reason/state, or time-threshold
+        scan plugin; SLA clock-pause policy and custom SLA storage are also unresolved ambiguities.'
+    SUP-TKT-03:
+      question: Unassigned, bouncing, or stalled-ticket check
+      status: deferred
+      gap: 'Unsupported: support:SupportTicket lacks owner/assignee, queue/routing history or bounce events,
+        workflow status (''waiting on engineering''), last-updated timestamp, and any staleness/unassigned-queue
+        query plugin.'
+    SUP-TKT-04:
+      question: Defect escalation tracking
+      status: deferred
+      gap: 'Partially unsupported cross-pack handoff (support->pdlc): support does not require pdlc and
+        has no edge linking SupportTicket to pdlc:WorkItem(work_type=bug) or ''waiting on engineering''
+        state; in pdlc, WorkItem.priority and WorkItem.milestone have missing projection writers in pdlc.ticket.created/updated/closed,
+        no priority-change history exists to detect silent deprioritization, and pdlc:Release only records
+        published releases.'
+    SUP-TKT-05:
+      question: Multi-account symptom clustering & incident trigger
+      status: deferred
+      gap: 'Unsupported cross-pack handoff trigger (support->incops): support:SupportTicket has no text_fields,
+        embed_fields, severity, service/product_area, or symptom taxonomy, and no clustering or spike-detection
+        plugin exists; paging threshold and Tier-3 bug vs production incident boundary also require domain-owner
+        clarification.'
+    SUP-TKT-06a:
+      question: Which incident is this particular ticket linked to?
+      start_types:
+      - SupportTicket
+      links:
+      - ESCALATED_TO
+      direction: outbound
+      gap: SupportTicket.ticket_id → ESCALATED_TO → incops:R01Incident supports a single ticket-to-incident
+        lookup. Enumerating all tickets from the incident needs separately verified inbound scope.
+    SUP-TKT-07:
+      question: VIP & renewal-risk escalation alert
+      status: deferred
+      gap: 'Partially unsupported cross-pack handoff (support->sales): no edge links support:SupportTicket
+        or incops:R01Incident to sales:R01Deal; sales:R01Deal lacks renewal_date, strategic/VIP tier,
+        and CSM owner; support:SupportTicket lacks severity and escalation status outside incops:R01Incident;
+        no account-level scan or cross-pack alert intent/plugin exists.'
+    SUP-TKT-08:
+      question: Reopened & premature-closure review
+      status: deferred
+      gap: 'Unsupported: support:SupportTicket has no lifecycle state machine, reopen event/counter, closure
+        reason (auto-closed on timeout vs resolved), or underlying-issue resolution tracking, and ambiguity
+        remains on whether merged duplicates count toward ticket metrics.'
+    SUP-TKT-09:
+      question: Back-channel / untracked escalation capture
+      status: deferred
+      gap: 'Unsupported: no Slack Connect, DM, or AE-channel ingestion events/nodes exist in any pack,
+        no enterprise customer tier or SLA clock schema exists, and no edge or plugin detects communications
+        lacking a tracked support:SupportTicket; policy ambiguity also exists on whether Slack threads
+        count toward volume/SLA.'
+    SUP-TKT-10:
+      question: Promised workaround & follow-up closure
+      status: deferred
+      gap: 'Unsupported: support has no workaround, temporary limit override, check-in, follow-up, or
+        customer fix-notification entity/fields/events, and SupportTicket lacks text_fields/embed_fields;
+        ownership of fix-shipped customer notifications (Support vs CSM vs Product) is also an open domain-owner
+        question.'
+    SUP-TKT-11:
+      question: For an identified ticket, which account opened it, when, and what was reported?
+      start_types:
+      - SupportTicket
+      gap: 'Partially unsupported cross-pack handoff (support->sales): SupportTicket has account, summary,
+        opened_on, closed_on, but lacks severity, SLA targets/clock pauses/attainment, impact/root-cause
+        categorization, Customer/Account seed, time-windowed aggregation plugin, and any link to sales;
+        bespoke SLA storage and duplicate/Slack counting rules are also unresolved.'
+    SUP-TKT-12:
+      question: Repeat-defect & escalation-driver trend
+      status: deferred
+      gap: 'Partially unsupported cross-pack handoff (support->pdlc): no direct edge links support:SupportTicket
+        to pdlc:Component or pdlc:WorkItem(bug), and incops:R01Incident has no edge to pdlc:Incident,
+        pdlc:Component, or pdlc:WorkItem (only to pdlc:Deployment via ASSOCIATED_DEPLOYMENT); no engineering-interrupt
+        tracking or quarterly aggregation/ranking plugin exists.'
+    SUP-TKT-13:
+      question: Known-issue & prior-resolution match
+      status: deferred
+      gap: No verified symptom-matching route or linkage from earlier fix to current case.
+    TASK-C11:
+      question: Which shifts lack enough coverage for forecast demand?
+      status: deferred
+      gap: No staffing roster, required skills or demand forecast.
+    TASK-C12:
+      question: Which responses require coaching under the agreed rubric?
+      status: deferred
+      gap: No scored agent response, rubric version or coaching decision.
+    CAP-F5.1.1:
+      question: 'Case Management: set priority on a new case; Classify incoming ticket, verify premium-support
+        entitlement, and enforce first-response timer; Account & ticket operational lookup; Unassigned,
+        bouncing, or stalled-ticket check. Records: case ↔ contact, account, entitlement, product area,
+        priority.'
+      start_types:
+      - SupportTicket
+    CAP-F5.1.3:
+      question: 'Case Management: summarise an account''s past six months of cases; Reopened & premature-closure
+        review. Records: case ↔ prior cases, account, root-cause code.'
+      start_types:
+      - SupportTicket
+    CAP-F5.2.3:
+      question: 'Entitlements and Service Levels: prepare a quarterly service review; Historical account
+        support & SLA attainment. Records: account ↔ cases, breaches, uptime, credit terms.'
+      start_types:
+      - SupportTicket
+    CAP-F5.3.2:
+      question: 'Escalation: brief an executive before a customer call; Trigger red-account escalation
+        bridge uniting Support, Engineering, and Account Executive; Pre-renewal open escalation impact
+        check; VIP & renewal-risk escalation alert; Back-channel / untracked escalation capture. Records:
+        escalation ↔ account, executive sponsor, action plan, renewal date.'
+      start_types:
+      - SupportTicket
+      - incops:R01Incident
+      links:
+      - ESCALATED_TO
+      direction: both
+    CAP-F5.3.3:
+      question: 'Escalation: bulk-update cases tied to an incident; Link 200+ outage tickets to master
+        incident, publish macros, and flag contractually eligible credit claims; Multi-account symptom
+        clustering & incident trigger; Active-incident ticket linkage lookup. Records: case ↔ incident,
+        affected service, status update.'
+      start_types:
+      - SupportTicket
+      - incops:R01Incident
+      links:
+      - ESCALATED_TO
+      direction: both
+    CAP-F5.4.2:
+      question: 'Knowledge and Customer Voice: follow up on a low score; Generate quarterly enterprise
+        QBR support scorecard and calibrate agent QA rubric. Records: survey ↔ case, agent, account, score,
+        comment.'
+      start_types:
+      - SupportTicket
+extraction:
+  sources:
+  - core:agent.invoke
+  - core:observation.input
+  - core:tool.execute
+  - procure:application.notification
+  propose:
+    SupportTicket:
+      description: A support ticket identified by a ticket ID (TKT-...), with the stated account, summary
+        and open or close dates.
+    R01Incident:
+      description: An incident identified by an incident key (INC-...) that a support ticket is explicitly
+        escalated to.
+    ESCALATED_TO:
+      description: The incident a support ticket is explicitly stated to be escalated to.

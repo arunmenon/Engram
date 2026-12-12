@@ -1,0 +1,163 @@
+{
+ "events": 120551,
+ "first": "2025-12-01T08:00:00Z",
+ "last": "2026-11-30T23:53:23Z",
+ "events_with_a_cause": 0.575,
+ "events_per_area": {
+  "pdlc": 63122,
+  "support": 18862,
+  "finance": 15482,
+  "security": 14649,
+  "procure": 4834,
+  "sales": 1521,
+  "incops": 1426,
+  "hr": 655
+ },
+ "records": {
+  "AccessGrant": 6548,
+  "Approval": 2434,
+  "Change": 18651,
+  "Deal": 900,
+  "Deployment": 4964,
+  "Employee": 600,
+  "Incident": 300,
+  "PurchaseOrder": 2400,
+  "Release": 293,
+  "SalesCommitment": 79,
+  "SupportTicket": 10000,
+  "VendorInvoice": 6557
+ },
+ "records_total": 53726,
+ "links_per_record": {
+  "access grants per employee": {
+   "records": 600,
+   "median": 10.0,
+   "p90": 16,
+   "p99": 28,
+   "most": 45
+  },
+  "approvals per approver": {
+   "records": 65,
+   "median": 36,
+   "p90": 56,
+   "p99": 72,
+   "most": 72
+  },
+  "changes per deployment": {
+   "records": 4964,
+   "median": 5.0,
+   "p90": 14,
+   "p99": 29,
+   "most": 60
+  },
+  "changes per release": {
+   "records": 293,
+   "median": 35,
+   "p90": 111,
+   "p99": 200,
+   "most": 200
+  },
+  "changes per service": {
+   "records": 40,
+   "median": 247.5,
+   "p90": 1089,
+   "p99": 3593,
+   "most": 3593
+  },
+  "deals per account": {
+   "records": 471,
+   "median": 2,
+   "p90": 4,
+   "p99": 7,
+   "most": 8
+  },
+  "deployments per service": {
+   "records": 40,
+   "median": 64.0,
+   "p90": 300,
+   "p99": 969,
+   "most": 969
+  },
+  "incidents per service": {
+   "records": 40,
+   "median": 6.0,
+   "p90": 14,
+   "p99": 29,
+   "most": 29
+  },
+  "invoices per purchase order": {
+   "records": 2051,
+   "median": 1,
+   "p90": 3,
+   "p99": 9,
+   "most": 12
+  },
+  "purchase orders per supplier": {
+   "records": 344,
+   "median": 4.0,
+   "p90": 13,
+   "p99": 57,
+   "most": 158
+  },
+  "reviews per reviewer": {
+   "records": 240,
+   "median": 65.5,
+   "p90": 139,
+   "p99": 409,
+   "most": 736
+  },
+  "tickets per account": {
+   "records": 1004,
+   "median": 12.0,
+   "p90": 39,
+   "p99": 149,
+   "most": 583
+  },
+  "tickets per incident": {
+   "records": 127,
+   "median": 1,
+   "p90": 5,
+   "p99": 30,
+   "most": 63
+  }
+ },
+ "share_missing_a_usual_link": {
+  "purchase orders never approved": 0.029,
+  "invoices with no purchase order": 0.373,
+  "changes never reviewed": 0.072,
+  "changes never deployed": 0.139,
+  "incidents with no deployment": 0.787,
+  "tickets not tied to an incident": 0.962,
+  "commitments not yet met by a release": 0.557,
+  "deals with no engineering handoff": 0.932
+ },
+ "access_grants_revoked": 0.237,
+ "look_alikes": {
+  "suppliers": 344,
+  "suppliers sharing a first word with another": 75,
+  "suppliers written more than one way on invoices": 95
+ },
+ "events_per_session": {
+  "records": 2242,
+  "median": 18.0,
+  "p90": 198,
+  "p99": 321,
+  "most": 2167
+ },
+ "events_per_record": 2.24,
+ "integrity": {
+  "people_events_in_weekday_office_hours": 0.974,
+  "causes_missing_or_later_than_their_effect": 0,
+  "identifiers_created_out_of_number_order": {
+   "grant_id": 0,
+   "ticket_id": 0,
+   "po_id": 0,
+   "deal_key": 0,
+   "approval_id": 0,
+   "incident_key": 0
+  },
+  "closed_deals_whose_note_contradicts_the_outcome": 0,
+  "business_dates_later_than_the_event": 0,
+  "distinct_trace_ids": 51292
+ }
+}

@@ -1,0 +1,97 @@
+pack:
+  name: support
+  version: 1.0.0
+  owner: decision-evaluation
+  requires:
+  - core>=1.1
+  - incops>=1.0
+types:
+  nodes:
+    SupportTicket:
+      key:
+      - ticket_id
+      properties:
+        ticket_id: string
+        account: string
+        summary: string
+        opened_on: string
+        closed_on: string
+  edges:
+    ESCALATED_TO:
+      from:
+      - SupportTicket
+      to:
+      - incops:R01Incident
+events:
+  support.supportticket.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        ticket_id:
+          type: string
+          required: true
+        account:
+          type: string
+          required: true
+        summary:
+          type: string
+          required: true
+        opened_on:
+          type: string
+          required: true
+        closed_on:
+          type: string
+          required: false
+  support.escalated_to.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        ticket_id:
+          type: string
+          required: true
+        incident_scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+projection:
+- event: support.supportticket.recorded
+  upsert:
+  - type: SupportTicket
+    key:
+      ticket_id: $.ticket_id
+    set:
+      account: $.account
+      summary: $.summary
+      opened_on: $.opened_on
+      closed_on: $.closed_on
+- event: support.escalated_to.recorded
+  edges:
+  - type: ESCALATED_TO
+    from:
+      type: SupportTicket
+      key:
+        ticket_id: $.ticket_id
+    to:
+      type: incops:R01Incident
+      key:
+        scope: $.incident_scope
+        incident_key: $.incident_key
+retrieval:
+  seed_types:
+  - SupportTicket
+  key_patterns:
+    SupportTicket: TKT-\d+
+  intents:
+    escalation:
+      description: Find the incident associated with a customer report
+      keywords:
+      - escalated
+      - escalation
+      weights:
+        ESCALATED_TO: 5

@@ -1,0 +1,3020 @@
+pack:
+  name: pdlc
+  version: 2.1.0
+  requires:
+  - core>=1.1
+  owner: TBD
+  description: Requests, specs, requirements, decisions, work, changes, verification, deployment and operations.
+interfaces:
+  Owned:
+    edges:
+    - OWNED_BY
+types:
+  nodes:
+    Request:
+      key:
+      - source_system
+      - external_id
+      interfaces:
+      - Lifecycled
+      - Owned
+      - Sourced
+      properties:
+        title: string
+        description: text
+        source_system: string
+        external_id: string
+        priority: string
+      lifecycle:
+        initial: new
+        states:
+        - new
+        - triaged
+        - accepted
+        - rejected
+        - done
+      text_fields:
+      - title
+      - description
+      embed_fields:
+      - title
+      - description
+    Spec:
+      key:
+      - doc_id
+      - version
+      interfaces:
+      - Lifecycled
+      - Anchored
+      - Versioned
+      - Sourced
+      properties:
+        doc_id: string
+        title: string
+        acceptance_criteria: text
+        scope: text
+      lifecycle:
+        initial: draft
+        states:
+        - draft
+        - approved
+        - superseded
+        superseded_states:
+        - superseded
+      text_fields:
+      - title
+      - acceptance_criteria
+      - scope
+      embed_fields:
+      - title
+      - acceptance_criteria
+    Requirement:
+      key:
+      - spec_id
+      - spec_version
+      - local_id
+      interfaces:
+      - Lifecycled
+      - Anchored
+      - Sourced
+      properties:
+        spec_id: string
+        spec_version: string
+        local_id: string
+        statement: text
+        priority: string
+      lifecycle:
+        initial: proposed
+        states:
+        - proposed
+        - accepted
+        - implemented
+        - verified
+        - retired
+      text_fields:
+      - statement
+      embed_fields:
+      - statement
+    Decision:
+      key:
+      - content_hash
+      interfaces:
+      - Lifecycled
+      - Anchored
+      - Claim
+      - Sourced
+      properties:
+        statement: text
+        rationale: text
+        alternatives: text
+        decided_at: datetime
+        valid_from: datetime
+        valid_to: datetime
+      lifecycle:
+        initial: proposed
+        states:
+        - proposed
+        - accepted
+        - superseded
+        - reversed
+        superseded_states:
+        - superseded
+        - reversed
+      text_fields:
+      - statement
+      - rationale
+      embed_fields:
+      - statement
+    Constraint:
+      key:
+      - content_hash
+      interfaces:
+      - Lifecycled
+      - Claim
+      - Sourced
+      properties:
+        statement: text
+        scope: string
+        severity: string
+        content_hash: string
+      lifecycle:
+        initial: active
+        states:
+        - active
+        - relaxed
+        - retired
+      text_fields:
+      - statement
+      embed_fields:
+      - statement
+    DesignElement:
+      key:
+      - doc_id
+      - section_path
+      - version
+      interfaces:
+      - Lifecycled
+      - Anchored
+      - Versioned
+      - Sourced
+      properties:
+        doc_id: string
+        section_path: string
+        kind:
+          enum:
+          - hld
+          - lld
+        title: string
+        body: text
+      lifecycle:
+        initial: draft
+        states:
+        - draft
+        - reviewed
+        - approved
+        - superseded
+        superseded_states:
+        - superseded
+      text_fields:
+      - title
+      - body
+      embed_fields:
+      - title
+      - body
+    DesignApproval:
+      key:
+      - approval_id
+      interfaces:
+      - Sourced
+      properties:
+        approval_id: string
+        reviewer: string
+        verdict:
+          enum:
+          - approved
+        recorded_at: datetime
+      note: Source assertion about an exact design revision, not cryptographic attestation of reviewer
+        identity or immutable content.
+    WorkItem:
+      key:
+      - tracker
+      - external_key
+      interfaces:
+      - Lifecycled
+      - Owned
+      - Sourced
+      properties:
+        tracker: string
+        external_key: string
+        title: string
+        work_type:
+          enum:
+          - epic
+          - story
+          - task
+          - bug
+          - production_change
+        criticality: string
+        priority: string
+        labels: list<string>
+        milestone: string
+        assignees: list<string>
+        resolution: string
+      lifecycle:
+        initial: open
+        states:
+        - open
+        - in_progress
+        - done
+        - cancelled
+      text_fields:
+      - title
+    Change:
+      key:
+      - repo
+      - number
+      interfaces:
+      - Lifecycled
+      - Anchored
+      - Sourced
+      properties:
+        repo: string
+        number: int
+        title: string
+        body: text
+        head_sha: string
+        merge_sha: string
+        files: list<string>
+        ticket_exempt: bool
+        change_type: string
+        scope: string
+      lifecycle:
+        initial: open
+        states:
+        - open
+        - reviewed
+        - merged
+        - abandoned
+      text_fields:
+      - title
+      - body
+      embed_fields:
+      - title
+      - body
+    Review:
+      key:
+      - repo
+      - number
+      - review_id
+      interfaces:
+      - Sourced
+      properties:
+        repo: string
+        number: int
+        review_id: string
+        reviewer: string
+        verdict:
+          enum:
+          - commented
+          - approved
+          - changes_requested
+    TestCase:
+      key:
+      - repo
+      - test_id
+      interfaces:
+      - Lifecycled
+      - Sourced
+      properties:
+        repo: string
+        test_id: string
+        path: string
+        name: string
+      lifecycle:
+        initial: active
+        states:
+        - active
+        - quarantined
+        - retired
+    TestRun:
+      key:
+      - run_id
+      interfaces:
+      - Sourced
+      properties:
+        run_id: string
+        outcome:
+          enum:
+          - success
+          - failure
+          - cancel
+          - error
+          - skipped
+        severity:
+          enum:
+          - low
+          - medium
+          - high
+          - critical
+        test_type: string
+        commit_sha: string
+        finished_at: datetime
+    Deployment:
+      key:
+      - environment
+      - artifact_id
+      - started_at
+      interfaces:
+      - Lifecycled
+      - Sourced
+      properties:
+        environment: string
+        artifact_id: string
+        started_at: datetime
+        repo: string
+      lifecycle:
+        initial: started
+        states:
+        - started
+        - succeeded
+        - failed
+        - rolled_back
+    Component:
+      key:
+      - catalog_name
+      interfaces:
+      - Owned
+      - Lifecycled
+      - Sourced
+      properties:
+        catalog_name: string
+        kind:
+          enum:
+          - service
+          - library_module
+          - binding
+          - website
+          - other
+        system: string
+        tier: string
+        repo: string
+        path_prefixes: list<string>
+      lifecycle:
+        initial: production
+        states:
+        - experimental
+        - production
+        - deprecated
+    Release:
+      key:
+      - repo
+      - version
+      interfaces:
+      - Sourced
+      properties:
+        repo: string
+        version: string
+        released_at: datetime
+        breaking: bool
+      note: 'step 2: a library ships by release, not deployment; OpenDAL''s changelog lists 3,129 PR links
+        across 154 releases'
+    Incident:
+      key:
+      - incident_id
+      interfaces:
+      - Lifecycled
+      - Owned
+      - Sourced
+      properties:
+        incident_id: string
+        severity: string
+        title: string
+        summary: text
+        environment: string
+        artifact_id: string
+        ticket_uri: string
+      lifecycle:
+        initial: detected
+        states:
+        - detected
+        - mitigated
+        - resolved
+        - postmortem_done
+      text_fields:
+      - title
+      - summary
+      embed_fields:
+      - title
+      - summary
+    Team:
+      key:
+      - catalog_name
+      interfaces:
+      - Sourced
+      properties:
+        catalog_name: string
+        display_name: string
+    Lesson:
+      key:
+      - content_hash
+      interfaces:
+      - Claim
+      - Lifecycled
+      - Sourced
+      properties:
+        statement: text
+        polarity:
+          enum:
+          - apply
+          - avoid
+        support_count: int
+        content_hash: string
+      lifecycle:
+        initial: tentative
+        states:
+        - tentative
+        - validated
+        - deprecated
+      text_fields:
+      - statement
+      embed_fields:
+      - statement
+  edges:
+    REFINES:
+      from:
+      - Spec
+      - Requirement
+      - DesignElement
+      to:
+      - Request
+      - Spec
+      - Requirement
+      - DesignElement
+      requires:
+      - confidence
+      - method
+      - link_status
+    APPROVES:
+      from:
+      - DesignApproval
+      to:
+      - DesignElement
+      requires:
+      - confidence
+      - method
+      - link_status
+    DECOMPOSES_INTO:
+      from:
+      - Spec
+      - WorkItem
+      to:
+      - WorkItem
+      properties:
+        order: int
+    IMPLEMENTS:
+      from:
+      - Change
+      - WorkItem
+      to:
+      - WorkItem
+      - Requirement
+      - DesignElement
+      requires:
+      - confidence
+      - method
+      - link_status
+    VERIFIES:
+      from:
+      - TestCase
+      to:
+      - Requirement
+      - Spec
+      - Change
+      - WorkItem
+      requires:
+      - confidence
+      - method
+      - link_status
+    EXECUTES:
+      from:
+      - TestRun
+      to:
+      - TestCase
+    RAN_AGAINST:
+      from:
+      - TestRun
+      to:
+      - Change
+      properties:
+        commit_sha: string
+    REVIEWS:
+      from:
+      - Review
+      to:
+      - Change
+    DEPLOYS:
+      from:
+      - Deployment
+      to:
+      - Change
+      - Release
+    INCLUDES:
+      from:
+      - Release
+      to:
+      - Change
+      properties:
+        section:
+          enum:
+          - breaking
+          - added
+          - fixed
+          - docs
+          - ci
+          - other
+      note: declared by changelogs
+    DEPLOYED_TO:
+      from:
+      - Deployment
+      to:
+      - Component
+      properties:
+        environment: string
+    DECIDED_BY:
+      from:
+      - Decision
+      - Constraint
+      to:
+      - core:Entity
+    APPLIES_TO:
+      from:
+      - Decision
+      to:
+      - Component
+      - Requirement
+      - DesignElement
+      - Change
+      requires:
+      - confidence
+      - method
+      - link_status
+    CITES:
+      from:
+      - Spec
+      - Change
+      to:
+      - Decision
+      - Constraint
+      - DesignElement
+      - Lesson
+      - Requirement
+      properties:
+        pinned_position: string
+    TOUCHES:
+      from:
+      - Change
+      to:
+      - Component
+      note: 'derived: a changed file falls under one of the service''s path_prefixes'
+    REVERTS:
+      from:
+      - Change
+      to:
+      - Change
+      note: 'declared: ''Revert "…"'' / ''This reverts #n'' in the PR title or body'
+    CONSTRAINS:
+      from:
+      - Constraint
+      to:
+      - Requirement
+      - DesignElement
+      - Component
+      - WorkItem
+      properties:
+        scope: string
+    DEPENDS_ON:
+      from:
+      - WorkItem
+      - Component
+      to:
+      - WorkItem
+      - Component
+      properties:
+        kind:
+          enum:
+          - blocks
+          - needs
+    OWNED_BY:
+      from:
+      - Component
+      - WorkItem
+      - Request
+      - Incident
+      to:
+      - Team
+      - core:Entity
+    AFFECTS:
+      from:
+      - Incident
+      to:
+      - Component
+      requires:
+      - confidence
+      - method
+      - link_status
+    OCCURRED_ON:
+      from:
+      - Incident
+      to:
+      - Deployment
+      note: 'declared: CDEvents incident subject carries environment and artifactId'
+    ATTRIBUTED_TO:
+      from:
+      - Incident
+      to:
+      - Change
+      - WorkItem
+      requires:
+      - confidence
+      - method
+      - link_status
+    AMENDS:
+      from:
+      - Decision
+      to:
+      - Decision
+      properties:
+        kind:
+          enum:
+          - builds_on
+          - updates
+          - replaces_part
+      requires:
+      - confidence
+      - method
+      - link_status
+      note: 'step 2: OpenDAL RFCs cite earlier RFCs with ''updates'', ''builds on'', ''changes''; none
+        says ''supersedes'''
+    REMEDIATES:
+      from:
+      - Change
+      to:
+      - Incident
+      requires:
+      - confidence
+      - method
+      - link_status
+    RAISES:
+      from:
+      - Incident
+      to:
+      - Request
+    LEARNED_FROM:
+      from:
+      - Lesson
+      to:
+      - Incident
+      - Change
+  link_policy:
+    applies_to:
+    - APPROVES
+    - REFINES
+    - IMPLEMENTS
+    - VERIFIES
+    - ATTRIBUTED_TO
+    - APPLIES_TO
+    - AMENDS
+    - AFFECTS
+    - REMEDIATES
+    link_status:
+      enum:
+      - proposed
+      - confirmed
+      - rejected
+      declared_links_start_as: confirmed
+      inferred_links_start_as: proposed
+    write_time_threshold: none
+    read_time_threshold: per_edge_type_fitted
+    scoring_question: yes_no
+    completeness_reports:
+    - no_link
+    - proposed_only
+    - confirmed
+  extends_core_edges:
+    SUPERSEDES:
+      from:
+      - Decision
+      - Spec
+      - DesignElement
+      to:
+      - Decision
+      - Spec
+      - DesignElement
+    CONTRADICTS:
+      from:
+      - Decision
+      - Constraint
+      to:
+      - Decision
+      - Constraint
+    REFERENCES:
+      from:
+      - core:Event
+      to: '*'
+      note: agent sessions link to the PDLC artifacts they touched (role object|result)
+    SAME_AS:
+      from:
+      - WorkItem
+      - Component
+      to:
+      - WorkItem
+      - Component
+      note: cross-tool identity, e.g. GitHub issue == Jira ticket
+events:
+  pdlc.change.created:
+    aliases:
+      cdevents: dev.cdevents.change.created
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        number:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+          required: true
+        title:
+          type: string
+          nullable: true
+        body:
+          type: string
+          nullable: true
+        head_sha:
+          type: string
+          nullable: true
+        files:
+          type: array
+          max_length: 1000
+          items:
+            type: string
+        work_items:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            additional_fields: preserve
+            properties:
+              tracker:
+                type: string
+                required: true
+                min_length: 1
+              external_key:
+                type: string
+                required: true
+                min_length: 1
+  pdlc.change.reviewed:
+    aliases:
+      cdevents: dev.cdevents.change.reviewed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        number:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+          required: true
+        review_id:
+          type: string
+          required: true
+          min_length: 1
+        verdict:
+          type: string
+          required: true
+          enum:
+          - approved
+          - commented
+          - changes_requested
+        reviewer:
+          type: string
+          min_length: 1
+  pdlc.change.merged:
+    aliases:
+      cdevents: dev.cdevents.change.merged
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        number:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+          required: true
+        title:
+          type: string
+          nullable: true
+        body:
+          type: string
+          nullable: true
+        files:
+          type: array
+          max_length: 1000
+          items:
+            type: string
+        merge_sha:
+          type: string
+          nullable: true
+  pdlc.change.abandoned:
+    aliases:
+      cdevents: dev.cdevents.change.abandoned
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        number:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+          required: true
+        title:
+          type: string
+          nullable: true
+        body:
+          type: string
+          nullable: true
+  pdlc.change.updated:
+    aliases:
+      cdevents: dev.cdevents.change.updated
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        number:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+          required: true
+        title:
+          type: string
+          nullable: true
+        body:
+          type: string
+          nullable: true
+        head_sha:
+          type: string
+          nullable: true
+        work_items:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            additional_fields: preserve
+            properties:
+              tracker:
+                type: string
+                required: true
+                min_length: 1
+              external_key:
+                type: string
+                required: true
+                min_length: 1
+  pdlc.change.committed:
+    note: git-only fallback when no PR webhook is available
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        subject:
+          type: string
+          required: true
+          min_length: 1
+        body:
+          type: string
+        files:
+          type: array
+          max_length: 1000
+          items:
+            type: string
+  pdlc.release.published:
+    aliases:
+      cdevents: dev.cdevents.artifact.published
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        version:
+          type: string
+          required: true
+          min_length: 1
+        has_breaking:
+          type: boolean
+        entries:
+          type: array
+          max_length: 1000
+          items:
+            type: object
+            properties:
+              pr_number:
+                type: integer
+                minimum: 1
+                maximum: 9223372036854775807
+                required: true
+              section:
+                type: string
+                required: true
+  pdlc.testcaserun.finished:
+    aliases:
+      cdevents: dev.cdevents.testcaserun.finished
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        test_id:
+          type: string
+          required: true
+          min_length: 1
+        run_id:
+          type: string
+          required: true
+          min_length: 1
+        outcome:
+          type: string
+          required: true
+          enum:
+          - success
+          - failure
+          - cancel
+          - error
+          - skipped
+        name:
+          type: string
+          nullable: true
+        path:
+          type: string
+          nullable: true
+        commit_sha:
+          type: string
+          nullable: true
+        change_number:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+          nullable: true
+        requirements:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            properties:
+              spec_id:
+                type: string
+                required: true
+                min_length: 1
+              spec_version:
+                type: string
+                required: true
+                min_length: 1
+              local_id:
+                type: string
+                required: true
+                min_length: 1
+            additional_fields: preserve
+  pdlc.testcaserun.skipped:
+    aliases:
+      cdevents: dev.cdevents.testcaserun.skipped
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        test_id:
+          type: string
+          required: true
+          min_length: 1
+        run_id:
+          type: string
+          required: true
+          min_length: 1
+        outcome:
+          type: string
+          required: true
+          enum:
+          - success
+          - failure
+          - cancel
+          - error
+          - skipped
+        name:
+          type: string
+          nullable: true
+        path:
+          type: string
+          nullable: true
+        commit_sha:
+          type: string
+          nullable: true
+        change_number:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+          nullable: true
+  pdlc.service.deployed:
+    aliases:
+      cdevents: dev.cdevents.service.deployed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        service:
+          type: string
+          required: true
+          min_length: 1
+        environment:
+          type: string
+          required: true
+          min_length: 1
+        artifact_id:
+          type: string
+          required: true
+          min_length: 1
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        change_numbers:
+          type: array
+          max_length: 1000
+          items:
+            type: integer
+            minimum: 1
+            maximum: 9223372036854775807
+  pdlc.service.rolledback:
+    aliases:
+      cdevents: dev.cdevents.service.rolledback
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        service:
+          type: string
+          required: true
+          min_length: 1
+        environment:
+          type: string
+          required: true
+          min_length: 1
+        artifact_id:
+          type: string
+          required: true
+          min_length: 1
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        change_numbers:
+          type: array
+          max_length: 1000
+          items:
+            type: integer
+            minimum: 1
+            maximum: 9223372036854775807
+  pdlc.service.upgraded:
+    aliases:
+      cdevents: dev.cdevents.service.upgraded
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        service:
+          type: string
+          required: true
+          min_length: 1
+        environment:
+          type: string
+          required: true
+          min_length: 1
+        artifact_id:
+          type: string
+          required: true
+          min_length: 1
+        repo:
+          type: string
+          required: true
+          min_length: 1
+        change_numbers:
+          type: array
+          max_length: 1000
+          items:
+            type: integer
+            minimum: 1
+            maximum: 9223372036854775807
+  pdlc.incident.detected:
+    aliases:
+      cdevents: dev.cdevents.incident.detected
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        incident_id:
+          type: string
+          required: true
+          min_length: 1
+        service:
+          type: string
+          required: true
+          min_length: 1
+        severity:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        environment:
+          type: string
+          nullable: true
+        artifact_id:
+          type: string
+          nullable: true
+  pdlc.incident.resolved:
+    aliases:
+      cdevents: dev.cdevents.incident.resolved
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        incident_id:
+          type: string
+          required: true
+          min_length: 1
+        summary:
+          type: string
+          nullable: true
+  pdlc.incident.reported:
+    aliases:
+      cdevents: dev.cdevents.incident.reported
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        incident_id:
+          type: string
+          required: true
+          min_length: 1
+        description:
+          type: string
+          nullable: true
+  pdlc.ticket.created:
+    aliases:
+      cdevents: dev.cdevents.ticket.created
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        tracker:
+          type: string
+          required: true
+          min_length: 1
+        key:
+          type: string
+          required: true
+          min_length: 1
+        title:
+          type: string
+          nullable: true
+        work_type:
+          type: string
+          enum:
+          - epic
+          - story
+          - task
+          - bug
+          - production_change
+        status:
+          type: string
+          nullable: true
+        parent_key:
+          type: string
+          nullable: true
+        resolution:
+          type: string
+          nullable: true
+        requirements:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            properties:
+              spec_id:
+                type: string
+                required: true
+                min_length: 1
+              spec_version:
+                type: string
+                required: true
+                min_length: 1
+              local_id:
+                type: string
+                required: true
+                min_length: 1
+            additional_fields: preserve
+        designs:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            properties:
+              doc_id:
+                type: string
+                required: true
+                min_length: 1
+              section_path:
+                type: string
+                required: true
+                min_length: 1
+              version:
+                type: string
+                required: true
+                min_length: 1
+            additional_fields: preserve
+  pdlc.ticket.updated:
+    aliases:
+      cdevents: dev.cdevents.ticket.updated
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        tracker:
+          type: string
+          required: true
+          min_length: 1
+        key:
+          type: string
+          required: true
+          min_length: 1
+        title:
+          type: string
+          nullable: true
+        work_type:
+          type: string
+          enum:
+          - epic
+          - story
+          - task
+          - bug
+          - production_change
+        status:
+          type: string
+          nullable: true
+        parent_key:
+          type: string
+          nullable: true
+        resolution:
+          type: string
+          nullable: true
+        requirements:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            properties:
+              spec_id:
+                type: string
+                required: true
+                min_length: 1
+              spec_version:
+                type: string
+                required: true
+                min_length: 1
+              local_id:
+                type: string
+                required: true
+                min_length: 1
+            additional_fields: preserve
+        designs:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            properties:
+              doc_id:
+                type: string
+                required: true
+                min_length: 1
+              section_path:
+                type: string
+                required: true
+                min_length: 1
+              version:
+                type: string
+                required: true
+                min_length: 1
+            additional_fields: preserve
+  pdlc.ticket.closed:
+    aliases:
+      cdevents: dev.cdevents.ticket.closed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        tracker:
+          type: string
+          required: true
+          min_length: 1
+        key:
+          type: string
+          required: true
+          min_length: 1
+        title:
+          type: string
+          nullable: true
+        work_type:
+          type: string
+          enum:
+          - epic
+          - story
+          - task
+          - bug
+          - production_change
+        status:
+          type: string
+          nullable: true
+        parent_key:
+          type: string
+          nullable: true
+        resolution:
+          type: string
+          nullable: true
+  pdlc.request.created:
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        source_system:
+          type: string
+          required: true
+          min_length: 1
+        external_id:
+          type: string
+          required: true
+          min_length: 1
+        title:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+  pdlc.spec.approved:
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        doc_id:
+          type: string
+          required: true
+          min_length: 1
+        version:
+          type: string
+          required: true
+          min_length: 1
+        title:
+          type: string
+          nullable: true
+        acceptance_criteria:
+          type: string
+          nullable: true
+        scope:
+          type: string
+          nullable: true
+        source_uri:
+          type: string
+          nullable: true
+        content_hash:
+          type: string
+          nullable: true
+        request_system:
+          type: string
+        request_ids:
+          type: array
+          max_length: 1000
+          items:
+            type: string
+            min_length: 1
+        cited_node_ids:
+          type: array
+          max_length: 1000
+          items:
+            type: string
+            min_length: 1
+  pdlc.requirement.changed:
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        spec_id:
+          type: string
+          required: true
+          min_length: 1
+        spec_version:
+          type: string
+          required: true
+          min_length: 1
+        local_id:
+          type: string
+          required: true
+          min_length: 1
+        statement:
+          type: string
+          required: true
+          min_length: 1
+        source_uri:
+          type: string
+          required: false
+          min_length: 1
+  pdlc.design.section_changed:
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        doc_id:
+          type: string
+          required: true
+          min_length: 1
+        section_path:
+          type: string
+          required: true
+          min_length: 1
+        version:
+          type: string
+          required: true
+          min_length: 1
+        kind:
+          type: string
+          required: true
+          enum:
+          - hld
+          - lld
+        body:
+          type: string
+          required: true
+          min_length: 1
+        title:
+          type: string
+          required: false
+          min_length: 1
+        source_uri:
+          type: string
+          required: false
+          min_length: 1
+        requirements:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            properties:
+              spec_id:
+                type: string
+                required: true
+                min_length: 1
+              spec_version:
+                type: string
+                required: true
+                min_length: 1
+              local_id:
+                type: string
+                required: true
+                min_length: 1
+            additional_fields: preserve
+        refines_designs:
+          type: array
+          max_length: 100
+          items:
+            type: object
+            properties:
+              doc_id:
+                type: string
+                required: true
+                min_length: 1
+              section_path:
+                type: string
+                required: true
+                min_length: 1
+              version:
+                type: string
+                required: true
+                min_length: 1
+            additional_fields: preserve
+        supersedes_version:
+          type: string
+          required: false
+          min_length: 1
+  pdlc.decision.recorded:
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        statement:
+          type: string
+          required: true
+          min_length: 1
+        rationale:
+          type: string
+          nullable: true
+        source_uri:
+          type: string
+          nullable: true
+        supersedes_hash:
+          type: string
+          nullable: true
+        applies_to_node_ids:
+          type: array
+          max_length: 1000
+          items:
+            type: string
+            min_length: 1
+  pdlc.spec.changed:
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        doc_id:
+          type: string
+          required: true
+          min_length: 1
+        version:
+          type: string
+          required: true
+          min_length: 1
+        title:
+          type: string
+          required: true
+          min_length: 1
+        scope:
+          type: string
+          required: false
+          min_length: 1
+        acceptance_criteria:
+          type: string
+          required: false
+          min_length: 1
+        source_uri:
+          type: string
+          required: false
+          min_length: 1
+        content_hash:
+          type: string
+          required: false
+          min_length: 1
+        supersedes_version:
+          type: string
+          required: false
+          min_length: 1
+  pdlc.design.approval_recorded:
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        approval_id:
+          type: string
+          required: true
+          min_length: 1
+        reviewer:
+          type: string
+          required: true
+          min_length: 1
+        doc_id:
+          type: string
+          required: true
+          min_length: 1
+        section_path:
+          type: string
+          required: true
+          min_length: 1
+        version:
+          type: string
+          required: true
+          min_length: 1
+        verdict:
+          type: string
+          required: true
+          enum:
+          - approved
+projection:
+- event: pdlc.spec.changed
+  upsert:
+  - type: Spec
+    key:
+      doc_id: $.doc_id
+      version: $.version
+    set:
+      title: $.title
+      scope: $.scope
+      acceptance_criteria: $.acceptance_criteria
+      source_uri: $.source_uri
+      content_hash: $.content_hash
+  edges:
+  - type: SUPERSEDES
+    from:
+      type: Spec
+      key:
+        doc_id: $.doc_id
+        version: $.version
+    to:
+      type: Spec
+      key:
+        doc_id: $.doc_id
+        version: $.supersedes_version
+    when: $.supersedes_version
+- event: pdlc.requirement.changed
+  upsert:
+  - type: Requirement
+    key:
+      spec_id: $.spec_id
+      spec_version: $.spec_version
+      local_id: $.local_id
+    set:
+      statement: $.statement
+      source_uri: $.source_uri
+  edges:
+  - type: REFINES
+    from:
+      type: Requirement
+      key:
+        spec_id: $.spec_id
+        spec_version: $.spec_version
+        local_id: $.local_id
+    to:
+      type: Spec
+      key:
+        doc_id: $.spec_id
+        version: $.spec_version
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+- event: pdlc.design.section_changed
+  upsert:
+  - type: DesignElement
+    key:
+      doc_id: $.doc_id
+      section_path: $.section_path
+      version: $.version
+    set:
+      kind: $.kind
+      title: $.title
+      body: $.body
+      source_uri: $.source_uri
+  edges:
+  - type: REFINES
+    from:
+      type: DesignElement
+      key:
+        doc_id: $.doc_id
+        section_path: $.section_path
+        version: $.version
+    to_each:
+      type: Requirement
+      key:
+        spec_id: $.requirements[*].spec_id
+        spec_version: $.requirements[*].spec_version
+        local_id: $.requirements[*].local_id
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+  - type: REFINES
+    from:
+      type: DesignElement
+      key:
+        doc_id: $.doc_id
+        section_path: $.section_path
+        version: $.version
+    to_each:
+      type: DesignElement
+      key:
+        doc_id: $.refines_designs[*].doc_id
+        section_path: $.refines_designs[*].section_path
+        version: $.refines_designs[*].version
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+  - type: SUPERSEDES
+    from:
+      type: DesignElement
+      key:
+        doc_id: $.doc_id
+        section_path: $.section_path
+        version: $.version
+    to:
+      type: DesignElement
+      key:
+        doc_id: $.doc_id
+        section_path: $.section_path
+        version: $.supersedes_version
+    when: $.supersedes_version
+- event: pdlc.design.approval_recorded
+  upsert:
+  - type: DesignApproval
+    key:
+      approval_id: $.approval_id
+    set:
+      reviewer: $.reviewer
+      verdict: $.verdict
+      recorded_at: $event.occurred_at
+  edges:
+  - type: APPROVES
+    from:
+      type: DesignApproval
+      key:
+        approval_id: $.approval_id
+    to:
+      type: DesignElement
+      key:
+        doc_id: $.doc_id
+        section_path: $.section_path
+        version: $.version
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+- event: pdlc.change.created
+  upsert:
+  - type: Change
+    key:
+      repo: $.repo
+      number: $.number
+    set:
+      title: $.title
+      body: $.body
+      head_sha: $.head_sha
+      files: $.files
+  transition:
+    type: Change
+    to: open
+    only_from:
+    - abandoned
+  edges:
+  - type: IMPLEMENTS
+    from:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.number
+    to_each:
+      type: WorkItem
+      key:
+        tracker: $.work_items[*].tracker
+        external_key: $.work_items[*].external_key
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+- event: pdlc.change.merged
+  upsert:
+  - type: Change
+    key:
+      repo: $.repo
+      number: $.number
+    set:
+      merge_sha: $.merge_sha
+      title: $.title
+      body: $.body
+      files: $.files
+  transition:
+    type: Change
+    to: merged
+  edges:
+  - type: IMPLEMENTS
+    from:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.number
+    to_each:
+      type: WorkItem
+      key:
+        tracker: jira
+        external_key: regex($.body, '(?i)(?:fixes|closes|resolves)\s+([A-Z][A-Z0-9]+-\d+)')
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+  - type: REVERTS
+    from:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.number
+    to_each:
+      type: Change
+      key:
+        repo: $.repo
+        number: 'regex($.title + '' '' + $.body, ''(?i)(?:revert(?:s)?\s+#|this reverts #)(\d+)'')'
+  - type: REVERTS
+    from:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.number
+    to_each:
+      type: Change
+      key:
+        repo: $.repo
+        number: regex_all($.title + ' ' + $.body, '(?i)(?:\brevert\s+"[^"\n]*\(#|\breverts\s+[\w.-]+/[\w.-]+#)(\d+)')
+  - type: TOUCHES
+    from:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.number
+    to_each:
+      type: Component
+      match_any_prefix:
+        repo: $.repo
+        path_prefixes: $.files
+  - type: DEPLOYS
+    from:
+      type: Deployment
+      match:
+        repo: $.repo
+        artifact_id: $.merge_sha
+    to:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.number
+    when: $.merge_sha
+- event: pdlc.change.committed
+  upsert:
+  - type: Change
+    key:
+      repo: $.repo
+      number: regex($.subject, '\(#(\d+)\)$')
+    set:
+      title: $.subject
+      files: $.files
+      change_type: regex($.subject, '^(\w+)')
+      scope: regex($.subject, '^\w+\(([^)]+)\)')
+      ticket_exempt: match($.subject, '(?i)^MINOR')
+  - type: Review
+    key:
+      repo: $.repo
+      number: regex($.subject, '\(#(\d+)\)$')
+      review_id: each(regex_all($.body, '(?im)^reviewers?:\s*(.+)$'))
+    set:
+      verdict: approved
+  edges:
+  - type: IMPLEMENTS
+    from:
+      type: Change
+      key:
+        repo: $.repo
+        number: regex($.subject, '\(#(\d+)\)$')
+    to_each:
+      type: WorkItem
+      key:
+        tracker: jira
+        external_key: regex_all($.subject + ' ' + $.body, '([A-Z][A-Z0-9]+-\d+)')
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+- event: pdlc.release.published
+  upsert:
+  - type: Release
+    key:
+      repo: $.repo
+      version: $.version
+    set:
+      released_at: $event.occurred_at
+      breaking: $.has_breaking
+  edges:
+  - type: INCLUDES
+    from:
+      type: Release
+      key:
+        repo: $.repo
+        version: $.version
+    to_each:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.entries[*].pr_number
+    set:
+      section: $.entries[*].section
+- event: pdlc.change.reviewed
+  upsert:
+  - type: Review
+    key:
+      repo: $.repo
+      number: $.number
+      review_id: $.review_id
+    set:
+      verdict: $.verdict
+      reviewer: $.reviewer
+  edges:
+  - type: REVIEWS
+    from:
+      type: Review
+      key:
+        repo: $.repo
+        number: $.number
+        review_id: $.review_id
+    to:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.number
+  transition:
+    type: Change
+    to: reviewed
+    only_from:
+    - open
+- event: pdlc.testcaserun.finished
+  upsert:
+  - type: TestCase
+    key:
+      repo: $.repo
+      test_id: $.test_id
+    set:
+      path: $.path
+      name: $.name
+  - type: TestRun
+    key:
+      run_id: $.run_id
+    set:
+      outcome: $.outcome
+      commit_sha: $.commit_sha
+      finished_at: $event.occurred_at
+  edges:
+  - type: EXECUTES
+    from:
+      type: TestRun
+      key:
+        run_id: $.run_id
+    to:
+      type: TestCase
+      key:
+        repo: $.repo
+        test_id: $.test_id
+  - type: RAN_AGAINST
+    from:
+      type: TestRun
+      key:
+        run_id: $.run_id
+    to:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.change_number
+    when: $.change_number
+    set:
+      commit_sha: $.commit_sha
+  - type: VERIFIES
+    from:
+      type: TestCase
+      key:
+        repo: $.repo
+        test_id: $.test_id
+    to_each:
+      type: Requirement
+      key:
+        spec_id: $.requirements[*].spec_id
+        spec_version: $.requirements[*].spec_version
+        local_id: $.requirements[*].local_id
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+- event: pdlc.service.deployed
+  upsert:
+  - type: Component
+    key:
+      catalog_name: $.service
+  - type: Deployment
+    key:
+      environment: $.environment
+      artifact_id: $.artifact_id
+      started_at: $event.occurred_at
+    set:
+      repo: $.repo
+  transition:
+    type: Deployment
+    to: succeeded
+  edges:
+  - type: DEPLOYED_TO
+    from:
+      type: Deployment
+      key:
+        environment: $.environment
+        artifact_id: $.artifact_id
+        started_at: $event.occurred_at
+    to:
+      type: Component
+      key:
+        catalog_name: $.service
+    set:
+      environment: $.environment
+  - type: DEPLOYS
+    from:
+      type: Deployment
+      key:
+        environment: $.environment
+        artifact_id: $.artifact_id
+        started_at: $event.occurred_at
+    to_each:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.change_numbers[*]
+  - type: DEPLOYS
+    from:
+      type: Deployment
+      key:
+        environment: $.environment
+        artifact_id: $.artifact_id
+        started_at: $event.occurred_at
+    to_each:
+      type: Change
+      match:
+        repo: $.repo
+        merge_sha: $.artifact_id
+    when: $.artifact_id
+- event: pdlc.incident.detected
+  upsert:
+  - type: Incident
+    key:
+      incident_id: $.incident_id
+    set:
+      severity: $.severity
+      title: $.description
+      environment: $.environment
+      artifact_id: $.artifact_id
+  - type: Component
+    key:
+      catalog_name: $.service
+  transition:
+    type: Incident
+    to: detected
+  edges:
+  - type: AFFECTS
+    from:
+      type: Incident
+      key:
+        incident_id: $.incident_id
+    to:
+      type: Component
+      key:
+        catalog_name: $.service
+  - type: OCCURRED_ON
+    from:
+      type: Incident
+      key:
+        incident_id: $.incident_id
+    to_latest:
+      type: Deployment
+      match:
+        environment: $.environment
+        artifact_id: $.artifact_id
+    when: $.artifact_id
+- event: pdlc.ticket.updated
+  upsert:
+  - type: WorkItem
+    key:
+      tracker: $.tracker
+      external_key: $.key
+    set:
+      title: $.title
+      work_type: $.work_type
+  transition:
+    type: WorkItem
+    to: 'map($.status, {''To Do'': open, ''In Progress'': in_progress, ''Done'': done, ''Won''''t Do'':
+      cancelled})'
+  edges:
+  - type: DECOMPOSES_INTO
+    from:
+      type: WorkItem
+      key:
+        tracker: $.tracker
+        external_key: $.parent_key
+    to:
+      type: WorkItem
+      key:
+        tracker: $.tracker
+        external_key: $.key
+    when: $.parent_key
+  - type: IMPLEMENTS
+    from:
+      type: WorkItem
+      key:
+        tracker: $.tracker
+        external_key: $.key
+    to_each:
+      type: Requirement
+      key:
+        spec_id: $.requirements[*].spec_id
+        spec_version: $.requirements[*].spec_version
+        local_id: $.requirements[*].local_id
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+  - type: IMPLEMENTS
+    from:
+      type: WorkItem
+      key:
+        tracker: $.tracker
+        external_key: $.key
+    to_each:
+      type: DesignElement
+      key:
+        doc_id: $.designs[*].doc_id
+        section_path: $.designs[*].section_path
+        version: $.designs[*].version
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+- event: pdlc.ticket.created
+  upsert:
+  - type: WorkItem
+    key:
+      tracker: $.tracker
+      external_key: $.key
+    set:
+      title: $.title
+      work_type: $.work_type
+  transition:
+    type: WorkItem
+    to: 'map($.status, {''To Do'': open, ''In Progress'': in_progress, ''Done'': done, ''Won''''t Do'':
+      cancelled})'
+  edges:
+  - type: DECOMPOSES_INTO
+    from:
+      type: WorkItem
+      key:
+        tracker: $.tracker
+        external_key: $.parent_key
+    to:
+      type: WorkItem
+      key:
+        tracker: $.tracker
+        external_key: $.key
+    when: $.parent_key
+  - type: IMPLEMENTS
+    from:
+      type: WorkItem
+      key:
+        tracker: $.tracker
+        external_key: $.key
+    to_each:
+      type: Requirement
+      key:
+        spec_id: $.requirements[*].spec_id
+        spec_version: $.requirements[*].spec_version
+        local_id: $.requirements[*].local_id
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+  - type: IMPLEMENTS
+    from:
+      type: WorkItem
+      key:
+        tracker: $.tracker
+        external_key: $.key
+    to_each:
+      type: DesignElement
+      key:
+        doc_id: $.designs[*].doc_id
+        section_path: $.designs[*].section_path
+        version: $.designs[*].version
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+- event: pdlc.ticket.closed
+  upsert:
+  - type: WorkItem
+    key:
+      tracker: $.tracker
+      external_key: $.key
+    set:
+      title: $.title
+      resolution: $.resolution
+  transition:
+    type: WorkItem
+    to: 'map($.status, {''Done'': done, ''Won''''t Do'': cancelled})'
+- event: pdlc.change.updated
+  upsert:
+  - type: Change
+    key:
+      repo: $.repo
+      number: $.number
+    set:
+      title: $.title
+      body: $.body
+      head_sha: $.head_sha
+  edges:
+  - type: IMPLEMENTS
+    from:
+      type: Change
+      key:
+        repo: $.repo
+        number: $.number
+    to_each:
+      type: WorkItem
+      key:
+        tracker: $.work_items[*].tracker
+        external_key: $.work_items[*].external_key
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+- event: pdlc.change.abandoned
+  upsert:
+  - type: Change
+    key:
+      repo: $.repo
+      number: $.number
+    set:
+      title: $.title
+  transition:
+    type: Change
+    to: abandoned
+    only_from:
+    - open
+    - reviewed
+- event: pdlc.incident.resolved
+  upsert:
+  - type: Incident
+    key:
+      incident_id: $.incident_id
+    set:
+      summary: $.summary
+  transition:
+    type: Incident
+    to: resolved
+- event: pdlc.spec.approved
+  upsert:
+  - type: Spec
+    key:
+      doc_id: $.doc_id
+      version: $.version
+    set:
+      title: $.title
+      acceptance_criteria: $.acceptance_criteria
+      scope: $.scope
+      source_uri: $.source_uri
+      content_hash: $.content_hash
+  transition:
+    type: Spec
+    to: approved
+  edges:
+  - type: REFINES
+    from:
+      type: Spec
+      key:
+        doc_id: $.doc_id
+        version: $.version
+    to_each:
+      type: Request
+      key:
+        source_system: $.request_system
+        external_id: $.request_ids[*]
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+  - type: CITES
+    from:
+      type: Spec
+      key:
+        doc_id: $.doc_id
+        version: $.version
+    to_each:
+      node_id: $.cited_node_ids[*]
+    set:
+      pinned_position: $event.global_position
+- event: pdlc.decision.recorded
+  upsert:
+  - type: Decision
+    key:
+      content_hash: sha256($.statement)
+    set:
+      statement: $.statement
+      rationale: $.rationale
+      source_uri: $.source_uri
+      content_hash: sha256($.statement)
+  transition:
+    type: Decision
+    to: accepted
+  edges:
+  - type: SUPERSEDES
+    from:
+      type: Decision
+      key:
+        content_hash: sha256($.statement)
+    to:
+      type: Decision
+      key:
+        content_hash: $.supersedes_hash
+    when: $.supersedes_hash
+  - type: APPLIES_TO
+    from:
+      type: Decision
+      key:
+        content_hash: sha256($.statement)
+    to_each:
+      node_id: $.applies_to_node_ids[*]
+    set:
+      confidence: 1.0
+      method: declared
+      link_status: confirmed
+    when: $.applies_to_node_ids
+extraction:
+  sources:
+  - pdlc.design.section_changed
+  - pdlc.spec.approved
+  - core:observation.input
+  propose:
+    Decision:
+      description: A choice that was made, with its rationale, e.g. 'We will use idempotency keys on refund
+        retries because…'
+      max_confidence: 0.8
+    Constraint:
+      description: A rule that limits future work, e.g. 'Refunds must never exceed the captured amount'
+      max_confidence: 0.8
+    Lesson:
+      description: Something learned from an outcome, phrased as apply or avoid
+      max_confidence: 0.6
+  never_propose:
+  - Change
+  - TestRun
+  - Deployment
+  - Incident
+  - WorkItem
+  - Release
+retrieval:
+  seed_types:
+  - Requirement
+  - Decision
+  - Constraint
+  - Change
+  - Component
+  - Incident
+  - WorkItem
+  - Spec
+  - DesignElement
+  - Lesson
+  - Release
+  - TestCase
+  - TestRun
+  - Review
+  - DesignApproval
+  intents:
+    trace:
+      description: Follow a requirement or request through design, code, tests and deployment
+      examples:
+      - where is PAY-341 deployed
+      - trace the refund retry requirement
+      - what implements REQ-12
+      keywords:
+      - trace
+      - deployed
+      - implements
+      - implemented
+      - delivered
+      - deliver
+      - shipped
+      - ship
+      - release
+      weights:
+        REVIEWS: 4
+        EXECUTES: 4
+        RAN_AGAINST: 4
+        APPROVES: 4
+        SUPERSEDES: 4
+        REFINES: 5
+        IMPLEMENTS: 5
+        VERIFIES: 4
+        DEPLOYS: 4
+        DEPLOYED_TO: 3
+        DECOMPOSES_INTO: 3
+        INCLUDES: 4
+      max_depth: 5
+    completeness:
+      description: Find artifacts missing an expected link (requirement without test, change without review)
+      examples:
+      - which requirements have no tests
+      - unreviewed merges last week
+      keywords:
+      - missing
+      - without
+      - no tests
+      - no test
+      - untested
+      - unreviewed
+      - unlinked
+      - not linked
+      - have no
+      - has no
+      - lack
+      - lacks
+      - lacking
+      - nobody
+      - uncovered
+      - no review
+      - no reviews
+      weights:
+        VERIFIES: 5
+        IMPLEMENTS: 5
+        REVIEWS: 4
+        REFINES: 3
+      plugin: missing_links
+    status:
+      description: Current, non-superseded state of a decision, spec or design
+      examples:
+      - is the idempotency decision still current
+      - latest version of the refunds HLD
+      keywords:
+      - still
+      - current
+      - latest
+      - valid
+      - superseded
+      - replaced
+      - reversed
+      - amended
+      - contradict
+      - contradicts
+      - approved version
+      weights:
+        REFINES: 3
+        APPROVES: 5
+        SUPERSEDES: 5
+        AMENDS: 4
+        CONTRADICTS: 4
+        DECIDED_BY: 2
+        APPLIES_TO: 3
+        CITES: 4
+      prefer_types:
+      - Spec
+    impact:
+      description: What is affected if this changes
+      examples:
+      - what depends on the ledger service
+      - what breaks if we change the refunds API
+      keywords:
+      - depends
+      - depend
+      - dependent
+      - affected
+      - impact
+      - breaks
+      - break
+      - blast radius
+      weights:
+        DEPENDS_ON: 5
+        CONSTRAINS: 4
+        AFFECTS: 3
+        OWNED_BY: 2
+      direction: inbound
+    preflight:
+      description: Before acting on an artifact, surface lessons, open incidents, failing tests and constraints
+      examples:
+      - anything I should know before editing refund/retry.py
+      keywords:
+      - before i
+      - should know
+      - before editing
+      - before i edit
+      - lessons
+      - risks
+      - warnings
+      - gotchas
+      weights:
+        LEARNED_FROM: 5
+        AFFECTS: 4
+        CONSTRAINS: 5
+        RAN_AGAINST: 3
+        ATTRIBUTED_TO: 3
+        TOUCHES: 5
+        APPLIES_TO: 4
+        REVERTS: 4
+  admission:
+    superseded_or_reversed:
+      default: exclude
+      include_for_intents:
+      - status
+      - why
+      label_as: superseded
+    untrusted_uncorroborated:
+      default: exclude_from_action_context
+      available_via: lookup_untrusted
+    proposed_links:
+      default: show_with_confidence
+      never_counted_as: confirmed
+  core_intent_weights:
+    why:
+      IMPLEMENTS: 4
+      REFINES: 4
+      DECIDED_BY: 3
+      ATTRIBUTED_TO: 3
+      RAISES: 3
+      APPLIES_TO: 4
+      CITES: 3
+    who_is:
+      OWNED_BY: 5
+      DECIDED_BY: 4
+  tasks:
+    TASK-F8.1.1:
+      question: Which signed promise and linked release are recorded?
+      start_types:
+      - sales:SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: outbound
+      gap: Sales records signed promises and links to releases. A signed date is distinct from a promised
+        delivery date; forecast dates and customer acceptance need their own sources.
+    TASK-F8.1.2:
+      question: Which child work item is linked, and what resolution is recorded for an identified item?
+      start_types:
+      - WorkItem
+      links:
+      - DECOMPOSES_INTO
+      direction: outbound
+      gap: Individual work item updates give some progress evidence; no verified complete epic membership
+        or authoritative roll-up.
+    TASK-F8.1.3:
+      question: prioritise a defect
+      status: deferred
+      gap: Ticket creation and updates can describe a reported defect. Prioritization policy, authorized
+        queue and comparative population remain unverified.
+    TASK-F8.2.1:
+      question: Who reviewed this change and what verdict was recorded?
+      start_types:
+      - Review
+      links:
+      - REVIEWS
+      direction: outbound
+      gap: Merge and review events establish recorded actions. Missing change-author and merger identities
+        prevent proof of independent approval.
+    TASK-F8.2.2:
+      question: Which identified test run reported which outcome on the change?
+      start_types:
+      - TestRun
+      links:
+      - RAN_AGAINST
+      direction: outbound
+      gap: Recorded test outcomes support investigation. An intermittent build diagnosis needs repeat
+        observations under comparable configurations and evidence of cause.
+    TASK-F8.2.3:
+      question: find all services using a vulnerable library
+      status: deferred
+      gap: Dependency declarations alone do not establish a complete runtime installation inventory with
+        observed versions.
+    SWD-REL-10:
+      question: Point-in-time production state & change audit
+      status: deferred
+      gap: 'Unsupported for primary historical audit: no config or feature-flag state schema in any pack;
+        Change has no author/committer property; Deployment has no deployer/actor property; pdlc.service.rolledback
+        and pdlc.service.upgraded lack projection writers so active build on date D cannot be reconstructed
+        reliably; no point-in-time/as-of-date retrieval intent exists; pdlc.change.committed omits Review.reviewer
+        and REVIEWS edge; security pack lacks code/deploy audit logs.'
+    TASK-F8.3.2:
+      question: approve a change during a freeze
+      status: deferred
+      gap: No dated freeze policy, exception or authorized release decision.
+    TASK-F8.3.3:
+      question: decide rollback versus forward fix
+      status: deferred
+      gap: Recorded deployment and incident facts inform the decision. Rollback safety, live service state
+        and migration compatibility remain unverified.
+    TASK-F8.3.4:
+      question: answer whether a customer had a feature enabled when they reported a problem
+      status: deferred
+      gap: No customer-level flag exposure history or effective configuration writer.
+    TASK-F8.3.5:
+      question: Which version was published and when, and was it marked breaking?
+      start_types:
+      - Release
+      gap: Published release and linked changes can supply facts for notes. Completeness of release scope
+        and customer-facing impact require separate evidence.
+    TASK-F8.4.1:
+      question: find resources that drifted from their definition
+      status: deferred
+      gap: No desired configuration snapshot, observed infrastructure state or drift comparison.
+    TASK-F8.4.2:
+      question: attribute a cost spike
+      status: deferred
+      gap: No usage, rate or cost allocation writer.
+    TASK-F8.4.3:
+      question: plan a database version upgrade
+      status: deferred
+      gap: No database-version inventory, migration compatibility or upgrade plan evidence.
+    TASK-F8.4.4:
+      question: report change-failure rate per team
+      status: deferred
+      gap: No complete team ownership, change population or verified failure attribution and denominator.
+    TASK-N8.1.1:
+      question: Which signed promise and linked release are recorded?
+      start_types:
+      - sales:SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: outbound
+      gap: Signed promises and individual work items supply inputs. No capacity allocation, complete competing
+        backlog or approved roadmap snapshot.
+    TASK-N8.1.2:
+      question: Which reviewer and verdict are recorded for the identified design approval?
+      start_types:
+      - DesignApproval
+      links:
+      - APPROVES
+      direction: outbound
+      gap: Design approvals and decisions are recorded. No verified migration rollout, dated API retirement
+        schedule or customer notification receipt.
+    TASK-N8.1.3:
+      question: Which signed promise and linked release are recorded?
+      start_types:
+      - sales:SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: outbound
+      gap: Work item events and promises supply individual facts. Staffing reallocation and renegotiated
+        customer dates require separate evidence.
+    TASK-N8.2.1:
+      question: Who reviewed this change and what verdict was recorded?
+      start_types:
+      - Review
+      - TestRun
+      links:
+      - REVIEWS
+      - RAN_AGAINST
+      direction: outbound
+      gap: Review, merge and test-run events provide evidence. Specific required checks, immutable image
+        digest and artifact provenance are missing from this proof.
+    TASK-N8.2.2:
+      question: Who reviewed this change and what verdict was recorded?
+      start_types:
+      - Review
+      links:
+      - REVIEWS
+      direction: outbound
+      gap: One change can have linked review and test evidence. Complete quarterly population, independent
+        reviewers and historical gate enforcement are unproven.
+    TASK-N8.2.3:
+      question: Bypass standard staging soak window to deploy Sev-1 hotfix and complete mandatory 24-hour
+        audit review
+      status: deferred
+      gap: Deployment, change and review records can exist. No emergency bypass event, policy exception
+        or deadline-specific post-deployment audit writer.
+    TASK-N8.3.1:
+      question: Which version was published and when, and was it marked breaking?
+      start_types:
+      - Release
+      gap: Publication and deployment evidence exist. No staged rollout percentage, tenant cohort or general
+        availability decision.
+    TASK-N8.3.2:
+      question: Trigger automated rollback on p99 latency spike and verify backward-compatible DB schema
+        state
+      status: deferred
+      gap: A recorded deployment anchors an investigation. No projected rollback outcome tied to latency
+        trigger, prior revision and validated database migration state.
+    TASK-N8.4.1:
+      question: Provision new regional EU cluster via Terraform with KMS encryption and residency policies
+      status: deferred
+      gap: No infrastructure apply result, encryption-key binding or verified residency policy.
+    TASK-N8.4.2:
+      question: Attribute monthly cloud spend to COGS vs R&D and recommend annual cloud commit sizing
+        to Procurement/Finance
+      status: deferred
+      gap: No metered cost population, accounting allocation or approved procurement commitment.
+    TASK-N8.4.3:
+      question: Rebuild and roll patched base container images across all services within 48 hours of
+        critical runtime CVE
+      status: deferred
+      gap: Individual deployments can be recorded. No verified complete service inventory, vulnerable
+        base-image lineage, patch digest or fleet-wide deadline check.
+    SWD-REL-01:
+      question: Which specification does this identified requirement refine?
+      start_types:
+      - Requirement
+      links:
+      - REFINES
+      direction: outbound
+      gap: 'Partially unsupported: no feature-flag, canary/GA rollout, or tenant/customer enablement schema
+        exists in any pack; explicit domain ambiguity between deployed and enabled for customers; direct
+        Change->Requirement IMPLEMENTS has no deterministic writer (extraction proposed-only) so confirmed
+        trace requires WorkItem hop and may hit trace max_depth:5 on deep DECOMPOSES_INTO chains; pdlc.service.rolledback
+        has no projection writer so rolled-back deploys stay succeeded; Deployment.environment has no
+        standardized prod enum; Deployment->Release DEPLOYS has no projection writer.'
+    SWD-REL-02:
+      question: External demand & commitment alignment
+      status: deferred
+      gap: 'Partially unsupported cross-pack handoff: no due_date, target_date, SLA, or slippage fields
+        in any pack; SalesCommitment only links to pdlc:Release (not active WorkItem/Requirement) and
+        R01Deal only links to pdlc:Change; SupportTicket only links to incops:R01Incident (no edge to
+        pdlc:WorkItem bugs or pdlc:Incident); incops:R01Incident only links to pdlc:Deployment (no edge
+        to postmortem WorkItems); pdlc REMEDIATES and RAISES edges and Incident.postmortem_done state
+        have no projection writers; WorkItem.milestone and priority have no projection writers; fleet
+        query has no single seed.'
+    SWD-REL-03:
+      question: For a candidate change, what merge revision was recorded?
+      start_types:
+      - Change
+      gap: 'Partially unsupported: Change->Incident REMEDIATES is declared in pdlc types.edges but has
+        no projection writer (and incops:R01Incident has no edge to pdlc:Change); direct Change->Requirement
+        IMPLEMENTS has no deterministic writer (extraction proposed-only), so confirmed requirement justification
+        requires a 2-hop Change->WorkItem->Requirement check beyond 1-hop missing_links; Change.ticket_exempt
+        is only written by git-only pdlc.change.committed (not change.created/merged); change.merged regex
+        only parses jira keys matching fixes/closes/resolves.'
+    SWD-REL-04:
+      question: Blocked work & cross-team dependency triage
+      status: deferred
+      gap: 'Partially unsupported with missing writers: DEPENDS_ON, OWNED_BY, and Team have no projection
+        writers in pdlc; WorkItem lifecycle lacks a blocked state and stall/wait timestamps; no schema
+        exists for DB/infra migrations or security reviews across pdlc or security packs; pdlc:impact
+        traverses inbound dependencies rather than outbound blockers; only unreviewed PRs are checkable
+        via completeness/missing_links, so direct evidence for the full stalled-deliverable question is
+        absent.'
+    SWD-REL-05a:
+      question: Which version was published and when, and was it marked breaking?
+      start_types:
+      - Release
+      gap: Release identity and graph relationships can support published scope; verify candidate membership
+        and expected change list for the release in question.
+    SWD-REL-05b:
+      question: Who reviewed this change and what verdict was recorded?
+      start_types:
+      - Review
+      - TestRun
+      links:
+      - REVIEWS
+      - RAN_AGAINST
+      direction: outbound
+      gap: Trace exact Change, TestRun, Review and DesignApproval where projected. Need checks tied to
+        the candidate commit, gating policy and completeness.
+    SWD-REL-05c:
+      question: Release stakeholder briefing handoff check
+      status: deferred
+      gap: Requires release-specific stakeholders and delivery of briefings.
+    SWD-REL-06:
+      question: Change-control & SoD compliance check
+      status: deferred
+      gap: 'Unsupported for primary compliance/SoD question: Change has no author/committer/merger property
+        (pdlc.change.created|merged|committed omit author) so author self-approval cannot be detected;
+        Deployment has no deployer/actor property and is not in pdlc.retrieval.seed_types; no branch-protection
+        or direct-push event exists; no CI pipeline/required-check gate schema exists (pdlc.testcaserun.skipped
+        has no writer; TestRun retain_days:30); security pack models only AccessGrant->hr:Employee with
+        no link to pdlc; Deployment.environment has no standardized prod enum; approval/bypass policy
+        is unresolved.'
+    SWD-REL-07:
+      question: Emergency hotfix & post-hoc review tracking
+      status: deferred
+      gap: 'Unsupported across pdlc and incops: no hotfix, emergency, or release-gate bypass flag/event
+        exists on Change, WorkItem, Release, or Deployment; Change->Incident REMEDIATES is declared in
+        pdlc types.edges with no projection writer; incops:R01Incident is disconnected from pdlc:Incident
+        and pdlc:Change; Review lacks a reviewed_at timestamp and Change lacks a merged_at timestamp to
+        distinguish retrospective reviews/tests from pre-deploy ones; TestRun retain_days:30; emergency
+        bypass criteria remain ambiguous.'
+    SWD-REL-08:
+      question: Feature-flag, config & infra change visibility
+      status: deferred
+      gap: 'Completely unsupported: missing entity, event, and projection schemas for feature flags, environment
+        configuration changes, infrastructure/IaC changes, and database migrations; out-of-band production
+        behavior changes occurring outside pdlc.service.deployed and pdlc.release.published are unrepresented
+        across all packs.'
+    SWD-REL-09:
+      question: Rollback & partial-rollout drift check
+      status: deferred
+      gap: 'Unsupported: pdlc.service.rolledback and pdlc.service.upgraded have payload contracts in pdlc
+        events but no projection rules (Deployment never transitions to rolled_back); Deployment->Release
+        DEPLOYS has no projection writer; Deployment and Component have no region, tenant, customer, migration-state,
+        or fleet-health properties in any pack; Deployment is not in pdlc.retrieval.seed_types.'
+    SWD-REL-11:
+      question: Silent deferral & scope-drop check
+      status: deferred
+      gap: 'Unsupported: WorkItem.milestone has no event payload field or projection writer and no historical
+        milestone-change log; Release only records published PRs at pdlc.release.published (no planned
+        vs actual release scope); SalesCommitment links only post-hoc to pdlc:Release (not planned WorkItems/Requirements);
+        Requirement.retired has no projection writer; no Sales/Support notification events, edges, or
+        delivery receipts exist in pdlc, sales, or support.'
+    SWD-REL-12a:
+      question: Release hotfix & rollback rework trend
+      status: deferred
+      gap: Requires reliable release-to-hotfix/rollback identity, selected time interval and denominator.
+    SWD-REL-12b:
+      question: Delivery lead-time bottleneck analysis
+      status: deferred
+      gap: Requires joined stage timestamps and full eligible population with consistently measured wait
+        time.
+    SWD-REL-13:
+      question: Standard deployment history by service
+      status: deferred
+      gap: The Deployment type lacks a deployer actor. Service, release and deployment evidence cannot
+        establish who deployed it.
+    CAP-F8.1.1:
+      question: 'Planning and Backlog: assess a customer-committed feature date; Lock quarterly roadmap
+        balancing enterprise feature commitments against reliability/security backlog; External demand
+        & commitment alignment. Records: initiative ↔ goal, epic, customer requests, owner, target date.'
+      start_types:
+      - Release
+      - sales:SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: both
+    CAP-F8.1.2:
+      question: 'Planning and Backlog: summarise an epic''s progress; Requirement-to-production status
+        lookup; Blocked work & cross-team dependency triage; Silent deferral & scope-drop check. Records:
+        work item ↔ epic, assignee, status history, linked code and cases.'
+      start_types:
+      - Requirement
+      - Spec
+      - WorkItem
+      links:
+      - DECOMPOSES_INTO
+      - REFINES
+      direction: both
+    CAP-N8.1.2:
+      question: 'Planning and Backlog: Approve multi-tenant schema migration RFC and announce 6-month
+        v1 API deprecation. Records: `RFC -> ArchitectureDecisionRecord -> APISchemaVersion -> DeprecationNotice
+        -> AffectedTenants`.'
+      start_types:
+      - DesignApproval
+      - DesignElement
+      links:
+      - APPROVES
+      direction: both
+    CAP-N8.1.3:
+      question: 'Planning and Backlog: Reallocate squad mid-sprint to remediate critical multi-tenant
+        bug and renegotiate slipped customer dates. Records: `InterruptTrigger(Incident/CVE) -> DisplacedEpic
+        -> CommitmentImpact -> StakeholderNotice`.'
+      start_types:
+      - Release
+      - sales:SalesCommitment
+      links:
+      - FULFILLED_BY_RELEASE
+      direction: both
+    CAP-F8.2.1:
+      question: 'Build and Review: verify a merged change had independent approval; Orphaned code / unlinked
+        change check. Records: change request ↔ author, reviewers, approvals, checks, work item.'
+      start_types:
+      - Change
+      - Review
+      links:
+      - REVIEWS
+      direction: both
+    CAP-F8.2.2:
+      question: 'Build and Review: diagnose a build that fails intermittently; Merge peer-reviewed PR
+        after passing unit/integration/SAST/SCA checks into immutable container image. Records: build
+        ↔ commit, test results, artefact, dependencies.'
+      start_types:
+      - Change
+      - Review
+      - TestRun
+      links:
+      - RAN_AGAINST
+      - REVIEWS
+      direction: both
+    CAP-F8.3.1:
+      question: 'Release and Change: Point-in-time production state & change audit; Release candidate
+        scope & change-set lookup; Standard deployment history by service. Records: deployment ↔ artefact,
+        environment, deployer, time, change record. Release → immutable artifact digest → deployment and
+        environment → rollback interval.'
+      start_types:
+      - Release
+    CAP-F8.3.2:
+      question: 'Release and Change: approve a change during a freeze; Produce quarterly change-management
+        population proving 100% peer review and CI gate enforcement; Release test & approval gate readiness
+        check; Change-control & SoD compliance check. Records: change ↔ risk level, approver, window,
+        test evidence. Approval and applicable policy → exact artifact digest, environment, gate checks
+        and release.'
+      start_types:
+      - Change
+      - Review
+      - TestRun
+      links:
+      - RAN_AGAINST
+      - REVIEWS
+      direction: both
+    CAP-F8.3.4:
+      question: 'Release and Change: answer whether a customer had a feature enabled when they reported
+        a problem; Roll out new billing/analytics module via 5% canary -> beta tenants -> general availability;
+        Feature-flag, config & infra change visibility. Records: flag ↔ feature, tenant targeting, state
+        history, owner.'
+      start_types:
+      - Release
+    CAP-F8.3.5:
+      question: 'Release and Change: draft notes for a release; Release stakeholder briefing handoff check.
+        Records: release note ↔ release, features, fixed defects, audience.'
+      start_types:
+      - Release
+lifecycle:
+  decay:
+    Constraint:
+      class: pinned
+      compressible: false
+    Decision:
+      class: slow
+    Requirement:
+      class: slow
+    TestRun:
+      class: fast
+      retain_days: 30
+    Review:
+      class: medium
+    default:
+      class: medium
+  terminal_states_reduce_importance:
+  - retired
+  - cancelled
+  - abandoned
+  - deprecated
+  - superseded
+mappings:
+  prov:
+    Change: prov:Entity
+    TestRun: prov:Activity
+    Deployment: prov:Activity
+    Decision: prov:Entity
+    DECIDED_BY: prov:wasAttributedTo
+    SUPERSEDES: prov:wasRevisionOf
+  oslc:
+    Requirement: oslc_rm:Requirement
+    Spec: oslc_rm:RequirementCollection
+    WorkItem: oslc_cm:ChangeRequest
+    TestCase: oslc_qm:TestCase
+    TestRun: oslc_qm:TestResult
+    IMPLEMENTS: oslc_cm:implementsRequirement (WorkItem->Requirement); inverse of oslc_cm:tracksChangeSet
+      (Change->WorkItem)
+    VERIFIES: oslc_qm:validatesRequirement (->Requirement); oslc_qm:testsChangeRequest (->WorkItem)
+    EXECUTES: oslc_qm:reportsOnTestCase
+    DECOMPOSES_INTO: inverse of oslc_cm:parent
+  backstage:
+    Component: Component
+    Team: Group
+    OWNED_BY: ownedBy
+    DEPENDS_ON: dependsOn
+  essence:
+    Request: Opportunity
+    Requirement: Requirements
+    Component: SoftwareSystem
+    Team: Team
+    WorkItem: Work
+  synonyms:
+    Change:
+    - pull request
+    - PR
+    - merge request
+    - MR
+    - changeset
+    WorkItem:
+    - ticket
+    - issue
+    - story
+    - task
+    - bug
+    Incident:
+    - outage
+    - sev
+    - page
+    Decision:
+    - ADR
+    - architecture decision
