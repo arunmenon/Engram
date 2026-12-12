@@ -2,11 +2,11 @@
 
 The model decides what happens and how it is said; this script only keeps the books.
 
-- A model invents the cast (who works here, how they write) and the storylines.
-- For each working day a model, shown the state of the company, decides who works on
-  what: things that arrive from outside (a supplier's invoice, a customer's complaint,
-  an alert) and things people set out to do.
-- Each session is a person talking to their work assistant. One model call writes the
+- A larger model designs the company: the cast (who works here, how they write) and the
+  matters that run through it, each a chain of steps across people, days and departments.
+  Each day it also plans the ordinary work that belongs to no matter, including help
+  that needs no company system at all.
+- Each session is a person talking to their work assistant, played by a small model. One call writes the
   person's message; another plays the assistant, which calls business tools. The script
   runs each tool call against a ledger and returns the result, so identifiers are real
   and later sessions see what earlier ones did. A failed or mistaken call stays in the trace.
@@ -28,6 +28,7 @@ import asyncio
 import json
 import os
 import random
+import re
 import sys
 import time
 import uuid
@@ -123,12 +124,12 @@ class Tools:
 
     CATALOGUE = {
         "lookup.get": "(record_id) one record with its fields and links",
-        "lookup.search": "(kind, text, limit=8) records of a kind whose fields contain the text; kinds: PurchaseOrder, Approval, VendorInvoice, AccessGrant, Change, Review, Deployment, Release, Incident, SupportTicket, Deal, Handoff, SalesCommitment, Employee",
+        "lookup.search": "(text, kind=null, limit=8) records whose fields share words with the text, best match first; kind narrows it and may be left out; kinds: PurchaseOrder, Approval, VendorInvoice, AccessGrant, Change, Review, Deployment, Release, Incident, SupportTicket, Deal, Handoff, SalesCommitment, Employee",
         "lookup.recent": "(kind, limit=8) the most recently touched records of a kind",
         "lookup.directory": "(list, text) names in a reference list containing the text; list is one of suppliers, accounts, staff, services",
         "erp.create_purchase_order": "(supplier, description, amount, currency)",
         "erp.approve_purchase_order": "(po_id) approve as the person in this session",
-        "ap.record_invoice": "(supplier, amount, currency, po_id=null) record a supplier invoice; po_id links it to a purchase order",
+        "ap.record_invoice": "(supplier, supplier_invoice_number, amount, currency, po_id=null, lines=null) record a supplier invoice; po_id links it to a purchase order; lines is what was billed",
         "ap.settle_invoice": "(invoice_id)",
         "hr.set_employment_status": "(employee_id, status) status: active, on_leave, notice_period, terminated",
         "iam.grant_access": "(employee_id, resource)",
@@ -170,15 +171,24 @@ class Tools:
         record = self.ledger.records.get(str(record_id).strip())
         if record is None:
             raise ToolError(f"nothing with id {record_id!r}")
-        return {"id": record["id"], "kind": record["kind"], **record["fields"], "links": [f"{link['type']} {link['to']}" for link in record["links"]]}
+        incoming = [f"{link['type']} from {other['id']}" for other in self.ledger.records.values() for link in other["links"] if link["to"] == record["id"]]
+        return {"id": record["id"], "kind": record["kind"], **record["fields"], "links": [f"{link['type']} {link['to']}" for link in record["links"]] + incoming}
 
-    def lookup_search(self, kind, text="", limit=8, **_):
-        needle = str(text).lower()
-        found = [r for r in self.ledger.records.values() if r["kind"] == kind and needle in json.dumps(r["fields"], default=str).lower()]
-        return [{"id": r["id"], **{k: str(v)[:80] for k, v in list(r["fields"].items())[:6]}} for r in found[-int(limit):]] or "no matches"
+    def lookup_search(self, text="", kind=None, limit=8, **_):
+        words = {word for word in re.findall(r"[a-z0-9]+", str(text).lower()) if len(word) > 2}
+        scored = []
+        for position, record in enumerate(self.ledger.records.values()):
+            if kind and record["kind"] != kind:
+                continue
+            content = (record["id"] + " " + json.dumps(record["fields"], default=str)).lower()
+            hits = sum(word in content for word in words)
+            if not words or hits * 2 >= len(words):
+                scored.append((hits, position, record))
+        best = [record for _hits, _position, record in sorted(scored, key=lambda item: (-item[0], -item[1]))[: int(limit)]]
+        return [{"id": r["id"], "kind": r["kind"], **{k: str(v)[:80] for k, v in list(r["fields"].items())[:6]}} for r in best] or "no matches"
 
     def lookup_recent(self, kind, limit=8, **_):
-        return self.lookup_search(kind, "", limit)
+        return self.lookup_search("", kind, limit)
 
     def lookup_directory(self, list, text="", **_):  # noqa: A002 - the tool's own argument name
         needle = str(text).lower()
@@ -228,11 +238,14 @@ class Tools:
         self.ledger.put("PurchaseOrder", order["id"], {"status": "approved"}, evidence, moment)
         return f"recorded {approval}: {order['id']} approved by {person['id']}"
 
-    def ap_record_invoice(self, supplier, amount, currency="USD", po_id=None, *, person, evidence, moment):
+    def ap_record_invoice(self, supplier, supplier_invoice_number, amount, currency="USD", po_id=None, lines=None, *, person, evidence, moment):
         if po_id:
             self.ledger.need(po_id, "PurchaseOrder")
+        for other in self.ledger.records.values():
+            if other["kind"] == "VendorInvoice" and other["fields"].get("supplier") == self._supplier(supplier) and str(other["fields"].get("supplier_invoice_number")) == str(supplier_invoice_number):
+                raise ToolError(f"duplicate: {supplier} invoice {supplier_invoice_number} is already recorded as {other['id']}")
         invoice = self.ledger.issue("VendorInvoice")
-        self.ledger.put("VendorInvoice", invoice, {"invoice_id": invoice, "supplier": self._supplier(supplier), "amount_decimal": str(amount),
+        self.ledger.put("VendorInvoice", invoice, {"invoice_id": invoice, "supplier": self._supplier(supplier), "supplier_invoice_number": str(supplier_invoice_number), "lines": lines, "amount_decimal": str(amount),
                                                    "currency": currency, "received_on": moment[:10]}, evidence, moment)  # fmt: skip
         if po_id:
             self.ledger.link(invoice, "BILLED_AGAINST", str(po_id).strip(), evidence, moment)
@@ -417,9 +430,11 @@ class Model:
     def __init__(self, client: httpx.AsyncClient, concurrency: int) -> None:
         self.client, self.gate = client, asyncio.Semaphore(concurrency)
         self.usage = {"calls": 0, "failed": 0, "input_tokens": 0, "output_tokens": 0, "seconds": 0.0}
+        self.by_model: dict[str, dict] = {}
 
-    async def ask(self, instructions: str, message: str, effort: str = "none") -> dict:
-        body = MODEL | {"instructions": instructions, "input": message, "reasoning": {"effort": effort}}
+    async def ask(self, instructions: str, message: str, effort: str = "none", limit: int = 3000, model: str | None = None) -> dict:
+        name = model or MODEL["model"]
+        body = MODEL | {"model": name, "instructions": instructions, "input": message, "reasoning": {"effort": effort}, "max_output_tokens": limit}
         async with self.gate:
             for attempt in range(4):
                 started = time.monotonic()
@@ -429,11 +444,15 @@ class Model:
                         raise RuntimeError(f"HTTP {response.status_code}")
                     response.raise_for_status()
                     result = response.json()
-                    if result.get("model") != MODEL["model"] or result.get("status") != "completed":
-                        raise RuntimeError("incomplete answer or another model")
+                    if not str(result.get("model", "")).startswith(name) or result.get("status") != "completed":
+                        raise RuntimeError(f"status {result.get('status')} {result.get('incomplete_details')} model {result.get('model')}")
                     text = "".join(part.get("text", "") for item in result["output"] if item.get("type") == "message" for part in item.get("content", []))
                     answer = json.loads(text)
                     self.usage["calls"] += 1
+                    used = self.by_model.setdefault(name, {"calls": 0, "input_tokens": 0, "output_tokens": 0})
+                    used["calls"] += 1
+                    used["input_tokens"] += result.get("usage", {}).get("input_tokens", 0)
+                    used["output_tokens"] += result.get("usage", {}).get("output_tokens", 0)
                     self.usage["seconds"] += time.monotonic() - started
                     self.usage["input_tokens"] += result.get("usage", {}).get("input_tokens", 0)
                     self.usage["output_tokens"] += result.get("usage", {}).get("output_tokens", 0)
@@ -442,51 +461,87 @@ class Model:
                     self.last_error = f"{type(error).__name__}: {str(error)[:300]}"
                     await asyncio.sleep(2 * (attempt + 1))
             self.usage["failed"] += 1
+            print(f"model call failed: {getattr(self, 'last_error', '')}", file=sys.stderr, flush=True)
             return {}
 
 
-async def invent_cast(model: Model, services: dict) -> list[dict]:
-    async def department(name: str, count: int, does: str) -> list[dict]:
-        extra = f" Give each engineer one or two of these services to own: {', '.join(services)}." if name in ("engineering", "site reliability") else ""
-        answer = await model.ask(
-            COMPANY,
-            f"Invent {count} people who work in {name} at Acme. They use an AI work assistant to {does}.{extra}\n"
-            "Make them different from each other: seniority, how busy they are, what they care about, and above all how they type. "
-            "Real staff write tersely, skip greetings, use shorthand, make typos, paste fragments, or write long careful messages; some are not native English speakers. "
-            "One or two per department are managers who approve things.\n"
-            'Return JSON: {"people": [{"name": str, "title": str, "manager": bool, "workload": "light"|"normal"|"heavy", '
-            '"services": [str], "cares_about": str, "typing_style": one sentence describing exactly how this person writes, "example_message": one message they might send their assistant}]}',
-            effort="low",
-        )
-        return [{**person, "department": name} for person in answer.get("people", [])]
+THEMES = {  # kind of matter -> what the chain of work looks like
+    "buying and paying": "a purchase order is raised, approved by a manager who is not the requester, the supplier's invoice arrives and is recorded against it, and it is settled; include disputes over amounts, invoices that arrive with no purchase order, part deliveries billed separately, and an order that is never approved",
+    "joiners, leavers and access": "people operations records someone joining, going on leave, giving notice or leaving; IT and security grant the access that person needs or revoke what they hold; include access left in place after someone left and noticed later",
+    "building and shipping software": "an engineer opens a code change, a different engineer reviews it (sometimes asking for changes first), it is merged, site reliability deploys it to staging and then prod, and a release is published; include abandoned changes and a deployment that is rolled back",
+    "outages": "a deployment goes to prod, an incident is opened on that or a dependent service (often outside office hours), updates are posted as the investigation moves, the incident is linked to the deployment, the deployment is rolled back or a fix is shipped, and the incident is resolved with a root cause",
+    "customer problems": "support logs a customer's ticket, more customers report the same thing, tickets are escalated to an incident, engineering ships a fix, and support closes the tickets; include tickets that turn out not to be a fault and are closed with an explanation",
+    "selling": "a seller creates a deal, records a promise made to the customer in the contract, hands the deal to engineering by pointing it at the code change that delivers it, the change ships in a release, the promise is marked fulfilled and the deal is closed won; include deals lost and promises that are late",
+    "matters that cross the whole company": "one thread that passes through four or more departments, for example a supplier outage that causes an incident, customer tickets and a disputed invoice; an audit that asks who approved what and who had access; a leaver who owned open deals, open changes and access",
+}
 
-    groups = await asyncio.gather(*(department(name, count, does) for name, (count, does) in DEPARTMENTS.items()))
-    cast = [person for group in groups for person in group if person.get("name")]
+
+def staff_lines(cast: list[dict]) -> str:
+    return "\n".join(f"{p['id']} {p['name']}, {p['title']}, {p['department']}" + (", manager" if p.get("manager") else "") + (f", owns {', '.join(p['services'])}" if p.get("services") else "") + f", {p.get('location', '')}" for p in cast)
+
+
+async def invent_cast(model: Model, planner: str, services: dict) -> list[dict]:
+    answer = await model.ask(
+        COMPANY,
+        "Invent the staff who appear in this simulation. They use an AI work assistant in their jobs. Departments and head count: "
+        + "; ".join(f"{name}: {count} people, who use the assistant to {does}" for name, (count, does) in DEPARTMENTS.items())
+        + f".\nGive each engineer and site reliability engineer one to three of these services to own: {', '.join(services)}.\n"
+        "Requirements:\n"
+        "- No two people share a given name or a family name. Names reflect a company with offices in several countries.\n"
+        "- Each person has a home city; spread them over at least four time zones, with each department mostly in one or two.\n"
+        "- One or two per department are managers who approve things.\n"
+        "- People differ in seniority, workload and what they care about.\n"
+        "- Above all they differ in how they type to an assistant. Real staff: some write three words with no capitals, some paste fragments of emails, some write long careful paragraphs, some use internal shorthand and abbreviations, some make typos, some are not native English speakers and it shows in specific ways, some are curt, some ramble. Do not make everyone articulate.\n"
+        'Return JSON: {"people": [{"name": str, "title": str, "department": one of the department names exactly, "manager": bool, "location": city, '
+        '"utc_offset_hours": number, "workload": "light"|"normal"|"heavy", "services": [str], "cares_about": str, '
+        '"typing_style": two sentences describing exactly how this person writes, "example_messages": [three messages they might type, of clearly different lengths]}]}',
+        effort="low",
+        limit=60000,
+        model=planner,
+    )
+    cast = [person for person in answer.get("people", []) if person.get("name") and person.get("department") in DEPARTMENTS]
     for index, person in enumerate(cast):
         person["id"] = f"EMP-{1001 + index}"
-        person["services"] = [s for s in person.get("services") or [] if s in services]
+        person["services"] = [service for service in person.get("services") or [] if service in services]
+        person["example_message"] = " | ".join(str(message) for message in person.get("example_messages") or [])
     return cast
 
 
-async def invent_storylines(model: Model, world: dict, cast: list[dict], days: int) -> list[dict]:
-    answer = await model.ask(
-        COMPANY,
-        f"Plan {max(8, days + 4)} storylines that run through the next {days} working days at Acme, the kind of things that really occupy a company: "
-        "a supplier dispute over invoices, a string of incidents after a risky deployment, a large customer deal that needs an engineering change and a contractual promise, "
-        "a leaver whose access must be removed, a quarter-end rush, an audit request, a customer escalation, a migration project. "
-        "Most storylines must cross departments. Every beat must be something done in the company's systems, which can only: "
-        + "; ".join(does for _count, does in DEPARTMENTS.values())
-        + ". No meetings, documents, trackers or emails. Use only these names.\n"
-        f"Services: {', '.join(world['pilot_services'])}\nSuppliers: {', '.join(list_names(world['pilot_suppliers']))}\n"
-        f"Customer accounts: {', '.join(list_names(world['pilot_accounts']))}\n"
-        f"Staff: {'; '.join(f'{p['name']} ({p['title']}, {p['department']})' for p in cast)}\n"
-        "The company's systems are empty when day 1 starts, so every storyline must begin by someone creating the first record in it (raising the purchase order, opening the change, logging the ticket) before anything can be disputed, escalated or followed up.\n"
-        'Return JSON: {"storylines": [{"title": str, "summary": str, "beats": [{"day": integer from 1 to '
-        f"{days}"
-        ', "what_happens": one or two sentences naming who does what}]}]}',
-        effort="low",
-    )
-    return answer.get("storylines", [])
+async def invent_cases(model: Model, planner: str, world: dict, cast: list[dict], days: int, per_theme: int) -> list[dict]:
+    async def theme(name: str, shape: str) -> list[dict]:
+        answer = await model.ask(
+            COMPANY,
+            f"Write {per_theme} separate matters of the kind '{name}' that occupy Acme staff over the next {days} working days. The usual shape: {shape}.\n"
+            "Each matter is a chain of steps. Each step is one member of staff asking their AI work assistant to do something in the company's systems. "
+            "The systems start empty, so a matter's first step must create its first record, and every later step may rely only on records that earlier steps of the same matter created.\n"
+            "The assistant's tools (the only things that can happen):\n"
+            + "\n".join(f"- {tool}{description}" for tool, description in Tools.CATALOGUE.items())
+            + "\nRules:\n"
+            "- Make the matters differ from each other in who is involved, what goes wrong, how long they take and how they end. Some end badly or are left unfinished.\n"
+            "- Use the right person for each step: the right department, a manager for approvals, never the author as reviewer or the requester as approver, engineers on services they own.\n"
+            "- A service fault must be on a service that could plausibly cause it.\n"
+            "- Steps happen over several days where a real company would take several days. Incidents can start at any hour, including nights.\n"
+            "- 'does' is written from that person's point of view with the real details they have: names, amounts, invoice numbers printed on the supplier's invoice, file paths, error text, what the customer said. "
+            "It never contains a record number from Acme's systems; the person refers to earlier work the way they would remember it.\n"
+            "- 'incoming' is the literal text of something that arrived and prompted the step (a supplier's email with its invoice lines, a customer's message, a monitoring alert, a chat message from a colleague), or null. About half the steps have one. Write it as its sender would, messy where they would be.\n"
+            f"Use only these names.\nStaff:\n{staff_lines(cast)}\nServices: {', '.join(world['pilot_services'])}\n"
+            f"Suppliers: {', '.join(list_names(world['pilot_suppliers']))}\nCustomer accounts: {', '.join(list_names(world['pilot_accounts']))}\n"
+            'Return JSON: {"matters": [{"title": str, "start_day": integer from 1 to ' + str(max(1, days - 2)) + ', "steps": [{"day_offset": working days after start_day, never decreasing, '
+            '"person": employee id, "start_hour_utc": number from 0 to 24, "does": two to four sentences, "incoming": text or null}]}]}',
+            effort="medium",
+            limit=60000,
+            model=planner,
+        )
+        return [matter | {"theme": name} for matter in answer.get("matters", []) if isinstance(matter, dict) and matter.get("steps")]
+
+    groups = await asyncio.gather(*(theme(name, shape) for name, shape in THEMES.items()))
+    known = {person["id"] for person in cast}
+    cases = []
+    for matter in (matter for group in groups for matter in group):
+        steps = [step for step in matter["steps"] if isinstance(step, dict) and step.get("person") in known and step.get("does")]
+        if steps:
+            cases.append({"id": f"case-{len(cases) + 1:03d}", "title": matter.get("title", ""), "theme": matter["theme"], "start_day": int(matter.get("start_day") or 1), "steps": steps, "log": []})
+    return cases
 
 
 def moment_text(moment: datetime) -> str:
@@ -538,26 +593,32 @@ async def run_session(model: Model, tools: Tools, trace: Trace, person: dict, pl
         f"Example of your messages: {person.get('example_message', '')}\n"
         "You are typing to your AI work assistant, which can look things up and act in the company's systems for you. "
         "Write only what this person would really type right now: no explanation of who you are unless you would, no pleasantries unless that is your style. "
-        "You often do not know record numbers and describe things instead. You sometimes ask for two things at once, or ask a question instead of an action. "
-        f"The assistant can only work in the company's systems: for your department that means it can {DEPARTMENTS[person['department']][1]}, and look up any record. "
-        "It cannot write documents, trackers or emails, so you do not ask for those. Give the specifics it needs (names, amounts, what happened) the way you would type them."
+        "Type exactly in your own style described above; it matters more than being clear or complete. Do not tidy it into a neat, well-formed request. "
+        "Use a record number only if it appears in what is on your desk; otherwise describe the thing the way you remember it. You sometimes ask for two things at once, or ask a question instead of an action. "
+        + (
+            "This time you want help with words or thinking, not the company's systems: paste what you have (the email, the notes, the log lines, the numbers) into your message as you really would."
+            if plan.get("kind") == "general"
+            else f"In the company's systems the assistant can, for your department, {DEPARTMENTS[person['department']][1]}, and look up any record. "
+            "Give the specifics it needs (names, amounts, what happened) the way you would type them."
+        )
     )
     assistant = (
         f"{COMPANY}\nYou are the AI work assistant for Acme staff. You are helping {person['name']} ({person['title']}, {person['department']}, {person['id']}). "
         "You act only through the tools below. Never invent a record id: look things up when you are not given an id. If a tool returns an error, deal with it or tell the user. "
         "Do only what was asked. Keep replies short and factual. "
         "When the user asks you to create or record something and has given the specifics, do it straight away: the systems hold no quotes, receipts, attachments or test results, so do not go looking for them. "
-        "Make at most three lookups for one request; if they find nothing, say so and stop searching.\nTools:\n"
+        "If two or three lookups find nothing, tell the user what you could not find and stop; never mention limits on your tools or how many searches you made. "
+        "Some requests need no systems at all (drafting a message, summarising pasted text, explaining something): answer those directly in your message.\nTools:\n"
         + "\n".join(f"- {name}{description}" for name, description in Tools.CATALOGUE.items())
         + '\nReturn JSON: {"tool_calls": [{"tool": name, "args": {argument: value}}], "message": text for the user or null}. '
         "Give tool_calls while you still need results (leave message null); give a message with no tool_calls when you are done with this request."
     )
-    written = 0
+    written, outcomes = 0, []
     for turn_number in range(1, 3):
         if turn_number == 1:
             ask = f"Today: {moment_text(clock)}.\nWhat is on your desk: {plan.get('situation', '')}\n" + (f"What just arrived:\n{plan['incoming']}\n" if plan.get("incoming") else "") + 'Return JSON: {"message": what you type to the assistant}'
         else:
-            ask = f"The conversation so far:\n{transcript(turns)}\n\nIf you would now type something more (the next thing you need done, a correction, the details the assistant asked for), write it. Do not ask it to search again for something it could not find: either give the details so it can create the record, or drop it. If you would simply get on with your day, return null.\n" + 'Return JSON: {"message": text or null}'
+            ask = f"The conversation so far:\n{transcript([turn for turn in turns if not turn['who'].startswith('TOOL')])}\n\nIf you would now type something more (the next thing you need done, a correction, the details the assistant asked for), write it. Do not ask it to search again for something it could not find: either give the details so it can create the record, or drop it. If you would simply get on with your day, return null.\n" + 'Return JSON: {"message": text or null}'
         said = (await model.ask(persona, ask)).get("message")
         if not said:
             break
@@ -578,6 +639,8 @@ async def run_session(model: Model, tools: Tools, trace: Trace, person: dict, pl
                 result_event = trace.add(session, clock, "tool.execute", {"kind": "tool_result", "turn_id": turn_id, "tool_call_id": call_id, "output": ""}, call_event, str(call["tool"]))
                 before = tools.ledger.writes
                 output = tools.run(str(call["tool"]), arguments, person, result_event["payload"]["source_event_id"], moment_text(clock))
+                if tools.ledger.writes > before:
+                    outcomes.append(output[:160])
                 written += tools.ledger.writes - before
                 result_event["payload"]["output"] = output[:1500]
                 turns.append({"who": "TOOL CALL", "text": shown})
@@ -590,42 +653,52 @@ async def run_session(model: Model, tools: Tools, trace: Trace, person: dict, pl
             if not calls:
                 break
         clock += timedelta(seconds=source.randint(20, 600))
-    return {"session": session, "person": person["id"], "turns": sum(t["who"] == person["name"] for t in turns), "writes": written}
+    return {"session": session, "person": person["id"], "turns": sum(t["who"] == person["name"] for t in turns), "writes": written, "outcomes": outcomes}
 
 
-async def plan_day(model: Model, day: int, date: datetime, storylines: list[dict], cast: list[dict], ledger: Ledger, world: dict, wanted: int) -> list[dict]:
-    # Storylines start once there is something in the systems for them to build on
-    beats = [f"{line['title']}: {beat['what_happens']}" for line in storylines for beat in line.get("beats", []) if beat.get("day") == day and day > 2]
-    existing = sorted(kind for kind, view in ledger.digest().items() if view["count"])
-    missing = sorted(set(PREFIX) | {"Change", "Release"} - set(existing) - {"Approval", "Review", "Handoff"})
+async def plan_day(model: Model, planner: str, day: int, date: datetime, cases: list[dict], cast: list[dict], ledger: Ledger, world: dict, wanted: int) -> list[dict]:
+    """The day's work that belongs to no ongoing matter: routine jobs, questions, and help with words."""
     answer = await model.ask(
         COMPANY,
-        f"It is working day {day}, {date:%A %Y-%m-%d}. Decide what {wanted} work sessions happen today between staff and their AI work assistant.\n"
-        f"Storyline beats due today:\n{chr(10).join('- ' + beat for beat in beats) or '- none'}\n\n"
-        f"Staff (id, name, title, department, workload, services):\n{chr(10).join(f'{p['id']} {p['name']}, {p['title']}, {p['department']}, {p.get('workload', 'normal')}, {', '.join(p['services'])}' for p in cast)}\n\n"
-        f"Services: {', '.join(world['pilot_services'])}\nSuppliers: {', '.join(list_names(world['pilot_suppliers']))}\nCustomer accounts: {', '.join(list_names(world['pilot_accounts']))}\n\n"
+        f"It is working day {day}, {date:%A %Y-%m-%d}. Plan {wanted} sessions between staff and their AI work assistant that are the ordinary background of the day. "
+        "They are separate from these ongoing matters, which are already planned and must not be touched or repeated:\n"
+        + "\n".join(f"- {case['title']}" for case in cases)
+        + f"\n\nStaff:\n{staff_lines(cast)}\n\nServices: {', '.join(world['pilot_services'])}\nSuppliers: {', '.join(list_names(world['pilot_suppliers']))}\n"
+        f"Customer accounts: {', '.join(list_names(world['pilot_accounts']))}\n\n"
         f"What exists in the company's systems so far (counts and the latest few of each kind):\n{json.dumps(ledger.digest(), ensure_ascii=False)}\n\n"
         "What the assistant can do in the company's systems, by department: "
         + "; ".join(f"{name}: {does}" for name, (_count, does) in DEPARTMENTS.items())
-        + ". It can also look up any record. It cannot send email or edit documents.\n\n"
-        f"Kinds of record that do not exist at all yet: {', '.join(missing) or 'none'}. Nobody can look these up, approve, bill, review, deploy, link or escalate them today unless an earlier session today creates one first.\n\n"
-        "Rules for a believable day:\n"
-        "- The systems hold only what is listed above. If a kind of record is not listed, none exists yet, so nobody can ask about one or act on one: someone has to create it first. On the first days most sessions create things.\n"
-        "- Nine in ten sessions are a concrete piece of system work that the assistant can finish with the actions listed for that person's department: raise this purchase order for this supplier at this amount; record this invoice; open this code change with this title in this repository; review or merge that change; deploy; open an incident on this service; log this customer's ticket; create this deal. State the specifics (supplier or account name, amount, service, what the change does, what the customer said). Do not plan trackers, documents, spreadsheets, meetings, reminders, emails or status reports: those systems do not exist here.\n"
-        "- One in ten may be a request the assistant can only partly help with, as happens in real life.\n"
-        "- Most sessions are routine work for that person's job. A few follow the storyline beats. Busy people have two or three sessions; some people have none.\n"
-        "- About a third start with something arriving from outside: a supplier's emailed invoice, a customer's message, a monitoring alert, a manager's request. Give its literal text in 'incoming', written as its sender would write it.\n"
-        "- About a quarter involve records from two departments (an invoice and its purchase order; a ticket and an incident; a deal and a code change; a leaver and their access).\n"
-        "- About a fifth are only questions about what already exists, and can only be about things listed above.\n"
-        "- Work builds on what exists: approve or bill listed purchase orders, review or merge listed changes, deploy merged changes, escalate tickets to listed incidents. Refer to an existing record only if it is listed above. New things need no id.\n"
-        "- Engineers work on their own services, on specific problems, not generic chores.\n"
-        'Return JSON: {"sessions": [{"person": employee id, "start_hour": number between 0 and 24 (office hours unless it is an incident), '
-        '"situation": two to four sentences from that person\'s point of view: what they need to get done and the concrete details they have in hand, '
-        '"incoming": literal text that arrived, or null}]}',
+        + ". It can also look up any record.\n\n"
+        "Mix, roughly:\n"
+        "- 40% kind 'systems': one routine, self-contained piece of work for that person's job, using suppliers, accounts and services that the ongoing matters do not use where possible (a small purchase, a one-off invoice, a minor code change, a simple ticket, an access request).\n"
+        "- 20% kind 'question': the person wants to know something about what already exists in the systems. Only about things listed above; describe them the way the person remembers them, usually without a record number.\n"
+        "- 40% kind 'general': help that needs no company system: drafting a reply or an announcement, summarising a pasted email chain or meeting notes, explaining an error message or a log excerpt, reworking a paragraph, a spreadsheet formula, preparing for a conversation. Put the pasted material in 'incoming'. Many of these touch several departments or none.\n"
+        "People work in their own local daytime; give start_hour_utc accordingly. Busy people may have two sessions; many people have none.\n"
+        'Return JSON: {"sessions": [{"person": employee id, "kind": "systems"|"question"|"general", "start_hour_utc": number from 0 to 24, '
+        '"situation": two to four sentences from that person\'s point of view with the concrete details they have, "incoming": literal text that arrived or that they will paste, or null}]}',
         effort="low",
+        limit=40000,
+        model=planner,
     )
     known = {person["id"] for person in cast}
     return [plan for plan in answer.get("sessions", []) if isinstance(plan, dict) and plan.get("person") in known]
+
+
+def due_steps(cases: list[dict], day: int, staff: dict[str, dict], source: random.Random) -> list[dict]:
+    """Steps of ongoing matters that fall on this day, each told what happened earlier in its matter."""
+    plans = []
+    for case in cases:
+        for index, step in enumerate(case["steps"]):
+            if case["start_day"] + int(step.get("day_offset") or 0) != day:
+                continue
+            earlier = [entry for entry in case["log"] if entry["index"] < index]
+            known_numbers = [outcome for entry in earlier for outcome in entry["outcomes"] if entry["person"] == step["person"] or source.random() < 0.25]
+            background = "".join(f"\n- {staff[entry['person']]['name']} ({staff[entry['person']]['department']}): {entry['does']}" for entry in earlier)
+            situation = str(step["does"]) + (f"\nWhat has happened so far in this matter:{background}" if background else "") + (
+                "\nRecord numbers you happen to have: " + "; ".join(known_numbers) if known_numbers else "")
+            plans.append({"person": step["person"], "kind": "systems", "start_hour_utc": step.get("start_hour_utc"), "situation": situation,
+                          "incoming": step.get("incoming"), "case": case["id"], "step": index})  # fmt: skip
+    return plans
 
 
 async def main_async(args: argparse.Namespace) -> int:
@@ -639,49 +712,76 @@ async def main_async(args: argparse.Namespace) -> int:
     world["pilot_services"] = [service for names in by_group.values() for service in sorted(names)[: args.services_per_group]]
     world["pilot_suppliers"] = source.sample(world["suppliers"], args.suppliers)
     world["pilot_accounts"] = source.sample(world["accounts"], args.accounts)
-    async with httpx.AsyncClient(headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, timeout=180, trust_env=False) as client:
+    async with httpx.AsyncClient(headers={"Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}"}, timeout=600, trust_env=False) as client:
         model = Model(client, args.concurrency)
         setup = here / "inputs" / "setup.json"
         if setup.exists():
             saved = json.loads(setup.read_text())
-            cast, storylines = saved["cast"], saved["storylines"]
+            cast, cases = saved["cast"], saved["cases"]
         else:
-            cast = await invent_cast(model, {s: world["services"][s] for s in world["pilot_services"]})
-            storylines = await invent_storylines(model, world, cast, args.days)
-            setup.write_text(json.dumps({"cast": cast, "storylines": storylines, "services": world["pilot_services"],
+            cast = await invent_cast(model, args.planner, {s: world["services"][s] for s in world["pilot_services"]})
+            if not cast:
+                raise SystemExit("the cast could not be invented")
+            cases = await invent_cases(model, args.planner, world, cast, args.days, args.cases_per_theme)
+            setup.write_text(json.dumps({"planner": args.planner, "cast": cast, "cases": cases, "services": world["pilot_services"],
                                          "suppliers": list_names(world["pilot_suppliers"]), "accounts": list_names(world["pilot_accounts"])},
                                         ensure_ascii=False, indent=1) + "\n")  # fmt: skip
+        print(json.dumps({"cast": len(cast), "matters": len(cases), "steps": sum(len(case["steps"]) for case in cases)}), flush=True)
         staff = {person["id"]: person for person in cast}
         ledger, trace = Ledger(), Trace()
         repos = {service: 100 + int(uuid.uuid5(NAMESPACE, service).int % 4000) for service in world["pilot_services"]}
         tools = Tools(ledger, world, staff, repos)
         for person in cast:
             ledger.records[person["id"]] = {"kind": "Employee", "id": person["id"], "links": [], "history": [{"event": None, "at": "", "set": []}],
-                                            "fields": {"employee_id": person["id"], "name": person["name"], "title": person["title"], "department": person["department"]}}  # fmt: skip
-        day_date, summaries, started = datetime.fromisoformat(args.first_day).replace(tzinfo=UTC), [], time.monotonic()
+                                            "fields": {"employee_id": person["id"], "name": person["name"], "title": person["title"], "department": person["department"],
+                                                       "location": person.get("location"), "employment_status": "active"}}  # fmt: skip
+        day_date, summaries, started, session_log = datetime.fromisoformat(args.first_day).replace(tzinfo=UTC), [], time.monotonic(), []
         for day in range(1, args.days + 1):
             while day_date.weekday() >= 5:
                 day_date += timedelta(days=1)
-            plans = await plan_day(model, day, day_date, storylines, cast, ledger, world, args.sessions_per_day)
-            plans.sort(key=lambda plan: float(plan.get("start_hour") or 9))
-            # Sessions run a few at a time in order of their start, so later ones see what earlier ones did
-            results = []
-            for batch_start in range(0, len(plans), args.together):
-                batch = plans[batch_start : batch_start + args.together]
-                results += await asyncio.gather(*(
-                    run_session(model, tools, trace, staff[plan["person"]], plan,
-                                day_date + timedelta(hours=min(23.5, max(0.0, float(plan.get("start_hour") or 9))), seconds=source.randint(0, 900)),
-                                f"sim-d{day:02d}-s{batch_start + offset + 1:02d}", source)
-                    for offset, plan in enumerate(batch)
-                ))  # fmt: skip
-            summaries.append({"day": day, "date": f"{day_date:%Y-%m-%d}", "sessions": len(results), "events": len(trace.events), "ledger_writes": ledger.writes})
+            steps = due_steps(cases, day, staff, source)
+            other = await plan_day(model, args.planner, day, day_date, cases, cast, ledger, world, max(args.background_per_day, args.sessions_per_day - len(steps)))
+            if not other:
+                raise SystemExit(f"day {day} could not be planned; stopping so the dataset has no silent empty days")
+            latest: dict[str, float] = {}
+            for plan in steps:  # within a matter, a later step never starts before an earlier one
+                hour = max(float(plan.get("start_hour_utc") or 9), latest.get(plan["case"], 0.0))
+                plan["start_hour_utc"], latest[plan["case"]] = hour, hour + 0.4
+            plans = sorted(steps + other, key=lambda plan: (float(plan.get("start_hour_utc") or 9), plan.get("step", 0)))
+            # Sessions run a few at a time in order of their start; two steps of one matter never run together,
+            # and a later step never runs before an earlier one of the same matter
+            ordered_plans, waiting = [], list(plans)
+            while waiting:
+                batch, held = [], []
+                for plan in waiting:
+                    blocked = plan.get("case") and any(other_plan.get("case") == plan["case"] for other_plan in batch + held)
+                    (held if blocked or len(batch) >= args.together else batch).append(plan)
+                ordered_plans.append(batch)
+                waiting = held
+            results, number = [], 0
+            for batch in ordered_plans:
+                batch.sort(key=lambda plan: plan.get("step", 0))
+                starts = []
+                for plan in batch:
+                    number += 1
+                    hour = min(23.9, max(0.0, float(plan.get("start_hour_utc") or 9)))
+                    starts.append((plan, day_date + timedelta(hours=hour, seconds=source.randint(0, 1500)), f"sim-d{day:02d}-s{number:02d}"))
+                done = await asyncio.gather(*(run_session(model, tools, trace, staff[plan["person"]], plan, start, name, source) for plan, start, name in starts))
+                for (plan, _start, name), result in zip(starts, done, strict=True):
+                    if plan.get("case"):
+                        case = next(case for case in cases if case["id"] == plan["case"])
+                        case["log"].append({"index": plan["step"], "person": plan["person"], "does": case["steps"][plan["step"]]["does"], "outcomes": result["outcomes"]})
+                    session_log.append({"session": name, "person": plan["person"], "kind": plan.get("kind", "systems"), "case": plan.get("case"), "step": plan.get("step"), "writes": result["writes"]})
+                results += done
+            summaries.append({"day": day, "date": f"{day_date:%Y-%m-%d}", "sessions": len(results), "matter_steps": len(steps), "events": len(trace.events), "ledger_writes": ledger.writes})
             print(json.dumps(summaries[-1] | {"model_calls": model.usage["calls"], "elapsed_s": round(time.monotonic() - started)}), flush=True)
             day_date += timedelta(days=1)
             ordered = sorted(trace.events, key=lambda event: (event["occurred_at"], event["payload"]["source_event_id"]))
             (here / "inputs" / "events.jsonl").write_text("".join(json.dumps(event, ensure_ascii=False) + "\n" for event in ordered))
             (here / "inputs" / "ledger.json").write_text(json.dumps({"records": ledger.records}, ensure_ascii=False, indent=0, default=str) + "\n")
+            (here / "inputs" / "sessions.json").write_text(json.dumps(session_log, ensure_ascii=False, indent=0) + "\n")
         report = {"days": summaries, "events": len(trace.events), "sessions": sum(day["sessions"] for day in summaries),
-                  "ledger_records": len(ledger.records), "ledger_writes": ledger.writes,
+                  "ledger_records": len(ledger.records), "ledger_writes": ledger.writes, "models": model.by_model,
                   "model": {**model.usage, "seconds": round(model.usage["seconds"])}, "wall_seconds": round(time.monotonic() - started)}  # fmt: skip
         (here / "out").mkdir(exist_ok=True)
         (here / "out" / "simulation-report.json").write_text(json.dumps(report, indent=1) + "\n")
@@ -696,8 +796,11 @@ def main() -> int:
     parser.add_argument("--sessions-per-day", type=int, default=30)
     parser.add_argument("--first-day", default="2026-11-02")
     parser.add_argument("--services-per-group", type=int, default=3)
-    parser.add_argument("--suppliers", type=int, default=25)
-    parser.add_argument("--accounts", type=int, default=40)
+    parser.add_argument("--suppliers", type=int, default=60)
+    parser.add_argument("--accounts", type=int, default=120)
+    parser.add_argument("--planner", default="gpt-6.3-astra", help="the larger model that designs the cast, the matters and each day's other work")
+    parser.add_argument("--cases-per-theme", type=int, default=6)
+    parser.add_argument("--background-per-day", type=int, default=12)
     parser.add_argument("--concurrency", type=int, default=12)
     parser.add_argument("--together", type=int, default=6, help="sessions that run at the same time")
     args = parser.parse_args()

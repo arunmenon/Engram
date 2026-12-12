@@ -1,0 +1,98 @@
+{
+  "verdict": "needs changes first",
+  "defects": [
+    {
+      "what": "Tool names, typed IDs, and tool results leak exact business areas, schemas, and pre-built graph links",
+      "evidence": "ap.record_invoice, erp.create_purchase_order, scm.open_change, oncall.open_incident, desk.escalate_ticket, iam.grant_access; tool results include {\"kind\": \"SupportTicket\", ..., \"links\": [\"ESCALATED_TO INC-9005\"]}",
+      "distorts_retrieval_comparison": "high",
+      "why": "Traces are supposed to be ingested without business-area labels and then classified into 8 areas with records and links extracted. Having every tool prefixed by domain, every ID prefixed by entity type (INV-, PO-, SUP-, INC-, GRT-), and tool results returning flat JSON with explicit kind and links arrays makes area classification and graph extraction trivially easy, unfairly favouring area-narrowed link-following retrieval over how it would perform on messy real-world logs.",
+      "fix": "Remove explicit kind and pre-materialized links arrays from tool outputs, use realistic messy payloads (nested API responses, markdown/HTML bodies, unstructured cross-references, ambiguous IDs), and include shared cross-department tools (email, chat, wiki, docs, spreadsheets) whose names do not reveal the business area."
+    },
+    {
+      "what": "Extreme business-area imbalance: HR has zero written records and security has only one",
+      "evidence": "records_written_by_kind: Change 38, Incident 24, VendorInvoice 18, SupportTicket 17, PurchaseOrder 15, Review 11, Deal 6, Deployment 4, SalesCommitment 3, AccessGrant 1 (0 HR records; 53 software-delivery vs 1 security)",
+      "distorts_retrieval_comparison": "high",
+      "why": "Evaluating retrieval that narrows to one of 8 business areas is badly skewed when HR has no records at all, security has 1 record, and sales has 9. Narrowing to security or sales collapses the candidate pool to a handful of records, artificially inflating precision for area-narrowed search while leaving HR untestable.",
+      "fix": "Add genuine HR and security tools and record types (e.g., offboarding/onboarding cases, leave/HR tickets, access revocations, vulnerability/alert tickets, compliance evidence requests) and enforce balanced session and record quotas across all 8 business areas."
+    },
+    {
+      "what": "Broken cross-department link graph with very few links and almost no multi-system sessions",
+      "evidence": "35 total links across 137 records (REVIEWS: 11, ESCALATED_TO: 9, BILLED_AGAINST: 6, ASSOCIATED_DEPLOYMENT: 5, DEPLOYS: 3, GRANTED_TO: 1); 0 links for Sales-to-Engineering or Incident-to-Fix; only 8/314 sessions (2.5%) write to 2 systems while 166 write to 0",
+      "distorts_retrieval_comparison": "high",
+      "why": "The benchmark specifically compares plain search against following links between records, yet most links are 1-hop intra-domain edges (REVIEWS, DEPLOYS) while cross-department records like DEAL-4003 and incidents INC-9001/9005/9006/9011/9019 sit with \"links\": []. This starves link-following retrieval of realistic multi-hop cross-area paths.",
+      "fix": "Gate downstream storyline steps on upstream record creation, support cross-domain link types (deal/commitment to change, incident to fix change, leaver to access revocations, ticket to account/deal), and ensure multi-hop workflows reliably connect records across departments."
+    },
+    {
+      "what": "Staff messages over-specify verbatim storyline keywords and hyper-distinctive fantasy entity names",
+      "evidence": "\"Please look up the existing Mosslight Cabin Systems ticket about checkout failing after a discount and quantity change\"; company names like Mosslight Cabin Systems, MorrowMallow Foods, Vellumora Schools Group, Cobalt Fern Europe, Asterfold Tours, Pacerune, Nettlepath, Caskett Transit",
+      "distorts_retrieval_comparison": "high",
+      "why": "Real staff refer to work using vague shorthand, pronouns, partial names, or ticket numbers (only 90/523 messages name a record number), and real companies have generic overlapping names. Repeating unique fantasy proper nouns and identical symptom wording across notifications, user prompts, and record bodies removes vocabulary mismatch and lexical collision, giving plain text/vector search an unrealistic advantage.",
+      "fix": "Replace whimsical compound names with mundane, partially overlapping real-world-style names (e.g., multiple freight/logistics or regional health accounts), make staff use underspecified/ambiguous phrasing instead of echoing notifications verbatim, and introduce realistic vocabulary gaps between how different departments describe the same issue."
+    },
+    {
+      "what": "Zero ambient background noise: 100% of traces are curated transactional storyline tasks",
+      "evidence": "All 314 sessions across 10 days revolve around 14 scripted ledger storylines (102 starting with external notifications), with zero general knowledge work, drafting, meeting summaries, or unrelated daily chatter",
+      "distorts_retrieval_comparison": "high",
+      "why": "In a real 600-person company, most AI assistant sessions are unstructured work (drafting emails/docs, summarizing meetings, coding/SQL help, policy Q&A) that does not map neatly to a ledger record or single business area. Without realistic haystack noise and multi-area/non-area distractors, both plain search and business-area classification look far easier than on real corporate data.",
+      "fix": "Add 50-70% non-ledger background sessions across all departments (email/doc drafting, log/SQL help, meeting recaps, HR/IT policy lookups, casual or ambiguous cross-team questions) to create realistic retrieval and classification pressure."
+    },
+    {
+      "what": "Runaway duplicate records and 'Groundhog Day' storyline replays across days",
+      "evidence": "4 identical $960 Caskett Transit invoices (INV-80006, INV-80007, INV-80008, INV-80013—two already settled) and 2 identical POs (PO-50006, PO-50007) in sim-d08-s05; \"Across six Mosslight reports (Nov 2–13)\" in sim-d10-s22; 4 duplicate carts PRs (#3907, #3908, #3909, #3911) for the same bug; duplicate $2,400 Nettlepath POs (PO-50010, PO-50013)",
+      "distorts_retrieval_comparison": "high",
+      "why": "The planner repeatedly re-triggers already-executed events without inspecting ledger state, flooding the corpus with 3-6 near-duplicate records for the same event. This corrupts ground truth (links attach to one copy while later sessions touch another), artificially inflates keyword hit rates by repeating facts 6 times, and creates incoherent timelines.",
+      "fix": "Make storyline progression stateful against the ledger so notifications and tasks only fire once their preconditions are met and never replay completed steps unless an intentional duplicate-handling edge case is scripted."
+    },
+    {
+      "what": "Brittle exact-substring lookup tool and hard 3-lookup cap cause pervasive dead-end sessions and harness leakage",
+      "evidence": "270/876 lookups (30.8%) return no matches; lookup.search(kind=\"Change\", text=\"billing retry\") misses acme/billing#421; lookup.search(kind=\"AccessGrant\", text=\"EMP-1023\") misses GRT-30001; assistant explicitly says \"I’ve reached the three-lookup limit for this request\" (sim-d04-s17) and \"I’ve exhausted the allowed lookups\" (sim-d03-s11)",
+      "distorts_retrieval_comparison": "high",
+      "why": "Nearly a third of lookups fail purely due to brittle substring matching and a 3-call cap, causing downstream sessions to abort (\"Drop it for now\") without creating expected records or links, while filling traces with synthetic harness-limit chatter that never appears in real logs.",
+      "fix": "Implement tokenized/fuzzy and structured-field lookup search (including searching by employee ID, account, repo, and status), remove or raise the 3-lookup cap, and prohibit assistant responses from referencing harness limits."
+    },
+    {
+      "what": "Hollow records that drop key domain fields and leak simulator tool limitations into stored content",
+      "evidence": "Change records have files: [] (acme/billing#421, acme/carts#3907, acme/messaging#2836) or non-path prose (\"files\": [\"gateway request handling\", \"gateway request handling tests\"] in acme/gateway#800); acme/gateway#800 body and RV-90001 literally state \"The available tools do not expose source code or run tests\"; ap.record_invoice drops invoice number FLD-8821, due date, and line items (sim-d01-s02)",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Real PRs, deals, and invoices contain diffs, file paths, invoice numbers, line items, and contract terms rather than 2-sentence paraphrases of user prompts. Stripping real domain substance collapses the semantic gap between queries and records, while storing meta-complaints about missing simulation tools breaks realism.",
+      "fix": "Expand tool schemas to capture essential fields (invoice number, due date, line items, PO reference; PR file paths, diffs/summaries, CI status; deal terms/deliverables) and restrict user requests to actions the simulated toolset can meaningfully support."
+    },
+    {
+      "what": "Implausible role responsibilities, domain-conflating workflows, and buggy tool semantics",
+      "evidence": "Support agent EMP-1041 is incident commander on INC-9005 and INC-9019; customer audit evidence requests are filed as production on-call incidents (INC-9009, INC-9016); Virelia's invoice payment-page timeout is filed under the consent service (INC-9006); assistant auto-approves and merges acme/gateway#800 during a deploy request (sim-d06-s24); oncall.open_incident returns \"error: no repository 'checkout'\"",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Assigning support reps as incident commanders, turning compliance audit requests into on-call incidents, and routing billing timeouts to a consent service muddies true business-area boundaries and produces misleading ground truth for domain classification.",
+      "fix": "Enforce role-appropriate workflows and permissions (SRE/engineering command incidents; audit requests stay in support/security/compliance queues; align service ownership with symptoms; fix tool error strings; prevent assistants from self-approving PRs when asked to deploy)."
+    },
+    {
+      "what": "Unnatural UTC-only top-of-hour timing, short uniform session shape, and excessive notification-paraphrase openings",
+      "evidence": "session_start_hours_utc runs strictly 08-17 with front-loaded decay (09: 80 down to 17: 1, 0 after 17:59 UTC); nearly all 45 sampled sessions start between :00 and :25; 523 staff messages across 314 sessions (1.67 turns/session, max 22 events); 102/314 sessions (32.5%) begin with a notification immediately paraphrased by the user 3-16 minutes later",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Real software companies have multi-timezone workdays, overnight/weekend on-call bursts, uniform start minutes, and heavy-tailed conversation lengths (1-turn quick checks to 15+ turn investigations). Having a third of sessions open with a clean notification immediately restated by the user artificially doubles keyword density and regularity.",
+      "fix": "Distribute sessions across multiple timezones plus after-hours on-call spikes, randomize start minutes across the full hour, reduce notification-started sessions to ~10-15% without verbatim user restatement, and model heavy-tailed turn counts and message lengths (including long pasted context)."
+    },
+    {
+      "what": "Tiny cast for a 600-person company, accidental duplicate staff names, and uniform LLM-styled prose",
+      "evidence": "Only 56 staff invented for a 600-person company; two distinct people named \"Priya Nair\" (Staff Software Engineer and Senior Support Specialist); two Elenas, two Fatimas, two Lucías; uniform message lengths (median 23, longest 60 words) with repeated LLM phrasing (\"before closing\", \"without adding noisy retries\", \"preserving idempotency and auditability\")",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Unintended exact name collisions across departments (two Priya Nairs) distort entity resolution, while narrow word-count bands and recycled LLM phrasing across personas reduce stylistic diversity and make semantic matching easier than on genuine human text.",
+      "fix": "Scale the active roster or lower the claimed company size to match, deduplicate staff names (unless explicitly testing disambiguation), remove recycled prompt phrases, and vary writing style realistically including typos, terse fragments, and long pasted notes/emails."
+    }
+  ],
+  "strengths": [
+    "Deterministic ledger execution behind tool calls preserves concrete record IDs and state across days rather than letting the LLM hallucinate tool outputs.",
+    "Storylines intentionally span multiple working days and cross-functional handoffs (AP/Procurement, Support/Incidents/Engineering, Sales/Engineering) in principle.",
+    "Includes realistic operational edge cases and guardrails such as separation-of-duties refusals (19 refused calls, e.g., requester cannot approve own PO in sim-d03-s06), unlinked invoices awaiting POs, duplicate-invoice checks, and assistants refusing to fabricate missing data.",
+    "Most staff messages (433/523) omit explicit record IDs and occasionally require follow-up clarification turns, creating a realistic starting point for search-before-action behavior."
+  ],
+  "missing_from_a_real_company": [
+    "Unstructured non-ledger assistant usage that dominates real corporate logs: drafting emails/Slack messages/RFCs/postmortems, summarizing meetings and long threads, writing SQL/code/scripts, debugging real stack traces/logs, and answering internal policy/process FAQs.",
+    "Substantive HR / People Ops records and workflows (recruiting, onboarding, PTO/leave, benefits, performance reviews, comp changes, and actual offboarding checklists—currently 0 HR records).",
+    "Realistic Security and IT operations beyond a single access grant (phishing and SIEM alert triage, CVE/vulnerability tracking, SOC2/ISO audit evidence collection, periodic access reviews, SSO/Okta/hardware tickets, vendor security questionnaires).",
+    "Broader Finance, Sales, and Legal operations (AR/customer billing and collections, employee expense reports, payroll, FP&A/budgeting, vendor onboarding/W-9s, pipeline/renewals/discount approvals, MSA/DPA legal redlines).",
+    "Rich, messy document payloads inside traces (pasted email chains, Slack thread dumps, CSV/JSON tables, actual code diffs, stack traces, invoice line items, contract clauses, and runbooks).",
+    "Multi-timezone and after-hours/weekend activity, especially overnight SEV1/SEV2 on-call pages and global customer support handoffs.",
+    "Naturally ambiguous human communication (pronouns, internal acronyms/codenames, partial or misspelled references, conflicting cross-team mental models, and mid-session pivots).",
+    "Routine ambient noise and unrelated one-off sessions that do not belong to any tracked storyline or cleanly to a single business area."
+  ]
+}
