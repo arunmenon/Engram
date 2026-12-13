@@ -44,6 +44,8 @@ from context_graph.worker.consumer import BaseConsumer
 from context_graph.worker.pack_projection import apply_plan
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
     from context_graph.domain.pack_extraction import ExtractionProfile
     from context_graph.domain.pack_projection import PackProjector
     from context_graph.domain.source_trust import VerifiedSourceProvenance
@@ -88,6 +90,7 @@ class PackExtractionConsumer(BaseConsumer):
         projector: PackProjector,
         model: TextGenerator,
         settings: Settings,
+        pack_selector: Callable[[Event], Collection[str] | None] | None = None,
     ) -> None:
         super().__init__(
             subscription,
@@ -99,6 +102,9 @@ class PackExtractionConsumer(BaseConsumer):
         self._profiles = profiles
         self._projector = projector
         self._model = model
+        # Names of the packs worth asking about an event, or None for all of
+        # them. Without a selector every pack that lists the event type is asked.
+        self._pack_selector = pack_selector
         if (
             getattr(event_log, "requires_source_provenance", False) is True
             and projector.requires_provenance is not True
@@ -134,7 +140,10 @@ class PackExtractionConsumer(BaseConsumer):
         event = Event.model_validate(document, strict=False)
         self._projector.source_trusted(event, document, provenance)
         context: str | None = None
+        selected = self._pack_selector(event) if self._pack_selector is not None else None
         for profile in self._profiles:
+            if selected is not None and profile.pack_name not in selected:
+                continue
             if profile.handles(event.event_type):
                 if context is None:
                     context = await self._exchange_context(event)

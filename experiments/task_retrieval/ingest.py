@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from collections import Counter
 
 from pipeline import HERE, ExtractionCache, experiment, graph_snapshot, snapshot_digest
@@ -26,7 +27,12 @@ async def main() -> None:
     if (
         event_nodes != report["events_accepted"]
         # A resumed run applies only the answers the earlier run had not reached
-        or (not report["resumed"] and report["extraction_answers_used"] != expected_answers)
+        # ... and a run that selects packs per session asks fewer questions
+        or (
+            not report["resumed"]
+            and not os.environ.get("EXPERIMENT_PACK_SELECTION")
+            and report["extraction_answers_used"] != expected_answers
+        )
     ):
         raise SystemExit(
             f"incomplete ingest: {event_nodes} of {report['events_accepted']} events projected, "

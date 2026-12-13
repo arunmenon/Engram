@@ -217,6 +217,34 @@ class PromptCollector:
         return EMPTY_ANSWER
 
 
+def session_pack_selector() -> Any:
+    """Which packs to extract for an event, from the session's ontology labels.
+
+    ``EXPERIMENT_PACK_SELECTION`` is ``top<N>`` (the N highest-scored packs of
+    the session) or ``min<score>`` (every pack scored at least that, e.g.
+    ``min0.3``); unset means every pack. Labels are
+    ``out/session-labels-jev.json`` (label_sessions.py), from the session with
+    tool names hidden. A session without a label gets every pack.
+    """
+    rule = os.environ.get("EXPERIMENT_PACK_SELECTION")
+    if not rule:
+        return None
+    labels = json.loads((HERE / "out" / "session-labels-jev.json").read_text())
+    chosen: dict[str, frozenset[str]] = {}
+    for label in labels:
+        scores = label["scores"].get("tools_hidden") or {}
+        if not scores:
+            continue
+        ranked = sorted(scores, key=lambda pack: -scores[pack])
+        if rule.startswith("top"):
+            chosen[label["session"]] = frozenset(ranked[: int(rule[3:])])
+        elif rule.startswith("min"):
+            chosen[label["session"]] = frozenset(p for p in ranked if scores[p] >= float(rule[3:]))
+        else:
+            raise RuntimeError("EXPERIMENT_PACK_SELECTION is top<N> or min<score>")
+    return lambda event: chosen.get(event.session_id)
+
+
 STABLE_POLLS = 20
 POLL_SECONDS = 0.25
 QUIET_SECONDS = STABLE_POLLS * POLL_SECONDS
@@ -368,6 +396,7 @@ async def experiment(model: Any | None = None, *, ingest: bool | None = None) ->
                     projector=projector,
                     model=model,
                     settings=settings,
+                    pack_selector=session_pack_selector(),
                 )
                 await _drain(
                     extraction,
