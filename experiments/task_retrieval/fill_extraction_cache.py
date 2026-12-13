@@ -81,10 +81,16 @@ async def main() -> int:
         async def fetch(key: str, prompt: str) -> None:
             async with gate:
                 for attempt in range(4):
+                    if usage.get("out_of_credit"):
+                        return
                     try:
                         response = await client.post(
                             MODEL_CONFIG["endpoint"], json=body | {"input": prompt}
                         )
+                        if response.status_code == 429 and "insufficient_quota" in response.text:
+                            # no credit left: retrying cannot help, keep what is cached
+                            usage["out_of_credit"] = 1
+                            return
                         if response.status_code in (429, 500, 502, 503, 504):
                             raise RuntimeError(f"HTTP {response.status_code}")
                         response.raise_for_status()
@@ -108,6 +114,9 @@ async def main() -> int:
                 *(fetch(key, prompt) for key, prompt in pending[start : start + 500])
             )
             cache.save()
+            if usage.get("out_of_credit"):
+                print("stopped: the account has no credit left", file=sys.stderr)
+                break
             print(
                 json.dumps({"done": min(start + 500, len(pending)), "of": len(pending), **usage}),
                 flush=True,
