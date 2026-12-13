@@ -1,0 +1,240 @@
+{
+ "totals": {
+  "records_written": 2328,
+  "records_found": 1933,
+  "records_not_in_ledger": 509,
+  "links_in_ledger": 980,
+  "links_found": 593,
+  "links_not_in_ledger": 222
+ },
+ "records": {
+  "AccessGrant": {
+   "ledger": 238,
+   "ledger_written_in_traces": 238,
+   "graph": 249,
+   "written_and_in_graph": 238,
+   "written_and_missing": 0,
+   "share_of_written_found": 1.0,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 11
+  },
+  "Approval": {
+   "ledger": 85,
+   "ledger_written_in_traces": 85,
+   "graph": 100,
+   "written_and_in_graph": 84,
+   "written_and_missing": 1,
+   "share_of_written_found": 0.9882,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 16
+  },
+  "Change": {
+   "ledger": 306,
+   "ledger_written_in_traces": 306,
+   "graph": 227,
+   "written_and_in_graph": 225,
+   "written_and_missing": 81,
+   "share_of_written_found": 0.7353,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 2
+  },
+  "Deal": {
+   "ledger": 212,
+   "ledger_written_in_traces": 212,
+   "graph": 298,
+   "written_and_in_graph": 212,
+   "written_and_missing": 0,
+   "share_of_written_found": 1.0,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 86
+  },
+  "Deployment": {
+   "ledger": 152,
+   "ledger_written_in_traces": 152,
+   "graph": 147,
+   "written_and_in_graph": 137,
+   "written_and_missing": 15,
+   "share_of_written_found": 0.9013,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 10
+  },
+  "Employee": {
+   "ledger": 191,
+   "ledger_written_in_traces": 83,
+   "graph": 210,
+   "written_and_in_graph": 82,
+   "written_and_missing": 1,
+   "share_of_written_found": 0.988,
+   "in_graph_but_only_mentioned": 94,
+   "in_graph_not_in_ledger": 34
+  },
+  "Handoff": {
+   "ledger": 36,
+   "ledger_written_in_traces": 36,
+   "graph": 0,
+   "written_and_in_graph": 0,
+   "written_and_missing": 36,
+   "share_of_written_found": 0.0,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 0
+  },
+  "Incident": {
+   "ledger": 201,
+   "ledger_written_in_traces": 201,
+   "graph": 233,
+   "written_and_in_graph": 201,
+   "written_and_missing": 0,
+   "share_of_written_found": 1.0,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 32
+  },
+  "PurchaseOrder": {
+   "ledger": 237,
+   "ledger_written_in_traces": 237,
+   "graph": 257,
+   "written_and_in_graph": 237,
+   "written_and_missing": 0,
+   "share_of_written_found": 1.0,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 20
+  },
+  "Release": {
+   "ledger": 42,
+   "ledger_written_in_traces": 42,
+   "graph": 0,
+   "written_and_in_graph": 0,
+   "written_and_missing": 42,
+   "share_of_written_found": 0.0,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 0
+  },
+  "Review": {
+   "ledger": 155,
+   "ledger_written_in_traces": 155,
+   "graph": 0,
+   "written_and_in_graph": 0,
+   "written_and_missing": 155,
+   "share_of_written_found": 0.0,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 0
+  },
+  "SalesCommitment": {
+   "ledger": 79,
+   "ledger_written_in_traces": 79,
+   "graph": 84,
+   "written_and_in_graph": 64,
+   "written_and_missing": 15,
+   "share_of_written_found": 0.8101,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 20
+  },
+  "SupportTicket": {
+   "ledger": 301,
+   "ledger_written_in_traces": 301,
+   "graph": 283,
+   "written_and_in_graph": 252,
+   "written_and_missing": 49,
+   "share_of_written_found": 0.8372,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 31
+  },
+  "VendorInvoice": {
+   "ledger": 201,
+   "ledger_written_in_traces": 201,
+   "graph": 448,
+   "written_and_in_graph": 201,
+   "written_and_missing": 0,
+   "share_of_written_found": 1.0,
+   "in_graph_but_only_mentioned": 0,
+   "in_graph_not_in_ledger": 247
+  }
+ },
+ "links": {
+  "APPROVED_BY": {
+   "ledger": 85,
+   "graph": 87,
+   "in_both": 84,
+   "missing": 1,
+   "share_found": 0.9882,
+   "in_graph_not_in_ledger": 3
+  },
+  "ASSOCIATED_DEPLOYMENT": {
+   "ledger": 37,
+   "graph": 38,
+   "in_both": 31,
+   "missing": 6,
+   "share_found": 0.8378,
+   "in_graph_not_in_ledger": 7
+  },
+  "BILLED_AGAINST": {
+   "ledger": 127,
+   "graph": 275,
+   "in_both": 127,
+   "missing": 0,
+   "share_found": 1.0,
+   "in_graph_not_in_ledger": 148
+  },
+  "DEPLOYS": {
+   "ledger": 157,
+   "graph": 0,
+   "in_both": 0,
+   "missing": 157,
+   "share_found": 0.0,
+   "in_graph_not_in_ledger": 0
+  },
+  "ESCALATED_TO": {
+   "ledger": 90,
+   "graph": 90,
+   "in_both": 82,
+   "missing": 8,
+   "share_found": 0.9111,
+   "in_graph_not_in_ledger": 8
+  },
+  "FULFILLED_BY_RELEASE": {
+   "ledger": 13,
+   "graph": 0,
+   "in_both": 0,
+   "missing": 13,
+   "share_found": 0.0,
+   "in_graph_not_in_ledger": 0
+  },
+  "GRANTED_TO": {
+   "ledger": 238,
+   "graph": 290,
+   "in_both": 237,
+   "missing": 1,
+   "share_found": 0.9958,
+   "in_graph_not_in_ledger": 53
+  },
+  "INCLUDES": {
+   "ledger": 44,
+   "graph": 0,
+   "in_both": 0,
+   "missing": 44,
+   "share_found": 0.0,
+   "in_graph_not_in_ledger": 0
+  },
+  "LINKED_CHANGE": {
+   "ledger": 34,
+   "graph": 35,
+   "in_both": 32,
+   "missing": 2,
+   "share_found": 0.9412,
+   "in_graph_not_in_ledger": 3
+  },
+  "REVIEWS": {
+   "ledger": 155,
+   "graph": 0,
+   "in_both": 0,
+   "missing": 155,
+   "share_found": 0.0,
+   "in_graph_not_in_ledger": 0
+  }
+ },
+ "graph_record_kinds_the_ledger_does_not_have": {
+  "Constraint": 2277,
+  "Decision": 336,
+  "Lesson": 181
+ },
+ "graph_link_types_the_ledger_does_not_have": {}
+}
