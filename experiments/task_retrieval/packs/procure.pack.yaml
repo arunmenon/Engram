@@ -337,11 +337,17 @@ extraction:
     PurchaseOrder:
       description: A purchase order identified by its PO number (PO-...), with the stated supplier and
         issue date.
+      patterns:
+        po_id: 'PO-\d+'
     Approval:
       description: An explicitly completed purchase order approval, including its stated identifiers and
         date.
+      patterns:
+        approval_id: 'APR-\d+'
     Employee:
       description: An employee identified by an employee ID (EMP-...) who is explicitly named as signing
         an approval.
+      patterns:
+        employee_id: 'EMP-\d+'
     APPROVED_BY:
       description: The employee explicitly identified as signing the purchase order approval.

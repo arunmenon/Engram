@@ -359,7 +359,7 @@ retrieval:
   - SalesCommitment
   key_patterns:
     R01Deal: DEAL-\d+
-    SalesCommitment: CMT-\d+
+    SalesCommitment: (?:COM|CMT)-\d+
   intents:
     dealchange:
       description: software change
@@ -652,11 +652,33 @@ extraction:
     R01Deal:
       description: A sales deal identified by a deal key (DEAL-...), with its stated account, stage, amount
         and outcome.
+      fixed:
+        scope: global
+      patterns:
+        deal_key: 'DEAL-\d+'
     SalesCommitment:
-      description: A commitment made to a customer, identified by a commitment ID (CMT-...), with the
+      description: A commitment made to a customer, identified by a commitment ID (COM-... or CMT-...), with the
         account, the promise and the signing date.
+      patterns:
+        commitment_id: '(COM|CMT)-\d+'
     Change:
       description: A code change identified by repository and number that a deal is explicitly linked
         to.
     LINKED_CHANGE:
       description: The code change a deal is explicitly stated to be linked to.
+    R01Handoff:
+      description: A handoff of a won deal to engineering, identified by a handoff key (HND-...), with
+        the deal key, the repository and number of the code change, and the summary.
+      fixed:
+        scope: global
+        deal_scope: global
+      patterns:
+        handoff_key: 'HND-\d+'
+    Release:
+      description: A software release identified by repository and version (written repo@version) that
+        a customer commitment is explicitly fulfilled by. Whenever the text says a commitment is fulfilled
+        by a release, propose the SalesCommitment, the Release and a FULFILLED_BY_RELEASE link.
+      patterns:
+        version: '\d+\.\d+\.\d+'
+    FULFILLED_BY_RELEASE:
+      description: The release a customer commitment is explicitly stated to be fulfilled by.

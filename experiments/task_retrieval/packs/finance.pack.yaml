@@ -365,10 +365,14 @@ extraction:
   - procure:application.notification
   propose:
     VendorInvoice:
-      description: A vendor invoice identified in the source, with its stated supplier, amount, currency
+      description: A vendor invoice identified by its internal invoice ID (INV-..., never the supplier's own invoice number), with its stated supplier, amount, currency
         and settlement date.
+      patterns:
+        invoice_id: 'INV-\d+'
     PurchaseOrder:
       description: A purchase order identified by its PO number (PO-...) that an invoice is explicitly
         billed against.
+      patterns:
+        po_id: 'PO-\d+'
     BILLED_AGAINST:
       description: The purchase order a vendor invoice is explicitly stated to bill.

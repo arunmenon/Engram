@@ -87,7 +87,7 @@ retrieval:
   seed_types:
   - SupportTicket
   key_patterns:
-    SupportTicket: TKT-\d+
+    SupportTicket: (?:SUP|TKT)-\d+
   intents:
     escalation:
       description: Find the incident associated with a customer report
@@ -362,10 +362,16 @@ extraction:
   - procure:application.notification
   propose:
     SupportTicket:
-      description: A support ticket identified by a ticket ID (TKT-...), with the stated account, summary
+      description: A support ticket identified by a ticket ID (SUP-... or TKT-...), with the stated account, summary
         and open or close dates.
+      patterns:
+        ticket_id: '(SUP|TKT)-\d+'
     R01Incident:
       description: An incident identified by an incident key (INC-...) that a support ticket is explicitly
         escalated to.
+      fixed:
+        scope: prod
+      patterns:
+        incident_key: 'INC-\d+'
     ESCALATED_TO:
       description: The incident a support ticket is explicitly stated to be escalated to.

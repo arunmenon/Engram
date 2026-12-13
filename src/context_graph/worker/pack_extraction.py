@@ -163,6 +163,7 @@ class PackExtractionConsumer(BaseConsumer):
             event,
             trusted=self._projector.source_trusted(event, document, provenance),
             known=known,
+            text=text,
         )
         written = await apply_plan(self._graph, result.plan, self._lookup_limit)
         log.info(

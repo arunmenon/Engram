@@ -476,8 +476,14 @@ extraction:
     R01Incident:
       description: An operational incident identified by an incident key (INC-...), with its stated severity,
         service, status and summary.
+      fixed:
+        scope: prod
+      patterns:
+        incident_key: 'INC-\d+'
     Deployment:
       description: A deployment identified by its environment, artifact and start time that an incident
         is explicitly associated with.
+      patterns:
+        artifact_id: 'build-\d+'
     ASSOCIATED_DEPLOYMENT:
       description: The deployment an incident is explicitly stated to be associated with.

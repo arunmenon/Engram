@@ -2372,7 +2372,37 @@ extraction:
   - pdlc.design.section_changed
   - pdlc.spec.approved
   - core:observation.input
+  - core:agent.invoke
+  - core:tool.execute
+  - procure:application.notification
   propose:
+    Change:
+      description: A code change (pull request) identified by repository and number (written repo#number),
+        with its stated title, author and state.
+    Review:
+      description: A review of a code change, identified by a review ID (RV-...) together with the repository
+        and number of the change it reviews, with the stated reviewer and verdict. Whenever you propose
+        a Review, also propose the Change it reviews and a REVIEWS link between them.
+      patterns:
+        review_id: 'RV-\d+'
+    Release:
+      description: A software release identified by repository and version (written repo@version), with
+        the stated release time and whether it is breaking. For every change the text says the release
+        includes, also propose that Change and an INCLUDES link.
+      patterns:
+        version: '\d+\.\d+\.\d+'
+    Deployment:
+      description: A deployment identified by its environment, build artifact (build-...) and start time,
+        all three stated in the text. Whenever you propose a Deployment and the text names the change
+        or release it deploys, also propose that Change or Release and a DEPLOYS link.
+      patterns:
+        artifact_id: 'build-\d+'
+    REVIEWS:
+      description: The code change a review is explicitly stated to be a review of.
+    DEPLOYS:
+      description: The code change or release a deployment is explicitly stated to deploy.
+    INCLUDES:
+      description: A code change a release is explicitly stated to include.
     Decision:
       description: A choice that was made, with its rationale, e.g. 'We will use idempotency keys on refund
         retries because…'
@@ -2384,12 +2414,9 @@ extraction:
       description: Something learned from an outcome, phrased as apply or avoid
       max_confidence: 0.6
   never_propose:
-  - Change
   - TestRun
-  - Deployment
   - Incident
   - WorkItem
-  - Release
 retrieval:
   seed_types:
   - Requirement

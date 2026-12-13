@@ -413,7 +413,11 @@ extraction:
     AccessGrant:
       description: An access grant identified by a grant ID (GRT-...), with the stated resource and the
         dates it was granted or revoked.
+      patterns:
+        grant_id: 'GRT-\d+'
     Employee:
       description: An employee identified by an employee ID (EMP-...) who explicitly holds an access grant.
+      patterns:
+        employee_id: 'EMP-\d+'
     GRANTED_TO:
       description: The employee an access grant is explicitly stated to belong to.
