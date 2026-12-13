@@ -54,6 +54,18 @@ TRUSTED_SOURCE = "synthetic-agent"
 INGEST_BATCH = 200
 # The extraction worker handles one event at a time; a large dataset needs more hours
 EXTRACTION_HOURS = float(os.environ.get("EXPERIMENT_EXTRACTION_HOURS", "4"))
+# Event embeddings: off (none are written), type (the engine's default text: event
+# type and tool name), content (the event's payload text), seeds (content, and
+# retrieval also seeds from the events nearest the question)
+EMBEDDINGS = os.environ.get("EXPERIMENT_EMBEDDINGS", "off")
+EMBEDDING_MODES = {
+    "off": {},
+    "type": {},
+    "content": {"CG_EMBEDDING_EVENT_CONTENT": "true"},
+    "seeds": {"CG_EMBEDDING_EVENT_CONTENT": "true", "CG_EMBEDDING_EVENT_VECTOR_SEEDS": "true"},
+}
+ENRICHMENT_WORKERS = int(os.environ.get("EXPERIMENT_ENRICHMENT_WORKERS", "8"))
+ENRICHMENT_HOURS = float(os.environ.get("EXPERIMENT_ENRICHMENT_HOURS", "8"))
 
 MODEL_CONFIG = {
     "endpoint": "https://api.openai.com/v1/responses",
@@ -88,7 +100,15 @@ ENVIRONMENT = {
 def configure_environment() -> None:
     if BACKEND not in {"spanner", "memory"}:
         raise RuntimeError("EXPERIMENT_BACKEND is spanner or memory")
+    if EMBEDDINGS not in EMBEDDING_MODES:
+        raise RuntimeError(f"EXPERIMENT_EMBEDDINGS is one of {sorted(EMBEDDING_MODES)}")
     os.environ.update(ENVIRONMENT)
+    os.environ.update(EMBEDDING_MODES[EMBEDDINGS])
+    if EMBEDDINGS != "off":
+        # Type and content embeddings are separate passes over the same events
+        os.environ["CG_CONSUMER_GROUP_ENRICHMENT"] = (
+            f"enrichment-{EMBEDDINGS.replace('seeds', 'content')}"
+        )
     os.environ.update({f"CG_STORAGE_{port}": BACKEND for port in STORAGE_PORTS})
     os.environ["CG_ONTOLOGY_PACKS"] = ",".join(pack_names())
     os.environ.pop("CG_AUTH_API_KEY", None)
@@ -252,8 +272,14 @@ QUIET_SECONDS = STABLE_POLLS * POLL_SECONDS
 
 async def _drain(consumer: Any, probe: Any, seconds: float) -> None:
     """Run a worker until its group has nothing left, steadily, for five seconds."""
+    await _drain_all([consumer], probe, seconds)
+
+
+async def _drain_all(consumers: list[Any], probe: Any, seconds: float) -> None:
+    """Run workers of one group side by side until the group has nothing left."""
     await probe.ensure_group()
-    task = asyncio.create_task(consumer.run())
+    consumer = consumers[0]
+    tasks = [asyncio.create_task(each.run()) for each in consumers]
     deadline = asyncio.get_running_loop().time() + seconds
     quiet = 0
     try:
@@ -261,14 +287,16 @@ async def _drain(consumer: Any, probe: Any, seconds: float) -> None:
             if asyncio.get_running_loop().time() > deadline:
                 raise RuntimeError("workers did not finish in time")
             await asyncio.sleep(POLL_SECONDS)
-            if task.done():
-                task.result()
-                raise RuntimeError("worker stopped before its group was empty")
+            for task in tasks:
+                if task.done():
+                    task.result()
+                    raise RuntimeError("worker stopped before its group was empty")
             idle = await probe.lag() == 0 and not await consumer._subscription.delivery_counts(100)
             quiet = quiet + 1 if idle else 0
     finally:
-        consumer.stop()
-        await asyncio.wait_for(task, timeout=60)
+        for each in consumers:
+            each.stop()
+        await asyncio.wait_for(asyncio.gather(*tasks, return_exceptions=True), timeout=60)
 
 
 @contextlib.asynccontextmanager
@@ -403,6 +431,41 @@ async def experiment(model: Any | None = None, *, ingest: bool | None = None) ->
                     stores.subscription(consumer.group_pack_extraction, "probe"),
                     EXTRACTION_HOURS * 3600,
                 )
+                extracted = time.monotonic()
+                if EMBEDDINGS != "off":
+                    from context_graph.adapters.embedding.service import (
+                        SentenceTransformerEmbedder,
+                    )
+                    from context_graph.worker.enrichment import EnrichmentConsumer
+
+                    embedder = SentenceTransformerEmbedder(
+                        settings.embedding.model_name, settings.embedding.device
+                    )
+                    await _drain_all(
+                        [
+                            EnrichmentConsumer(
+                                subscription=stores.subscription(
+                                    consumer.group_enrichment, f"enrich-{number}"
+                                ),
+                                event_log=stores.event_log,
+                                graph_store=stores.graph,
+                                settings=settings,
+                                embedding_service=embedder,
+                            )
+                            for number in range(ENRICHMENT_WORKERS)
+                        ],
+                        stores.subscription(consumer.group_enrichment, "probe"),
+                        ENRICHMENT_HOURS * 3600,
+                    )
+                    embedded = await _events_embedded(stores)
+                    if embedded != len(events):
+                        raise RuntimeError(f"{embedded} of {len(events)} events have an embedding")
+                    report["embeddings"] = {
+                        "mode": EMBEDDINGS,
+                        "model": settings.embedding.model_name,
+                        "events_embedded": embedded,
+                        "seconds": round(time.monotonic() - extracted - QUIET_SECONDS, 1),
+                    }
                 report.update(
                     {
                         "events_accepted": accepted,
@@ -411,7 +474,7 @@ async def experiment(model: Any | None = None, *, ingest: bool | None = None) ->
                         "seconds": {
                             "submit_events": round(submitted - started, 1),
                             "projection": round(projected - submitted - QUIET_SECONDS, 1),
-                            "extraction": round(time.monotonic() - projected - QUIET_SECONDS, 1),
+                            "extraction": round(extracted - projected - QUIET_SECONDS, 1),
                         },
                         "resumed": bool(held),
                     }
@@ -423,6 +486,22 @@ async def experiment(model: Any | None = None, *, ingest: bool | None = None) ->
 
 
 VOLATILE = {"global_position", "updated_at", "created_at", "projected_at", "recorded_at"}
+
+
+async def _events_embedded(stores: Any) -> int:
+    """How many Event records carry an embedding."""
+    if BACKEND == "spanner":
+
+        def count() -> int:
+            with stores.graph._database.snapshot() as snapshot:
+                sql = (
+                    "SELECT COUNT(*) FROM GraphNodes "
+                    "WHERE label = 'Event' AND embedding IS NOT NULL"
+                )
+                return int(next(iter(snapshot.execute_sql(sql)))[0])
+
+        return await asyncio.to_thread(count)
+    return sum(1 for props in await stores.graph._find_nodes("Event") if props.get("embedding"))
 
 
 def _ledger_rows(stores: Any) -> int:

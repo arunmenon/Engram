@@ -315,6 +315,13 @@ class EmbeddingSettings(BaseSettings):
     related_to_threshold: float = 0.75
     knn_k: int = 10
     batch_size: int = 64
+    # Event embeddings. Off: an event is embedded from its type and tool name,
+    # as before. On: from the text of its payload, so events can be told apart.
+    event_content: bool = False
+    event_content_chars: int = 2000
+    # Seed retrieval with the events nearest the query (needs event_content)
+    event_vector_seeds: bool = False
+    event_vector_threshold: float = 0.6
 
 
 class LLMSettings(BaseSettings):

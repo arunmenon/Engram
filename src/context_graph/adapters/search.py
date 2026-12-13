@@ -14,7 +14,7 @@ Source: ADR-0019
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from context_graph.ports.search import SearchHit
 
@@ -88,4 +88,27 @@ class GraphVectorIndex:
                 fields={k: v for k, v in result.items() if k not in {"entity_id", "score"}},
             )
             for rank, result in enumerate(results)
+        ]
+
+
+class GraphEventVectorIndex:
+    """``EventVectorIndex`` over a graph backend's ``search_similar_events``."""
+
+    def __init__(self, graph_store: Any) -> None:
+        self._graph_store = graph_store
+
+    async def nearest(
+        self,
+        embedding: list[float],
+        *,
+        session_id: str | None = None,
+        top_k: int = 10,
+        threshold: float = 0.0,
+    ) -> list[SearchHit]:
+        results = await self._graph_store.search_similar_events(
+            embedding, session_id=session_id, top_k=top_k, threshold=threshold
+        )
+        return [
+            SearchHit(id=event_id, rank=rank, score=max(0.0, min(1.0, float(score))))
+            for rank, (event_id, score) in enumerate(results)
         ]

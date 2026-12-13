@@ -48,6 +48,24 @@ class KeywordIndex(Protocol):
         ...
 
 
+class EventVectorIndex(Protocol):
+    """Nearest-neighbour search over event embeddings."""
+
+    async def nearest(
+        self,
+        embedding: list[float],
+        *,
+        session_id: str | None = None,
+        top_k: int = 10,
+        threshold: float = 0.0,
+    ) -> list[SearchHit]:
+        """Return event ids nearest ``embedding`` with score >= ``threshold``, best first.
+
+        ``session_id`` limits the search to one session's events.
+        """
+        ...
+
+
 class VectorIndex(Protocol):
     """Nearest-neighbour search over entity embeddings."""
 

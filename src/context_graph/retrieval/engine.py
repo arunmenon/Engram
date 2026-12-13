@@ -60,7 +60,7 @@ if TYPE_CHECKING:
     from context_graph.ports.intent import IntentClassifier
     from context_graph.ports.llm import LLMClient
     from context_graph.ports.pack_graph import PackGraph
-    from context_graph.ports.search import KeywordIndex, VectorIndex
+    from context_graph.ports.search import EventVectorIndex, KeywordIndex, VectorIndex
     from context_graph.settings import DecaySettings, PPRSettings
 
 logger = structlog.get_logger(__name__)
@@ -108,8 +108,12 @@ class RetrievalEngine:
         pending_packs: Callable[[], Awaitable[frozenset[str]]] | None = None,
         bundle: ActiveBundle | None = None,
         pack_graph: PackGraph | None = None,
+        event_vector_index: EventVectorIndex | None = None,
+        event_vector_threshold: float = 0.6,
     ) -> None:
         self._graph = graph
+        self._event_vector_index = event_vector_index
+        self._event_vector_threshold = event_vector_threshold
         self._keyword_index = keyword_index
         self._vector_index = vector_index
         self._embedding_service = embedding_service
@@ -217,9 +221,14 @@ class RetrievalEngine:
         vector_task = self._get_vector_seeds(query_embedding, seed_limit)
         bm25_task = self._get_bm25_seeds(query.query, query.session_id, seed_limit)
 
-        channel_results = await asyncio.gather(
-            graph_task, vector_task, bm25_task, return_exceptions=True
-        )
+        tasks = [graph_task, vector_task, bm25_task]
+        channel_names = ["graph", "vector", "bm25"]
+        if self._event_vector_index is not None:
+            tasks.append(
+                self._get_event_vector_seeds(query_embedding, query.session_id, seed_limit)
+            )
+            channel_names.append("event_vector")
+        channel_results = await asyncio.gather(*tasks, return_exceptions=True)
 
         for result in channel_results:
             if isinstance(result, RuntimeFencedError):
@@ -237,7 +246,6 @@ class RetrievalEngine:
         # Collect valid channel results, filtering out exceptions
         ranked_lists: list[list[tuple[str, float]]] = []
         retrieval_channels: dict[str, int] = {}
-        channel_names = ["graph", "vector", "bm25"]
         for idx, ch_result in enumerate(channel_results):
             if isinstance(ch_result, BaseException):
                 logger.warning(
@@ -639,6 +647,29 @@ class RetrievalEngine:
             raise
         except Exception:
             logger.warning("vector_seed_retrieval_failed")
+            return []
+
+    async def _get_event_vector_seeds(
+        self,
+        query_embedding: list[float] | None,
+        session_id: str | None,
+        limit: int,
+    ) -> list[tuple[str, float]]:
+        """Channel 4: the events nearest the query by embedding."""
+        if query_embedding is None or self._event_vector_index is None:
+            return []
+        try:
+            hits = await self._event_vector_index.nearest(
+                query_embedding,
+                session_id=session_id,
+                top_k=limit,
+                threshold=self._event_vector_threshold,
+            )
+            return [(hit.id, hit.score) for hit in hits]
+        except RuntimeFencedError:
+            raise
+        except Exception:
+            logger.warning("event_vector_seed_retrieval_failed")
             return []
 
     async def _get_bm25_seeds(

@@ -124,6 +124,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             decay=settings.decay,
             keyword_index=stores.keyword_index,
             vector_index=stores.vector_index,
+            event_vector_index=(
+                stores.event_vector_index if settings.embedding.event_vector_seeds else None
+            ),
+            event_vector_threshold=settings.embedding.event_vector_threshold,
             embedding_service=embedding_service,
             intent_classifier=intent_classifier,
             llm_client=llm_client,

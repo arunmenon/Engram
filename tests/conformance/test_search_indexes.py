@@ -10,8 +10,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from context_graph.adapters.search import GraphVectorIndex
-from tests.conformance.graph_fixtures import entity_node, unit_vector
+import pytest
+
+from context_graph.adapters.search import GraphEventVectorIndex, GraphVectorIndex
+from tests.conformance.graph_fixtures import entity_node, event_node, unit_vector
 from tests.fixtures.events import make_event
 
 if TYPE_CHECKING:
@@ -111,3 +113,45 @@ class TestVectorIndex:
         close_only = await index.nearest(unit_vector(0), top_k=5, threshold=0.9)
         assert [hit.id for hit in close_only] == ["same"]
         assert len(await index.nearest(unit_vector(0), top_k=1, threshold=0.0)) == 1
+
+
+class TestEventVectorIndex:
+    """Nearest events by embedding; a backend without the search is skipped."""
+
+    @staticmethod
+    async def _index(graph: GraphBackend) -> GraphEventVectorIndex:
+        if not hasattr(graph, "search_similar_events"):
+            pytest.skip("this graph backend has no event vector search")
+        for event_id, session_id, vector in (
+            ("evt-same", "s1", unit_vector(0)),
+            ("evt-near", "s1", unit_vector(0, tilt=0.3)),
+            ("evt-far", "s1", unit_vector(5)),
+            ("evt-other-session", "s2", unit_vector(0)),
+        ):
+            await graph.merge_event_node(event_node(event_id, session_id=session_id))
+            await graph.store_event_embedding(event_id, vector)
+        await graph.merge_event_node(event_node("evt-no-embedding", session_id="s1"))
+        return GraphEventVectorIndex(graph)
+
+    async def test_nearest_first_within_a_session(self, graph: GraphBackend) -> None:
+        index = await self._index(graph)
+
+        hits = await index.nearest(unit_vector(0), session_id="s1", top_k=5, threshold=0.0)
+
+        _assert_well_formed(hits)
+        assert [hit.id for hit in hits] == ["evt-same", "evt-near", "evt-far"]
+
+    async def test_all_sessions_when_not_scoped(self, graph: GraphBackend) -> None:
+        index = await self._index(graph)
+
+        hits = await index.nearest(unit_vector(0), top_k=2, threshold=0.9)
+
+        assert sorted(hit.id for hit in hits) == ["evt-other-session", "evt-same"]
+
+    async def test_threshold_and_top_k(self, graph: GraphBackend) -> None:
+        index = await self._index(graph)
+
+        close_only = await index.nearest(unit_vector(0), session_id="s1", top_k=5, threshold=0.9)
+
+        assert {hit.id for hit in close_only} == {"evt-same", "evt-near"}
+        assert len(await index.nearest(unit_vector(0), session_id="s1", top_k=1)) == 1
