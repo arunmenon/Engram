@@ -112,6 +112,9 @@ class PackExtractionConsumer(BaseConsumer):
         self._search_terms = settings.ontology.extraction_search_terms
         self._lookup_limit = settings.ontology.lookup_limit
         self._label_chars = settings.ontology.extraction_label_chars
+        self._context_events = settings.ontology.extraction_context_events
+        self._context_chars = settings.ontology.extraction_context_chars
+        self._context_event_chars = settings.ontology.extraction_context_event_chars
 
     async def process_message(self, entry_id: str, data: dict[str, str]) -> None:
         event_id = data.get("event_id")
@@ -130,9 +133,59 @@ class PackExtractionConsumer(BaseConsumer):
             return
         event = Event.model_validate(document, strict=False)
         self._projector.source_trusted(event, document, provenance)
+        context: str | None = None
         for profile in self._profiles:
             if profile.handles(event.event_type):
-                await self._extract(profile, event, document, provenance)
+                if context is None:
+                    context = await self._exchange_context(event)
+                await self._extract(profile, event, document, provenance, context)
+
+    async def _exchange_context(self, event: Event) -> str:
+        """The text of the earlier events of this event's exchange, oldest first.
+
+        The exchange starts at the event this one descends from by
+        ``parent_event_id``; an event without a parent has no context. Read from
+        the ledger only, so the same ledger always gives the same prompt.
+        """
+        if (
+            self._context_events <= 0
+            or event.parent_event_id is None
+            or self._projector.requires_provenance is True
+        ):
+            # TODO: read context through the accepted-record reader for bound ledgers
+            return ""
+        session_ids = await self._event_log.read_session_ids(event.session_id)
+        event_id = str(event.event_id)
+        if event_id not in session_ids:
+            return ""
+        index = session_ids.index(event_id)
+        window = session_ids[max(0, index - self._context_events) : index]
+        documents = [
+            document
+            for document in await self._event_log.get_documents(window)
+            if document is not None
+        ]
+        parent_of = {str(d.get("event_id")): d.get("parent_event_id") for d in documents}
+        root = str(event.parent_event_id)
+        while parent_of.get(root) is not None and str(parent_of[root]) in parent_of:
+            root = str(parent_of[root])
+        if root not in parent_of:
+            return ""
+        start = next(i for i, d in enumerate(documents) if str(d.get("event_id")) == root)
+        parts = [
+            text
+            for document in documents[start:]
+            if (text := event_text(document, self._context_event_chars))
+        ]
+        # keep the most recent events when the exchange is longer than the budget
+        kept: list[str] = []
+        total = 0
+        for part in reversed(parts):
+            if total + len(part) > self._context_chars:
+                break
+            kept.append(part)
+            total += len(part)
+        return "\n---\n".join(reversed(kept))
 
     async def _extract(
         self,
@@ -140,12 +193,13 @@ class PackExtractionConsumer(BaseConsumer):
         event: Event,
         document: dict[str, Any],
         provenance: VerifiedSourceProvenance | None = None,
+        context: str = "",
     ) -> None:
         text = event_text(document, profile.max_text_chars)
         if not text:
             return
         known = await self._known_items(profile, event, document, text, provenance)
-        answer = await self._model.generate_text(profile.prompt(text, known))
+        answer = await self._model.generate_text(profile.prompt(text, known, context))
         if answer is None:
             raise ModelUnavailableError(f"no answer for event {event.event_id}")
         try:
@@ -163,7 +217,7 @@ class PackExtractionConsumer(BaseConsumer):
             event,
             trusted=self._projector.source_trusted(event, document, provenance),
             known=known,
-            text=text,
+            text=f"{context}\n{text}",
         )
         written = await apply_plan(self._graph, result.plan, self._lookup_limit)
         log.info(

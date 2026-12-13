@@ -190,7 +190,6 @@ projection:
       key:
         environment: $.environment
         artifact_id: $.artifact_id
-        started_at: $.started_at
 retrieval:
   seed_types:
   - R01Incident
@@ -481,8 +480,8 @@ extraction:
       patterns:
         incident_key: 'INC-\d+'
     Deployment:
-      description: A deployment identified by its environment, artifact and start time that an incident
-        is explicitly associated with.
+      description: A deployment identified by its environment and build artifact (build-...) that an
+        incident is explicitly associated with.
       patterns:
         artifact_id: 'build-\d+'
     ASSOCIATED_DEPLOYMENT:

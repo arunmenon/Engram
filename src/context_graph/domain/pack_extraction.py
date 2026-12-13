@@ -332,7 +332,7 @@ class ExtractionProfile:
             "additionalProperties": False,
         }
 
-    def prompt(self, text: str, known: list[KnownItem]) -> str:
+    def prompt(self, text: str, known: list[KnownItem], context: str = "") -> str:
         lines = [
             f"You extract {self._pack.name} knowledge from the text at the end.",
             "Propose only what the text states or clearly implies. Do not invent items.",
@@ -388,8 +388,18 @@ class ExtractionProfile:
             lines += [f"- {item.node_id} ({item.node_type}): {item.label}" for item in known]
         else:
             lines.append("- none")
+        lines.append(">>>")
+        if context:
+            lines += [
+                "",
+                "Earlier events of the same exchange, oldest first. Use them only to complete "
+                "what the text states: to name the item a result refers to, or to propose the "
+                "other end of a link the text states. Do not propose anything else from them:",
+                "<<<",
+                context,
+                ">>>",
+            ]
         lines += [
-            ">>>",
             "",
             "Text:",
             "<<<",
@@ -411,8 +421,9 @@ class ExtractionProfile:
     ) -> ExtractionResult:
         """Check an answer against the profile; plan the writes that pass.
 
-        With ``text`` (what the model read), a value that has a pattern must also
-        occur in it: an identifier the text never states is the model's guess.
+        With ``text`` (everything the model read: the event and any context), a
+        value that has a pattern must also occur in it: an identifier the text
+        never states is the model's guess.
         """
         result = ExtractionResult()
         self._source_text = text.casefold() if text is not None else None

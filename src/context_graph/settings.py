@@ -651,6 +651,13 @@ class OntologySettings(BaseSettings):
     # Characters of one proposed property value, and of a known item's label
     extraction_max_value_chars: int = 4000
     extraction_label_chars: int = 160
+    # Earlier events of the same exchange shown to the model beside an event
+    # (0 = the event alone). An exchange is the events since the one the event
+    # descends from by parent_event_id, so a tool result is read with its call
+    # and the request that led to it.
+    extraction_context_events: int = 0
+    extraction_context_chars: int = 6000
+    extraction_context_event_chars: int = 1500
 
     # Versioning (ADR-0018 decision 8): the projection worker refuses a
     # breaking pack change on a live graph unless this is set; ledger events

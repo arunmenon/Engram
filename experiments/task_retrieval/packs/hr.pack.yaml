@@ -292,7 +292,8 @@ extraction:
   - procure:application.notification
   propose:
     Employee:
-      description: An employee identified by an employee ID (EMP-...), with the stated employment status
-        and its effective date.
+      description: An employee identified by an employee ID (EMP-...), with any stated name, title, employment
+        status and its effective date. Propose the employee whenever the text adds, hires or updates
+        one, even when only the ID and name are stated.
       patterns:
         employee_id: 'EMP-\d+'

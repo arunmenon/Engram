@@ -436,3 +436,102 @@ class TestReviewFindings:
         await consumer.process_message(position, fields)
         assert len(model.prompts) == 1
         assert "We decided things." in model.prompts[0]
+
+
+async def _exchange(
+    consumer: PackExtractionConsumer, log: MemoryEventLog, graph: MemoryGraphStore
+) -> list[Event]:
+    """Two requests in one session; the second has a tool call and its result."""
+    texts = ["an older request", "ship change 7", "deploy(change=7)", "deployed build-9"]
+    parents = [None, None, 1, 2]
+    events: list[Event] = []
+    for minute, (text, parent) in enumerate(zip(texts, parents, strict=True)):
+        event = Event(
+            event_id=uuid4(),
+            event_type="pdlc.design.section_changed",
+            occurred_at=datetime(2026, 10, 4, 12, minute, tzinfo=UTC),
+            session_id="s",
+            agent_id="agent-1",
+            trace_id="t",
+            payload_ref="p",
+            global_position="1-0",
+            parent_event_id=events[parent].event_id if parent is not None else None,
+        )
+        await log.append(event, {"text": text})
+        await graph.merge_event_node(event_to_node(event))
+        events.append(event)
+    return events
+
+
+class TestExchangeContext:
+    async def _run(self, **ontology: Any) -> tuple[ScriptedModel, list[Event]]:
+        model = ScriptedModel(*['{"nodes": [], "links": []}'] * 4)
+        consumer, log, graph = await _consumer(model)
+        consumer._context_events = ontology.get("events", 0)
+        consumer._context_chars = ontology.get("chars", 6000)
+        events = await _exchange(consumer, log, graph)
+        for event in events:
+            await consumer.process_message("1-0", {"event_id": str(event.event_id)})
+        return model, events
+
+    async def test_off_by_default_leaves_the_prompt_unchanged(self) -> None:
+        model, _ = await self._run()
+        assert all("Earlier events" not in prompt for prompt in model.prompts)
+
+    async def test_an_event_without_a_parent_has_no_context(self) -> None:
+        model, _ = await self._run(events=10)
+        assert "Earlier events" not in model.prompts[0]
+        assert "Earlier events" not in model.prompts[1]
+
+    async def test_context_is_the_exchange_and_stops_at_its_start(self) -> None:
+        model, _ = await self._run(events=10)
+        result_prompt = model.prompts[3]
+        context = result_prompt.split("Earlier events")[1].split("Text:")[0]
+        assert "ship change 7" in context
+        assert "deploy(change=7)" in context
+        assert "an older request" not in context
+        assert "deployed build-9" not in context
+
+    async def test_the_character_budget_keeps_the_most_recent_events(self) -> None:
+        model, _ = await self._run(events=10, chars=25)
+        context = model.prompts[3].split("Earlier events")[1].split("Text:")[0]
+        assert "deploy(change=7)" in context
+        assert "ship change 7" not in context
+
+
+class TestKeyGuards:
+    def _profile(self, **proposal: Any) -> Any:
+        from context_graph.domain.ontology import ProposeDef
+
+        profile = extraction_profiles(REGISTRY, max_nodes=3, max_links=3, max_text_chars=500)[0]
+        node = profile.nodes["Decision"]
+        guarded = ProposeDef(description="d", **proposal)
+        profile.nodes["Decision"] = type(node)(
+            node.node_type, guarded, node.fields, node.hashed_field
+        )
+        return profile
+
+    def test_a_value_that_does_not_match_its_pattern_is_rejected(self) -> None:
+        profile = self._profile(patterns={"statement": r"Retry .+"})
+        bad = _answer(links=[])
+        bad["nodes"][0]["statement"] = "Something else"
+        result = profile.plan(bad, _event(), trusted=True, known=[])
+        assert result.accepted_nodes == 0
+        assert "does not match" in result.rejected[0]
+
+    def test_a_patterned_value_must_occur_in_the_text(self) -> None:
+        profile = self._profile(patterns={"statement": r"Retry .+"})
+        answer = _answer(links=[])
+        missing = profile.plan(answer, _event(), trusted=True, known=[], text="nothing here")
+        assert "is not in the text" in missing.rejected[0]
+        present = profile.plan(
+            answer, _event(), trusted=True, known=[], text=f"context\n{STATEMENT.upper()}"
+        )
+        assert present.accepted_nodes == 1
+
+    def test_fixed_values_are_set_by_the_pack(self) -> None:
+        profile = self._profile(fixed={"rationale": "set by the pack"})
+        answer = _answer(links=[])
+        result = profile.plan(answer, _event(), trusted=True, known=[])
+        write = result.plan.nodes[0]
+        assert {**write.defaults, **write.properties}["rationale"] == "set by the pack"

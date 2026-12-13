@@ -323,7 +323,6 @@ types:
       key:
       - environment
       - artifact_id
-      - started_at
       interfaces:
       - Lifecycled
       - Sourced
@@ -2030,8 +2029,8 @@ projection:
     key:
       environment: $.environment
       artifact_id: $.artifact_id
-      started_at: $event.occurred_at
     set:
+      started_at: $event.occurred_at
       repo: $.repo
   transition:
     type: Deployment
@@ -2043,7 +2042,6 @@ projection:
       key:
         environment: $.environment
         artifact_id: $.artifact_id
-        started_at: $event.occurred_at
     to:
       type: Component
       key:
@@ -2056,7 +2054,6 @@ projection:
       key:
         environment: $.environment
         artifact_id: $.artifact_id
-        started_at: $event.occurred_at
     to_each:
       type: Change
       key:
@@ -2068,7 +2065,6 @@ projection:
       key:
         environment: $.environment
         artifact_id: $.artifact_id
-        started_at: $event.occurred_at
     to_each:
       type: Change
       match:
@@ -2392,8 +2388,8 @@ extraction:
       patterns:
         version: '\d+\.\d+\.\d+'
     Deployment:
-      description: A deployment identified by its environment, build artifact (build-...) and start time,
-        all three stated in the text. Whenever you propose a Deployment and the text names the change
+      description: A deployment identified by its environment and build artifact (build-...), both
+        stated in the text, with the start time when it is stated. Whenever you propose a Deployment and the text names the change
         or release it deploys, also propose that Change or Release and a DEPLOYS link.
       patterns:
         artifact_id: 'build-\d+'
