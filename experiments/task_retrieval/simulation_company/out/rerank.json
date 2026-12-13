@@ -1,0 +1,701 @@
+{
+ "new_requests": 408,
+ "strategies": {
+  "engine": {
+   "development": {
+    "ndcg_at_5": 0.11868945025335763,
+    "required_evidence_recall_at_5": 0.12962962962962962,
+    "all_required_evidence_at_5": 0.12962962962962962
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.0076646663780348566
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.12230450475104258
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.1107442036444231
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.3336832429131538
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.05
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.17952311447507108,
+    "required_evidence_recall_at_5": 0.21428571428571427
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.05317627339920466,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.05336700894105068,
+    "required_evidence_recall_at_5": 0.07098765432098765,
+    "all_required_evidence_at_5": 0.06790123456790123
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.03660711419465002
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.0664794931723323
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.2066288811113182
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.015026429850065139
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.014878954124405448
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.08267726433327933,
+    "required_evidence_recall_at_5": 0.1375
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.02477163782668127,
+    "required_evidence_recall_at_5": 0.006097560975609756
+   }
+  },
+  "ideal": {
+   "development": {
+    "ndcg_at_5": 0.42873604447369584,
+    "required_evidence_recall_at_5": 0.25925925925925924,
+    "all_required_evidence_at_5": 0.2037037037037037
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.1899802512714161
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.5318341467640476
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.282504287999859
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.6326029760290185
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.15410521042071798
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.6671624950068791
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.6197534540620117,
+    "required_evidence_recall_at_5": 0.4642857142857143
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.22302498799397102,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.1709237784817476,
+    "required_evidence_recall_at_5": 0.12808641975308643,
+    "all_required_evidence_at_5": 0.1111111111111111
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.06848488361540978
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.19365413020802438
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.1255013195311085
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.3505664577043561
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.08349899442356777
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.22653679859709808
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.253376099777077,
+    "required_evidence_recall_at_5": 0.253125
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.09048248941313357,
+    "required_evidence_recall_at_5": 0.006097560975609756
+   }
+  },
+  "capability:jev": {
+   "development": {
+    "ndcg_at_5": 0.12294549672118373,
+    "required_evidence_recall_at_5": 0.12962962962962962,
+    "all_required_evidence_at_5": 0.12962962962962962
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.008532940882787965
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.12230450475104258
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.1293899192885346
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.3336832429131538
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.05
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.17952311447507108,
+    "required_evidence_recall_at_5": 0.21428571428571427
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.06201575452468965,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.05468791180978234,
+    "required_evidence_recall_at_5": 0.07098765432098765,
+    "all_required_evidence_at_5": 0.06790123456790123
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.007378836714983709
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.03660711419465002
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.0664794931723323
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.2066288811113182
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.015026429850065139
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.014878954124405448
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.08267726433327933,
+    "required_evidence_recall_at_5": 0.1375
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.027381226421004778,
+    "required_evidence_recall_at_5": 0.006097560975609756
+   }
+  },
+  "path:jev": {
+   "development": {
+    "ndcg_at_5": 0.12283294261871573,
+    "required_evidence_recall_at_5": 0.12962962962962962,
+    "all_required_evidence_at_5": 0.12962962962962962
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.0076646663780348566
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.12230450475104258
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.1293899192885346
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.3336832429131538
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.05
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.17952311447507108,
+    "required_evidence_recall_at_5": 0.21428571428571427
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.061781988311871504,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.05468791180978234,
+    "required_evidence_recall_at_5": 0.07098765432098765,
+    "all_required_evidence_at_5": 0.06790123456790123
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.007378836714983709
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.03660711419465002
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.0664794931723323
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.2066288811113182
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.015026429850065139
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.014878954124405448
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.08267726433327933,
+    "required_evidence_recall_at_5": 0.1375
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.027381226421004778,
+    "required_evidence_recall_at_5": 0.006097560975609756
+   }
+  },
+  "model:jev": {
+   "development": {
+    "ndcg_at_5": 0.18731881187005955,
+    "required_evidence_recall_at_5": 0.16820987654320987,
+    "all_required_evidence_at_5": 0.14814814814814814
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.021749480762631848
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.09297435979430131
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.14546614728235932
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.41915456045555255
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.01938884392451768
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.2820133117213671
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.2886304928851735,
+    "required_evidence_recall_at_5": 0.28869047619047616
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.07821392462301378,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.07485575491078864,
+    "required_evidence_recall_at_5": 0.08179012345679013,
+    "all_required_evidence_at_5": 0.08024691358024691
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.010371902763763789
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.08415957790802021
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.099484370127672
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.21569324124072267
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.027163244023306662
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.03144343712722826
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.10813110194573235,
+    "required_evidence_recall_at_5": 0.165625
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.0423920017059655,
+    "required_evidence_recall_at_5": 0.0
+   }
+  },
+  "hybrid:jev": {
+   "development": {
+    "ndcg_at_5": 0.18227653542647682,
+    "required_evidence_recall_at_5": 0.16203703703703703,
+    "all_required_evidence_at_5": 0.14814814814814814
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.027679675207732977
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.09297435979430131
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.13444510590470737
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.41915456045555255
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.01938884392451768
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.2638591324676318
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.2821468574374109,
+    "required_evidence_recall_at_5": 0.2767857142857143
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.0747238809531632,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.06239403457174302,
+    "required_evidence_recall_at_5": 0.07561728395061729,
+    "all_required_evidence_at_5": 0.07407407407407407
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.00584758974609683
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.06719906304283078
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.07553517668990133
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.21248207280665016
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.016473510406380714
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.014878954124405448
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.0955959681955361,
+    "required_evidence_recall_at_5": 0.153125
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.03000190420706684,
+    "required_evidence_recall_at_5": 0.0
+   }
+  },
+  "capability:openai": {
+   "development": {
+    "ndcg_at_5": 0.12283294261871573,
+    "required_evidence_recall_at_5": 0.12962962962962962,
+    "all_required_evidence_at_5": 0.12962962962962962
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.0076646663780348566
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.12230450475104258
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.1293899192885346
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.3336832429131538
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.05
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.17952311447507108,
+    "required_evidence_recall_at_5": 0.21428571428571427
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.061781988311871504,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.05441379969806802,
+    "required_evidence_recall_at_5": 0.07098765432098765,
+    "all_required_evidence_at_5": 0.06790123456790123
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.00584758974609683
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.03660711419465002
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.0664794931723323
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.2066288811113182
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.015026429850065139
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.014878954124405448
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.08267726433327933,
+    "required_evidence_recall_at_5": 0.1375
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.026839687858837467,
+    "required_evidence_recall_at_5": 0.006097560975609756
+   }
+  },
+  "path:openai": {
+   "development": {
+    "ndcg_at_5": 0.12283294261871573,
+    "required_evidence_recall_at_5": 0.12962962962962962,
+    "all_required_evidence_at_5": 0.12962962962962962
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.0076646663780348566
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.12230450475104258
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.1293899192885346
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.3336832429131538
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.05
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.17952311447507108,
+    "required_evidence_recall_at_5": 0.21428571428571427
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.061781988311871504,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.05336700894105068,
+    "required_evidence_recall_at_5": 0.07098765432098765,
+    "all_required_evidence_at_5": 0.06790123456790123
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.03660711419465002
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.0664794931723323
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.2066288811113182
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.015026429850065139
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.014878954124405448
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.08267726433327933,
+    "required_evidence_recall_at_5": 0.1375
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.02477163782668127,
+    "required_evidence_recall_at_5": 0.006097560975609756
+   }
+  },
+  "model:openai": {
+   "development": {
+    "ndcg_at_5": 0.1838359414666505,
+    "required_evidence_recall_at_5": 0.14660493827160495,
+    "all_required_evidence_at_5": 0.12962962962962962
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.04573506667792487
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.033519909001625464
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.1525229798979892
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.45643870451517576
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.252125450099947
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.27773998620277796,
+    "required_evidence_recall_at_5": 0.28273809523809523
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.08270850867389787,
+    "required_evidence_recall_at_5": 0.0
+   },
+   "held_out": {
+    "ndcg_at_5": 0.0790390926847875,
+    "required_evidence_recall_at_5": 0.08796296296296297,
+    "all_required_evidence_at_5": 0.08641975308641975
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.02030619695248206
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.09238659961503337
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.08675722776444063
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.23146461078893601
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.021554167489277035
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.040091627739177536
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.1188526122472248,
+    "required_evidence_recall_at_5": 0.178125
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.040196634575092545,
+    "required_evidence_recall_at_5": 0.0
+   }
+  },
+  "hybrid:openai": {
+   "development": {
+    "ndcg_at_5": 0.1847543631483742,
+    "required_evidence_recall_at_5": 0.15895061728395063,
+    "all_required_evidence_at_5": 0.14814814814814814
+   },
+   "development/described/cross": {
+    "ndcg_at_5": 0.04112860425955626
+   },
+   "development/described/single": {
+    "ndcg_at_5": 0.033519909001625464
+   },
+   "development/named/cross": {
+    "ndcg_at_5": 0.17618525941817323
+   },
+   "development/named/single": {
+    "ndcg_at_5": 0.45643870451517576
+   },
+   "development/vague/cross": {
+    "ndcg_at_5": 0.0
+   },
+   "development/vague/single": {
+    "ndcg_at_5": 0.23191471544989228
+   },
+   "development/single_ontology": {
+    "questions": 28,
+    "ndcg_at_5": 0.27052186668490125,
+    "required_evidence_recall_at_5": 0.2708333333333333
+   },
+   "development/cross_ontology": {
+    "questions": 26,
+    "ndcg_at_5": 0.09238935933980663,
+    "required_evidence_recall_at_5": 0.038461538461538464
+   },
+   "held_out": {
+    "ndcg_at_5": 0.07247700423619652,
+    "required_evidence_recall_at_5": 0.08796296296296297,
+    "all_required_evidence_at_5": 0.08641975308641975
+   },
+   "held_out/described/cross": {
+    "ndcg_at_5": 0.015365581976706778
+   },
+   "held_out/described/single": {
+    "ndcg_at_5": 0.09238659961503337
+   },
+   "held_out/named/cross": {
+    "ndcg_at_5": 0.07671154278262854
+   },
+   "held_out/named/single": {
+    "ndcg_at_5": 0.20765002551055764
+   },
+   "held_out/vague/cross": {
+    "ndcg_at_5": 0.018681083942680313
+   },
+   "held_out/vague/single": {
+    "ndcg_at_5": 0.040091627739177536
+   },
+   "held_out/single_ontology": {
+    "questions": 80,
+    "ndcg_at_5": 0.11141055434773156,
+    "required_evidence_recall_at_5": 0.178125
+   },
+   "held_out/cross_ontology": {
+    "questions": 82,
+    "ndcg_at_5": 0.034493052907869644,
+    "required_evidence_recall_at_5": 0.0
+   }
+  }
+ },
+ "cost": {
+  "model:jev": {
+   "requests": 204,
+   "median_ms": 303,
+   "max_ms": 35311,
+   "mean_items": 9.0,
+   "mean_input_tokens": 1147
+  },
+  "model:openai": {
+   "requests": 204,
+   "median_ms": 266,
+   "max_ms": 3385,
+   "mean_items": 9.0,
+   "mean_input_tokens": 2024
+  }
+ }
+}
