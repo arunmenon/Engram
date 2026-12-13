@@ -25,7 +25,8 @@ async def main() -> None:
     expected_answers = len(ExtractionCache().answers)
     if (
         event_nodes != report["events_accepted"]
-        or report["extraction_answers_used"] != expected_answers
+        # A resumed run applies only the answers the earlier run had not reached
+        or (not report["resumed"] and report["extraction_answers_used"] != expected_answers)
     ):
         raise SystemExit(
             f"incomplete ingest: {event_nodes} of {report['events_accepted']} events projected, "

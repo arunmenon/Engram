@@ -52,6 +52,8 @@ PACKS = ROOT / "packs"
 CACHE = HERE / "cache" / "extraction-responses.jsonl"
 TRUSTED_SOURCE = "synthetic-agent"
 INGEST_BATCH = 200
+# The extraction worker handles one event at a time; a large dataset needs more hours
+EXTRACTION_HOURS = float(os.environ.get("EXPERIMENT_EXTRACTION_HOURS", "4"))
 
 MODEL_CONFIG = {
     "endpoint": "https://api.openai.com/v1/responses",
@@ -369,7 +371,7 @@ async def experiment(model: Any | None = None, *, ingest: bool | None = None) ->
                 await _drain(
                     extraction,
                     stores.subscription(consumer.group_pack_extraction, "probe"),
-                    4 * 3600,
+                    EXTRACTION_HOURS * 3600,
                 )
                 report.update(
                     {
