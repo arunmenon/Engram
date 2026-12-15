@@ -671,7 +671,10 @@ def create_app(
             prior = old_questions.get(question["id"])
             if prior and any(prior.get(k) != question.get(k) for k in question if k != "reviewed"):
                 question["reviewed"] = False
-        record_answers(record, incoming)
+        try:
+            record_answers(record, incoming)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
         body.content = Content.model_validate(incoming)
         provenance_changed = False
         if record.get("proposal"):
@@ -687,6 +690,10 @@ def create_app(
             for k in (*model_fields, "decisions", "instruction", "questions", "trusted_ids")
         ):
             record.get("clarifications", {}).pop("blocker", None)
+        if model_changed or any(
+            old[k] != incoming[k] for k in ("instruction", "questions", "trusted_ids")
+        ):
+            record.get("clarifications", {}).pop("pending_state", None)
         same_sources = not model_changed
         record["authoring_context"] = proposal_context(record) if same_sources else None
         if record.get("sandbox"):
@@ -1055,7 +1062,11 @@ def create_app(
                     + "; ".join(support["problems"]),
                 )
             record["accepted_pack"] = copy.deepcopy(record["proposal"]["pack"])
-        record.update(review=body.model_dump(exclude={"revision"}), sandbox=None, approval=None)
+        review_data = body.model_dump(exclude={"revision"})
+        if record.get("review") != review_data:
+            for key in ("last_failure", "pending_state", "blocker"):
+                record.get("clarifications", {}).pop(key, None)
+        record.update(review=review_data, sandbox=None, approval=None)
         return put(owner, record, body.revision, "proposal_reviewed")
 
     @app.post("/admin/tenants/{draft_id}/validate")

@@ -22,7 +22,7 @@ export function nextTask(
         "The agent needs a clear purpose and permission before using tenant material.",
     };
   if (d.clarifications?.blocker)
-    return {step: 2, title: "The agent could not apply your answer", reason: d.clarifications.blocker};
+    return {step: 2, title: "Review what stopped progress", reason: d.clarifications.blocker};
   if (d.proposal?.pack && !d.proposal_stale && d.proposal_evidence?.ready === false)
     return {
       step: 2,
@@ -533,11 +533,12 @@ export function ModelReview({
           </label>)}
         </fieldset>}
         {!!decisions.length && <button type="button" className="wb-secondary" onClick={onAddMaterial}>Add supporting material</button>}
+        {draft.proposal_stale && !draft.question_basis && !!decisions.length && <p>Update the proposal before answering. These questions used earlier evidence.</p>}
         {decisions.map((d, index) => {
           const suggestion = draft.clarifications?.suggestions?.[d.id];
           return <div key={d.id}><label>
             {d.question}<small>{d.effect}</small>
-            <textarea rows={2} value={content.decisions[d.id] || ""}
+            <textarea rows={2} disabled={draft.proposal_stale && !draft.question_basis} value={content.decisions[d.id] || ""}
               onChange={(e) => onDecision(d.id, e.target.value)} />
           </label>
           {suggestion && !content.decisions[d.id] && (

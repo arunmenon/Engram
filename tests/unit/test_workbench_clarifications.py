@@ -376,3 +376,43 @@ async def test_cleared_answer_is_not_suppressed(operator):
     await operator.save(decisions={})
     [again] = await operator.author(ask("link", DEAL))
     assert again["question"] == DEAL
+
+
+@pytest.mark.asyncio
+async def test_stale_text_edit_rejects_orphan_answer(operator):
+    await operator.open(INCIDENT)
+    sources = operator.draft["content"]["sources"]
+    sources[0]["text"] += " Reviewed."
+    await operator.save(sources=sources)
+    content = operator.draft["content"]
+    rejected = await operator.client.put(
+        operator.root,
+        json=dict(
+            revision=operator.draft["revision"],
+            content={**content, "decisions": {**content["decisions"], "link": "Yes"}},
+        ),
+    )
+    assert rejected.status_code == 409
+    [different] = await operator.author(ask("link", "Which team owns the incident?"))
+    assert different["question"] == "Which team owns the incident?"
+    assert "link" not in operator.inputs[-1]["inputs"]["decisions"]
+
+
+@pytest.mark.asyncio
+async def test_unrecognized_wordings_cannot_ask_forever(operator):
+    await operator.open(INCIDENT)
+    for i in range(3):
+        await operator.answer(
+            "Use the service with the matching account.", "link" if not i else "round" + str(i)
+        )
+        await operator.author(
+            ask("round" + str(i + 1), f"Clarify the impact as interpreted by source {i}?")
+        )
+    assert operator.draft["clarifications"]["blocker"]
+    response = await operator.client.post(
+        operator.root + "/author", json={"revision": operator.draft["revision"]}
+    )
+    assert response.status_code == 409
+    await operator.save(instruction="Use the newly documented impact mapping.")
+    await operator.author(ask("new", "Which records should be excluded?"))
+    assert not operator.draft["clarifications"].get("blocker")

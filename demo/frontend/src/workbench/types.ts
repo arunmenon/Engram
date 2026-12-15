@@ -100,6 +100,7 @@ export interface Draft {
     suggestions?: Record<string, { source_id: string; record: number; example: string; answer: string }>;
   };
   withdrawn_answers?: Record<string, { question: string; answer: string; reason: string }>;
+  question_basis?: Record<string,string> | null;
   resolved_decisions?: Record<string, { question: string; revision: number }>;
   review: {
     accepted_facts: string[];
