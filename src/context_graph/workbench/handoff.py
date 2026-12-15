@@ -72,7 +72,7 @@ def approval_digest(record: dict[str, Any]) -> str:
 
 def check_package(package: Any, engine: str | None = None) -> list[str]:
     """Version four wraps a sealed pack with frozen, reproducible dependencies."""
-    from context_graph.workbench.inheritance import verify_snapshot
+    from context_graph.workbench.inheritance import rebuild, verify_snapshot
 
     if not isinstance(package, dict) or package.get("version") != 4:
         return _check_base(package, engine)
@@ -81,6 +81,11 @@ def check_package(package: Any, engine: str | None = None) -> list[str]:
     body = dict(package)
     if body.pop("handoff_digest", None) != _seal(body):
         return ["The package was changed after it was issued"]
+    try:
+        rebuild(package)
+    except (KeyError, AttributeError, TypeError, ValueError, RecursionError, yaml.YAMLError):
+        return ["Cannot rebuild the approved bundle from the inherited definitions"]
+    del body["dependency_snapshots"]
     body["version"] = body.pop("base_handoff_version", None)
     del body["inherited"]
     return _check_base({**body, "handoff_digest": _seal(body)}, engine)
@@ -95,16 +100,32 @@ def _seal(body: dict[str, Any]) -> str:
 
 
 def build(record: dict[str, Any], engine: str) -> dict[str, Any]:
-    from context_graph.workbench.inheritance import verify_snapshot
+    from context_graph.workbench.inheritance import rebuild, verify_snapshot
 
     package = _base_package(record, engine)
     pins = record["content"].get("pack_pins")
     if not pins:
         return package
     items = record["validation"].get("inherited")
-    package.update(base_handoff_version=package["version"], version=4, inherited=items)
+    package.update(
+        base_handoff_version=package["version"],
+        version=4,
+        inherited=items,
+        dependency_snapshots=record["validation"].get("dependency_snapshots"),
+    )
     if not verify_snapshot(package) or {k: v["pin"] for k, v in items.items()} != pins:
         raise HandoffError("Revalidate inherited definitions before handoff")
+    try:
+        rebuild(package)
+    except (
+        KeyError,
+        AttributeError,
+        TypeError,
+        ValueError,
+        RecursionError,
+        yaml.YAMLError,
+    ) as error:
+        raise HandoffError("Check the inherited bundle before handoff") from error
     package.pop("handoff_digest")
     return {**package, "handoff_digest": _seal(package)}
 

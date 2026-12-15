@@ -135,7 +135,16 @@ def validate(content: Content, raw_pack: dict[str, Any]) -> dict[str, Any]:
         return {
             "passed": not problems,
             "problems": problems,
-            **({"inherited": inherited(content.pack_pins)} if content.pack_pins else {}),
+            **(
+                {
+                    "inherited": inherited(content.pack_pins),
+                    "dependency_snapshots": [
+                        p.canonical_json() for p in registry.packs if p.name != pack.name
+                    ],
+                }
+                if content.pack_pins
+                else {}
+            ),
             "bundle_digest": bundle.identity,
             "change": classify_change(None, registry).as_dict(),
             "pack_name": pack.name,

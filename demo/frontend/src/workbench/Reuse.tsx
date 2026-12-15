@@ -54,11 +54,15 @@ function Choice({
         !f.required &&
         !rules.some((r) => matches(r, f)) &&
         (!filter ||
-          filter
-            .toLowerCase()
-            .replace(/_/g, " ")
-            .split(/[^a-z0-9]+/)
-            .join(" ").includes(f.field.toLowerCase().replace(/_/g," "))),
+          (!/\b(optional|never|not|remove|ignore|disable)\b/i.test(filter) &&
+            (
+              " " +
+              filter
+                .toLowerCase()
+                .split(/[^a-z0-9]+/)
+                .join(" ") +
+              " "
+            ).includes(" " + f.field.toLowerCase().replace(/_/g, " ") + " "))),
     ) || [];
   return (
     <fieldset
@@ -116,7 +120,22 @@ function Choice({
           ))}
           {conflict ? (
             <div role="alert">
-              Saved version {pin.version} differs from the current template.
+              The shared template changed. Saved {pin.version} (
+              {pin.digest.slice(0, 8)}) · current {version} (
+              {digest.slice(0, 8)}).
+              {rules.map((rule) => {
+                const field = pack.fields.find((f) => matches(f, rule));
+                return (
+                  <p key={rule.event + "/" + rule.field}>
+                    {rule.event} · {rule.field} ·{" "}
+                    {field
+                      ? field.required
+                        ? "now required by the template"
+                        : "still optional in the template"
+                      : "no longer available"}
+                  </p>
+                );
+              })}
               Review the definitions and reapply compatible changes before
               testing.
               <button
@@ -170,14 +189,14 @@ function Choice({
                   Customize {name}
                 </button>
               ) : (
-                <>
+                <div style={{ display: "grid", gap: "8px" }}>
                   <p>
                     Choose optional fields to require. Add new concepts in the
                     draft. Identity and relationship changes need a migration
                     review.
                   </p>
                   <label>
-                    Describe a change to {name}
+                    Find fields to require in {name}
                     <input
                       value={request}
                       onChange={(e) => setRequest(e.target.value)}
@@ -186,6 +205,7 @@ function Choice({
                   </label>
                   <button
                     type="button"
+                    style={{ margin: "8px 8px 8px 0" }}
                     onClick={() => setFilter(request.trim())}
                   >
                     Review suggestions
@@ -218,7 +238,7 @@ function Choice({
                       </button>
                     </div>
                   ))}
-                </>
+                </div>
               )}
             </>
           )}

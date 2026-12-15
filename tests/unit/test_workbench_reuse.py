@@ -129,6 +129,16 @@ async def test_same_version_change_requires_review_and_preserves_approval(tmp_pa
         ).status_code == 409
         assert (await a.get(root + "/handoff")).json() == old
         assert check_package(old) == []
+        from context_graph.workbench.inheritance import rebuild
+        from tests.unit.test_workbench_handoff import _reseal
+
+        assert rebuild(old).identity == old["bundle_digest"]
+        assert not compile_admission_policy(rebuild(old)).decide(EVENT, {"account_id": "A"}).allowed
+        item = old["inherited"]["crm"]
+        item["pin"]["required_fields"] = []
+        item["effective"] = item["base"]
+        item["identity"] = item["pin"]["digest"]
+        assert check_package(_reseal(old))
 
 
 @pytest.mark.asyncio

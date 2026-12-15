@@ -25,7 +25,7 @@ const assert = require("node:assert/strict");
       await page.getByLabel("Reuse crm 1.0.0").check();
       await click("Customize crm");
       await page
-        .getByLabel("Describe a change to crm")
+        .getByLabel("Find fields to require in crm")
         .fill("Require industry");
       await click("Review suggestions");
       await click("Require industry on crm.account.created");
@@ -46,6 +46,27 @@ const assert = require("node:assert/strict");
       assert.deepEqual(updated.content.pack_pins.crm.required_fields, [
         { event: "crm.account.created", field: "industry" },
       ]);
+      await page.reload();
+      await page.getByLabel("Operator access token").fill("fixture");
+      await click("Open workspace");
+      await page
+        .getByRole("button", { name: new RegExp("Reuse " + width) })
+        .click();
+      await click("Undo industry");
+      await page
+        .getByLabel("Find fields to require in crm")
+        .fill("Make industry optional");
+      await click("Review suggestions");
+      assert.equal(
+        await page
+          .getByRole("button", {
+            name: "Require industry on crm.account.created",
+          })
+          .count(),
+        0,
+      );
+      await click("Dismiss suggestions");
+      await click("Require industry on crm.account.created");
       await click("Reset crm");
       const restored = await save();
       assert.deepEqual(restored.content.pack_pins.crm.required_fields, []);

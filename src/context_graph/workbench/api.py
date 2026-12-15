@@ -678,8 +678,8 @@ def create_app(
         # changing the saved evidence used to explain the retained proposal.
         normalized_old = Content.model_validate(old).model_dump()
         instruction_only_basis = all(
-            normalized_old.get(key) == incoming[key]
-            for key in incoming
+            normalized_old.get(key) == incoming.get(key)
+            for key in incoming.keys() | normalized_old.keys()
             if key not in {"instruction", "redaction_confirmed", "data_policy"}
         )
         explainable_before_save = not record.get("proposal_stale") or record.get(

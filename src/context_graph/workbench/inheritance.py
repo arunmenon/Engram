@@ -10,6 +10,8 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from context_graph.domain.ontology import OntologyRegistry, Pack
+from context_graph.domain.pack_bundle import ActiveBundle, resolve_bundle
 from context_graph.ontology.loader import find_pack
 from context_graph.workbench.catalog import CATALOG_DIR, pack_names
 
@@ -87,3 +89,25 @@ def verify_snapshot(package: dict[str, Any]) -> bool:
         )
     except (KeyError, TypeError, ValueError, AttributeError, RecursionError):
         return False
+
+
+def rebuild(package: dict[str, Any]) -> ActiveBundle:
+    """Recompose from sealed pack definitions without reading today's catalog."""
+    if not verify_snapshot(package):
+        raise ValueError("Invalid inherited pack metadata")
+    raw = package["dependency_snapshots"]
+    if not isinstance(raw, list) or len(raw) > 256:
+        raise ValueError("Invalid dependency snapshots")
+    packs = [Pack.model_validate_json(value) for value in raw]
+    packs.append(Pack.model_validate(yaml.safe_load(package["pack_yaml"])))
+    registry = OntologyRegistry(packs)
+    names = {p.name: p for p in packs}
+    for name, item in package["inherited"].items():
+        if names[name].canonical_json() != Pack.model_validate(item["effective"]).canonical_json():
+            raise ValueError("Inherited changes differ from the approved dependency")
+    if not (set(package["existing_packs"]) | set(package["roots"])) <= names.keys():
+        raise ValueError("Missing selected pack")
+    bundle = resolve_bundle(registry)
+    if bundle.identity != package["bundle_digest"]:
+        raise ValueError("The rebuilt bundle differs from the tested bundle")
+    return bundle

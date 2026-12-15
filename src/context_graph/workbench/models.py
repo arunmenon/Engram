@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
+import pydantic
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from context_graph.workbench.catalog import pack_names
@@ -37,9 +38,7 @@ class Content(Strict):
     name: str = Field(min_length=1, max_length=100)
     environment: str = Field(min_length=1, max_length=60)
     roots: list[Literal["memory", "user"]] = Field(default_factory=list, max_length=2)
-    pack_pins: dict[str, Pin] = Field(
-        default_factory=dict, exclude_if=lambda pins: not pins, max_length=16
-    )
+    pack_pins: dict[str, Pin] = Field(default_factory=dict, max_length=16)
     existing_packs: list[str] = Field(default_factory=list, max_length=16)
     scope: str = Field(default="", max_length=4000)
     data_policy: Literal["undecided", "local_only", "provider_allowed"] = "undecided"
@@ -55,6 +54,13 @@ class Content(Strict):
     trusted_ids: list[str] = Field(default_factory=list, max_length=30)
     trust_reviewed: bool = False
     instruction: str = Field(default="", max_length=4000)
+
+    @pydantic.model_serializer(mode="wrap")
+    def serialize_content(self, handler: pydantic.SerializerFunctionWrapHandler) -> dict[str, Any]:
+        values: dict[str, Any] = handler(self)
+        if not self.pack_pins:
+            values.pop("pack_pins", None)
+        return values
 
     @model_validator(mode="after")
     def unique_ids(self) -> Content:
