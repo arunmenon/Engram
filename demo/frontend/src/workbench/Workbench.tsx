@@ -437,6 +437,8 @@ export default function Workbench() {
   const reviewed = draft?.review?.accepted_facts || [];
   const rejected = draft?.review?.rejected_facts || [];
   const affectedSources = draft?.sandbox?.authority_checks || {};
+  const needsAuthorityReview = !content?.trust_reviewed ||
+    Object.keys(affectedSources).some(id => !content?.producer_ids.includes(id));
   const producers = [...new Set([
     ...(content?.trusted_ids || []),
     ...(draft?.content.trusted_ids || []),
@@ -1967,9 +1969,9 @@ export default function Workbench() {
                     )}
                     <section className="wb-card">
                       <h2>Run the tenant examples</h2>
-                      {(draft.content.trusted_ids.length > 0 || (producers.length > 0 && !content.trust_reviewed)) && (
-                        <details open={!content.trust_reviewed}>
-                          <summary>{content.trust_reviewed ? "Sandbox source choices" : "Which reports should count as confirmed in this test?"}</summary>
+                      {(draft.content.trusted_ids.length > 0 || (producers.length > 0 && needsAuthorityReview)) && (
+                        <details open={needsAuthorityReview}>
+                          <summary>{!needsAuthorityReview ? "Sandbox source choices" : "Which reports should count as confirmed in this test?"}</summary>
                           <p>These rules can hide unconfirmed records from answers. Leave a system unchecked to require other evidence. Live access is unchanged.</p>
                           {producers.map(id => <label key={id} className="wb-checkbox">
                             <input type="checkbox" checked={content.trusted_ids.includes(id)}
@@ -1977,8 +1979,20 @@ export default function Workbench() {
                                 [...content.trusted_ids,id] : content.trusted_ids.filter(x => x !== id),trust_reviewed:false})} />
                             Treat reports from {id} as confirmed{affectedSources[id] ? " to include " + affectedSources[id].join(", ") : ""}
                           </label>)}
-                          {!content.trust_reviewed && <button type="button" disabled={busy} onClick={() => void perform(async () => {
-                            await save({...content,trust_reviewed:true});
+                          {needsAuthorityReview && <button type="button" disabled={busy} onClick={() => void perform(async () => {
+                            // Changing trusted IDs invalidates the saved review. Confirm the
+                            // exact persisted selection using its own revision fence.
+                            const saved = await save({
+                              ...content,
+                              producer_ids: [...new Set([...content.producer_ids, ...producers])],
+                              trust_reviewed: true,
+                            });
+                            if (!saved.content.trust_reviewed) {
+                              receive(await request(`/tenants/${saved.id}`, "PUT", {
+                                revision: saved.revision,
+                                content: {...saved.content, trust_reviewed: true},
+                              }), saved.content);
+                            }
                           })}>Confirm these choices for testing</button>}
                         </details>
                       )}
