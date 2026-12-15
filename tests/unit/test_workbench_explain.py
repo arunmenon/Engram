@@ -391,6 +391,7 @@ async def test_instruction_only_save_allows_fresh_explanation_but_never_old_or_c
 
     store = Store(tmp_path / "db")
     r = record(store)
+    r["content"].update(data_policy="local_only", redaction_confirmed=False)
     r["content"]["instruction"] = "Keep the account identity unchanged."
     r["proposal"]["facts"][0]["instruction_quote"] = r["content"]["instruction"]
     r["proposal"]["limitations"] = ["Review the current trust policy."]
@@ -406,6 +407,7 @@ async def test_instruction_only_save_allows_fresh_explanation_but_never_old_or_c
     async with client(app) as c:
         root = f"/admin/tenants/{r['id']}"
         content = copy.deepcopy(r["content"])
+        content.update(data_policy="provider_allowed", redaction_confirmed=True)
         content["instruction"] = "Preserve history and revise the requested policy."
         saved = await c.put(root, json={"revision": r["revision"], "content": content})
         assert saved.status_code == 200, saved.text
@@ -423,7 +425,11 @@ async def test_instruction_only_save_allows_fresh_explanation_but_never_old_or_c
         ).json()
         assert not changed["explain_stale_allowed"]
         assert (
-            await c.post(root + "/explain", json=request | {"revision": changed["revision"]})
+            await c.post(
+                root + "/explain",
+                json=request
+                | {"revision": changed["revision"], "reviewed_external_send_once": True},
+            )
         ).status_code == 409
         content["instruction"] += " Try again."
         changed = (

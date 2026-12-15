@@ -641,27 +641,37 @@ def create_app(
                     json.loads(source.text)
         except (ValueError, TypeError) as exc:
             raise HTTPException(422, str(exc)) from exc
+        incoming = body.content.model_dump()
+        if record["content"]["sources"] != incoming["sources"] and any(
+            q["id"].startswith("evidence-") for q in incoming["questions"]
+        ):
+            await asyncio.to_thread(review_changes, record, incoming)
+            get(owner, draft_id, body.revision)  # Never cancel a newer job.
+        else:
+            review_changes(record, incoming)
         if draft_id in active:
             active[draft_id].cancel()
         # Keep acceptance independent of transient review flags (including legacy records).
         if (record.get("review") or {}).get("pack_accepted"):
             record["accepted_pack"] = copy.deepcopy((record.get("proposal") or {}).get("pack"))
-        incoming = body.content.model_dump()
         old = record["content"]
         # A new instruction can invalidate its predecessor's provenance without
         # changing the saved evidence used to explain the retained proposal.
         normalized_old = Content.model_validate(old).model_dump()
         instruction_only_basis = all(
-            normalized_old[key] == incoming[key] for key in incoming if key != "instruction"
+            normalized_old[key] == incoming[key]
+            for key in incoming
+            if key not in {"instruction", "redaction_confirmed", "data_policy"}
         )
         explainable_before_save = not record.get("proposal_stale") or record.get(
             "explain_stale_allowed", False
         )
+        if old["sources"] != incoming["sources"]:
+            incoming["redaction_confirmed"] = False
         if old["trusted_ids"] != incoming["trusted_ids"]:
             incoming["trust_reviewed"] = False
         if any(old[k] != incoming[k] for k in ("expected_nodes", "forbidden_nodes")):
             incoming["graph_reviewed"] = False
-        review_changes(record, incoming)
         old_questions = {q["id"]: q for q in old["questions"]}
         for question in incoming["questions"]:
             prior = old_questions.get(question["id"])
@@ -1090,6 +1100,11 @@ def create_app(
             raise HTTPException(409, "Revalidate the current proposal first.")
         checks = await asyncio.to_thread(validate, content, record["proposal"]["pack"])
         checks.update(engine_revision=revision_identity, input_digest=digest(content.model_dump()))
+        # This action adds reviewed checks only. Existing source material,
+        # decisions and their supporting evidence are unchanged.
+        record["authoring_context"] = proposal_context(record)
+        for field in ("pending_state", "blocker"):
+            record.get("clarifications", {}).pop(field, None)
         record.update(content=content.model_dump(), validation=checks)
         missing = readiness(record)["run"]["missing"]
         if missing:

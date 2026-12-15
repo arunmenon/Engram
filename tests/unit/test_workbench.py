@@ -496,6 +496,15 @@ async def test_rejected_proposals_are_carried_into_revision_and_removed_sources_
         draft = (
             await client.put(root, json={"revision": draft["revision"], "content": changed})
         ).json()
+        assert not draft["content"]["redaction_confirmed"]
+        assert (
+            await client.post(root + "/author", json={"revision": draft["revision"]})
+        ).status_code == 409
+        draft = (
+            (await client.put(root, json={"revision": draft["revision"], "content": changed}))
+            .raise_for_status()
+            .json()
+        )
         await client.post(root + "/author", json={"revision": draft["revision"]})
         draft = await wait_job(client, draft["id"])
         assert contexts[-1] is None  # do not resend removed excerpts from prior proposals
@@ -1246,6 +1255,13 @@ async def test_accepted_baseline_survives_review_reset(tmp_path, reset):
             await client.put(root, json={"revision": draft["revision"], "content": content})
         ).json()
         assert draft["review"] is None
+        if reset == "sources":
+            assert not draft["content"]["redaction_confirmed"]
+            draft = (
+                (await client.put(root, json={"revision": draft["revision"], "content": content}))
+                .raise_for_status()
+                .json()
+            )
         await client.post(root + "/author", json={"revision": draft["revision"]})
         draft = await wait_job(client, draft["id"])
         assert any(c["path"][-1] == "extra_note" for c in draft["proposal_changes"])

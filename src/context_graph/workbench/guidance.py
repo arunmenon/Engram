@@ -161,6 +161,11 @@ def guidance(record: dict[str, Any]) -> dict[str, Any]:
                 and name in d["to"]
             ]
             if len(edges) != 1:
+                if not edges:
+                    result["issues"].append(
+                        f"{seed} mentions {target}, but the pack describes no link."
+                        " Check the relationship before testing."
+                    )
                 if len(edges) > 1:
                     result["issues"].append(f"Which relationship connects {seed} to {target}?")
                 continue
@@ -169,7 +174,18 @@ def guidance(record: dict[str, Any]) -> dict[str, Any]:
                 result["issues"].append(f"Which lookup should connect {name} to {target}?")
                 continue
             value = seed.partition(":")[2]
-            relation = "made" if (name, target) == ("Payment", "Customer") else "is linked to"
+            # A reference establishes a link, never the role of either party.
+            # Use active wording only for an explicit statement of that role.
+            role = f"the {target.lower()} made the {name.lower()}"
+            statements = [
+                *content.decisions.values(),
+                *(s.text for s in content.sources if s.kind == "specification"),
+            ]
+            relation = (
+                "made"
+                if any(text.lower().strip().rstrip(".") == role for text in statements)
+                else "is linked to"
+            )
             question = Question(
                 id="evidence-" + digest([seed, target])[:20],
                 query=f"Which {target.lower()} {relation} {name.lower()} {value}?",
@@ -191,9 +207,14 @@ def guidance(record: dict[str, Any]) -> dict[str, Any]:
     result["exclusions"] = [item for key, item in exclusions.items() if key not in accepted]
     for group in groups.values():
         if len({item["nodes"][1] for item in group}) > 1:
-            result["issues"].append(
-                f"Which record should be linked to {group[0]['nodes'][0]}? The samples disagree."
-            )
+            key = group[0]["question"]["id"]
+            if not any(q.id == key and q.reviewed for q in content.questions):
+                choices = ", ".join(sorted({item["nodes"][1] for item in group}))
+                result["issues"].append(
+                    f"Which record should be linked to {group[0]['nodes'][0]}?"
+                    f" The samples disagree ({alternatives}). Review the sources or"
+                    " enter the correct answer below."
+                )
         else:
             result["cases"].append(group[0])
     return result
@@ -253,7 +274,13 @@ def review_changes(record: dict[str, Any], incoming: dict[str, Any]) -> None:
             )["cases"]
             return {c["question"]["id"]: c for c in cases}
 
-        before, after = by_id(record["content"]), by_id(incoming)
+        try:
+            before, after = by_id(record["content"]), by_id(incoming)
+        except ValueError:
+            # New input has already passed intake validation. A legacy draft can
+            # still contain malformed sources. Allow repair, never reuse its review.
+            before = {q["id"]: {} for q in questions if q["id"].startswith("evidence-")}
+            after = {}
         if incoming["forbidden_nodes"]:
             incoming["graph_reviewed"] = False
         for q in questions:

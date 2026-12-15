@@ -107,6 +107,7 @@ async def test_source_controls_expected_answer_even_with_bad_mapping(
     tmp_path, entity, target, wrong
 ):
     content, proposal = example(entity, target, wrong)
+    content["decisions"]["role"] = f"The {target.lower()} made the {entity.lower()}."
 
     async def author(inputs):
         return proposal
@@ -141,8 +142,7 @@ async def test_source_controls_expected_answer_even_with_bad_mapping(
         assert case["source_id"] == "sample" and case["record"] == 1
         q = case["question"]
         assert q["expected"] == [target + ":C42"] and not q["reviewed"]
-        if entity == "Payment":
-            assert q["query"] == "Which customer made payment P17?"
+        assert q["query"] == f"Which {target.lower()} made {entity.lower()} P17?"
         (
             await client.post(
                 root + "/confirm-and-run", json=dict(revision=draft["revision"], case_ids=[q["id"]])
@@ -222,15 +222,39 @@ async def test_conflict_invalidates_only_affected_case_and_keeps_operator_answer
         ).json()
         cases = (await client.get(root + "/guidance")).json()["cases"]
         assert len(cases) == 2
-        (
-            await client.post(
-                root + "/confirm-and-run",
-                json=dict(
-                    revision=draft["revision"], case_ids=[x["question"]["id"] for x in cases]
-                ),
+        response = await client.post(
+            root + "/confirm-and-run",
+            json=dict(revision=draft["revision"], case_ids=[cases[0]["question"]["id"]]),
+        )
+        response.raise_for_status()
+        first_run = await wait(client, root)
+        assert first_run["sandbox"]["passed"]
+        draft = (
+            (await client.post(root + "/approve", json={"revision": first_run["revision"]}))
+            .raise_for_status()
+            .json()
+        )
+        assert draft["approval"]
+        pending = (
+            (
+                await client.post(
+                    root + "/confirm-and-run",
+                    json=dict(revision=draft["revision"], case_ids=[cases[1]["question"]["id"]]),
+                )
             )
-        ).raise_for_status()
+            .raise_for_status()
+            .json()
+        )
+        assert pending["sandbox"] is None and pending["approval"] is None
+        assert pending["previous_sandbox"]["result"] == first_run["sandbox"]
+        assert not pending["readiness"]["approve"]["ready"]
         result = await wait(client, root)
+        for kind, text in [("samples", "not json"), ("schema", "type: object")]:
+            bad = dict(id="bad", name="Bad", kind=kind, text=text)
+            broken = {**result["content"], "sources": [*result["content"]["sources"], bad]}
+            assert (
+                await client.put(root, json=dict(revision=result["revision"], content=broken))
+            ).status_code == 422
         changed = result["content"]
         event["payload"]["account_id"] = "C99"
         changed["sources"].append(
@@ -283,6 +307,7 @@ async def test_explicit_rejection_supports_exclusion_but_missing_values_do_not(t
             )
         ).json()
         suggestions = (await client.get(root + "/guidance")).json()
+        assert "is linked to" in suggestions["cases"][0]["question"]["query"]
         [negative] = suggestions["exclusions"]
         assert negative["node"] == "Payment:P18" and negative["record"] == 2
         body = dict(

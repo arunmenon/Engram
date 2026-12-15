@@ -1,0 +1,86 @@
+"""Loopback only. Scripted author and ephemeral draft database for browser checks."""
+
+import runpy
+import tempfile
+from pathlib import Path
+
+import uvicorn
+from fastapi.staticfiles import StaticFiles
+
+from context_graph.workbench.api import create_app
+from context_graph.workbench.models import Proposal
+
+example = runpy.run_path("tests/unit/test_guided_onboarding.py")["example"]
+
+
+async def author(c):
+    if len(c.sources) == 1:
+        quote = c.sources[0].text
+        return Proposal.model_validate(
+            dict(
+                summary="Conceptual draft",
+                facts=[
+                    dict(
+                        id="fact",
+                        concept="Process",
+                        explanation="A source describes the record.",
+                        basis="source",
+                        citations=[dict(source_id=c.sources[0].id, quote=quote)],
+                    )
+                ],
+            )
+        )
+    target, entity = ("customer", "payment") if "Payment" in c.scope else ("account", "deal")
+    question = dict(
+        id="link",
+        question=f"Which {target} is linked to the {entity}?",
+        effect="Determines which record to retrieve.",
+    )
+    repeat = c.name.startswith("Repeat")
+    if repeat and not c.decisions:
+        return Proposal.model_validate(
+            dict(
+                summary="Review this reference",
+                facts=[
+                    dict(
+                        id="fact",
+                        concept="Process",
+                        explanation="A source describes the record.",
+                        basis="source",
+                        citations=[dict(source_id=c.sources[0].id, quote=c.sources[0].text)],
+                    )
+                ],
+                decisions=[question],
+            )
+        )
+    result = (
+        example("Payment", "Customer", False)[1]
+        if "Payment" in c.scope
+        else example("Deal", "Account", True)[1]
+    )
+    result.facts[0].citations[0].source_id = c.sources[0].id
+    if c.name.startswith("Trust"):
+        result.pack["types"]["nodes"]["Customer"]["properties"]["source_trust"] = "string"
+        result.pack["retrieval"]["admission"] = {
+            "untrusted_uncorroborated": {
+                "default": "exclude_from_action_context",
+                "available_via": "lookup_untrusted",
+            }
+        }
+    if not repeat:
+        return result
+    return Proposal.model_validate(
+        {**result.model_dump(), "decisions": [{**question, "id": "again"}]}
+    )
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as directory:
+        app = create_app(
+            database=Path(directory) / "web.db",
+            operators={"fixture": "qa"},
+            author=author,
+            model_label="local-scripted",
+        )
+        app.mount("/", StaticFiles(directory="demo/frontend/dist-workbench", html=True))
+        uvicorn.run(app, host="127.0.0.1", port=18303, log_level="warning")

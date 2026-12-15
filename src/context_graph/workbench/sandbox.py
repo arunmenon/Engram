@@ -128,34 +128,43 @@ async def _execute(
                 retriever,
                 max_nodes=200,
             )
-            # Diagnostic replay only. The scored response and policy remain unchanged.
-            authority: dict[str, list[str]] = {}
-            if producers and "untrusted_uncorroborated" in artifact_admission_rules(
-                bundle.registry
-            ):
-                for q, row in zip(content.questions, report.results, strict=False):
-                    missing_ids = set(row.expected) - set(row.found)
-                    if row.error or not missing_ids:
-                        continue
-                    diagnostic = await retriever.retrieve(
-                        ArtifactQuery(
-                            q.query,
-                            seed_node_ids=tuple(q.seed_node_ids),
-                            seed_mode=q.seed_mode,
-                            intent=q.intent,
-                            max_nodes=200,
-                            include_untrusted=True,
-                        )
-                    )
-                    for key in sorted(missing_ids):
-                        node = diagnostic.nodes.get(key)
-                        if not node or node.retrieval_reason != "untrusted" or not node.provenance:
+        # Keep optional diagnostics outside the scoring timeout. A failed
+        # diagnostic cannot change a result or grant source authority.
+        authority: dict[str, list[str]] = {}
+        if producers and "untrusted_uncorroborated" in artifact_admission_rules(bundle.registry):
+            try:
+                async with asyncio.timeout(2):
+                    questions = {q.id: q for q in content.questions}
+                    for row in report.results:
+                        q = questions[row.id]
+                        missing_ids = set(row.expected) - set(row.found)
+                        if row.error or not missing_ids:
                             continue
-                        producer = producers.get(str(node.provenance.event_id))
-                        if producer and producer not in content.trusted_ids:
-                            ids = authority.setdefault(producer, [])
-                            if key not in ids:
-                                ids.append(key)
+                        diagnostic = await retriever.retrieve(
+                            ArtifactQuery(
+                                q.query,
+                                seed_node_ids=tuple(q.seed_node_ids),
+                                seed_mode=q.seed_mode,
+                                intent=q.intent,
+                                max_nodes=200,
+                                include_untrusted=True,
+                            )
+                        )
+                        for key in sorted(missing_ids):
+                            node = diagnostic.nodes.get(key)
+                            if (
+                                not node
+                                or node.retrieval_reason != "untrusted"
+                                or not node.provenance
+                            ):
+                                continue
+                            producer = producers.get(str(node.provenance.event_id))
+                            if producer and producer not in content.trusted_ids:
+                                ids = authority.setdefault(producer, [])
+                                if key not in ids:
+                                    ids.append(key)
+            except Exception:
+                authority.clear()
         dead_letters = await observed_dead_letters(subscription)
         observed = {row["id"] for row in steps[-1]["nodes"]} if steps else set()
         missing = sorted(set(content.expected_nodes) - observed)

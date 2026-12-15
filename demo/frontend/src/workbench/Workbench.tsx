@@ -61,6 +61,7 @@ export default function Workbench() {
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [environment, setEnvironment] = useState("development");
+  const [categoryChosen, setCategoryChosen] = useState(false);
   const [sourceKind, setSourceKind] = useState<Source["kind"]>("specification");
   const [sourceName, setSourceName] = useState("");
   const [sourceText, setSourceText] = useState("");
@@ -359,11 +360,12 @@ export default function Workbench() {
         },
       ],
     });
+    setCategoryChosen(false);
     setSourceName(value => value === addedName ? "" : value);
     setSourceText(value => value === addedText ? "" : value);
     setError("");
     setNotice(
-      "Source added and saved. Review its category in the evidence list below.",
+      content.scope.trim() ? "Source added and saved. Review its category in the evidence list below." : "Source saved. Check the suggested scope in Tenant setup.",
     );
   }
 
@@ -1207,6 +1209,7 @@ export default function Workbench() {
                                 return;
                               }
                               void file.text().then((text) => {
+                                setCategoryChosen(false);
                                 setSourceText(text);
                                 setSourceName(file.name);
                                 const suggestion = suggestCategory(text);
@@ -1225,9 +1228,10 @@ export default function Workbench() {
                           Source category
                           <select
                             value={sourceKind}
-                            onChange={(e) =>
-                              setSourceKind(e.target.value as Source["kind"])
-                            }
+                            onChange={(e) => {
+                              setCategoryChosen(true);
+                              setSourceKind(e.target.value as Source["kind"]);
+                            }}
                           >
                             <option value="specification">
                               Process document / glossary
@@ -1255,7 +1259,7 @@ export default function Workbench() {
                         <textarea
                           rows={9}
                           value={sourceText}
-                          onChange={(e) => { setSourceText(e.target.value); const kind = suggestCategory(e.target.value).kind; if (kind) setSourceKind(kind); setNotice(""); }}
+                          onChange={(e) => { setSourceText(e.target.value); const kind = suggestCategory(e.target.value).kind; if (!categoryChosen && kind) setSourceKind(kind); setNotice(""); }}
                           placeholder={
                             sourceKind === "samples"
                               ? "Paste representative JSON events from this tenant’s source system."
@@ -1977,7 +1981,7 @@ export default function Workbench() {
                             <input type="checkbox" checked={content.trusted_ids.includes(id)}
                               onChange={e => patch({producer_ids: [...new Set([...content.producer_ids,id])], trusted_ids: e.target.checked ?
                                 [...content.trusted_ids,id] : content.trusted_ids.filter(x => x !== id),trust_reviewed:false})} />
-                            Treat reports from {id} as confirmed{affectedSources[id] ? " to include " + affectedSources[id].join(", ") : ""}
+                            Treat reports from {id} as confirmed{affectedSources[id] ? " to include " + affectedSources[id].map(entityLabel).join(", ") : ""}
                           </label>)}
                           {needsAuthorityReview && <button type="button" disabled={busy} onClick={() => void perform(async () => {
                             // Changing trusted IDs invalidates the saved review. Confirm the
