@@ -189,3 +189,40 @@ async def test_two_independent_operator_drafts_and_reset(tmp_path, monkeypatch):
                         compile_admission_policy(bundle).decide(EVENT, {"account_id": "A"}).allowed
                         is allowed
                     )
+
+
+def test_distinct_tenant_bindings_preserve_crm_policy_after_draft_cleanup():
+    """A alone requires industry. A credential may never select B to bypass it."""
+    from context_graph.tenancy import TenantAuthorizationError, TenantCatalog
+    from tests.unit.test_tenant_catalog import bind, configuration, grant
+
+    raw = example("Payment", "Customer", False)[1].pack
+    bindings = []
+    for tenant in ("a", "b"):
+        content = Content(
+            name="Example",
+            environment="test",
+            existing_packs=["crm", "pdlc"],
+            pack_pins={"crm": pin(tenant == "a")},
+        )
+        with composed(content, raw) as (pack, bundle, directory):
+            settings = configuration("tenant-" + tenant)
+            settings.ontology.packs = [*content.existing_packs, pack.name]
+            settings.ontology.pack_dirs = [str(directory), str(CATALOG_DIR)]
+            binding = bind(tenant, settings)
+            assert binding.bundle.identity == bundle.identity
+            bindings.append(binding)
+
+    catalog = TenantCatalog(tuple(bindings), (grant("a"), grant("b")))
+    assert bindings[0].bundle.identity != bindings[1].bundle.identity
+    for tenant, other in (("a", "b"), ("b", "a")):
+        principal = catalog.authenticate(tenant * 32)
+        with pytest.raises(TenantAuthorizationError):
+            catalog.authenticate(tenant * 32, tenant_hint=other)
+        with pytest.raises(TenantAuthorizationError):
+            catalog.binding(other).admission_context(principal)
+        own = catalog.binding(principal.tenant_id)
+        assert own.admission_context(principal).tenant_id == tenant
+        policy = compile_admission_policy(own.bundle)
+        assert policy.decide(EVENT, {"account_id": "A"}).allowed == (tenant == "b")
+        assert policy.decide(EVENT, {"account_id": "A", "industry": "Retail"}).allowed
