@@ -91,6 +91,10 @@ ENVIRONMENT = {
     "CG_ONTOLOGY_EXTRACTION_MAX_LINKS": "10",
     "CG_ONTOLOGY_EXTRACTION_MAX_TEXT_CHARS": "4000",
     "CG_ONTOLOGY_EXTRACTION_CONTEXT_EVENTS": "24",
+    # Keep a record only when its key is written in the text, and a link only
+    # when the event itself names both ends (EXPERIMENT_REQUIRE_STATED=false
+    # gives the graph of the earlier runs)
+    "CG_ONTOLOGY_EXTRACTION_REQUIRE_STATED": os.environ.get("EXPERIMENT_REQUIRE_STATED", "true"),
     "CG_CONSUMER_BLOCK_TIMEOUT_MS": "20",
     # The stages send every request from one client in a burst
     "CG_RATELIMIT_ENABLED": "false",

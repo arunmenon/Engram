@@ -16,8 +16,12 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+from typing import TYPE_CHECKING
 
 from pipeline import HERE
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 GRAPH_LABEL = {"Incident": "R01Incident", "Deal": "R01Deal", "Handoff": "R01Handoff"}
 LEDGER_KIND = {label: kind for kind, label in GRAPH_LABEL.items()}
@@ -42,10 +46,10 @@ def share(part: int, whole: int) -> float | None:
     return round(part / whole, 4) if whole else None
 
 
-def main() -> None:
+def main(graph_path: Path | None = None, report_path: Path | None = None) -> None:
     ledger = json.loads((HERE / "inputs" / "ledger.json").read_text())["records"]
     ledger = ledger if isinstance(ledger, list) else list(ledger.values())
-    graph = json.loads((HERE / "out" / "graph.json").read_text())
+    graph = json.loads((graph_path or HERE / "out" / "graph.json").read_text())
 
     ledger_ids: dict[str, set[str]] = defaultdict(set)
     written_in_traces: dict[str, set[str]] = defaultdict(set)
@@ -120,7 +124,8 @@ def main() -> None:
         "graph_record_kinds_the_ledger_does_not_have": graph_only_kinds,
         "graph_link_types_the_ledger_does_not_have": dict(sorted(other_graph_links.items())),
     }
-    (HERE / "out" / "ledger-comparison.json").write_text(json.dumps(report, indent=1) + "\n")
+    report_path = report_path or HERE / "out" / "ledger-comparison.json"
+    report_path.write_text(json.dumps(report, indent=1) + "\n")
     print(json.dumps(report, indent=1))
 
 

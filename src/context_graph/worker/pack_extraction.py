@@ -121,6 +121,7 @@ class PackExtractionConsumer(BaseConsumer):
         self._context_events = settings.ontology.extraction_context_events
         self._context_chars = settings.ontology.extraction_context_chars
         self._context_event_chars = settings.ontology.extraction_context_event_chars
+        self._require_stated = settings.ontology.extraction_require_stated
 
     async def process_message(self, entry_id: str, data: dict[str, str]) -> None:
         event_id = data.get("event_id")
@@ -140,6 +141,7 @@ class PackExtractionConsumer(BaseConsumer):
         event = Event.model_validate(document, strict=False)
         self._projector.source_trusted(event, document, provenance)
         context: str | None = None
+        answered = ""
         selected = self._pack_selector(event) if self._pack_selector is not None else None
         for profile in self._profiles:
             if selected is not None and profile.pack_name not in selected:
@@ -147,7 +149,20 @@ class PackExtractionConsumer(BaseConsumer):
             if profile.handles(event.event_type):
                 if context is None:
                     context = await self._exchange_context(event)
-                await self._extract(profile, event, document, provenance, context)
+                    answered = await self._answered_text(event)
+                await self._extract(profile, event, document, provenance, context, answered)
+
+    async def _answered_text(self, event: Event) -> str:
+        """The text of the event this one answers (its parent): a result's call."""
+        if (
+            not self._require_stated
+            or self._context_events <= 0
+            or event.parent_event_id is None
+            or self._projector.requires_provenance is True
+        ):
+            return ""
+        (parent,) = await self._event_log.get_documents([str(event.parent_event_id)])
+        return event_text(parent, self._context_event_chars) if parent is not None else ""
 
     async def _exchange_context(self, event: Event) -> str:
         """The text of the earlier events of this event's exchange, oldest first.
@@ -203,6 +218,7 @@ class PackExtractionConsumer(BaseConsumer):
         document: dict[str, Any],
         provenance: VerifiedSourceProvenance | None = None,
         context: str = "",
+        answered: str = "",
     ) -> None:
         text = event_text(document, profile.max_text_chars)
         if not text:
@@ -227,6 +243,8 @@ class PackExtractionConsumer(BaseConsumer):
             trusted=self._projector.source_trusted(event, document, provenance),
             known=known,
             text=f"{context}\n{text}",
+            # a result and the call it answers state one thing between them
+            stated_in=f"{answered}\n{text}" if self._require_stated else None,
         )
         written = await apply_plan(self._graph, result.plan, self._lookup_limit)
         log.info(

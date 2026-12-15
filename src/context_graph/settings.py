@@ -665,6 +665,11 @@ class OntologySettings(BaseSettings):
     extraction_context_events: int = 0
     extraction_context_chars: int = 6000
     extraction_context_event_chars: int = 1500
+    # Keep only what an event states: every key value of a proposed node is a
+    # whole word of the text the model read, and both ends of a proposed link
+    # are named by their own identifier in the event or the event it answers
+    # (its parent), not only in the rest of the exchange context
+    extraction_require_stated: bool = False
 
     # Versioning (ADR-0018 decision 8): the projection worker refuses a
     # breaking pack change on a live graph unless this is set; ledger events

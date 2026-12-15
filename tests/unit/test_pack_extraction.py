@@ -535,3 +535,129 @@ class TestKeyGuards:
         result = profile.plan(answer, _event(), trusted=True, known=[])
         write = result.plan.nodes[0]
         assert {**write.defaults, **write.properties}["rationale"] == "set by the pack"
+
+
+class TestStatedOnly:
+    """``stated_in``: keys written in the text, link ends named in the event itself."""
+
+    def _change_profile(self) -> Any:
+        from context_graph.domain.ontology import ProposeDef
+
+        profile = extraction_profiles(REGISTRY, max_nodes=3, max_links=3, max_text_chars=500)[0]
+        node_type = REGISTRY.node_types["Change"]
+        fields = {name: node_type.properties[name] for name in ("repo", "number", "title")}
+        profile.nodes["Change"] = type(profile.nodes["Decision"])(
+            node_type, ProposeDef(description="d"), fields, None
+        )
+        return profile
+
+    def _change(self, repo: str, number: int) -> dict[str, Any]:
+        node = {"ref": "n1", "type": "Change", "repo": repo, "number": number, "confidence": 0.9}
+        return {"nodes": [node], "links": []}
+
+    def test_a_key_value_must_be_a_whole_word_of_the_text(self) -> None:
+        profile = self._change_profile()
+        text = "Merged acme/app#17 after review"
+        stated = profile.plan(
+            self._change("acme/app", 17), _event(), trusted=True, known=[], stated_in=text
+        )
+        assert stated.accepted_nodes == 1
+        # 1 is inside 17, and app is inside acme/app: neither is the key the text wrote
+        for repo, number in (("acme/app", 1), ("acme/apps", 17), ("acme/app", 0)):
+            guessed = profile.plan(
+                self._change(repo, number), _event(), trusted=True, known=[], stated_in=text
+            )
+            assert guessed.accepted_nodes == 0
+            assert "is not stated in the text" in guessed.rejected[0]
+
+    def test_a_key_may_come_from_the_exchange_context(self) -> None:
+        profile = self._change_profile()
+        result = profile.plan(
+            self._change("acme/app", 17),
+            _event(),
+            trusted=True,
+            known=[],
+            text="open_change(repo=acme/app)\nopened number 17",
+            stated_in="opened number 17",
+        )
+        assert result.accepted_nodes == 1
+
+    def test_without_stated_in_nothing_changes(self) -> None:
+        profile = self._change_profile()
+        result = profile.plan(self._change("acme/app", 0), _event(), trusted=True, known=[])
+        assert result.accepted_nodes == 1
+
+    def test_a_link_needs_both_ends_named_in_the_event(self) -> None:
+        known = [PAYMENTS, REQUIREMENT, CHANGE]
+        event_text_ = "Change acme/app#7 implements refunds R1 in payments"
+        both = PROFILE.plan(_answer(), _event(), trusted=True, known=known, stated_in=event_text_)
+        assert both.accepted_links == 2
+        # the change is named only in the exchange context, not in the event
+        one_end = PROFILE.plan(
+            _answer(),
+            _event(),
+            trusted=True,
+            known=known,
+            text="acme/app#7 was opened\nrefunds R1 in payments",
+            stated_in="refunds R1 in payments",
+        )
+        assert one_end.accepted_links == 1
+        assert "from is not named in the event" in one_end.rejected[0]
+        # its number is enough: the repository may come from the exchange
+        by_number = PROFILE.plan(
+            _answer(),
+            _event(),
+            trusted=True,
+            known=known,
+            text="acme/app#7 was opened\ndeploy change 7 for R1 in payments",
+            stated_in="deploy change 7 for R1 in payments",
+        )
+        assert by_number.accepted_links == 2
+        # the repository alone does not name the change
+        by_scope = PROFILE.plan(
+            _answer(), _event(), trusted=True, known=known, stated_in="acme/app, R1, payments"
+        )
+        assert by_scope.accepted_links == 1
+
+    async def test_the_worker_passes_the_event_text_when_the_setting_is_on(self) -> None:
+        class RecordingProfile:
+            """The real profile, noting what the worker hands to ``plan``."""
+
+            def __init__(self) -> None:
+                self.stated_in: list[str | None] = []
+
+            def __getattr__(self, name: str) -> Any:
+                return getattr(PROFILE, name)
+
+            def plan(self, *args: Any, **kwargs: Any) -> Any:
+                self.stated_in.append(kwargs.get("stated_in"))
+                return PROFILE.plan(*args, **kwargs)
+
+        answer = orjson.dumps(_answer(links=[])).decode()
+        payload = {"doc_id": "d", "section_path": "s", "title": "t", "body": "Retry refunds."}
+        for required, expected in ((False, None), (True, "\ndoc_id: d")):
+            consumer, log, graph = await _consumer(ScriptedModel(answer))
+            profile = RecordingProfile()
+            consumer._profiles = [profile]  # type: ignore[list-item]
+            consumer._require_stated = required
+            position = await _ingest(log, graph, payload)
+            (entry,) = await log.read_after(None, 10)
+            await consumer.process_message(position, {"event_id": entry.event_id})
+            (stated_in,) = profile.stated_in
+            assert (stated_in or "").startswith(expected or "") and (stated_in is None) is (
+                expected is None
+            )
+
+    async def test_a_result_is_read_with_the_call_it_answers(self) -> None:
+        model = ScriptedModel(*['{"nodes": [], "links": []}'] * 4)
+        consumer, log, graph = await _consumer(model)
+        consumer._context_events = 10
+        consumer._require_stated = True
+        events = await _exchange(consumer, log, graph)
+        # the last event is the result; its parent is the call, not the request
+        answered = await consumer._answered_text(events[3])
+        assert "deploy(change=7)" in answered
+        assert "ship change 7" not in answered
+        assert await consumer._answered_text(events[0]) == ""
+        consumer._require_stated = False
+        assert await consumer._answered_text(events[3]) == ""
