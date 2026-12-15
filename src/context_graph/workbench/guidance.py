@@ -209,7 +209,7 @@ def guidance(record: dict[str, Any]) -> dict[str, Any]:
         if len({item["nodes"][1] for item in group}) > 1:
             key = group[0]["question"]["id"]
             if not any(q.id == key and q.reviewed for q in content.questions):
-                choices = ", ".join(sorted({item["nodes"][1] for item in group}))
+                alternatives = ", ".join(sorted({item["nodes"][1] for item in group}))
                 result["issues"].append(
                     f"Which record should be linked to {group[0]['nodes'][0]}?"
                     f" The samples disagree ({alternatives}). Review the sources or"
