@@ -14,6 +14,9 @@ class Strict(BaseModel):
 
 
 class Source(Strict):
+    ontology_hint: str | None = Field(
+        default=None, max_length=120, exclude_if=lambda value: value is None
+    )
     id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")
     name: str = Field(min_length=1, max_length=160)
     kind: Literal["specification", "schema", "samples"]
@@ -104,7 +107,16 @@ class Decision(Strict):
     effect: str = Field(min_length=1, max_length=1500)
 
 
+class OntologyGroup(Strict):
+    id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")
+    name: str = Field(min_length=1, max_length=100)
+    reason: str = Field(min_length=1, max_length=600)
+    source_ids: list[str] = Field(min_length=1, max_length=20)
+    entities: list[str] = Field(min_length=1, max_length=300)
+
+
 class Proposal(Strict):
+    groups: list[OntologyGroup] = Field(default_factory=list, max_length=40)
     summary: str = Field(min_length=1, max_length=4000)
     facts: list[Fact] = Field(default_factory=list, max_length=60)
     decisions: list[Decision] = Field(
@@ -137,11 +149,16 @@ class Revision(Strict):
     revision: int = Field(ge=1)
 
 
+class GroupEdit(Revision):
+    groups: list[OntologyGroup] = Field(min_length=1, max_length=40)
+
+
 class StoryReview(Revision):
     accepted_checks: list[str] = Field(default_factory=list, max_length=150)
 
 
 class Review(Revision):
+    groups_confirmed: bool = False
     accepted_facts: list[str] = Field(max_length=60)
     rejected_facts: list[str] = Field(default_factory=list, max_length=60)
     pack_accepted: bool = False

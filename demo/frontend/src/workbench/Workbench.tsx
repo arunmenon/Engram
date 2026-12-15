@@ -1,3 +1,4 @@
+import { OntologyReview } from "./OntologyReview";
 import { Guidance } from "./Guidance";
 import { IntakeEvidence } from "./IntakeEvidence";
 import { suggestCategory, sourceLabels } from "./intake";
@@ -63,6 +64,10 @@ export default function Workbench() {
   const [environment, setEnvironment] = useState("development");
   const [categoryChosen, setCategoryChosen] = useState(false);
   const [sourceKind, setSourceKind] = useState<Source["kind"]>("specification");
+  const [hint,setHint]=useState("");
+  const [confirmedGroup,setConfirmedGroup]=useState("");
+  const [editingGroup,setEditingGroup]=useState("");
+  const groupKey=draft?.id+"-"+draft?.revision;
   const [sourceName, setSourceName] = useState("");
   const [sourceText, setSourceText] = useState("");
   const [selectedEvent, setSelectedEvent] = useState(0);
@@ -369,6 +374,7 @@ export default function Workbench() {
         ...content.sources,
         {
           id: crypto.randomUUID(),
+          ...(hint.trim()?{ontology_hint:hint.trim()}:{}),
           kind: sourceKind,
           name: sourceName.trim() || sourceLabels[sourceKind],
           text: sourceText,
@@ -376,6 +382,7 @@ export default function Workbench() {
       ],
     });
     setCategoryChosen(false);
+    setHint("");
     setSourceName(value => value === addedName ? "" : value);
     setSourceText(value => value === addedText ? "" : value);
     setError("");
@@ -1274,6 +1281,10 @@ export default function Workbench() {
                         </label>
                       </div>
                       <label>
+                        Ontology hint (optional)
+                        <input maxLength={120} value={hint} onChange={e=>setHint(e.target.value)} placeholder="Payments, Customers or leave blank" />
+                      </label>
+                      <label>
                         Contents
                         <textarea
                           rows={9}
@@ -1384,7 +1395,13 @@ export default function Workbench() {
                         })}>Keep future work local</button>
                     </details>}
                     {!visibleRequestOwner && renderRequestReview()}
+                    <OntologyReview key={groupKey} draft={draft} disabled={busy||dirty||draft.job?.status==="running"}
+                      confirmed={confirmedGroup===groupKey} onConfirm={v=>setConfirmedGroup(v?groupKey:"")}
+                      onEditing={v=>setEditingGroup(v?groupKey:"")}
+                      onSave={groups=>void perform(()=>action("groups",{groups}))}
+                      onRestore={()=>void perform(()=>action("restore-groups"))}/>
                     <ModelReview
+                      groupsPending={editingGroup===groupKey || (!!draft.group_review && (!!draft.group_review.problems.length || ((draft.group_review.groups.length>1 || !!draft.group_review.warnings.length) && confirmedGroup!==groupKey)))}
                       draft={draft}
                       content={content}
                       busy={busy}
@@ -1422,6 +1439,7 @@ export default function Workbench() {
                             confirmed_policies,
                             accepted_facts: facts.map((f) => f.id),
                             rejected_facts: [],
+                            groups_confirmed: confirmedGroup===groupKey,
                             pack_accepted: true,
                           }),
                         )

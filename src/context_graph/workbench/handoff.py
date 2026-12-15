@@ -30,7 +30,8 @@ import yaml
 from pydantic import ValidationError
 
 from context_graph.workbench.engine import digest, engine_revision
-from context_graph.workbench.models import Content
+from context_graph.workbench.groups import describe, group_review
+from context_graph.workbench.models import Content, OntologyGroup
 from context_graph.workbench.sandbox import evaluation_artifact
 
 KIND = "engram.approved-pack-handoff"
@@ -133,6 +134,16 @@ def build(record: dict[str, Any], engine: str) -> dict[str, Any]:
         "sandbox_backend": sandbox_backend,
         "activation": "not_requested",
     }
+    if record["proposal"].get("groups"):
+        info = group_review(record)
+        if info["problems"]:
+            raise HandoffError("Resolve the group assignments first")
+        body["version"] = 3
+        body["ontology_groups"] = {
+            "groups": info["groups"],
+            "links": info["links"],
+            "sources": {s.id: s.name for s in content.sources},
+        }
     return {**body, "handoff_digest": _seal(body)}
 
 
@@ -141,7 +152,7 @@ def check_package(package: Any, engine: str | None = None) -> list[str]:
     if not isinstance(package, dict) or package.get("kind") != KIND:
         return ["Not an approved pack handoff (a draft preview export is not one)"]
     version = package.get("version")
-    if isinstance(version, bool) or version != VERSION:
+    if type(version) is not int or version not in (VERSION, 3):
         return ["Unsupported handoff version"]
     shape_problems = _shape_problems(package)
     if shape_problems:
@@ -162,8 +173,32 @@ def check_package(package: Any, engine: str | None = None) -> list[str]:
 def _shape_problems(package: dict[str, Any]) -> list[str]:
     """Field set and types, checked before any digest so later reads cannot fail."""
     missing = sorted(_PACKAGE_FIELDS - package.keys())
-    unexpected = sorted(package.keys() - _PACKAGE_FIELDS, key=str)
-    problems = []
+    problems: list[str] = []
+    extra = {"ontology_groups"} if package["version"] == 3 else set()
+    unexpected = sorted(package.keys() - _PACKAGE_FIELDS - extra, key=str)
+    if extra:
+        metadata = package.get("ontology_groups")
+        try:
+            if not isinstance(metadata, dict):
+                raise ValueError
+            if (
+                set(metadata) != {"groups", "links", "sources"}
+                or not isinstance(metadata["groups"], list)
+                or len(metadata["groups"]) > 40
+            ):
+                raise ValueError
+            if not isinstance(metadata["sources"], dict) or not all(
+                isinstance(n, str) and n.strip() for n in metadata["sources"].values()
+            ):
+                raise ValueError
+            groups = [OntologyGroup.model_validate(g).model_dump() for g in metadata["groups"]]
+            if not groups or not isinstance(metadata["sources"], dict):
+                raise ValueError
+            info = describe(groups, yaml.safe_load(package["pack_yaml"]), set(metadata["sources"]))
+            if info["problems"] or info["links"] != metadata["links"]:
+                raise ValueError
+        except (KeyError, TypeError, ValueError, AttributeError, RecursionError, yaml.YAMLError):
+            problems.append("Invalid ontology group metadata")
     if missing:
         problems.append("Missing fields: " + ", ".join(missing))
     if unexpected:

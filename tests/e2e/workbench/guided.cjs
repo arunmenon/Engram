@@ -70,7 +70,7 @@ const assert = require("node:assert/strict");
       "Plain",
       "Direct",
       "Trust",
-      ...(combined ? ["Repeat"] : []),
+      ...(combined ? ["Groups", "Repeat"] : []),
     ]) {
       for (const [width, entity, target] of [
         [1350, "Payment", "Customer"],
@@ -201,6 +201,8 @@ const assert = require("node:assert/strict");
           await click("Add and save source");
           assert.equal((await got).status(), 200);
         };
+        if (mode === "Groups")
+          await page.getByLabel("Ontology hint (optional)").fill(entity);
         await submit("Guide", statement);
         let schema = {
           type: "object",
@@ -236,6 +238,24 @@ const assert = require("node:assert/strict");
         await page.getByLabel(/I checked the fields/).waitFor();
         assert.equal(sent, mode === "Repeat" ? 2 : 1);
 
+        if (mode === "Groups") {
+          await page.getByRole("heading", { name: target }).first().waitFor();
+          await click("Edit assignments");
+          await page.getByLabel("Ontology name").first().fill("Billing");
+          await click("Save assignments");
+          await page.getByRole("heading", { name: "Billing" }).waitFor();
+          const stored = await api("/" + draft.id);
+          assert.equal(stored.content.sources[0].ontology_hint, entity);
+          assert.equal(stored.proposal.groups[0].name, "Billing");
+          assert.equal(stored.group_review.links[0].end, target);
+          assert(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= window.innerWidth,
+            ),
+          );
+          console.log(mode, draft.id, draft.revision, stored.revision, width);
+          await page.getByLabel(/I confirmed these assignments/).check();
+        }
         await page.getByLabel(/I checked the fields/).check();
         await click(/accept for testing/);
         await page
