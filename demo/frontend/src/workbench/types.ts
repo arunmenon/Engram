@@ -1,3 +1,5 @@
+export type FieldRule = {event:string;field:string};
+export type PackPin = {version:string;digest:string;required_fields:FieldRule[]};
 export interface Source {
   ontology_hint?: string;
   id: string;
@@ -21,6 +23,7 @@ export interface Content {
   environment: string;
   roots: string[];
   existing_packs: string[];
+  pack_pins?: Record<string,PackPin>;
   scope: string;
   data_policy: "undecided" | "local_only" | "provider_allowed";
   redaction_confirmed: boolean;
@@ -148,7 +151,7 @@ export interface Draft {
 }
 export interface Capabilities {
   packs?: string[];
-  pack_catalog?: { name: string; description: string; version: string; requires: string[]; has_lifecycle: boolean }[];
+  pack_catalog?: { digest:string; entities:string[];relationships:string[];fields:(FieldRule & {kind:string;required:boolean})[]; name: string; description: string; version: string; requires: string[]; has_lifecycle: boolean }[];
   explaining?: boolean;
   operator: string;
   model: string | null;

@@ -3,6 +3,7 @@ import { Guidance } from "./Guidance";
 import { IntakeEvidence } from "./IntakeEvidence";
 import { suggestCategory, sourceLabels } from "./intake";
 import { reviewTicksFor, type ReviewTicks } from "./reviewTicks";
+import { Reuse } from "./Reuse";
 import { RequestReview } from "./RequestReview";
 import { answerKey, requestNeedsReview, type PreparedRequest } from "./requestDraft";
 import { ExplainProblem, type ExplainScope, type ExplainResult, type ExplanationViewState } from "./ExplainProblem";
@@ -1134,10 +1135,9 @@ export default function Workbench() {
                           })}>Start from this description</button>
                         <button type="button" className="wb-secondary" disabled={busy} onClick={() => void go(1)}>Add documents or examples</button>
                       </div>
+                      <Reuse key={draft.id} catalog={caps.pack_catalog} content={content} patch={patch} disabled={busy||!!running}/>
                       <details>
-                        <summary>
-                          Advanced · existing packs and optional roots
-                        </summary>
+                        <summary>Optional roots</summary>
                         <p>
                           Core is required. Optional roots and existing domain
                           packs are checked together with your new pack.
@@ -1160,20 +1160,6 @@ export default function Workbench() {
                               {root === "memory" ? "Memory — beliefs, goals and episodes" : "User — profiles, preferences and skills"}
                             </label>
                           ))}
-                          {(caps.pack_catalog || []).map((pack) => (
-                            <label className="wb-checkbox" key={pack.name}>
-                              <input
-                                type="checkbox"
-                                checked={content.existing_packs.includes(pack.name)}
-                                onChange={(e) => patch({existing_packs: e.target.checked
-                                  ? [...content.existing_packs, pack.name]
-                                  : content.existing_packs.filter(name => name !== pack.name)})}
-                              />
-                              {pack.name} — {pack.description}
-                            </label>
-                          ))}
-                          {!caps.pack_catalog && <p>Pack selection is unavailable from this server. Existing selections are preserved.</p>}
-
                         </div>
                       </details>
                     </section>
