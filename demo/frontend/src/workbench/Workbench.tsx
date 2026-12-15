@@ -1,3 +1,4 @@
+import { Guidance } from "./Guidance";
 import { IntakeEvidence } from "./IntakeEvidence";
 import { suggestCategory, sourceLabels } from "./intake";
 import { reviewTicksFor, type ReviewTicks } from "./reviewTicks";
@@ -238,15 +239,27 @@ export default function Workbench() {
       }),
     );
   }
+  function permitAgent(input: Content, once = false): Content | null {
+    if (input.data_policy === "provider_allowed" && input.redaction_confirmed) return input;
+    const ok = window.confirm([
+      once ? "Allow this one external explanation? Your saved policy will stay unchanged." : input.data_policy === "local_only" ? "This draft is local only. Change that choice?" : "Send this draft to the external agent?",
+      "The agent may receive your sources, scope, answers, prior proposals, test results and revision request. Review these inputs and remove secrets first.",
+      "Authoring service: " + (caps?.model || "configured provider"),
+      once ? "OK confirms you reviewed and redacted the data for this request. Cancel sends nothing." : "OK confirms your review and allows agent requests for this draft. Cancel keeps your work here and sends nothing."
+    ].join("\n\n"));
+    return ok ? {...input, data_policy: "provider_allowed", redaction_confirmed: true} : null;
+  }
   async function authorModel() {
     if (!content) return;
     if (preparedRequest && requestNeedsReview(preparedRequest, draft!, operatorAnswers[preparedRequest.itemKey] ?? preparedRequest.answer)) {
       setError("Review the prepared request against the current draft before sending."); focusRequest(); return;
     }
+    const permitted = permitAgent(content);
+    if (!permitted) return;
     const submittedPrompt = authorPrompt;
     setAuthorFailureDetail("");
     await perform(async () => {
-      const current = await save({ ...content, instruction: submittedPrompt });
+      const current = await save({ ...permitted, instruction: submittedPrompt });
       try {
         submittedAuthor.current = {id: current.id, prompt: submittedPrompt, afterRevision: current.revision};
         receive(await request(`/tenants/${current.id}/author`, "POST", {revision: current.revision}));
@@ -311,8 +324,8 @@ export default function Workbench() {
     if (recovery) requestAnimationFrame(() => document.getElementById("workbench-recovery")?.focus());
   }, [recovery]);
   async function addSource() {
-    if (!sourceName.trim() || !sourceText.trim()) {
-      setError("Name the source and add its contents.");
+    if (!sourceText.trim()) {
+      setError("Add the source contents.");
       return;
     }
     if (sourceText.length > 40000) {
@@ -329,14 +342,19 @@ export default function Workbench() {
     }
     if (!content) return;
     const addedName = sourceName, addedText = sourceText;
+    const topic = sourceKind === "specification" ? sourceText.trim().slice(0,4000)
+      : sourceKind === "samples" ? "Track " + [...new Set([JSON.parse(sourceText)].flat().map(e => e?.event_type).filter(Boolean))].join(", ").slice(0,3950)
+      : "Describe the records in " + (sourceName.trim() || "the supplied schema");
     await save({
       ...content,
+      scope: content.scope.trim() ? content.scope : topic,
+      redaction_confirmed: false,
       sources: [
         ...content.sources,
         {
           id: crypto.randomUUID(),
           kind: sourceKind,
-          name: sourceName.trim(),
+          name: sourceName.trim() || sourceLabels[sourceKind],
           text: sourceText,
         },
       ],
@@ -418,27 +436,14 @@ export default function Workbench() {
   const facts = draft?.proposal?.facts || [];
   const reviewed = draft?.review?.accepted_facts || [];
   const rejected = draft?.review?.rejected_facts || [];
-  const producers = [
-    ...new Set([
-      ...(content?.producer_ids || []),
-      ...(content?.sources || [])
-        .filter((s) => s.kind === "samples")
-        .flatMap((s) => {
-          try {
-            const raw = JSON.parse(s.text);
-            return (Array.isArray(raw) ? raw : [raw])
-              .map((e: any) => e.producer_id)
-              .filter((v: any) => typeof v === "string");
-          } catch {
-            return [];
-          }
-        }),
-    ]),
-  ] as string[];
+  const affectedSources = draft?.sandbox?.authority_checks || {};
+  const producers = [...new Set([
+    ...(content?.trusted_ids || []),
+    ...(draft?.content.trusted_ids || []),
+    ...Object.keys(affectedSources),
+  ])];
   const context = content && draft;
-  const next = context ? (authorPrompt.trim() && preparedRequest && (content.data_policy !== "provider_allowed" || !content.redaction_confirmed) ? {
-    step: 0, title: "Review data handling before sending", reason: "The current permission settings prevent sending this request. Keep it local, or review permission and redaction in Tenant setup.",
-  } : authorPrompt.trim() && preparedRequest && draft.job?.kind === "author" && draft.job.status === "failed" ? {
+  const next = context ? (authorPrompt.trim() && preparedRequest && draft.job?.kind === "author" && draft.job.status === "failed" ? {
     step: 2, title: "The agent could not finish this request", reason: `${draft.job.error || "The revision failed."} Your answer and request are kept. Review the retained request to retry, or clear it.`,
   } : authorPrompt.trim() && preparedRequest ? {
     step: 2, title: "Review your prepared request", reason: preparedRequest.subject || "Your recovered request is ready to inspect. Nothing has been sent.",
@@ -449,7 +454,6 @@ export default function Workbench() {
     if (field) { field.setSelectionRange(0, 0); field.scrollTop = 0; }
   });
   const requestReason = dirty ? "Save your input changes before reviewing or sending." :
-    content?.data_policy !== "provider_allowed" || !content?.redaction_confirmed ? "Allow provider use and confirm redaction in Tenant setup first." :
     busy || running ? "Wait for the current task to finish." : !caps?.authoring ? "The authoring agent is not configured." :
     !content?.scope.trim() || !content?.sources.length ? "Add the tenant scope and at least one source before sending." : "";
   function renderRequestReview() {
@@ -509,14 +513,18 @@ export default function Workbench() {
       answerId={`answer-${encodeURIComponent(itemKey)}`} description={operatorAnswers[itemKey] || ""} setDescription={text => setOperatorAnswers(values => ({...values, [itemKey]:text}))}
       requestPanel={!["pack", "node", "edge", "decision"].includes(scope) && preparedRequest?.itemKey === itemKey ? renderRequestReview() : null} onExistingRequest={focusRequest}
       ownsRequest={preparedRequest?.itemKey === itemKey} requestText={authorPrompt} setRequestText={setAuthorPrompt} sendRequest={() => void authorModel()}
-      sendDisabledReason={dirty ? "Save your input changes before sending." : content.data_policy !== "provider_allowed" || !content.redaction_confirmed ? "Allow provider use and confirm redaction in Tenant setup first." : busy || running ? "Wait for the current task to finish." : !caps.authoring ? "The authoring agent is not configured." : !content.scope.trim() || !content.sources.length ? "Add the tenant scope and at least one source before sending." : ""}
+      sendDisabledReason={dirty ? "Save your input changes before sending." : busy || running ? "Wait for the current task to finish." : !caps.authoring ? "The authoring agent is not configured." : !content.scope.trim() || !content.sources.length ? "Add the tenant scope and at least one source before sending." : ""}
       clarifyDirect={description => prepareForItem({draft_id: draft.id, revision: draft.revision},
         `Regarding this item: ${subject}\n\nMy team's instruction:\n${description.trim()}\n\nPropose a change for my review. Explain its effect and any remaining uncertainty. Check it with Engram before asking me to accept it. This is operator input, not a source quotation.`)}
       disabledReason={dirty ? "Save your input changes before asking about the saved draft." :
         !caps.explaining ? "The explanation agent is not configured." :
-        content.data_policy !== "provider_allowed" || !content.redaction_confirmed ? "Allow provider use and confirm redaction in Tenant setup first." :
         draft.proposal_stale && !draft.explain_stale_allowed && scope !== "author_error" ? "Update the proposal before asking about it." : ""}
-      ask={(question, signal) => request(`/tenants/${draft.id}/explain`, "POST", {revision: draft.revision, scope, index, question}, token, signal)}
+      ask={async (question, signal) => {
+        const permitted = permitAgent(content, true);
+        if (!permitted) throw new Error("Cancelled. Nothing was sent.");
+        const reviewed_external_send_once = permitted !== content;
+        return request(`/tenants/${draft.id}/explain`, "POST", {revision: draft.revision, scope, index, question, reviewed_external_send_once}, token, signal);
+      }}
       choose={async (result, option) => {
         const chosen = `I chose: ${option.label}`;
         const refs = result.evidence.filter(ref => ref.kind === "source" || option.evidence.includes(ref.id)).map(ref => ({id: ref.id, source: ref.source_id, kind: ref.kind}));
@@ -968,11 +976,11 @@ export default function Workbench() {
                   <p>
                     {
                       [
-                        "What should this tenant track, and what data may we use?",
+                        "Describe what matters to this tenant or start with an example.",
                         "Give the agent the material it needs. Each source is saved when you add it.",
                         "Review what the agent understood, where each idea came from and what still needs your decision.",
                         "For engineers: trace an example event through its contract and planned graph updates.",
-                        "Write the tenant’s questions and choose the right answers before testing.",
+                        "Review answers suggested from your examples or add your own checks.",
                         "Run your examples in isolation and see what passed or needs correction.",
                         "Approve the reviewed pack and its test evidence. Nothing changes in production.",
                       ][step]
@@ -1077,6 +1085,7 @@ export default function Workbench() {
                   <>
                     <section className="wb-card">
                       <h2>What should this pack cover?</h2>
+                      <p>Use everyday language. You can also start with a document or sample event. Your draft stays here until you choose to send it.</p>
                       <label>
                         Domain scope
                         <textarea
@@ -1087,6 +1096,14 @@ export default function Workbench() {
                           maxLength={4000}
                         />
                       </label>
+                      <div className="wb-inline">
+                        <button type="button" disabled={busy || !content.scope.trim() || content.sources.length > 0}
+                          onClick={() => void perform(async () => {
+                            await save({...content, redaction_confirmed:false, sources:[{id:crypto.randomUUID(), name:"Your description",kind:"specification",text:content.scope.trim()}]});
+                            setStep(2);
+                          })}>Start from this description</button>
+                        <button type="button" className="wb-secondary" disabled={busy} onClick={() => void go(1)}>Add documents or examples</button>
+                      </div>
                       <details>
                         <summary>
                           Advanced · existing packs and optional roots
@@ -1130,114 +1147,22 @@ export default function Workbench() {
                         </div>
                       </details>
                     </section>
-                    <section className="wb-card">
-                      <div className="wb-card-title">
-                        <ShieldCheck />
-                        <h2>Data handling comes first</h2>
-                      </div>
-                      <p>
-                        Sources are saved in this operator workspace. Nothing is
-                        sent to the agent’s external service until you permit it and explicitly
-                        request a proposal.
-                      </p>
-                      <label>
-                        Permission to use the agent
-                        <select
-                          value={content.data_policy}
-                          onChange={(e) =>
-                            patch({
-                              data_policy: e.target
-                                .value as Content["data_policy"],
-                            })
-                          }
-                        >
-                          <option value="undecided">Choose a policy</option>
-                          <option value="local_only">
-                            Keep inputs local — do not call the agent
-                          </option>
-                          <option value="provider_allowed">
-                            Allow the agent to use these inputs
-                          </option>
-                        </select>
-                      </label>
-                      <details className="wb-muted"><summary>Authoring service — technical details</summary>
-                        {caps.model || "Not configured. Agent authoring is unavailable."}
-                      </details>
-                      <label className="wb-checkbox">
-                        <input
-                          type="checkbox"
-                          checked={content.redaction_confirmed}
-                          onChange={(e) =>
-                            patch({ redaction_confirmed: e.target.checked })
-                          }
-                        />
-                        I reviewed these inputs for sensitive data and removed
-                        secrets.
-                      </label>
-                    </section>
-                    <section className="wb-card">
-                      <h2>Which sources should this test trust?</h2>
-                      <p>
-                        Choose which producers in your sample events should be
-                        trusted for this test. This grants no production access.
-                        Leaving all unchecked means all sources are untrusted.
-                      </p>
-                      {producers.map((id) => (
-                        <label className="wb-checkbox" key={id}>
-                          <input
-                            type="checkbox"
-                            checked={content.trusted_ids.includes(id)}
-                            onChange={(e) =>
-                              patch({
-                                producer_ids: [
-                                  ...new Set([...content.producer_ids, id]),
-                                ],
-                                trusted_ids: e.target.checked
-                                  ? [...content.trusted_ids, id]
-                                  : content.trusted_ids.filter((x) => x !== id),
-                                trust_reviewed: false,
-                              })
-                            }
-                          />
-                          Trust {id} in this test
-                        </label>
-                      ))}
-                      {!producers.length && (
-                        <p>
-                          No producer identities were found in the sample
-                          events. Add the producer to the sample envelope or
-                          declare it below.
-                        </p>
-                      )}
-                      <details>
-                        <summary>
-                          Advanced · declare producer identifiers
-                        </summary>
-                        <label>
-                          Producer identifiers
-                          <ListInput
-                            values={content.producer_ids}
-                            onChange={(e) =>
-                              patch({
-                                producer_ids: split(e.target.value),
-                                trust_reviewed: false,
-                              })
-                            }
-                          />
-                        </label>
-                      </details>
-                      <label className="wb-checkbox">
-                        <input
-                          type="checkbox"
-                          checked={content.trust_reviewed}
-                          onChange={(e) =>
-                            patch({ trust_reviewed: e.target.checked })
-                          }
-                        />
-                        I reviewed how source trust will affect answers.
-                      </label>
-                    </section>
                   </>
+                )}
+                {(step === 1 || step === 4) && !!content.sources.length && !draft.journey && (
+                  <Guidance key={draft.id + ":" + draft.revision} draft={draft} intake={step === 1}
+                    load={() => request(`/tenants/${draft.id}/guidance`)}
+                    disabled={busy || dirty || !!running}
+                    edit={cases => patch({
+                      questions:[...content.questions, ...cases.map(c => c.question)],
+                      expected_nodes:[...new Set([...content.expected_nodes, ...cases.flatMap(c => c.nodes)])],
+                      graph_reviewed:false,
+                    })}
+                    run={(ids,negative) => void perform(async () => {
+                      const next = await request(`/tenants/${draft.id}/confirm-and-run`, "POST", {revision:draft.revision,case_ids:ids, exclude_ids:negative});
+                      receive(next, draft.content);
+                      setStep(5);
+                    })} />
                 )}
                 {step === 1 && (
                   <>
@@ -1314,7 +1239,7 @@ export default function Workbench() {
                           </select>
                         </label>
                         <label>
-                          Source name
+                          Source name (optional)
                           <input
                             value={sourceName}
                             maxLength={160}
@@ -1328,7 +1253,7 @@ export default function Workbench() {
                         <textarea
                           rows={9}
                           value={sourceText}
-                          onChange={(e) => { setSourceText(e.target.value); setNotice(""); }}
+                          onChange={(e) => { setSourceText(e.target.value); const kind = suggestCategory(e.target.value).kind; if (kind) setSourceKind(kind); setNotice(""); }}
                           placeholder={
                             sourceKind === "samples"
                               ? "Paste representative JSON events from this tenant’s source system."
@@ -1426,6 +1351,13 @@ export default function Workbench() {
                 )}
                 {step === 2 && (
                   <>
+                    {content.data_policy === "provider_allowed" && <details>
+                      <summary>Agent access · {caps?.model || "configured provider"}</summary>
+                      <button type="button" className="wb-secondary" disabled={busy}
+                        onClick={() => void perform(async () => {
+                          await save({...content, data_policy: "local_only", redaction_confirmed: false});
+                        })}>Keep future work local</button>
+                    </details>}
                     {!visibleRequestOwner && renderRequestReview()}
                     <ModelReview
                       draft={draft}
@@ -1686,6 +1618,11 @@ export default function Workbench() {
                 {step === 4 && (
                   <>
                     <section className="wb-card">
+                      {!!draft.affected_questions?.length && <div className="wb-warning">
+                        <strong>Source changes need your review</strong>
+                        <p>We kept your existing answers. Recheck these questions before testing.</p>
+                        <ul>{content.questions.filter(q => draft.affected_questions?.includes(q.id)).map(q => <li key={q.id}>{q.query}</li>)}</ul>
+                      </div>}
                       <div className="wb-card-title">
                         <h2>Questions and expected answers</h2>
                         <button
@@ -2030,6 +1967,21 @@ export default function Workbench() {
                     )}
                     <section className="wb-card">
                       <h2>Run the tenant examples</h2>
+                      {(draft.content.trusted_ids.length > 0 || (producers.length > 0 && !content.trust_reviewed)) && (
+                        <details open={!content.trust_reviewed}>
+                          <summary>{content.trust_reviewed ? "Sandbox source choices" : "Which reports should count as confirmed in this test?"}</summary>
+                          <p>These rules can hide unconfirmed records from answers. Leave a system unchecked to require other evidence. Live access is unchanged.</p>
+                          {producers.map(id => <label key={id} className="wb-checkbox">
+                            <input type="checkbox" checked={content.trusted_ids.includes(id)}
+                              onChange={e => patch({producer_ids: [...new Set([...content.producer_ids,id])], trusted_ids: e.target.checked ?
+                                [...content.trusted_ids,id] : content.trusted_ids.filter(x => x !== id),trust_reviewed:false})} />
+                            Treat reports from {id} as confirmed{affectedSources[id] ? " to include " + affectedSources[id].join(", ") : ""}
+                          </label>)}
+                          {!content.trust_reviewed && <button type="button" disabled={busy} onClick={() => void perform(async () => {
+                            await save({...content,trust_reviewed:true});
+                          })}>Confirm these choices for testing</button>}
+                        </details>
+                      )}
                       <p>
                         {caps?.sandbox === "spanner"
                           ? "Run the examples through Engram’s processing pipeline on a dedicated Spanner sandbox database, then answer your reviewed questions. The database is cleaned before reuse. This does not activate a tenant."

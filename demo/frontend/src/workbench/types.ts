@@ -95,6 +95,7 @@ export interface Draft {
   };
   proposal_stale?: boolean;
   explain_stale_allowed?: boolean;
+  affected_questions?: string[];
   pending_decisions?: boolean;
   review: {
     accepted_facts: string[];
@@ -116,6 +117,7 @@ export interface Draft {
     input_digest?: string;
   } | null;
   sandbox: {
+    authority_checks?: Record<string, string[]>;
     backend?: string;
     passed: boolean;
     steps: any[];

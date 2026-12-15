@@ -494,3 +494,24 @@ def test_element_unknown_answer_cannot_invent_an_engine_limit(scope):
             {"kind": "engine_limit", "claims": [{"text": "Unsupported", "evidence": ["subject"]}]},
             context,
         )
+
+
+@pytest.mark.asyncio
+async def test_reviewed_one_time_explanation_preserves_local_policy_and_revision(tmp_path):
+    path = tmp_path / "db"
+    store = Store(path)
+    r = record(store)
+    r["content"].update(data_policy="local_only", redaction_confirmed=False)
+    r = store.put("alice", r, r["revision"], "policy")
+
+    async def explain(_):
+        return answer()
+
+    app = create_app(database=path, operators={"alice": "alice"}, explainer=explain)
+    async with client(app) as c:
+        url = f"/admin/tenants/{r['id']}/explain"
+        assert (
+            await c.post(url, json=payload(r) | {"reviewed_external_send_once": True})
+        ).status_code == 200
+        assert store.get("alice", r["id"]) == r
+        assert (await c.post(url, json=payload(r))).status_code == 403

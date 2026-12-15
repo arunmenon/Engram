@@ -9,7 +9,7 @@ export function suggestCategory(text: string): {kind: Source["kind"] | null; rea
   if (rows.length && rows.every(row => row && typeof row.event_type === "string" && row.payload && typeof row.payload === "object" && !Array.isArray(row.payload))) {
     return {kind: "samples", reason: "Each record has an event name and a payload object."};
   }
-  if (value && !Array.isArray(value) && typeof value === "object" && (value.$schema || value.openapi || value.swagger || (value.type === "object" && value.properties))) {
+  if (value && !Array.isArray(value) && typeof value === "object" && (value.$schema || value.openapi || value.swagger || ((value.type === "object" || value.version === 1) && value.properties))) {
     return {kind: "schema", reason: "This contains schema declarations describing available fields."};
   }
   return {kind: null, reason: "This JSON does not clearly identify events or a schema. Choose its category; nothing has been changed."};
