@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from context_graph.workbench.catalog import pack_names
+from context_graph.workbench.inheritance import Pin  # noqa: TC001 - Pydantic resolves annotations
 
 
 class Strict(BaseModel):
@@ -36,6 +37,9 @@ class Content(Strict):
     name: str = Field(min_length=1, max_length=100)
     environment: str = Field(min_length=1, max_length=60)
     roots: list[Literal["memory", "user"]] = Field(default_factory=list, max_length=2)
+    pack_pins: dict[str, Pin] = Field(
+        default_factory=dict, exclude_if=lambda pins: not pins, max_length=16
+    )
     existing_packs: list[str] = Field(default_factory=list, max_length=16)
     scope: str = Field(default="", max_length=4000)
     data_policy: Literal["undecided", "local_only", "provider_allowed"] = "undecided"
@@ -54,6 +58,8 @@ class Content(Strict):
 
     @model_validator(mode="after")
     def unique_ids(self) -> Content:
+        if self.pack_pins.keys() - set(self.existing_packs):
+            raise ValueError("Only selected packs may be customized")
         unavailable = set(self.existing_packs) - set(pack_names())
         if unavailable:
             raise ValueError(f"Unavailable domain packs: {sorted(unavailable)}")

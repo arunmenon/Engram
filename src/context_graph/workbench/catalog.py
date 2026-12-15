@@ -20,14 +20,21 @@ def pack_names() -> list[str]:
 
 
 def entries() -> list[dict[str, Any]]:
+    from context_graph.workbench.inheritance import fields, fingerprint, template
+
     result = []
     for name in pack_names():
         # Only advertise packs that the real engine can load and compose.
         registry = load_registry([name], [CATALOG_DIR], builtin_packs=[])
         pack = next(pack for pack in registry.packs if pack.name == name)
+        raw = template(name)
         result.append(
             {
                 "name": name,
+                "digest": fingerprint(raw),
+                "fields": fields(raw),
+                "entities": list(pack.types.nodes),
+                "relationships": list(pack.types.edges),
                 "description": pack.pack.description,
                 "version": pack.pack.version,
                 "requires": pack.pack.requires,

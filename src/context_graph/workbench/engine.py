@@ -24,6 +24,7 @@ from context_graph.domain.pack_versioning import classify_change
 from context_graph.ontology.loader import load_registry
 from context_graph.workbench.authoring import samples
 from context_graph.workbench.catalog import CATALOG_DIR
+from context_graph.workbench.inheritance import inherited
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -48,6 +49,10 @@ def composed(
     with TemporaryDirectory(prefix="engram-draft-") as directory:
         path = Path(directory)
         (path / f"{pack.name}.pack.yaml").write_text(yaml.safe_dump(raw_pack, sort_keys=False))
+        for name, item in inherited(content.pack_pins).items():
+            (path / f"{name}.pack.yaml").write_text(
+                yaml.safe_dump(item["effective"], sort_keys=False)
+            )
         registry = load_registry(
             [*content.existing_packs, pack.name],
             [path, CATALOG_DIR],
@@ -130,6 +135,7 @@ def validate(content: Content, raw_pack: dict[str, Any]) -> dict[str, Any]:
         return {
             "passed": not problems,
             "problems": problems,
+            **({"inherited": inherited(content.pack_pins)} if content.pack_pins else {}),
             "bundle_digest": bundle.identity,
             "change": classify_change(None, registry).as_dict(),
             "pack_name": pack.name,

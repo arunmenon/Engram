@@ -70,6 +70,22 @@ def approval_digest(record: dict[str, Any]) -> str:
     return digest({key: record[key] for key in ("content", "proposal", "validation", "sandbox")})
 
 
+def check_package(package: Any, engine: str | None = None) -> list[str]:
+    """Version four wraps a sealed pack with frozen, reproducible dependencies."""
+    from context_graph.workbench.inheritance import verify_snapshot
+
+    if not isinstance(package, dict) or package.get("version") != 4:
+        return _check_base(package, engine)
+    if type(package["version"]) is not int or not verify_snapshot(package):
+        return ["Invalid inherited pack metadata"]
+    body = dict(package)
+    if body.pop("handoff_digest", None) != _seal(body):
+        return ["The package was changed after it was issued"]
+    body["version"] = body.pop("base_handoff_version", None)
+    del body["inherited"]
+    return _check_base({**body, "handoff_digest": _seal(body)}, engine)
+
+
 def _sha256(text: str) -> str:
     return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
 
@@ -79,6 +95,21 @@ def _seal(body: dict[str, Any]) -> str:
 
 
 def build(record: dict[str, Any], engine: str) -> dict[str, Any]:
+    from context_graph.workbench.inheritance import verify_snapshot
+
+    package = _base_package(record, engine)
+    pins = record["content"].get("pack_pins")
+    if not pins:
+        return package
+    items = record["validation"].get("inherited")
+    package.update(base_handoff_version=package["version"], version=4, inherited=items)
+    if not verify_snapshot(package) or {k: v["pin"] for k, v in items.items()} != pins:
+        raise HandoffError("Revalidate inherited definitions before handoff")
+    package.pop("handoff_digest")
+    return {**package, "handoff_digest": _seal(package)}
+
+
+def _base_package(record: dict[str, Any], engine: str) -> dict[str, Any]:
     """Return the handoff package, or refuse if the approval is absent or not current."""
     approval = record.get("approval")
     pack = (record.get("proposal") or {}).get("pack")
@@ -136,7 +167,7 @@ def build(record: dict[str, Any], engine: str) -> dict[str, Any]:
     return {**body, "handoff_digest": _seal(body)}
 
 
-def check_package(package: Any, engine: str | None = None) -> list[str]:
+def _check_base(package: Any, engine: str | None = None) -> list[str]:
     """Problems found in the file itself. An empty list means it is internally consistent."""
     if not isinstance(package, dict) or package.get("kind") != KIND:
         return ["Not an approved pack handoff (a draft preview export is not one)"]

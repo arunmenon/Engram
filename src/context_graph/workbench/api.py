@@ -49,6 +49,7 @@ from context_graph.workbench.explain import (
     verify_answer,
 )
 from context_graph.workbench.guidance import Confirmation, confirm, guidance, review_changes
+from context_graph.workbench.inheritance import inherited
 from context_graph.workbench.job_errors import AuthoringValidationError, job_failure_reason
 from context_graph.workbench.journey_authoring import (
     JourneyBrief,
@@ -135,6 +136,10 @@ def readiness(
     if not c.sources:
         begin.append("Add a specification, schema or sample events")
     run = list(begin)
+    try:
+        inherited(c.pack_pins)
+    except ValueError as error:
+        run.append(str(error))
     if (record.get("job") or {}).get("status") == "running":
         run.append("Wait for the current job or cancel it")
     kinds = {source.kind for source in c.sources}
@@ -631,6 +636,10 @@ def create_app(
 
     @app.post("/admin/tenants", status_code=201)
     async def create(content: Content, owner: str = Depends(authenticate)) -> dict[str, Any]:
+        try:
+            inherited(content.pack_pins)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
         return view(store.create(owner, content.model_dump()))
 
     @app.get("/admin/tenants/{draft_id}")
@@ -647,6 +656,10 @@ def create_app(
                     json.loads(source.text)
         except (ValueError, TypeError) as exc:
             raise HTTPException(422, str(exc)) from exc
+        try:
+            inherited(body.content.pack_pins)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
         incoming = body.content.model_dump()
         if record["content"]["sources"] != incoming["sources"] and any(
             q["id"].startswith("evidence-") for q in incoming["questions"]
@@ -665,7 +678,7 @@ def create_app(
         # changing the saved evidence used to explain the retained proposal.
         normalized_old = Content.model_validate(old).model_dump()
         instruction_only_basis = all(
-            normalized_old[key] == incoming[key]
+            normalized_old.get(key) == incoming[key]
             for key in incoming
             if key not in {"instruction", "redaction_confirmed", "data_policy"}
         )
@@ -694,8 +707,8 @@ def create_app(
                 verify_proposal(Proposal.model_validate(record["proposal"]), body.content)
             except ValueError:
                 provenance_changed = True
-        model_fields = ("scope", "roots", "existing_packs", "sources")
-        model_changed = any(record["content"][key] != incoming[key] for key in model_fields)
+        model_fields = ("scope", "roots", "existing_packs", "sources", "pack_pins")
+        model_changed = any(record["content"].get(key) != incoming.get(key) for key in model_fields)
         answers_changed = record["content"]["decisions"] != incoming["decisions"]
         stats = record.get("clarifications", {})
         if model_changed or any(
@@ -1179,6 +1192,7 @@ def create_app(
         name = pack["pack"]["name"]
         content = Content.model_validate(record["content"])
         return {
+            "inherited": (record.get("validation") or {}).get("inherited", {}),
             "pack_yaml": yaml.safe_dump(pack, sort_keys=False),
             "eval_yaml": yaml.safe_dump(evaluation_artifact(content, name), sort_keys=False),
             "record": view(record),
