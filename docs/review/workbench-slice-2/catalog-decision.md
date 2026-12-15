@@ -72,3 +72,7 @@ Prefer a new standalone, platform-maintained invoice starter with core only, fin
 1. Keep curated templates only. #201 intake stays optional. Expose the compact template picker and stable pins in #202. #200 handles document grouping separately.
 2. Establish verified tenant membership, scoped storage and isolation tests before exposing prior private work. #202 can validate draft-local changes without offering a tenant-wide library. Reuse #87 impact checks and keep #197 activation separate.
 3. Evaluate a standalone Finance starter with an assigned owner. Revisit sharing only with a concrete use case and approved withdrawal rules.
+
+### Follow-up checks for implementation
+
+Use tenant-qualified internal identities and reserve platform names. Two tenants may choose the same private display name independently. Never report a conflict from another tenant. A system job can locate revoked base digests and notify affected tenants privately without giving curators a list of derivatives. Check a changed identity key and a PDLC state removal against existing records before allowing an upgrade.

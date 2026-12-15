@@ -50,9 +50,16 @@ async def test_catalog_is_shared_but_draft_visibility_follows_owner(tmp_path, te
                 response = await client.post(
                     root, json={**content, "existing_packs": ["private-extension"]}
                 )
-                assert response.status_code == 422
+                unavailable = await client.post(
+                    root, json={**content, "existing_packs": ["unknown-template"]}
+                )
+                assert response.status_code == unavailable.status_code == 422
+                assert (await client.post(root, json=content)).status_code == 201
             else:
                 assert len(listing.json()) == 1
+                for suffix in ("", "/guidance", "/evidence"):
+                    assert (await client.get(path + suffix)).status_code == 200
+                assert (await client.get(path + "/handoff")).status_code == 409
                 preview = (await client.get(path + "/export")).raise_for_status()
                 assert "private-dependency" in preview.json()["pack_yaml"]
         assert catalogs[0] == catalogs[1] == catalogs[2]
