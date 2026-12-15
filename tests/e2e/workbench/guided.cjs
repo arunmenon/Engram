@@ -58,7 +58,7 @@ const assert = require("node:assert/strict");
                   id: "restored",
                   name: "Notes",
                   kind: "specification",
-                  text: "Recovered source",
+                  text: "Recovered source describing the customer relationship.",
                 },
               ],
             };
@@ -90,7 +90,7 @@ const assert = require("node:assert/strict");
           assert.equal(sent, 1);
           const saved = await api("/" + draft.id);
           assert(saved.content.redaction_confirmed);
-          assert.equal(saved.content.sources[0].text, "Recovered source");
+          assert.equal(saved.content.sources[0].text, "Recovered source describing the customer relationship.");
           console.log(mode, entity, saved.revision, sent);
           await page.close();
           continue;
