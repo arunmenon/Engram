@@ -413,6 +413,11 @@ async def test_unrecognized_wordings_cannot_ask_forever(operator):
         operator.root + "/author", json={"revision": operator.draft["revision"]}
     )
     assert response.status_code == 409
+    await operator.answer("Use the matching account.", "round3")
+    stopped = await operator.client.post(
+        operator.root + "/author", json={"revision": operator.draft["revision"]}
+    )
+    assert stopped.status_code == 409
     await operator.save(instruction="Use the newly documented impact mapping.")
     await operator.author(ask("new", "Which records should be excluded?"))
     assert not operator.draft["clarifications"].get("blocker")

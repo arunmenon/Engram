@@ -685,15 +685,16 @@ def create_app(
         model_fields = ("scope", "roots", "existing_packs", "sources")
         model_changed = any(record["content"][key] != incoming[key] for key in model_fields)
         answers_changed = record["content"]["decisions"] != incoming["decisions"]
-        if any(
-            normalized_old[k] != incoming[k]
-            for k in (*model_fields, "decisions", "instruction", "questions", "trusted_ids")
-        ):
-            record.get("clarifications", {}).pop("blocker", None)
+        stats = record.get("clarifications", {})
         if model_changed or any(
-            old[k] != incoming[k] for k in ("instruction", "questions", "trusted_ids")
+            normalized_old[k] != incoming[k] for k in ("instruction", "questions", "trusted_ids")
         ):
-            record.get("clarifications", {}).pop("pending_state", None)
+            stats.pop("pending_state", None)
+            stats.pop("blocker", None)
+        elif answers_changed and not (
+            stats.get("pending_state") and stats.get("pending_rounds", 0) >= 4
+        ):
+            stats.pop("blocker", None)
         same_sources = not model_changed
         record["authoring_context"] = proposal_context(record) if same_sources else None
         if record.get("sandbox"):
