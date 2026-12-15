@@ -15,3 +15,12 @@ The operator API must accept a shared guide in two groups, show the correct dire
 - [ ] Fable verdict, five-document first batch, live model quality and human usability checks. No tenant activation. #204 decision in [PR 207](https://github.com/arunmenon/Engram/pull/207).
 
 2026-12-15 · Implementer browser automation, local-scripted author, memory sandbox, localhost 18303, Chromium default zoom. Bundle workbench-efem7HKm.js. Run tests/e2e/workbench/serve_guided.py then node tests/e2e/workbench/guided.cjs --combined. Synthetic Payment draft 351b5614-5f08-4418-91fe-9b91d6681bf0 at 1350×900 and Sales draft e20339e1-ea9e-42ed-a205-1d121aaf90f8 at 430×900 went from revision 1 through assignment review at 9 to results at 12. Both saved the hint, rename and directed link. Payments retrieved C42 (F1 1). Intentional Sales counterexample retrieved C99 (F1 0). Logged Incident story stayed local. No horizontal overflow on tested screens. Visual, accessibility and live-provider assessments remain separate.
+
+## Revision 270b0c9c · verification
+
+- [x] At 587e939c, six API regressions and 3531 unit tests passed (15 skipped). The real ModelAuthor path with a scripted completion received the saved baseline. Five-source Payments and Sales tests passed. The Incident lifecycle and confirmed AFFECTS link survived approval. The split and merge controls were exercised after page reload. Browser bundle workbench-B6-3TzXG.js.
+- [x] Fable requested changes at 43ca28de for lost accepted assignments, replacement documents and invalid references. At 587e939c Fable confirmed all three fixes and found a stale manual baseline after a later addition.
+- [x] Reproduced the newer issue with Billing → Audit. The prompt baseline contained only Billing after accepting Audit. Refreshing manual choices on acceptance and requiring confirmation whenever groups or links disappear passed the seven focused tests. Scoped Incident key is account plus id.
+- [ ] Next · repeat the full suite and Fable review. Human assessment, live generation and Spanner coverage are outstanding. All browser and API data are synthetic. Review and activation remain separate.
+
+[Draft PR 208](https://github.com/arunmenon/Engram/pull/208) · [catalog discovery](https://github.com/arunmenon/Engram/pull/207) · [tenant-specific rules](https://github.com/arunmenon/Engram/pull/209).
