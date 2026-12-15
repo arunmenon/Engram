@@ -3,6 +3,67 @@ const assert = require("node:assert/strict");
 (async () => {
   const browser = await chromium.launch();
   try {
+    const story = await browser.newPage();
+    story.setDefaultTimeout(5000);
+    story.on("pageerror", (e) => console.error(e.message));
+    let sends = 0;
+    story.on("request", (r) => {
+      if (r.url().endsWith("/explain")) sends++;
+    });
+    const origin = "http://127.0.0.1:18303";
+    await story.goto(origin + "/workbench.html");
+    await story.getByLabel("Operator access token").fill("fixture");
+    await story.getByRole("button", { name: "Open workspace" }).click();
+    await story.getByRole("button", { name: /Local story/ }).click();
+    assert.equal(
+      await story.getByRole("button", { name: "Build the pack" }).count(),
+      0,
+    );
+    await story
+      .locator("summary")
+      .filter({ hasText: /FAILED/ })
+      .first()
+      .click();
+    const explain = story
+      .getByRole("button", { name: "Explain this check" })
+      .first();
+    const prompts = [];
+    for (const accepted of [false, true, false]) {
+      story.once("dialog", (d) => {
+        prompts.push(d.message());
+        return accepted ? d.accept() : d.dismiss();
+      });
+      await explain.click();
+      if (accepted)
+        await story
+          .getByText("Inspect the input before deciding.", { exact: true })
+          .first()
+          .waitFor();
+    }
+    assert.equal(sends, 1);
+    assert.equal(prompts.length, 3);
+    assert(
+      prompts.every(
+        (p) => p.includes("local only") && p.includes("local-scripted"),
+      ),
+    );
+    const drafts = await story.request.get(origin + "/admin/tenants", {
+      headers: { authorization: "Bearer fixture" },
+    });
+    const [saved] = (await drafts.json()).filter(
+      (d) => d.content.name === "Local story",
+    );
+    assert.equal(saved.content.data_policy, "local_only");
+    assert(!saved.content.redaction_confirmed);
+    console.log(
+      "Incident story",
+      saved.revision,
+      prompts.length,
+      sends,
+      saved.content.data_policy,
+    );
+    await story.close();
+    if (process.argv.includes("--story-only")) return;
     const combined = process.argv.includes("--combined");
     for (const mode of [
       "Recover",
@@ -90,7 +151,10 @@ const assert = require("node:assert/strict");
           assert.equal(sent, 1);
           const saved = await api("/" + draft.id);
           assert(saved.content.redaction_confirmed);
-          assert.equal(saved.content.sources[0].text, "Recovered source describing the customer relationship.");
+          assert.equal(
+            saved.content.sources[0].text,
+            "Recovered source describing the customer relationship.",
+          );
           console.log(mode, entity, saved.revision, sent);
           await page.close();
           continue;

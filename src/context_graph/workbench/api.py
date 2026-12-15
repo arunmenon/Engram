@@ -976,6 +976,8 @@ def create_app(
     ) -> dict[str, Any]:
         record = get(owner, draft_id, body.revision)
         content = Content.model_validate(record["content"])
+        if record.get("journey"):
+            raise HTTPException(409, "Story permissions do not authorize pack authoring.")
         if author is None:
             raise HTTPException(503, "No authoring model configured; no data was sent")
         if (

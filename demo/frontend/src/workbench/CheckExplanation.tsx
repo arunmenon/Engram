@@ -20,7 +20,7 @@ export function CheckExplanation({ask, disabledReason}: {
     <button disabled={!!disabledReason || loading || !question.trim()} onClick={async () => {
       const turn = ++generation.current; controller.current = new AbortController();setLoading(true);setAnswer(null);setMessage("");
       try {const result = await ask(question, controller.current.signal);if (turn === generation.current) setAnswer(result);}
-      catch {if (turn === generation.current) setMessage("The explanation could not finish. Your story and expectations are unchanged. Check that the result is current before trying again.");}
+      catch (error) {if (turn === generation.current) setMessage(error instanceof DOMException && error.name === "AbortError" ? "Cancelled. Nothing was sent." : "The explanation could not finish. Your story and expectations are unchanged. Check that the result is current before trying again.");}
       finally {if (turn === generation.current) setLoading(false);}
     }}>Explain this check</button>
     {loading && <button onClick={() => {generation.current++;controller.current?.abort();setLoading(false);setMessage("Stopped waiting. The earlier question may still be processing; allow it to finish before retrying.");}}>Stop waiting</button>}

@@ -240,10 +240,11 @@ export default function Workbench() {
       }),
     );
   }
-  function permitAgent(input: Content, once = false): Content | null {
-    if (input.data_policy === "provider_allowed" && input.redaction_confirmed) return input;
+  function permitAgent(input: Content, once = false, story = false): Content | null {
+    if (!story && input.data_policy === "provider_allowed" && input.redaction_confirmed) return input;
     const ok = window.confirm([
-      once ? "Allow this one external explanation? Your saved policy will stay unchanged." : input.data_policy === "local_only" ? "This draft is local only. Change that choice?" : "Send this draft to the external agent?",
+      once ? (input.data_policy === "local_only" ? "This draft is local only. Allow one external explanation and keep your saved policy?" : "Allow this one external explanation? Your saved policy will stay unchanged.") : input.data_policy === "local_only" ? "This draft is local only. Change that choice?" : "Send this draft to the external agent?",
+      story ? "The agent receives your question, story events, pinned rules, specification and results for the selected check. Review and redact sensitive data first." :
       "The agent may receive your sources, scope, answers, prior proposals, test results and revision request. Review these inputs and remove secrets first.",
       "Authoring service: " + (caps?.model || "configured provider"),
       once ? "OK confirms you reviewed and redacted the data for this request. Cancel sends nothing." : "OK confirms your review and allows agent requests for this draft. Cancel keeps your work here and sends nothing."
@@ -973,8 +974,12 @@ export default function Workbench() {
               draft={draft}
               model={caps.model}
               explaining={!!caps.explaining}
-              askCheck={(index, question, signal) => request(`/tenants/${draft.id}/explain`, "POST", {revision: draft.revision, scope: "failed_check", index, question}, token, signal)}
-              allowExplanations={() => void perform(async () => { await save({...draft.content, data_policy: "provider_allowed", redaction_confirmed: true}); })}
+              askCheck={async (index, question, signal) => {
+                if (!permitAgent(draft.content, true, true)) throw new DOMException("Cancelled", "AbortError");
+                return request(`/tenants/${draft.id}/explain`, "POST", {
+                  revision: draft.revision, scope: "failed_check", index, question, reviewed_external_send_once: true,
+                }, token, signal);
+              }}
               backend={caps.sandbox}
               act={(endpoint, body) =>
                 void perform(() => action(endpoint, body))
