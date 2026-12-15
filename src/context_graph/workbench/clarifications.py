@@ -10,48 +10,65 @@ from context_graph.workbench.engine import digest
 from context_graph.workbench.models import Content, Decision, Proposal
 
 
-def record_answers(record: dict[str, Any], incoming: dict[str, Any]) -> None:
-    """Keep a question's meaning beyond the one proposal in which it appeared.
+def _basis(content: dict[str, Any]) -> dict[str, str]:
+    return {s["id"]: digest([s["kind"], s["text"]]) for s in content["sources"]}
 
-    The operator's answer stays in content.decisions. Never retain the old
-    proposal as a shortcut: it may contain excerpts from deleted documents.
-    """
+
+def _scope(content: dict[str, Any]) -> str:
+    return str(content["scope"]).strip().rstrip(".").strip()
+
+
+def record_answers(record: dict[str, Any], incoming: dict[str, Any]) -> None:
+    """Retain prompt meaning across append-only edits, including late answers."""
     old = record["content"]
     history = record.setdefault("resolved_decisions", {})
     active = incoming["decisions"]
-    sources = {s["id"]: digest(s) for s in incoming["sources"]}
-    changed_domain = any(old[k] != incoming[k] for k in ("scope", "roots", "existing_packs"))
+    sources = _basis(incoming)
+    changed_domain = _scope(incoming) != _scope(old)
+    previous = (record.get("proposal") or {}).get("decisions", [])
+    basis = record.get("question_basis")
+    if basis is None and not record.get("proposal_stale"):
+        # Migration for drafts saved before question tracking existed.
+        basis = _basis(old)
+    safe = not changed_domain and basis is not None and basis.items() <= sources.items()
+    if not safe:
+        record["question_basis"] = None
+    elif previous:
+        record["question_basis"] = basis
+        for decision in previous:
+            key = decision["id"]
+            if key in active and key not in history:
+                history[key] = {
+                    "question": decision["question"],
+                    "effect": decision["effect"],
+                    "scope": incoming["scope"],
+                    "sources": basis,
+                    "revision": record["revision"] + 1,
+                }
+
+    for key, archived in record.get("withdrawn_answers", {}).items():
+        if key in active and key not in history and archived["answer"] == active[key]:
+            active.pop(key)
     for key, item in list(history.items()):
-        if key in active and active[key] != old["decisions"].get(key):
-            item["revision"] = record["revision"] + 1
-        if (
-            key not in active
-            or changed_domain
-            or item["scope"] != incoming["scope"]
-            or any(sources.get(k) != v for k, v in item["sources"].items())
-        ):
-            if key in active:
-                # Keep the operator's own words locally for recovery, but never
-                # attach an orphaned yes/no to a new domain or deleted source.
-                record.setdefault("withdrawn_answers", {})[key] = active.pop(key)
+        if key not in active:
             del history[key]
-    if record.get("proposal_stale") or changed_domain:
-        return
-    # A question may paraphrase any source in the proposal. Only send it
-    # when all of that revision's sources remain, including after an append.
-    basis = {s["id"]: digest(s) for s in old["sources"]}
-    if not basis.items() <= sources.items():
-        return
-    for decision in (record.get("proposal") or {}).get("decisions", []):
-        key = decision["id"]
-        if key in active and old["decisions"].get(key) != active[key]:
-            history[key] = {
-                "question": decision["question"],
-                "effect": decision["effect"],
-                "scope": old["scope"],
-                "sources": basis,
-                "revision": record["revision"] + 1,
+            continue
+        missing = [k for k, v in item["sources"].items() if sources.get(k) != v]
+        if changed_domain or missing:
+            # Never forward stale quotations. Keep local recovery separate
+            # from the authoring payload and from active business decisions.
+            record.setdefault("withdrawn_answers", {})[key] = {
+                "answer": active.pop(key),
+                "question": item["question"],
+                "reason": "The business scope changed."
+                if changed_domain
+                else "A source used in that revision was removed or replaced.",
             }
+            del history[key]
+        else:
+            item["scope"] = incoming["scope"]
+            if active[key] != old["decisions"].get(key):
+                item["revision"] = record["revision"] + 1
 
 
 def author_context(record: dict[str, Any]) -> dict[str, Any] | None:
@@ -70,11 +87,13 @@ def _meaning(question: str) -> tuple[str, ...]:
     tokens = " ".join(
         w for i, w in enumerate(words) if i == len(words) - 1 or w not in {"a", "an", "the", "this"}
     )
-    # "Which Y does X affect?" and "What Y is linked to X?"
-    # Keep the ordered pair, unlike token-set or fuzzy similarity.
+    # Preserve active/passive direction; owning and affecting are distinct.
     affected = re.fullmatch(r"(.+) does (.+) affect", tokens)
+    owned = re.fullmatch(r"(.+) is (.+) owned by", tokens)
     if affected:
-        tokens = f"{affected[1]} is linked to {affected[2]}"
+        tokens = f"{affected[1]} is affected by {affected[2]}"
+    elif owned:
+        tokens = f"{owned[1]} owns {owned[2]}"
     return tuple(tokens.split())
 
 
@@ -86,6 +105,7 @@ def reconcile(record: dict[str, Any], proposal: Proposal) -> None:
         _meaning(history[k]["question"]): k
         for k in sorted(history, key=lambda k: history[k]["revision"])
     }
+    record["question_basis"] = _basis(record["content"])
     settled: set[tuple[str, ...]] = set()
     stats = record.setdefault("clarifications", {"rounds": 0, "repeats": 0})
     stats["rounds"] += 1
@@ -96,7 +116,24 @@ def reconcile(record: dict[str, Any], proposal: Proposal) -> None:
     for decision in proposal.decisions:
         meaning = _meaning(decision.question)
         prior = latest.get(meaning)
+        if not prior and "linked" in meaning:
+            # A generic link is only a safe restatement of a specific role
+            # when the consequence agrees and there is exactly one match.
+            candidates = [
+                key
+                for tokens, key in latest.items()
+                if "affected" in tokens
+                and tuple("linked" if w == "affected" else "to" if w == "by" else w for w in tokens)
+                == meaning
+                and history[key]["effect"] == decision.effect
+            ]
+            if len(candidates) == 1:
+                prior = candidates[0]
         conflict = decision.conflict
+        if decision.id in answers and decision.id not in history and not conflict:
+            # A legacy answer with no surviving question has only its stable ID.
+            # Do not mint another ID or overwrite that answer.
+            continue
         if meaning in settled or (
             prior and (not conflict or conflict.source_id in history[prior]["sources"])
         ):
@@ -104,9 +141,12 @@ def reconcile(record: dict[str, Any], proposal: Proposal) -> None:
             repeated = decision.question
             continue
         if prior and conflict:
+            name = next(
+                s["name"] for s in record["content"]["sources"] if s["id"] == conflict.source_id
+            )
             detail = (
                 f"Earlier answer: {answers[prior][:120]}. "
-                f"Conflicting evidence from {conflict.source_id}: “{conflict.quote[:160]}”. "
+                f"Conflicting evidence from {name}: “{conflict.quote[:160]}”. "
             )
             decision = decision.model_copy(
                 update={"effect": detail + decision.effect[: 1500 - len(detail)]}
@@ -133,7 +173,7 @@ def reconcile(record: dict[str, Any], proposal: Proposal) -> None:
         return
     if stats["repeats"] > repeats_before:
         stats["blocker"] = (
-            f"Your answer is saved, but the agent could not apply it to “{repeated}” "
+            f"Your answer is saved, but the agent could not apply it to “{repeated}”. "
             "Add a source showing the link, revise the instruction, or edit the test question "
             "before retrying."
         )
@@ -143,6 +183,8 @@ def reconcile(record: dict[str, Any], proposal: Proposal) -> None:
 def _suggestion(decision: Decision, events: list[dict[str, Any]]) -> dict[str, Any] | None:
     """Offer a concrete example only for an unambiguous pair of explicit IDs."""
     words = _meaning(decision.question)
+    if any(w in words for w in ("not", "never", "exclude", "without")):
+        return None
     if not set(words).intersection(
         {"linked", "belongs", "owns", "related", "associated", "connects"}
     ):
@@ -150,7 +192,11 @@ def _suggestion(decision: Decision, events: list[dict[str, Any]]) -> dict[str, A
     candidates: dict[tuple[str, str], dict[str, Any]] = {}
     for event in events:
         payload = event["payload"]
-        entity = event["event_type"].split(".")[0]
+        entity = (
+            event["event_type"].split(".")[-2]
+            if "." in event["event_type"]
+            else event["event_type"]
+        )
         left = entity + "_id"
         if entity not in words or left not in payload:
             continue
@@ -176,3 +222,29 @@ def _suggestion(decision: Decision, events: list[dict[str, Any]]) -> dict[str, A
                 },
             )
     return next(iter(candidates.values())) if len(candidates) == 1 else None
+
+
+def track_progress(record: dict[str, Any], failure: str | None = None) -> None:
+    """Stop a second identical unsuccessful round even without decision IDs."""
+    stats = record.setdefault("clarifications", {"rounds": 0, "repeats": 0})
+    proposal = record.get("proposal") or {}
+    valid = (record.get("validation") or {}).get("passed")
+    if failure:
+        stats["rounds"] += 1
+    elif valid or proposal.get("decisions"):
+        stats.pop("last_failure", None)
+        return
+    fingerprint = digest(
+        [
+            record["content"],
+            failure,
+            (record.get("validation") or {}).get("problems"),
+            proposal.get("pack"),
+        ]
+    )
+    if fingerprint == stats.get("last_failure") and not stats.get("blocker"):
+        stats["blocker"] = (
+            "Two attempts left the same issue unresolved. Review the failed checks or missing "
+            "evidence and add an example or clarify the request before retrying."
+        )
+    stats["last_failure"] = fingerprint

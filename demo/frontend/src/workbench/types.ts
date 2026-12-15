@@ -99,7 +99,7 @@ export interface Draft {
   clarifications?: { rounds: number; repeats: number; blocker?: string;
     suggestions?: Record<string, { source_id: string; record: number; example: string; answer: string }>;
   };
-  withdrawn_answers?: Record<string, string>;
+  withdrawn_answers?: Record<string, { question: string; answer: string; reason: string }>;
   resolved_decisions?: Record<string, { question: string; revision: number }>;
   review: {
     accepted_facts: string[];

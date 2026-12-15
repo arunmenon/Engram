@@ -275,3 +275,104 @@ async def test_unrelated_scope_cannot_inherit_old_decision(operator):
     [new] = await operator.author(ask("link", DEAL))
     assert new["id"] not in operator.draft["content"]["decisions"]
     assert "existing US scope" not in json.dumps(operator.inputs[-1])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "question, passive",
+    [
+        (INCIDENT, "Which service is affected by the incident?"),
+        (DEAL, "Which account is the deal owned by?"),
+    ],
+)
+async def test_upload_before_answer_and_passive_voice(operator, question, passive):
+    await operator.open(question)
+    await operator.save(
+        sources=[
+            *operator.draft["content"]["sources"],
+            dict(id="time", name="Clock", kind="specification", text="Timezone is UTC."),
+        ]
+    )
+    await operator.answer()
+    assert await operator.author(ask("again", passive)) == []
+    assert question in json.dumps(operator.inputs[-1])
+    assert operator.draft["clarifications"]["blocker"]
+
+
+@pytest.mark.asyncio
+async def test_rename_and_scope_punctuation_preserve_decisions(operator):
+    await operator.open(DEAL)
+    await operator.answer()
+    await operator.author()
+    [source] = operator.draft["content"]["sources"]
+    await operator.save(
+        sources=[dict(source, name="Sales v2")], scope=operator.draft["content"]["scope"] + "."
+    )
+    assert operator.draft["content"]["decisions"] == {"link": "Yes"}
+    assert await operator.author(ask("link", DEAL)) == []
+
+
+@pytest.mark.asyncio
+async def test_changed_role_must_not_suppress_a_new_decision(operator):
+    await operator.open(INCIDENT)
+    await operator.answer()
+    [new] = await operator.author(ask("link", "Which service owns the incident?"))
+    assert new["id"] != "link"
+    # A specific effect overrides superficially similar wording.
+    [second] = await operator.author(
+        dict(
+            id="other",
+            question="Which service is linked to the incident?",
+            effect="Identifies the responsible owner.",
+        )
+    )
+    assert second["id"] == "other"
+
+
+@pytest.mark.asyncio
+async def test_identical_conceptual_rounds_stop_without_a_question(operator):
+    await operator.open(DEAL)
+    await operator.answer()
+    await operator.author()
+    await operator.author()
+    assert operator.draft["clarifications"]["blocker"]
+
+
+@pytest.mark.asyncio
+async def test_repeated_validation_failure_has_a_limit_and_preserves_answer(operator):
+    await operator.open(INCIDENT)
+    await operator.answer()
+    operator.reply = dict(summary="Uncited output", facts=[])
+    for _ in range(2):
+        await operator.client.post(
+            operator.root + "/author", json={"revision": operator.draft["revision"]}
+        )
+        for _ in range(100):
+            operator.draft = (await operator.client.get(operator.root)).json()
+            if operator.draft["job"]["status"] != "running":
+                break
+            await asyncio.sleep(0.01)
+        assert operator.draft["job"]["status"] == "failed"
+    assert operator.draft["content"]["decisions"]["link"] == "Yes"
+    response = await operator.client.post(
+        operator.root + "/author", json={"revision": operator.draft["revision"]}
+    )
+    assert response.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_legacy_same_id_and_distinct_conflict_question(operator):
+    await operator.open(DEAL)
+    await operator.author()
+    await operator.answer()
+    assert await operator.author(ask("link", DEAL)) == []
+
+
+@pytest.mark.asyncio
+async def test_cleared_answer_is_not_suppressed(operator):
+    await operator.open(DEAL)
+    await operator.answer()
+    await operator.author()
+    await operator.save(decisions={})
+    [again] = await operator.author(ask("link", DEAL))
+    assert again["question"] == DEAL

@@ -507,12 +507,12 @@ export function ModelReview({
           <summary>Earlier answers set aside after scope or source changes</summary>
           <p>These answers no longer apply. They are kept here for reference.</p>
           <ul>{Object.entries(draft.withdrawn_answers).map(([id, value]) =>
-            <li key={id}>{value}</li>)}</ul>
+            <li key={id}><strong>{value.question}</strong> {value.answer} — {value.reason}</li>)}</ul>
         </details>}
-        {draft.resolved_decisions && Object.keys(draft.resolved_decisions).length > 0 && (
+        {draft.resolved_decisions && Object.keys(draft.resolved_decisions).some(id => !decisions.some(d => d.id === id)) && (
           <details>
             <summary>Review saved answers</summary>
-            {Object.entries(draft.resolved_decisions).map(([id, entry]) => (
+            {Object.entries(draft.resolved_decisions).filter(([id]) => !decisions.some(d => d.id === id)).map(([id, entry]) => (
               <label key={id}>{entry.question} · revision {entry.revision}
                 <textarea rows={2} disabled={disabled} value={content.decisions[id] || ""}
                   onChange={e => onDecision(id, e.target.value)} />

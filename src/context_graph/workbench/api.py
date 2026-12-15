@@ -32,7 +32,12 @@ from context_graph.workbench.authoring import (
 )
 from context_graph.workbench.catalog import entries, has_lifecycle
 from context_graph.workbench.changes import pack_changes, pack_items, removed_items
-from context_graph.workbench.clarifications import author_context, reconcile, record_answers
+from context_graph.workbench.clarifications import (
+    author_context,
+    reconcile,
+    record_answers,
+    track_progress,
+)
 from context_graph.workbench.decision_preview import preview_options
 from context_graph.workbench.draft_stories import draft_story
 from context_graph.workbench.engine import digest, engine_revision, validate
@@ -877,6 +882,8 @@ def create_app(
         except Exception as exc:
             reference = secrets.token_hex(6)
             reason = job_failure_reason(exc)
+            if kind == "author" and isinstance(exc, AuthoringValidationError):
+                track_progress(record, reason)
             logging.getLogger(__name__).warning(
                 "Workbench job failed reference=%s kind=%s exception=%s reason=%s",
                 reference,
@@ -891,6 +898,8 @@ def create_app(
                 "error": f"{reason} Error reference: {reference}.",
             }
         if kind == "author":
+            if record["job"]["status"] == "completed":
+                track_progress(record)
             message = (
                 (record.get("proposal") or {}).get("summary")
                 if record["job"]["status"] == "completed"
@@ -951,6 +960,7 @@ def create_app(
                     "revision": record["revision"] + 1,
                 }
             )
+            record_answers(record, record["content"])
             record["authoring_context"] = proposal_context(record)
             # Keep the currently saved state while the revision is pending. Input
             # edits already invalidate incompatible evidence in save(); a failed
