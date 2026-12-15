@@ -254,6 +254,35 @@ const assert = require("node:assert/strict");
             ),
           );
           console.log(mode, draft.id, draft.revision, stored.revision, width);
+          await click("Edit assignments");
+          await page
+            .getByLabel("Merge into")
+            .last()
+            .selectOption({ label: "Billing" });
+          await click("Save assignments");
+          await page.getByRole("heading", { name: "Billing" }).waitFor();
+          await page.reload();
+          await page.getByLabel("Operator access token").fill("fixture");
+          await click("Open workspace");
+          await click(new RegExp(draft.content.name));
+          await page
+            .getByText(/How Engram understands/)
+            .first()
+            .click();
+          await page.getByRole("heading", { name: "Billing" }).waitFor();
+          const merged = await api("/" + draft.id);
+          assert.equal(merged.group_review.groups.length, 1);
+          assert.deepEqual(merged.group_review.links, []);
+          await click("Edit assignments");
+          await click("Add or split ontology");
+          const editor = page.getByRole("region", {
+            name: "Ontology assignments",
+          });
+          await editor.getByLabel("Ontology name").last().fill(target);
+          await editor.getByLabel(target, { exact: true }).first().uncheck();
+          await editor.getByLabel(target, { exact: true }).last().check();
+          await editor.getByLabel("Guide", { exact: true }).last().check();
+          await click("Save assignments");
           await page.getByLabel(/I confirmed these assignments/).check();
         }
         await page.getByLabel(/I checked the fields/).check();
@@ -313,6 +342,7 @@ const assert = require("node:assert/strict");
           target + (entity === "Payment" ? ":C42" : ":C99"),
         ]);
         assert.equal(result.sandbox.passed, entity === "Payment");
+        if (entity === "Deal") assert(!result.readiness.approve.ready);
         console.log(
           mode,
           entity,

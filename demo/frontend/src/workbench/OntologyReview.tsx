@@ -31,7 +31,13 @@ export function OntologyReview({
     onEditing(true);
     setItems(
       groups.length
-        ? groups
+        ? groups.map((g) => ({
+            ...g,
+            entities: g.entities.filter((n) => names.includes(n)),
+            source_ids: g.source_ids.filter((id) =>
+              sources.some((s) => s.id === id),
+            ),
+          }))
         : [
             {
               id: crypto.randomUUID(),
@@ -62,7 +68,8 @@ export function OntologyReview({
       [field]: checked ? [...list, key] : list.filter((k) => k !== key),
     });
   };
-  const label = (id: string) => groups.find((g) => g.id === id)?.name || id;
+  const label = (id: string) =>
+    groups.find((g) => g.id === id)?.name || data.prior_names[id] || id;
   const merge = (i: number, target: string) => {
     const from = items![i];
     setItems(
@@ -147,12 +154,15 @@ export function OntologyReview({
                     .map((v) =>
                       typeof v === "string"
                         ? label(v)
-                        : v.start + " → " + v.end,
+                        : v.start + " → " + v.edge + " → " + v.end,
                     )
                     .join(", ")}
                 </p>
               ) : null,
             )}
+          {data.affected_questions.length > 0 && draft.group_snapshot && (
+            <p>Recheck · {data.affected_questions.join(", ")}</p>
+          )}
           {[...data.problems, ...data.warnings].map((msg, i) => (
             <p key={i} role="alert">
               {msg}

@@ -67,6 +67,7 @@ def describe(
                             end=right,
                         )
                     )
+    links.sort(key=lambda link: (link["edge"], link["start"], link["end"]))
     return result
 
 
@@ -76,6 +77,21 @@ def summary(
     previous = {g["id"]: g for g in record.get("accepted_groups", [])}
     current = {g["id"]: g for g in groups}
     same = previous.keys() & current.keys()
+
+    def signature(group: dict[str, Any], pack: dict[str, Any]) -> tuple[Any, ...]:
+        nodes = pack.get("types", {}).get("nodes", {})
+        return (
+            group["name"],
+            sorted(group["source_ids"]),
+            {n: nodes.get(n) for n in group["entities"]},
+        )
+
+    changed = {
+        k
+        for k in same
+        if signature(previous[k], record.get("accepted_pack") or {})
+        != signature(current[k], (record.get("proposal") or {}).get("pack") or {})
+    }
     coverage = []
     results = ((record.get("sandbox") or {}).get("evaluation") or {}).get("questions", [])
     for g in groups:
@@ -94,12 +110,21 @@ def summary(
     prior = record.get("accepted_links", [])
     return dict(
         coverage=coverage,
+        prior_names={k: g["name"] for k, g in previous.items()},
+        affected_questions=sorted(
+            {
+                q
+                for row in coverage
+                if row["id"] in changed or row["id"] not in previous or links != prior
+                for q in row["questions"]
+            }
+        ),
         warnings=record.get("group_warnings", []),
         changes=dict(
             added=sorted(current.keys() - previous.keys()),
             removed=sorted(previous.keys() - current.keys()),
-            changed=sorted(k for k in same if previous[k] != current[k]),
-            unchanged=sorted(k for k in same if previous[k] == current[k]),
+            changed=sorted(changed),
+            unchanged=sorted(same - changed),
             new_links=[link for link in links if link not in prior],
             removed_links=[link for link in prior if link not in links],
         ),
@@ -117,16 +142,33 @@ def baseline(record: dict[str, Any]) -> list[dict[str, Any]]:
 
 def retain_choices(record: dict[str, Any], candidate: dict[str, Any]) -> list[str]:
     """Keep corrections, allow additions, and surface conflicting suggestions."""
-    manual = record.get("manual_groups")
-    if not manual or not candidate.get("pack"):
+    manual = record.get("manual_groups") or record.get("accepted_groups")
+    if not candidate.get("pack"):
         return []
     groups = candidate["groups"]
     nodes = candidate["pack"]["types"]["nodes"]
     sources = {s["id"] for s in record["content"]["sources"]}
+    warnings = []
+    for g in groups:
+        for key, valid in (("entities", nodes), ("source_ids", sources)):
+            filtered = list(dict.fromkeys(x for x in g[key] if x in valid))
+            if filtered != g[key]:
+                warnings.append(f"Check {g['name']}. Removed unknown or duplicate {key}.")
+                if not filtered:
+                    raise ValueError("A proposed group has no valid evidence or definitions.")
+                g[key] = filtered
+    if not manual:
+        return warnings
+    if (
+        not record.get("manual_groups")
+        and len(groups) > len(manual)
+        and {g["id"] for g in manual}.issubset({g["id"] for g in groups})
+    ):
+        warnings.append("Review the proposed split against your existing assignments.")
+        return warnings
     old_nodes = {n for g in manual for n in g["entities"]}
     old_sources = {s for g in manual for s in g["source_ids"]}
     by_id = {g["id"]: g for g in groups}
-    warnings = []
     kept = []
     for g in manual:
         suggestion = by_id.get(g["id"], {})
@@ -147,15 +189,16 @@ def retain_choices(record: dict[str, Any], candidate: dict[str, Any]) -> list[st
         if entities and assigned:
             kept.append(dict(g, entities=entities, source_ids=assigned))
         else:
-            warnings.append(
-                f"{g['name']} lost its evidence or definitions. Reassign or restore."
-            )
+            warnings.append(f"{g['name']} lost its evidence or definitions. Reassign or restore.")
     for g in groups:
         if g["id"] not in {x["id"] for x in manual}:
             new = [n for n in g["entities"] if n not in old_nodes]
             if new:
                 kept.append(dict(g, entities=new))
+    if len(kept) < len(manual) and groups:
+        warnings.append("The previous grouping no longer fits. Review replacement assignments.")
+        return warnings
     if not kept:
-        raise ValueError("No saved ontology can be reconciled with these sources.")
+        raise ValueError("Propose groups with evidence from the new sources.")
     candidate["groups"] = kept
     return warnings

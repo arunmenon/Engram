@@ -15,18 +15,26 @@ from tests.unit.test_guided_onboarding import example, wait
 @pytest.mark.parametrize("left,right", [("Payment", "Customer"), ("Deal", "Account")])
 async def test_shared_sources_and_link_survive_author_review_and_handoff(tmp_path, left, right):
     data, proposal = example(left, right, False)
+    data["sources"].extend(
+        [
+            dict(id="ledger", name="Ledger", kind="specification", text=f"{left} ledger."),
+            dict(
+                id="owners", name="Owner details", kind="specification", text=f"{right} directory."
+            ),
+        ]
+    )
     groups = [
         dict(
             id="transactions",
             name=left,
-            source_ids=["policy", "sample"],
+            source_ids=["policy", "sample", "ledger"],
             entities=[left],
             reason="The event identifies the transaction.",
         ),
         dict(
             id="owners",
             name=right,
-            source_ids=["schema", "policy"],
+            source_ids=["schema", "policy", "owners"],
             entities=[right],
             reason="The schema identifies its owner.",
         ),
@@ -82,6 +90,23 @@ async def test_shared_sources_and_link_survive_author_review_and_handoff(tmp_pat
             assert {left, right} <= set(bundle.registry.node_types)
         assert all(row["questions"] for row in draft["group_review"]["coverage"])
         assert check_package({**package, "ontology_groups": {}})
+        from copy import deepcopy
+
+        from context_graph.workbench.groups import describe
+        from context_graph.workbench.handoff import _shape_problems
+
+        dual = deepcopy(package)
+        raw = yaml.safe_load(dual["pack_yaml"])
+        raw["types"]["edges"]["ALSO_LINKS"] = {"from": [right], "to": [left]}
+        dual["pack_yaml"] = yaml.safe_dump(raw, sort_keys=False)
+        dual["ontology_groups"]["links"] = describe(
+            groups, raw, set(dual["ontology_groups"]["sources"])
+        )["links"]
+        assert [x["edge"] for x in dual["ontology_groups"]["links"]] == [
+            "ALSO_LINKS",
+            "REFERS_TO_ACCOUNT",
+        ]
+        assert _shape_problems(dual) == []
         bad = [{**groups[0], "entities": [left, right]}, groups[1]]
         assert (
             await client.post(root + "/groups", json=dict(revision=draft["revision"], groups=bad))
@@ -91,7 +116,7 @@ async def test_shared_sources_and_link_survive_author_review_and_handoff(tmp_pat
                 groups[0],
                 name="Business",
                 entities=[left, right],
-                source_ids=["schema", "policy", "sample"],
+                source_ids=["schema", "policy", "sample", "ledger", "owners"],
             )
         ]
         draft = await submit("groups", groups=merged)
@@ -199,3 +224,126 @@ async def test_incremental_review_and_extension(tmp_path):
                     .raise_for_status()
                     .json()
                 )
+
+
+def test_confirmed_groups_and_replaced_evidence():
+    from context_graph.workbench.groups import retain_choices
+
+    data, proposal = example("Payment", "Customer", False)
+    a = dict(
+        id="a",
+        name="Payments",
+        reason="evidence",
+        entities=["Payment"],
+        source_ids=["policy", "sample"],
+    )
+    b = dict(id="b", name="Customer", reason="schema", entities=["Customer"], source_ids=["schema"])
+    record = {"content": data, "accepted_groups": [a, b]}
+    for suggestion in [
+        [],
+        [dict(a, entities=["Payment", "Customer"], source_ids=["policy", "schema", "sample"])],
+    ]:
+        candidate = dict(proposal.model_dump(), groups=suggestion)
+        assert retain_choices(record, candidate)
+        assert candidate["groups"] == [a, b]
+    record["manual_groups"] = [a, b]
+    data["sources"] = [dict(id="new")]
+    new = dict(a, id="replacement", source_ids=["new"], entities=["Payment", "Customer"])
+    candidate = dict(proposal.model_dump(), groups=[new])
+    assert retain_choices(record, candidate)
+    assert candidate["groups"] == [new]
+
+
+def test_unknown_group_references():
+    from context_graph.workbench.groups import retain_choices
+
+    data, proposal = example("Payment", "Customer", False)
+    group = dict(
+        id="a",
+        name="Payments",
+        reason="evidence",
+        entities=["Payment", "Customer", "Refund"],
+        source_ids=["policy", "sample", "schema", "unknown"],
+    )
+    candidate = dict(proposal.model_dump(), groups=[group])
+    assert retain_choices({"content": data}, candidate)
+    assert candidate["groups"][0]["entities"] == ["Payment", "Customer"]
+    assert "unknown" not in candidate["groups"][0]["source_ids"]
+
+
+@pytest.mark.asyncio
+async def test_incident_groups_and_request(tmp_path, monkeypatch):
+    from copy import deepcopy
+
+    from context_graph.workbench.authoring import ModelAuthor
+    from context_graph.workbench.handoff import approval_digest
+    from tests.unit.test_workbench import reviewable_incident_fixture
+    from tests.unit.test_workbench_clarifications import Operator
+
+    fixture = reviewable_incident_fixture()
+    op = Operator(tmp_path / "inc.db", monkeypatch)
+    op.reply = fixture["proposal"]
+    op.reply["groups"] = [
+        dict(
+            id="i",
+            name="Incident",
+            entities=["Incident"],
+            source_ids=["runbook", "samples"],
+            reason="Runbook",
+        ),
+        dict(
+            id="s",
+            name="Service",
+            entities=["Service"],
+            source_ids=["schema", "runbook"],
+            reason="Schema",
+        ),
+    ]
+    app = create_app(database=op.database, operators={"a": "alice"}, author=ModelAuthor("test"))
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://test",
+        headers={"Authorization": "Bearer a"},
+    ) as client:
+        draft = (
+            (await client.post("/admin/tenants", json=fixture["content"])).raise_for_status().json()
+        )
+        root = "/admin/tenants/" + draft["id"]
+
+        async def submit(action, **kwargs):
+            return (
+                (
+                    await client.post(
+                        root + "/" + action, json=dict(revision=draft["revision"], **kwargs)
+                    )
+                )
+                .raise_for_status()
+                .json()
+            )
+
+        await submit("author")
+        draft = await wait(client, root)
+        assert draft["group_review"]["links"][0]["edge"] == "AFFECTS"
+        draft = await submit(
+            "review",
+            groups_confirmed=True,
+            accepted_facts=["incident", "relationship-adoption"],
+            pack_accepted=True,
+        )
+        await submit("sandbox")
+        draft = await wait(client, root)
+        assert draft["sandbox"]["passed"]
+        assert draft["proposal"]["pack"]["types"]["nodes"]["Incident"]["lifecycle"]
+        draft = await submit("approve")
+        changed = deepcopy(draft)
+        changed["proposal"]["groups"][0]["name"] = "Other"
+        assert approval_digest(changed) != approval_digest(draft)
+        op.reply["groups"] = []
+        await submit("author")
+        draft = await wait(client, root)
+        assert (
+            op.inputs[-1]["previous_review_and_engine_feedback"]["ontology_baseline"][0]["id"]
+            == "i"
+        )
+        assert draft["group_review"]["warnings"]
+        assert len(draft["proposal"]["groups"]) == 2

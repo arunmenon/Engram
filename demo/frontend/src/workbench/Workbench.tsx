@@ -250,7 +250,7 @@ export default function Workbench() {
     const ok = window.confirm([
       once ? (input.data_policy === "local_only" ? "This draft is local only. Allow one external explanation and keep your saved policy?" : "Allow this one external explanation? Your saved policy will stay unchanged.") : input.data_policy === "local_only" ? "This draft is local only. Change that choice?" : "Send this draft to the external agent?",
       story ? "The agent receives your question, story events, pinned rules, specification and results for the selected check. Review and redact sensitive data first." :
-      "The agent may receive your sources, scope, answers, prior proposals, test results and revision request. Review these inputs and remove secrets first.",
+      "The agent may receive your sources, ontology hints, group names and assignments, scope, answers, prior proposals, test results and revision request. Review these inputs and remove secrets first.",
       "Authoring service: " + (caps?.model || "configured provider"),
       once ? "OK confirms you reviewed and redacted the data for this request. Cancel sends nothing." : "OK confirms your review and allows agent requests for this draft. Cancel keeps your work here and sends nothing."
     ].join("\n\n"));

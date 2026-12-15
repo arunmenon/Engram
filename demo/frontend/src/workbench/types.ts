@@ -51,7 +51,7 @@ export interface OntologyGroup {id:string;name:string;reason:string;entities:str
 interface Link {source:string;target:string;edge:string;start:string;end:string}
 export interface Draft {
   group_snapshot?:number;
-  group_review?:{groups:OntologyGroup[];links:Link[];problems:string[];warnings:string[];changes:Record<string,(string|Link)[]>;coverage:{questions:string[];results:{id:string;f1:number}[]}[]};
+  group_review?:{prior_names:Record<string,string>;affected_questions:string[];groups:OntologyGroup[];links:Link[];problems:string[];warnings:string[];changes:Record<string,(string|Link)[]>;coverage:{questions:string[];results:{id:string;f1:number}[]}[]};
   proposal_evidence?: { ready: boolean; problems: string[] };
   storage_run?: { backend: string; phase: string; resource?: string; cleanup?: string };
   journey_pack_snapshot?: {primary_pack: string; packs: unknown[]};
