@@ -32,6 +32,7 @@ from context_graph.workbench.authoring import (
 )
 from context_graph.workbench.catalog import entries, has_lifecycle
 from context_graph.workbench.changes import pack_changes, pack_items, removed_items
+from context_graph.workbench.clarifications import author_context, reconcile, record_answers
 from context_graph.workbench.decision_preview import preview_options
 from context_graph.workbench.draft_stories import draft_story
 from context_graph.workbench.engine import digest, engine_revision, validate
@@ -665,6 +666,7 @@ def create_app(
             prior = old_questions.get(question["id"])
             if prior and any(prior.get(k) != question.get(k) for k in question if k != "reviewed"):
                 question["reviewed"] = False
+        record_answers(record, incoming)
         body.content = Content.model_validate(incoming)
         provenance_changed = False
         if record.get("proposal"):
@@ -675,7 +677,12 @@ def create_app(
         model_fields = ("scope", "roots", "existing_packs", "sources")
         model_changed = any(record["content"][key] != incoming[key] for key in model_fields)
         answers_changed = record["content"]["decisions"] != incoming["decisions"]
-        same_sources = record["content"]["sources"] == incoming["sources"]
+        if any(
+            normalized_old[k] != incoming[k]
+            for k in (*model_fields, "decisions", "instruction", "questions", "trusted_ids")
+        ):
+            record.get("clarifications", {}).pop("blocker", None)
+        same_sources = not model_changed
         record["authoring_context"] = proposal_context(record) if same_sources else None
         if record.get("sandbox"):
             record["previous_sandbox"] = {
@@ -685,6 +692,8 @@ def create_app(
         record.update(content=incoming, sandbox=None, approval=None, job=None)
         if answers_changed and record.get("proposal"):
             record.update(pending_decisions=True, review=None)
+        if model_changed:
+            record.get("clarifications", {}).pop("suggestions", None)
         if model_changed or provenance_changed:
             record.update(review=None, validation=None)
             record["proposal_stale"] = bool(record.get("proposal"))
@@ -744,12 +753,13 @@ def create_app(
                     if isinstance(author, ModelAuthor):
                         proposal = await author(
                             content,
-                            previous=record.get("authoring_context"),
+                            previous=author_context(record),
                             on_attempt=report_attempt,
                         )
                     else:
                         proposal = await author(content)
                     verify_proposal(proposal, content)
+                    reconcile(record, proposal)
                     prior_proposal = record.get("proposal") or {}
                     prior_pack = prior_proposal.get("pack")
                     proposal.repair_removals = sorted(
@@ -970,6 +980,8 @@ def create_app(
             raise HTTPException(
                 409, "Review provider permission, redaction, scope and inputs first"
             )
+        if blocker := record.get("clarifications", {}).get("blocker"):
+            raise HTTPException(409, blocker)
         return launch(owner, record, "author")
 
     @app.post("/admin/tenants/{draft_id}/cancel")

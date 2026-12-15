@@ -96,6 +96,9 @@ class Fact(Strict):
 
 
 class Decision(Strict):
+    conflict: Citation | None = Field(
+        default=None, description="New source contradicting a settled answer. Quote it exactly."
+    )
     id: str
     question: str = Field(min_length=1, max_length=500)
     effect: str = Field(min_length=1, max_length=1500)

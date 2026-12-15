@@ -65,8 +65,12 @@ def evidence(content: Content) -> dict[str, Any]:
     source_names = {source.id: source.name for source in content.sources}
     return {
         "sample_records": [
-            {"event_type": event["event_type"], "payload": event["payload"],
-             "source_name": source_names[event["_source_id"]], "number": event["_index"] + 1}
+            {
+                "event_type": event["event_type"],
+                "payload": event["payload"],
+                "source_name": source_names[event["_source_id"]],
+                "number": event["_index"] + 1,
+            }
             for event in events
         ],
         "sample_count": len(events),
@@ -84,6 +88,13 @@ def evidence(content: Content) -> dict[str, Any]:
 
 def verify_proposal(proposal: Proposal, content: Content) -> None:
     sources = {s.id: s.text for s in content.sources}
+    for decision in proposal.decisions:
+        citation = decision.conflict
+        if citation and (
+            len(citation.quote.strip()) < 20
+            or citation.quote not in sources.get(citation.source_id, "")
+        ):
+            raise ValueError("Conflict citation must be an exact excerpt of the current source")
     for fact in proposal.facts:
         if not set(fact.decision_ids) <= set(content.decisions):
             raise ValueError(f"{fact.id}: references an unknown operator decision")
@@ -307,7 +318,10 @@ Technical settings belong in the proposed pack, not in questions the operator mu
 For example ask: "Which supplier belongs to each request, and which document or event
 shows that connection?" The operator need not name the internal relationship.
 When supplied policies conflict, show the conflict and ask which policy applies; never
-silently choose one. State what remains unavailable until the operator decides.
+silently choose one. To reopen a resolved choice, reuse its exact question, identify
+the new contradictory source in decision.conflict and explain the consequences.
+The latest resolved revision for that question supersedes earlier answers.
+State what remains unavailable until the operator decides.
 For initial authoring, if the requested question lacks relationship evidence, return
 pack=null with cited concepts and business questions, even when a simpler record-only
 pack could be generated. Do not replace the requested question with an unrelated intent.
@@ -325,6 +339,8 @@ business decision. Do not narrate JSON repair, quotation matching, property-type
 or internal review flags in the summary. Keep implementation settings in the pack.
 Prefer 4-8 grouped facts covering entities/identity, lifecycle, mapping and retrieval;
 each group may cite multiple excerpts. Never omit a material assumption just to meet that target.
+Use previous_review_and_engine_feedback.resolved_decisions to interpret short answers
+in inputs.decisions by matching their IDs to the original questions.
 Do not ask questions already resolved in supplied sources or operator decisions.
 If inputs.instruction is empty, every instruction_quote MUST be null. An absent quote
 is JSON null, never a placeholder string. Trust configuration uses trusted_producers,
