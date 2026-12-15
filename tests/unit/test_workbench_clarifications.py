@@ -88,6 +88,9 @@ class Operator:
         await self.save(decisions={**self.draft["content"]["decisions"], key: value})
 
     async def author(self, *questions, raw=None):
+        # When combined with #201, an upload requires fresh operator consent.
+        if not self.draft["content"]["redaction_confirmed"]:
+            await self.save(redaction_confirmed=True)
         fact = json.loads(FIXTURE.read_text())["proposal"]["facts"][0]
         if self.draft["content"]["existing_packs"]:
             fact.update(
@@ -418,6 +421,7 @@ async def test_unrecognized_wordings_cannot_ask_forever(operator):
         operator.root + "/author", json={"revision": operator.draft["revision"]}
     )
     assert stopped.status_code == 409
+    assert "Four rounds" in stopped.json()["detail"]
     await operator.save(instruction="Use the newly documented impact mapping.")
     await operator.author(ask("new", "Which records should be excluded?"))
     assert not operator.draft["clarifications"].get("blocker")
