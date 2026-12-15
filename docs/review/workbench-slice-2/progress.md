@@ -4,7 +4,7 @@ Started 2026-12-15 from integration/engram-ontology-v2 at 5237a899. The target i
 
 | Issue | Pillars | Status | Depends on | Next action |
 |---|---|---|---|---|
-| [#204](https://github.com/arunmenon/Engram/issues/204) | 1, 5, 6, 8 | Fable review | Existing catalog and tenant authority | Review the catalog decision and isolation probes |
+| [#204](https://github.com/arunmenon/Engram/issues/204) | 1, 5, 6, 8 | Done (discovery) | Existing catalog and tenant authority | Obtain policy decision before rollout |
 | [#200](https://github.com/arunmenon/Engram/issues/200) | 1, 4, 5, 8 | In progress | #201 and #203 integrated. Independent of catalog publication | Establish representation and round-trip tests |
 | [#202](https://github.com/arunmenon/Engram/issues/202) | 1, 5, 8 | Queued | #204 visibility and #200 revision decisions | Compare derived versions with explicit overrides |
 
@@ -19,7 +19,7 @@ Started 2026-12-15 from integration/engram-ontology-v2 at 5237a899. The target i
 
 | Task | Tested revision | Evidence and PR | Fable verdict | Blockers |
 |---|---|---|---|---|
-| #204 | ac81ef0a | 13 catalog and visibility checks passed | Approved discovery. Recheck owner controls | Tenant binding required before private listing |
+| #204 | 17b001ff | 13 catalog and visibility checks passed | Fable approved ac81ef0a and owner controls at 17b001ff, no blockers | Tenant binding required before private listing |
 | #200 | Pending | Pending | Pending | None identified |
 | #202 | Pending | Pending | Pending | Awaiting design decisions |
 
