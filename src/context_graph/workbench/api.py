@@ -32,6 +32,12 @@ from context_graph.workbench.authoring import (
 )
 from context_graph.workbench.catalog import entries, has_lifecycle
 from context_graph.workbench.changes import pack_changes, pack_items, removed_items
+from context_graph.workbench.clarifications import (
+    author_context,
+    reconcile,
+    record_answers,
+    track_progress,
+)
 from context_graph.workbench.decision_preview import preview_options
 from context_graph.workbench.draft_stories import draft_story
 from context_graph.workbench.engine import digest, engine_revision, validate
@@ -665,6 +671,10 @@ def create_app(
             prior = old_questions.get(question["id"])
             if prior and any(prior.get(k) != question.get(k) for k in question if k != "reviewed"):
                 question["reviewed"] = False
+        try:
+            record_answers(record, incoming)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
         body.content = Content.model_validate(incoming)
         provenance_changed = False
         if record.get("proposal"):
@@ -675,7 +685,17 @@ def create_app(
         model_fields = ("scope", "roots", "existing_packs", "sources")
         model_changed = any(record["content"][key] != incoming[key] for key in model_fields)
         answers_changed = record["content"]["decisions"] != incoming["decisions"]
-        same_sources = record["content"]["sources"] == incoming["sources"]
+        stats = record.get("clarifications", {})
+        if model_changed or any(
+            normalized_old[k] != incoming[k] for k in ("instruction", "questions", "trusted_ids")
+        ):
+            stats.pop("pending_state", None)
+            stats.pop("blocker", None)
+        elif answers_changed and not (
+            stats.get("pending_state") and stats.get("pending_rounds", 0) >= 4
+        ):
+            stats.pop("blocker", None)
+        same_sources = not model_changed
         record["authoring_context"] = proposal_context(record) if same_sources else None
         if record.get("sandbox"):
             record["previous_sandbox"] = {
@@ -685,6 +705,8 @@ def create_app(
         record.update(content=incoming, sandbox=None, approval=None, job=None)
         if answers_changed and record.get("proposal"):
             record.update(pending_decisions=True, review=None)
+        if model_changed:
+            record.get("clarifications", {}).pop("suggestions", None)
         if model_changed or provenance_changed:
             record.update(review=None, validation=None)
             record["proposal_stale"] = bool(record.get("proposal"))
@@ -744,12 +766,13 @@ def create_app(
                     if isinstance(author, ModelAuthor):
                         proposal = await author(
                             content,
-                            previous=record.get("authoring_context"),
+                            previous=author_context(record),
                             on_attempt=report_attempt,
                         )
                     else:
                         proposal = await author(content)
                     verify_proposal(proposal, content)
+                    reconcile(record, proposal)
                     prior_proposal = record.get("proposal") or {}
                     prior_pack = prior_proposal.get("pack")
                     proposal.repair_removals = sorted(
@@ -867,6 +890,8 @@ def create_app(
         except Exception as exc:
             reference = secrets.token_hex(6)
             reason = job_failure_reason(exc)
+            if kind == "author" and isinstance(exc, AuthoringValidationError):
+                track_progress(record, reason)
             logging.getLogger(__name__).warning(
                 "Workbench job failed reference=%s kind=%s exception=%s reason=%s",
                 reference,
@@ -881,6 +906,8 @@ def create_app(
                 "error": f"{reason} Error reference: {reference}.",
             }
         if kind == "author":
+            if record["job"]["status"] == "completed":
+                track_progress(record)
             message = (
                 (record.get("proposal") or {}).get("summary")
                 if record["job"]["status"] == "completed"
@@ -941,6 +968,7 @@ def create_app(
                     "revision": record["revision"] + 1,
                 }
             )
+            record_answers(record, record["content"])
             record["authoring_context"] = proposal_context(record)
             # Keep the currently saved state while the revision is pending. Input
             # edits already invalidate incompatible evidence in save(); a failed
@@ -970,6 +998,8 @@ def create_app(
             raise HTTPException(
                 409, "Review provider permission, redaction, scope and inputs first"
             )
+        if blocker := record.get("clarifications", {}).get("blocker"):
+            raise HTTPException(409, blocker)
         return launch(owner, record, "author")
 
     @app.post("/admin/tenants/{draft_id}/cancel")
@@ -1033,7 +1063,11 @@ def create_app(
                     + "; ".join(support["problems"]),
                 )
             record["accepted_pack"] = copy.deepcopy(record["proposal"]["pack"])
-        record.update(review=body.model_dump(exclude={"revision"}), sandbox=None, approval=None)
+        review_data = body.model_dump(exclude={"revision"})
+        if record.get("review") != review_data:
+            for key in ("last_failure", "pending_state", "blocker"):
+                record.get("clarifications", {}).pop(key, None)
+        record.update(review=review_data, sandbox=None, approval=None)
         return put(owner, record, body.revision, "proposal_reviewed")
 
     @app.post("/admin/tenants/{draft_id}/validate")
