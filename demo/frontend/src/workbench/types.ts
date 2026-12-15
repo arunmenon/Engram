@@ -1,4 +1,5 @@
 export interface Source {
+  ontology_hint?: string;
   id: string;
   name: string;
   kind: "specification" | "schema" | "samples";
@@ -46,7 +47,11 @@ export interface Fact {
   instruction_quote?: string | null;
   trusted_producers?: string[] | null;
 }
+export interface OntologyGroup {id:string;name:string;reason:string;entities:string[];source_ids:string[]}
+interface Link {source:string;target:string;edge:string;start:string;end:string}
 export interface Draft {
+  group_snapshot?:number;
+  group_review?:{requires_confirmation:boolean;prior_names:Record<string,string>;affected_questions:string[];groups:OntologyGroup[];links:Link[];problems:string[];warnings:string[];changes:Record<string,(string|Link)[]>;coverage:{questions:string[];results:{id:string;f1:number}[]}[]};
   proposal_evidence?: { ready: boolean; problems: string[] };
   storage_run?: { backend: string; phase: string; resource?: string; cleanup?: string };
   journey_pack_snapshot?: {primary_pack: string; packs: unknown[]};

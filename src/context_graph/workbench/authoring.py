@@ -360,6 +360,15 @@ When applying supplied answers, return decisions: [] unless a genuinely NEW miss
 prevents implementation. Do not rephrase answered questions under new IDs. Put explanations
 of implemented choices in facts or summary instead. Record IDs of any still-open questions
 unchanged across revisions. Operator policy answers are authoritative within this draft.
+For an executable pack with sources, propose named ontology groups. Group by business
+meaning, never file count. Complementary guide, schema and examples usually form one
+group. Use optional ontology_hint as evidence. Cite source_ids for every group, covering
+all inputs. A source may support multiple groups. Explain the evidence in reason.
+Assign each local node type to exactly one group by name in entities. Connect groups
+through ordinary typed edges. Keep stable IDs and operator corrections from
+ontology_baseline. Extend the existing group unless the evidence distinguishes a new
+domain. Ask a decision for a contradictory or ambiguous boundary. Keep groups outside
+the executable pack. Use [] when no local entities or no sources exist.
 Explain changes from the previous proposal and unresolved limitations in plain domain language.
 Graph properties and event payload contracts have DIFFERENT supported type vocabularies.
 Use the scoped vocabularies supplied below. In particular, graph float and payload number

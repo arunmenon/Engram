@@ -287,6 +287,7 @@ export function AuthorSession({
 }
 
 export function ModelReview({
+  groupsPending,
   draft,
   content,
   busy,
@@ -307,6 +308,7 @@ export function ModelReview({
   busy: boolean;
   dirty: boolean;
   onDecision: (id: string, value: string) => void;
+  groupsPending?: boolean;
   onAccept: (acceptedRemovals: string[], acceptedChanges: string[], confirmedPolicies: string[]) => void;
   onApplyAnswers: () => void;
   onAddMaterial: () => void;
@@ -629,7 +631,7 @@ export function ModelReview({
               aria-describedby={!draft.proposal_evidence?.ready ? "workbench-proposal-evidence" : undefined}
               disabled={
                 disabled ||
-                !policiesReady || !!pending.length || changes.some(change => !acceptedChanges.includes(change.id)) || removals.some(item => !acceptedRemovals.includes(item)) ||
+                groupsPending || !policiesReady || !!pending.length || changes.some(change => !acceptedChanges.includes(change.id)) || removals.some(item => !acceptedRemovals.includes(item)) ||
                 !draft.validation?.passed || !draft.proposal_evidence?.ready ||
                 !!draft.review?.rejected_facts?.length ||
                 (!!draft.review?.pack_accepted &&

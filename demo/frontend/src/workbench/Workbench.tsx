@@ -1,3 +1,4 @@
+import { OntologyReview } from "./OntologyReview";
 import { Guidance } from "./Guidance";
 import { IntakeEvidence } from "./IntakeEvidence";
 import { suggestCategory, sourceLabels } from "./intake";
@@ -63,6 +64,10 @@ export default function Workbench() {
   const [environment, setEnvironment] = useState("development");
   const [categoryChosen, setCategoryChosen] = useState(false);
   const [sourceKind, setSourceKind] = useState<Source["kind"]>("specification");
+  const [hint,setHint]=useState("");
+  const [confirmedGroup,setConfirmedGroup]=useState("");
+  const [editingGroup,setEditingGroup]=useState("");
+  const groupKey=draft?.id+"-"+draft?.revision;
   const [sourceName, setSourceName] = useState("");
   const [sourceText, setSourceText] = useState("");
   const [selectedEvent, setSelectedEvent] = useState(0);
@@ -245,7 +250,7 @@ export default function Workbench() {
     const ok = window.confirm([
       once ? (input.data_policy === "local_only" ? "This draft is local only. Allow one external explanation and keep your saved policy?" : "Allow this one external explanation? Your saved policy will stay unchanged.") : input.data_policy === "local_only" ? "This draft is local only. Change that choice?" : "Send this draft to the external agent?",
       story ? "The agent receives your question, story events, pinned rules, specification and results for the selected check. Review and redact sensitive data first." :
-      "The agent may receive your sources, scope, answers, prior proposals, test results and revision request. Review these inputs and remove secrets first.",
+      "The agent may receive your sources, ontology hints, group names and assignments, scope, answers, prior proposals, test results and revision request. Review these inputs and remove secrets first.",
       "Authoring service: " + (caps?.model || "configured provider"),
       once ? "OK confirms you reviewed and redacted the data for this request. Cancel sends nothing." : "OK confirms your review and allows agent requests for this draft. Cancel keeps your work here and sends nothing."
     ].join("\n\n"));
@@ -369,6 +374,7 @@ export default function Workbench() {
         ...content.sources,
         {
           id: crypto.randomUUID(),
+          ...(hint.trim()?{ontology_hint:hint.trim()}:{}),
           kind: sourceKind,
           name: sourceName.trim() || sourceLabels[sourceKind],
           text: sourceText,
@@ -376,6 +382,7 @@ export default function Workbench() {
       ],
     });
     setCategoryChosen(false);
+    setHint("");
     setSourceName(value => value === addedName ? "" : value);
     setSourceText(value => value === addedText ? "" : value);
     setError("");
@@ -1274,6 +1281,10 @@ export default function Workbench() {
                         </label>
                       </div>
                       <label>
+                        Ontology hint (optional)
+                        <input maxLength={120} value={hint} onChange={e=>setHint(e.target.value)} placeholder="Payments, Customers or leave blank" />
+                      </label>
+                      <label>
                         Contents
                         <textarea
                           rows={9}
@@ -1384,7 +1395,13 @@ export default function Workbench() {
                         })}>Keep future work local</button>
                     </details>}
                     {!visibleRequestOwner && renderRequestReview()}
+                    <OntologyReview key={groupKey} draft={draft} disabled={busy||dirty||draft.job?.status==="running"}
+                      confirmed={confirmedGroup===groupKey} onConfirm={v=>setConfirmedGroup(v?groupKey:"")}
+                      onEditing={v=>setEditingGroup(v?groupKey:"")}
+                      onSave={groups=>void perform(()=>action("groups",{groups}))}
+                      onRestore={()=>void perform(()=>action("restore-groups"))}/>
                     <ModelReview
+                      groupsPending={editingGroup===groupKey || (!!draft.group_review && (!!draft.group_review.problems.length || (draft.group_review.requires_confirmation && confirmedGroup!==groupKey)))}
                       draft={draft}
                       content={content}
                       busy={busy}
@@ -1422,6 +1439,7 @@ export default function Workbench() {
                             confirmed_policies,
                             accepted_facts: facts.map((f) => f.id),
                             rejected_facts: [],
+                            groups_confirmed: confirmedGroup===groupKey,
                             pack_accepted: true,
                           }),
                         )

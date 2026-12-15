@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
+import pydantic
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from context_graph.workbench.catalog import pack_names
@@ -14,10 +15,18 @@ class Strict(BaseModel):
 
 
 class Source(Strict):
+    ontology_hint: str | None = Field(default=None, max_length=120)
     id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")
     name: str = Field(min_length=1, max_length=160)
     kind: Literal["specification", "schema", "samples"]
     text: str = Field(min_length=1, max_length=40000)
+
+    @pydantic.model_serializer(mode="wrap")
+    def serialize_source(self, handler: pydantic.SerializerFunctionWrapHandler) -> dict[str, Any]:
+        values: dict[str, Any] = handler(self)
+        if self.ontology_hint is None:
+            values.pop("ontology_hint", None)
+        return values
 
 
 class Question(Strict):
@@ -104,7 +113,16 @@ class Decision(Strict):
     effect: str = Field(min_length=1, max_length=1500)
 
 
+class OntologyGroup(Strict):
+    id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")
+    name: str = Field(min_length=1, max_length=100)
+    reason: str = Field(min_length=1, max_length=600)
+    source_ids: list[str] = Field(min_length=1, max_length=20)
+    entities: list[str] = Field(min_length=1, max_length=300)
+
+
 class Proposal(Strict):
+    groups: list[OntologyGroup] = Field(default_factory=list, max_length=40)
     summary: str = Field(min_length=1, max_length=4000)
     facts: list[Fact] = Field(default_factory=list, max_length=60)
     decisions: list[Decision] = Field(
@@ -137,11 +155,16 @@ class Revision(Strict):
     revision: int = Field(ge=1)
 
 
+class GroupEdit(Revision):
+    groups: list[OntologyGroup] = Field(min_length=1, max_length=40)
+
+
 class StoryReview(Revision):
     accepted_checks: list[str] = Field(default_factory=list, max_length=150)
 
 
 class Review(Revision):
+    groups_confirmed: bool = False
     accepted_facts: list[str] = Field(max_length=60)
     rejected_facts: list[str] = Field(default_factory=list, max_length=60)
     pack_accepted: bool = False

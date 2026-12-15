@@ -68,6 +68,22 @@ async def author(c):
                 "available_via": "lookup_untrusted",
             }
         }
+    if c.name.startswith("Groups"):
+        return Proposal.model_validate(
+            {
+                **result.model_dump(),
+                "groups": [
+                    dict(
+                        id=name,
+                        name=name.title(),
+                        entities=[name.title()],
+                        source_ids=[c.sources[0].id, c.sources[i].id],
+                        reason="The guide and event schema connect these records.",
+                    )
+                    for i, name in enumerate([entity, target], 1)
+                ],
+            }
+        )
     if not repeat:
         return result
     return Proposal.model_validate(

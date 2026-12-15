@@ -48,6 +48,8 @@ from context_graph.workbench.explain import (
     context_for,
     verify_answer,
 )
+from context_graph.workbench.groups import baseline as group_baseline
+from context_graph.workbench.groups import group_review, retain_choices
 from context_graph.workbench.guidance import Confirmation, confirm, guidance, review_changes
 from context_graph.workbench.job_errors import AuthoringValidationError, job_failure_reason
 from context_graph.workbench.journey_authoring import (
@@ -68,7 +70,15 @@ from context_graph.workbench.journeys import (
     source_coverage,
 )
 from context_graph.workbench.limits import IntakeLimits
-from context_graph.workbench.models import Content, Proposal, Review, Revision, Save, StoryReview
+from context_graph.workbench.models import (
+    Content,
+    GroupEdit,
+    Proposal,
+    Review,
+    Revision,
+    Save,
+    StoryReview,
+)
 from context_graph.workbench.sandbox import evaluation_artifact, run_sandbox
 from context_graph.workbench.store import ConflictError, Store
 from context_graph.workbench.story_inspection import inspect_story, result_stale
@@ -310,6 +320,7 @@ def create_app(
             record["job"]["cancelling"] = True
         support = proposal_evidence_status(record)
         record["proposal_evidence"] = support
+        record["group_review"] = group_review(record)
         record["readiness"] = readiness(record, evidence_status=support)
         if record.get("journey"):
             record["journey_coverage"] = source_coverage(record["journey"])
@@ -332,6 +343,7 @@ def create_app(
     def put(owner: str, record: dict[str, Any], revision: int, action: str) -> dict[str, Any]:
         record.pop("readiness", None)
         record.pop("proposal_evidence", None)
+        record.pop("group_review", None)
         record.pop("runtime", None)
         return view(store.put(owner, jsonable_encoder(record), revision, action))
 
@@ -776,9 +788,12 @@ def create_app(
                 if kind == "author":
                     assert author is not None
                     if isinstance(author, ModelAuthor):
+                        context = author_context(record)
+                        if saved_groups := group_baseline(record):
+                            context = {**(context or {}), "ontology_baseline": saved_groups}
                         proposal = await author(
                             content,
-                            previous=author_context(record),
+                            previous=context,
                             on_attempt=report_attempt,
                         )
                     else:
@@ -822,9 +837,12 @@ def create_app(
                     changes = pack_changes(baseline, proposal.pack)
                     # Publish the replacement only after all awaited work finishes.
                     # Failure/cancellation must leave the previous proposal intact.
+                    candidate = proposal.model_dump()
+                    warnings = retain_choices(record, candidate)
                     record.pop("failed_author_candidate", None)
                     record.update(
-                        proposal=proposal.model_dump(),
+                        proposal=candidate,
+                        group_warnings=warnings,
                         proposal_change_base=baseline,
                         proposal_changes=changes,
                         proposal_stale=False,
@@ -1048,6 +1066,47 @@ def create_app(
         record["job"] = {"status": "cancelled"}
         return put(owner, record, body.revision, "job_cancelled")
 
+    @app.post("/admin/tenants/{draft_id}/groups")
+    async def edit_groups(
+        draft_id: str, body: GroupEdit, owner: str = Depends(authenticate)
+    ) -> dict[str, Any]:
+        record = get(owner, draft_id, body.revision)
+        if (
+            draft_id in active
+            or record.get("journey")
+            or record.get("proposal_stale")
+            or not (record.get("proposal") or {}).get("pack")
+        ):
+            raise HTTPException(409, "Wait for a current pack before editing assignments.")
+        groups = [g.model_dump() for g in body.groups]
+        record["proposal"]["groups"] = groups
+        problems = group_review(record)["problems"]
+        if problems:
+            raise HTTPException(422, problems[0])
+        record.update(
+            manual_groups=groups,
+            group_warnings=[],
+            review=None,
+            approval=None,
+            sandbox=None,
+            authoring_context=None,
+        )
+        return put(owner, record, body.revision, "ontology_assignments_corrected")
+
+    @app.post("/admin/tenants/{draft_id}/restore-groups")
+    async def restore_groups(
+        draft_id: str, body: Revision, owner: str = Depends(authenticate)
+    ) -> dict[str, Any]:
+        record = get(owner, draft_id, body.revision)
+        saved = store.snapshot(owner, draft_id, record.get("group_snapshot", 0))
+        if not saved or draft_id in active or record.get("journey"):
+            raise HTTPException(409, "No available group revision.")
+        saved.update(
+            history=record["history"], sandbox=None, approval=None, validation=None, job=None
+        )
+        saved["content"].update(data_policy="local_only", redaction_confirmed=False)
+        return put(owner, saved, body.revision, "group_revision_restored")
+
     @app.post("/admin/tenants/{draft_id}/review")
     async def review(
         draft_id: str, body: Review, owner: str = Depends(authenticate)
@@ -1072,6 +1131,14 @@ def create_app(
             raise HTTPException(422, "Unknown proposal fact")
         if set(body.accepted_facts) & set(body.rejected_facts):
             raise HTTPException(422, "A proposal cannot be both accepted and rejected")
+        if body.pack_accepted and (
+            record["proposal"].get("groups") or record.get("accepted_groups")
+        ):
+            info = group_review(record)
+            if info["problems"]:
+                raise HTTPException(409, info["problems"][0])
+            if info["requires_confirmation"] and not body.groups_confirmed:
+                raise HTTPException(409, "Confirm the ontology assignments and links first.")
         if body.pack_accepted and record["proposal"].get("pack"):
             support = proposal_evidence_status(record, set(body.accepted_facts))
             if not support["ready"]:
@@ -1081,6 +1148,12 @@ def create_app(
                     + "; ".join(support["problems"]),
                 )
             record["accepted_pack"] = copy.deepcopy(record["proposal"]["pack"])
+            record["accepted_groups"] = record["proposal"].get("groups", [])
+            if record.get("manual_groups"):
+                record["manual_groups"] = copy.deepcopy(record["accepted_groups"])
+            record["accepted_links"] = group_review(record)["links"]
+            if record["accepted_groups"] and not record.get("approved_snapshot"):
+                record["group_snapshot"] = body.revision + 1
         review_data = body.model_dump(exclude={"revision"})
         if record.get("review") != review_data:
             for key in ("last_failure", "pending_state", "blocker"):
@@ -1163,6 +1236,8 @@ def create_app(
         record = get(owner, draft_id, body.revision)
         if not view(record)["readiness"]["approve"]["ready"]:
             raise HTTPException(409, "Resolve approval readiness items first")
+        if record["proposal"].get("groups"):
+            record["group_snapshot"] = record["approved_snapshot"] = body.revision + 1
         record["approval"] = {
             "digest": handoff.approval_digest(record),
             "operator": owner,
