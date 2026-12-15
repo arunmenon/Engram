@@ -129,3 +129,53 @@ async def test_same_version_change_requires_review_and_preserves_approval(tmp_pa
         ).status_code == 409
         assert (await a.get(root + "/handoff")).json() == old
         assert check_package(old) == []
+
+
+@pytest.mark.asyncio
+async def test_two_independent_operator_drafts_and_reset(tmp_path, monkeypatch):
+    fixture = reviewable_incident_fixture()
+    app = _app(tmp_path, monkeypatch, fixture)
+    async with _http(app) as alice, _http(app, "b") as bob:
+        pair = []
+        for client, name in [(alice, "North"), (bob, "South")]:
+            row = (
+                (
+                    await client.post(
+                        "/admin/tenants",
+                        json={
+                            **fixture["content"],
+                            "name": name,
+                            "existing_packs": ["crm"],
+                            "pack_pins": {"crm": pin(False)},
+                        },
+                    )
+                )
+                .raise_for_status()
+                .json()
+            )
+            pair.append(("/admin/tenants/" + row["id"], row))
+        (a, first), (b, second) = pair
+        for custom in [True, False]:
+            first["content"]["pack_pins"]["crm"] = pin(custom)
+            first = (
+                (
+                    await alice.put(
+                        a, json=dict(revision=first["revision"], content=first["content"])
+                    )
+                )
+                .raise_for_status()
+                .json()
+            )
+            assert (await bob.get(a)).status_code == 404
+            assert (await alice.get(b)).status_code == 404
+            for client, key, allowed in [(alice, a, not custom), (bob, b, True)]:
+                current = (await client.get(key)).json()
+                if client is bob:
+                    assert current == second
+                with composed(
+                    Content.model_validate(current["content"]), fixture["proposal"]["pack"]
+                ) as (_, bundle, _):
+                    assert (
+                        compile_admission_policy(bundle).decide(EVENT, {"account_id": "A"}).allowed
+                        is allowed
+                    )

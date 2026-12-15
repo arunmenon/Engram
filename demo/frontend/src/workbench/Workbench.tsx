@@ -1,8 +1,8 @@
-import { Reuse } from "./Reuse";
 import { Guidance } from "./Guidance";
 import { IntakeEvidence } from "./IntakeEvidence";
 import { suggestCategory, sourceLabels } from "./intake";
 import { reviewTicksFor, type ReviewTicks } from "./reviewTicks";
+import { Reuse } from "./Reuse";
 import { RequestReview } from "./RequestReview";
 import { answerKey, requestNeedsReview, type PreparedRequest } from "./requestDraft";
 import { ExplainProblem, type ExplainScope, type ExplainResult, type ExplanationViewState } from "./ExplainProblem";
