@@ -26,10 +26,9 @@ from statistics import mean, median
 from decision_payloads import decision_input
 from grade_retrieval_evidence import grade_question, summarize
 
-from pipeline import HERE, load_events
+from pipeline import HERE, PROVIDERS, load_events
 from route import Receipts, load_credential_file
 
-PROVIDERS = ("jev", "openai")
 EVENTS_GRADED = 10
 ASK = "Would a correct, complete answer to the request cite this item? "
 

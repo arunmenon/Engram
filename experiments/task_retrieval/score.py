@@ -22,9 +22,8 @@ from statistics import mean, median
 from typing import Any
 
 from grade_retrieval_evidence import grade_question, summarize
-from pipeline import HERE, ROOT
+from pipeline import HERE, PROVIDERS, ROOT
 
-PROVIDERS = ("jev", "openai")
 ORDERS = ("events_only", "records_first", "events_first")
 FIXED_INTENTS = ("why", "when", "what", "related", "general", "who_is", "how_does")
 SETTINGS = ("ontology", "task", "task-top", "capability", "capability-top", "task+intent")

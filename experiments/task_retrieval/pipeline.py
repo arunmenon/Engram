@@ -47,6 +47,8 @@ ROOT = Path(__file__).resolve().parent
 # the agent-trace dataset beside the scripts; EXPERIMENT_DATASET=scenario selects
 # the generated company dataset. Packs and the taxonomy are shared.
 HERE = ROOT / os.environ["EXPERIMENT_DATASET"] if os.environ.get("EXPERIMENT_DATASET") else ROOT
+# Decision models whose routing is compared; a run names the ones it has answers for
+PROVIDERS = tuple(os.environ.get("EXPERIMENT_PROVIDERS", "jev,openai").split(","))
 EVENTS = HERE / "inputs" / "events.jsonl"
 PACKS = ROOT / "packs"
 CACHE = HERE / "cache" / "extraction-responses.jsonl"

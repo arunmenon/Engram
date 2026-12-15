@@ -6,8 +6,9 @@ A choice is made at 0.70, the threshold of the earlier routing evaluation.
 
 Every provider answer is kept in ``cache/provider-receipts.jsonl`` by request
 hash; a stored answer is never requested again, so with the cache present this
-needs no credentials. New requests need ``TYPESAFE_API_KEY`` and
-``OPENAI_API_KEY`` (``--credential-file`` reads NAME=value lines).
+needs no credentials. New requests need ``TYPESAFE_API_KEY``,
+``OPENAI_API_KEY`` and, for the ``gemini`` provider, ``GEMINI_API_KEY``
+(``--credential-file`` reads NAME=value lines).
 
 Run: ``python experiments/task_retrieval/route.py --questions inputs/questions.json``
 """
@@ -22,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from decision_payloads import decision_input
-from pipeline import HERE
+from pipeline import HERE, PROVIDERS
 from provider_observation import CONFIG, encode_request, observe
 
 SELECT = 0.70
@@ -190,7 +191,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=HERE / "out" / "decisions.json")
     parser.add_argument("--credential-file", type=Path)
     parser.add_argument("--max-new-requests", type=int, default=0)
-    parser.add_argument("--providers", nargs="*", default=sorted(CONFIG))
+    parser.add_argument("--providers", nargs="*", default=list(PROVIDERS))
     parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
     if args.credential_file:

@@ -33,12 +33,11 @@ import time
 from pathlib import Path
 from typing import Any
 
-from pipeline import HERE, ROOT, experiment, load_events
+from pipeline import HERE, PROVIDERS, ROOT, experiment, load_events
 
 EVENT_DEPTH = 20
 FIXED_INTENTS = ("why", "when", "what", "related", "general", "who_is", "how_does")
 SELECT = 0.70
-PROVIDERS = ("jev", "openai")
 
 
 class Asker:

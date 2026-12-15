@@ -18,10 +18,9 @@ import json
 from collections import Counter, defaultdict
 
 import yaml
-from pipeline import HERE, ROOT
+from pipeline import HERE, PROVIDERS, ROOT
 from score import assemble
 
-PROVIDERS = ("jev", "openai")
 THRESHOLD = 0.70
 STAGES = [
     "1 in the top 5",

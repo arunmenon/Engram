@@ -11,7 +11,19 @@ from decision_payloads import provider_payload, read_probabilities
 CONFIG = {
     "jev": ("api.typesafe.ai", "/v1/systemone", "TYPESAFE_API_KEY", "jev-1.14.0"),
     "openai": ("api.openai.com", "/v1/decisions", "OPENAI_API_KEY", "gpt-6-luna"),
+    "gemini": (
+        "generativelanguage.googleapis.com",
+        "/v1beta/decisions",
+        "GEMINI_API_KEY",
+        "gemini-decision-1",
+    ),
 }
+
+
+def credential_headers(provider: str, token: str) -> dict[str, str]:
+    if provider == "gemini":
+        return {"x-goog-api-key": token}
+    return {"Authorization": "Bearer " + token}
 
 
 def encode_request(provider, text, predicates):
@@ -46,7 +58,7 @@ def observe(
             "POST",
             path,
             body=encoded,
-            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json"},
+            headers={**credential_headers(provider, token), "Content-Type": "application/json"},
         )
         response = connection.getresponse()
         receipt["http_status"] = response.status

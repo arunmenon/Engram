@@ -1,6 +1,9 @@
 """Construct experiment requests from permitted text and the eligible predicate catalogue."""
 
 import json
+import re
+
+GEMINI_QUESTION_KEY = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 def decision_input(question: str, prior_turns: list[str], *, include_history: bool) -> str:
@@ -33,6 +36,16 @@ def provider_payload(provider: str, model: str, text: str, predicates: dict[str,
                 for key, value in predicates.items()
             ],
         }
+    if provider == "gemini":
+        if any(not GEMINI_QUESTION_KEY.fullmatch(key) for key in predicates):
+            raise ValueError("Question key outside the Gemini Decisions key rule")
+        return {
+            "model": model,
+            "input": text,
+            "questions": {
+                key: {"type": "noul", "instructions": value} for key, value in predicates.items()
+            },
+        }
     raise ValueError("Unknown decision provider")
 
 
@@ -54,10 +67,14 @@ def read_probabilities(
     """Require a complete, version-matched decision before applying thresholds."""
     import math
 
-    if body.get("model") != model:
+    # The Gemini Decisions page documents only ``answers`` and ``usage`` in the reply,
+    # so a reply without a model name is accepted for that provider alone
+    if body.get("model") != model and not (provider == "gemini" and "model" not in body):
         raise ValueError("Unexpected model in decision receipt")
     answers = body["answers"]
-    if provider == "jev":
+    if provider == "gemini" and any(item.get("type") != "noul" for item in answers.values()):
+        raise ValueError("Unexpected answer type")
+    if provider in ("jev", "gemini"):
         scores = {key: item["noul"] for key, item in answers.items()}
     elif provider == "openai":
         if any(a.get("type") not in ("predicate", "refusal") for a in answers):
