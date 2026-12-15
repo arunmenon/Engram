@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { sourceRecord } from "./intake";
 import type { Draft, Question } from "./types";
 
 interface Example {
@@ -88,15 +89,17 @@ export function Guidance({
   }
   function evidence(id: string, row: number) {
     const source = draft.content.sources.find((s) => s.id === id);
-    if (!source) return null;
+    const item = source && sourceRecord(source.text, row);
+    if (!source || !item)
+      return (
+        <p role="alert">Check the source before confirming this answer.</p>
+      );
     return (
       <details>
         <summary>
           View {source.name}, example {row}
         </summary>
-        <pre>
-          {JSON.stringify([JSON.parse(source.text)].flat()[row - 1], null, 2)}
-        </pre>
+        <pre>{JSON.stringify(item, null, 2)}</pre>
       </details>
     );
   }
@@ -105,6 +108,10 @@ export function Guidance({
   );
   if (!examples.length && !issues.length) return null;
   const selected = examples.filter((c) => !excluded.includes(c.question.id));
+  const missingRecord = selected.some((c) => {
+    const source = draft.content.sources.find((s) => s.id === c.source_id);
+    return !source || !sourceRecord(source.text, c.record);
+  });
   const blocked = !draft.review?.pack_accepted || !draft.validation?.passed;
   return (
     <section className="wb-card">
@@ -168,7 +175,9 @@ export function Guidance({
           )}
           <div className="wb-inline">
             <button
-              disabled={disabled || blocked || !selected.length}
+              disabled={
+                disabled || blocked || missingRecord || !selected.length
+              }
               onClick={() =>
                 run(
                   selected.map((c) => c.question.id),

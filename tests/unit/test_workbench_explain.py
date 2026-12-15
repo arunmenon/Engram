@@ -392,6 +392,7 @@ async def test_instruction_only_save_allows_fresh_explanation_but_never_old_or_c
     store = Store(tmp_path / "db")
     r = record(store)
     r["content"].update(data_policy="local_only", redaction_confirmed=False)
+    r["content"].update(forbidden_nodes=["Incident:excluded"], graph_reviewed=True)
     r["content"]["instruction"] = "Keep the account identity unchanged."
     r["proposal"]["facts"][0]["instruction_quote"] = r["content"]["instruction"]
     r["proposal"]["limitations"] = ["Review the current trust policy."]

@@ -255,12 +255,26 @@ export default function Workbench() {
     if (preparedRequest && requestNeedsReview(preparedRequest, draft!, operatorAnswers[preparedRequest.itemKey] ?? preparedRequest.answer)) {
       setError("Review the prepared request against the current draft before sending."); focusRequest(); return;
     }
-    const permitted = permitAgent(content);
+    const changedSources = pretty(content.sources) !== pretty(draft?.content.sources);
+    const permitted = permitAgent(changedSources ? {...content, redaction_confirmed: false} : content);
     if (!permitted) return;
     const submittedPrompt = authorPrompt;
     setAuthorFailureDetail("");
     await perform(async () => {
-      const current = await save({ ...permitted, instruction: submittedPrompt });
+      let current = await save({ ...permitted, instruction: submittedPrompt });
+      if (changedSources && !current.content.redaction_confirmed) {
+        // The API resets consent on a source edit. Bind the explicit confirmation
+        // to that exact saved revision before sending, including recovered edits.
+        if (pretty(current.content.sources) !== pretty(permitted.sources)) {
+          throw new Error("The saved sources changed. Review them before sending.");
+        }
+        const saved = current;
+        current = await request(`/tenants/${saved.id}`, "PUT", {
+          revision: saved.revision,
+          content: {...saved.content, redaction_confirmed: true},
+        });
+        receive(current, saved.content);
+      }
       try {
         submittedAuthor.current = {id: current.id, prompt: submittedPrompt, afterRevision: current.revision};
         receive(await request(`/tenants/${current.id}/author`, "POST", {revision: current.revision}));

@@ -5,6 +5,7 @@ const assert = require("node:assert/strict");
   try {
     const combined = process.argv.includes("--combined");
     for (const mode of [
+      "Recover",
       "Plain",
       "Direct",
       "Trust",
@@ -44,6 +45,56 @@ const assert = require("node:assert/strict");
           page.getByRole("button", { name }).first().click();
         await page.getByLabel("Operator access token").fill("fixture");
         await click("Open workspace");
+        if (mode === "Recover") {
+          // Simulate unsaved input restored beside a previously checked policy.
+          await page.evaluate((d) => {
+            const content = {
+              ...d.content,
+              scope: "Recovered scope",
+              data_policy: "provider_allowed",
+              redaction_confirmed: true,
+              sources: [
+                {
+                  id: "restored",
+                  name: "Notes",
+                  kind: "specification",
+                  text: "Recovered source",
+                },
+              ],
+            };
+            sessionStorage.setItem(
+              "engram-edit:qa:" + d.id,
+              JSON.stringify({
+                revision: d.revision,
+                savedAt: Date.now(),
+                step: 2,
+                content,
+                sourceName: "",
+                sourceText: "",
+                sourceKind: "specification",
+                authorPrompt: "",
+              }),
+            );
+          }, draft);
+          await click(new RegExp(draft.content.name));
+          await click("Restore my input");
+          page.once("dialog", (d) => d.dismiss());
+          await click("Build the pack");
+          assert.equal(sent, 0);
+          page.once("dialog", (d) => d.accept());
+          await click("Build the pack");
+          await page
+            .getByText("Conceptual draft", { exact: true })
+            .first()
+            .waitFor();
+          assert.equal(sent, 1);
+          const saved = await api("/" + draft.id);
+          assert(saved.content.redaction_confirmed);
+          assert.equal(saved.content.sources[0].text, "Recovered source");
+          console.log(mode, entity, saved.revision, sent);
+          await page.close();
+          continue;
+        }
         await click(new RegExp(draft.content.name));
         const began = Date.now();
         let left = entity.toLowerCase() + "_id",
@@ -100,7 +151,7 @@ const assert = require("node:assert/strict");
         await submit(
           "Events",
           JSON.stringify({
-            producer_id: mode === "Trust" ? "billing" : undefined,
+            producer_id: mode === "Trust" ? "billing" : "routine-feed",
             event_type: entity.toLowerCase() + ".created",
             payload: { [left]: "P17", [right]: "C42", other_id: "C99" },
           }),
@@ -136,6 +187,12 @@ const assert = require("node:assert/strict");
         assert(
           (await page.locator("body").evaluate((e) => e.scrollWidth)) <= width,
         );
+        await page.getByText("View Events, example 1").click();
+        await page
+          .locator("details[open] pre")
+          .filter({ hasText: "C42" })
+          .first()
+          .waitFor();
         await click("Confirm and run selected tests");
         await page.getByText(/Average answer score/).waitFor();
         let result = await api("/" + draft.id);
@@ -158,6 +215,13 @@ const assert = require("node:assert/strict");
           result = await api("/" + draft.id);
           assert.deepEqual(result.content.trusted_ids, ["billing"]);
           assert(result.content.trust_reviewed);
+        }
+        if (mode !== "Trust") {
+          assert.deepEqual(result.sandbox.authority_checks, {});
+          assert.equal(
+            await page.getByText(/Which reports should count/).count(),
+            0,
+          );
         }
         const [q] = result.sandbox.evaluation.questions;
         assert.deepEqual(q.expected, [target + ":C42"]);

@@ -16,3 +16,16 @@ export function suggestCategory(text: string): {kind: Source["kind"] | null; rea
 }
 
 export const sourceLabels = {specification: "Process document / glossary", schema: "Interface schema (JSON)", samples: "Sample events (JSON)"};
+
+/** Sample numbers in Workbench start at one within each source. */
+export function sourceRecord(text: string, number: number): unknown | null {
+  try {
+    const value = JSON.parse(text);
+    const item = (Array.isArray(value) ? value : [value])[number - 1];
+    if (typeof item?.event_type !== "string" || !item.payload ||
+        typeof item.payload !== "object" || Array.isArray(item.payload)) return null;
+    return item;
+  } catch {
+    return null;
+  }
+}
