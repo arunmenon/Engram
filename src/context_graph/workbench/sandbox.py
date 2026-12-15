@@ -12,7 +12,11 @@ from context_graph.domain.pack_admission import compile_admission_policy
 from context_graph.domain.pack_projection import PackProjector
 from context_graph.domain.source_trust import SourceTrustPolicy
 from context_graph.ontology.evaluation import EvalSet, run_eval_set
-from context_graph.retrieval.artifacts import ArtifactRetriever
+from context_graph.retrieval.artifacts import (
+    ArtifactQuery,
+    ArtifactRetriever,
+    artifact_admission_rules,
+)
 from context_graph.workbench.authoring import samples
 from context_graph.workbench.engine import composed, event_from_sample
 from context_graph.workbench.execution import open_environment
@@ -84,10 +88,13 @@ async def _execute(
         )
         task = asyncio.create_task(consumer.run())
         steps = []
+        producers: dict[str, str] = {}
         async with asyncio.timeout(180 if runtime.binding else 20):
             for index, sample in enumerate(samples(content)):
                 decision = policy.decide(sample["event_type"], sample["payload"])
                 event = event_from_sample(sample, index)
+                if decision.allowed and sample.get("producer_id"):
+                    producers[str(event.event_id)] = sample["producer_id"]
                 if decision.allowed:
                     await runtime.writer(event).append(event, sample["payload"])
                     while await subscription.lag() or await subscription.delivery_counts(100):
@@ -121,6 +128,43 @@ async def _execute(
                 retriever,
                 max_nodes=200,
             )
+        # Keep optional diagnostics outside the scoring timeout. A failed
+        # diagnostic cannot change a result or grant source authority.
+        authority: dict[str, list[str]] = {}
+        if producers and "untrusted_uncorroborated" in artifact_admission_rules(bundle.registry):
+            try:
+                async with asyncio.timeout(2):
+                    questions = {q.id: q for q in content.questions}
+                    for row in report.results:
+                        q = questions[row.id]
+                        missing_ids = set(row.expected) - set(row.found)
+                        if row.error or not missing_ids:
+                            continue
+                        diagnostic = await retriever.retrieve(
+                            ArtifactQuery(
+                                q.query,
+                                seed_node_ids=tuple(q.seed_node_ids),
+                                seed_mode=q.seed_mode,
+                                intent=q.intent,
+                                max_nodes=200,
+                                include_untrusted=True,
+                            )
+                        )
+                        for key in sorted(missing_ids):
+                            node = diagnostic.nodes.get(key)
+                            if (
+                                not node
+                                or node.retrieval_reason != "untrusted"
+                                or not node.provenance
+                            ):
+                                continue
+                            producer = producers.get(str(node.provenance.event_id))
+                            if producer and producer not in content.trusted_ids:
+                                ids = authority.setdefault(producer, [])
+                                if key not in ids:
+                                    ids.append(key)
+            except Exception:
+                authority.clear()
         dead_letters = await observed_dead_letters(subscription)
         observed = {row["id"] for row in steps[-1]["nodes"]} if steps else set()
         missing = sorted(set(content.expected_nodes) - observed)
@@ -128,6 +172,7 @@ async def _execute(
         return {
             "passed": report.passed and not dead_letters and not missing and not forbidden,
             "backend": runtime.backend,
+            "authority_checks": authority,
             "steps": steps,
             "evaluation": report.as_dict(),
             "dead_letters": dead_letters,

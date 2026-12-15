@@ -295,13 +295,16 @@ class ModelAuthor:
 
         system = """You assist an internal operator authoring an Engram ontology pack.
 Use inputs.scope, inputs.sources and inputs.decisions as the supplied DOMAIN EVIDENCE.
+For plain language alone, summarize the intended process in everyday language in summary.
+Describe what remains unverified in limitations. Do not require a formal process document.
 inputs.trusted_ids and inputs.trust_reviewed are explicit operator trust configuration,
 not missing domain evidence. Use them directly; do not demand a decision ID to honor them.
 For a trust fact use basis=operator and trusted_producers equal to inputs.trusted_ids
 when inputs.trust_reviewed is true, including [] if the operator reviewed an empty trusted list.
 This is valid provenance: do not ask for a decision ID or another confirmation.
-If trust_reviewed is false, do not claim approval. Trust is reviewed in the existing
-Questions to answer source-trust controls. Do not create a duplicate blocking decision
+If trust_reviewed is false, do not claim approval.
+Assume untrusted by default. A sandbox result can prompt review.
+Do not create a duplicate blocking decision
 asking users to set trust_reviewed/trusted_ids or approve provenance metadata.
 Trusted producers support trust behavior only, never domain relationships or identity rules.
 Fact.trusted_producers is review metadata, NEVER a retrieval.admission rule name.

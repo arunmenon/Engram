@@ -10,16 +10,12 @@ export function nextTask(
   d: Draft,
   c: Content,
 ): { step: number; title: string; reason: string } {
-  if (
-    !c.scope.trim() ||
-    c.data_policy === "undecided" ||
-    !c.redaction_confirmed
-  )
+  if (!c.scope.trim())
     return {
       step: 0,
-      title: "Describe the tenant and confirm data handling",
+      title: "Describe the tenant or add a sample",
       reason:
-        "The agent needs a clear purpose and permission before using tenant material.",
+        "Tell us what to track or add an example to start.",
     };
   if (d.clarifications?.blocker)
     return {step: 2, title: "Review what stopped progress", reason: d.clarifications.blocker};
@@ -28,23 +24,23 @@ export function nextTask(
       step: 2,
       title: "Resolve the supporting statements",
       reason: c.data_policy === "local_only"
-        ? "Review the missing or outdated relationship support below. Revising the pack requires permission in Tenant setup."
+        ? "Review the missing or outdated relationship support below. Revising the pack requires permission when you send."
         : "Review the missing or outdated supporting statements below, then request a revision linked to current sources or an explicit team decision.",
     };
   if (d.proposal && !d.proposal_stale && !d.review?.pack_accepted && d.proposal.limitations.length)
     return c.data_policy === "local_only"
-      ? {step: 2, title: "Review the saved concerns", reason: "You can inspect the saved proposal locally. Asking the agent or sending a revision requires permission in Tenant setup."}
+      ? {step: 2, title: "Review the saved concerns", reason: "You can inspect the saved proposal locally. Asking the agent or sending a revision requires permission when you send."}
       : {step: 2, title: "Review the agent’s open questions", reason: "Read the unresolved items in the pack review. Ask the agent to explain their business impact before deciding; its concerns are not confirmed engine failures."};
   if (
     !c.sources.length ||
-    !c.sources.some((s) => s.kind === "schema") ||
-    !c.sources.some((s) => s.kind === "samples")
+    (d.proposal && !d.proposal_stale && (!c.sources.some((s) => s.kind === "schema") ||
+    !c.sources.some((s) => s.kind === "samples")))
   )
     return {
       step: 1,
       title: "Add the missing tenant evidence",
       reason:
-        "Bring a process description, the event contract and a few example events. You can begin a conceptual draft before all inputs are available.",
+        "Start with any source. Testing needs a schema and real examples.",
     };
   if (d.pending_decisions || JSON.stringify(c.decisions) !== JSON.stringify(d.content.decisions))
     return {step: 2, title: "Apply your pending answers", reason: "The agent has not incorporated these answers yet. Apply them together, then review and rerun the examples."};
@@ -108,9 +104,9 @@ export function nextTask(
         : "Choose what a correct result looks like",
       reason: c.expected_nodes.length > 0 && !c.graph_reviewed
         ? "Your selections are saved, but their review is not confirmed. Review them in Questions to answer, tick the graph review box and continue."
-        : "Select expected answers and graph outcomes before running the test. The agent must not choose the pass criteria for you.",
+        : "Check suggested answers against your examples or define what you expect to find.",
     };
-  if (!c.trust_reviewed) return {step: 0, title: "Review which sources this test trusts", reason: "Confirm the source-trust settings in Tenant setup before running examples. This does not grant production access."};
+  if (c.trusted_ids.length && !c.trust_reviewed) return {step: 5, title: "Confirm the selected reports", reason: "Check the systems selected for this test."};
   if (!d.sandbox)
     return {
       step: 5,
@@ -169,8 +165,6 @@ export function AuthorSession({
   }, [running, start]);
   const allowed =
     caps.authoring &&
-    content.data_policy === "provider_allowed" &&
-    content.redaction_confirmed &&
     !!content.scope.trim() &&
     !!content.sources.length;
   return (
@@ -261,9 +255,7 @@ export function AuthorSession({
             </>}
             {!allowed && (
               <p className="wb-muted">
-                To use the agent, complete tenant scope, provider
-                permission and data review, add at least one source, and
-                configure the agent.
+                Add a description or a source, check the scope and make sure the agent is configured.
               </p>
             )}
           </>

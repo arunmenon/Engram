@@ -48,6 +48,7 @@ from context_graph.workbench.explain import (
     context_for,
     verify_answer,
 )
+from context_graph.workbench.guidance import Confirmation, confirm, guidance, review_changes
 from context_graph.workbench.job_errors import AuthoringValidationError, job_failure_reason
 from context_graph.workbench.journey_authoring import (
     JourneyBrief,
@@ -129,8 +130,6 @@ def readiness(
         }
     c = Content.model_validate(record["content"])
     begin = []
-    if c.data_policy == "undecided" or not c.redaction_confirmed:
-        begin.append("Review data handling and redaction")
     if not c.scope.strip():
         begin.append("Describe the domain scope")
     if not c.sources:
@@ -191,8 +190,8 @@ def readiness(
         run.append("Record the business expectation before reviewing generated answer candidates")
     if not c.graph_reviewed or not c.expected_nodes:
         run.append("Review expected graph nodes before execution")
-    if not c.trust_reviewed:
-        run.append("Review sandbox producer trust (untrusted is an explicit choice)")
+    if c.trusted_ids and not c.trust_reviewed:
+        run.append("Confirm the selected trusted sources or use the untrusted default")
     approve = list(run)
     if not (record.get("sandbox") or {}).get("passed"):
         approve.append("Pass the current revision's sandbox checks")
@@ -358,7 +357,9 @@ def create_app(
     ) -> dict[str, Any]:
         record = get(owner, draft_id, body.revision)
         content = Content.model_validate(record["content"])
-        if content.data_policy != "provider_allowed" or not content.redaction_confirmed:
+        if not body.reviewed_external_send_once and (
+            content.data_policy != "provider_allowed" or not content.redaction_confirmed
+        ):
             raise HTTPException(
                 403, "Allow provider use and confirm redaction before asking the agent"
             )
@@ -646,22 +647,33 @@ def create_app(
                     json.loads(source.text)
         except (ValueError, TypeError) as exc:
             raise HTTPException(422, str(exc)) from exc
+        incoming = body.content.model_dump()
+        if record["content"]["sources"] != incoming["sources"] and any(
+            q["id"].startswith("evidence-") for q in incoming["questions"]
+        ):
+            await asyncio.to_thread(review_changes, record, incoming)
+            get(owner, draft_id, body.revision)  # Never cancel a newer job.
+        else:
+            review_changes(record, incoming)
         if draft_id in active:
             active[draft_id].cancel()
         # Keep acceptance independent of transient review flags (including legacy records).
         if (record.get("review") or {}).get("pack_accepted"):
             record["accepted_pack"] = copy.deepcopy((record.get("proposal") or {}).get("pack"))
-        incoming = body.content.model_dump()
         old = record["content"]
         # A new instruction can invalidate its predecessor's provenance without
         # changing the saved evidence used to explain the retained proposal.
         normalized_old = Content.model_validate(old).model_dump()
         instruction_only_basis = all(
-            normalized_old[key] == incoming[key] for key in incoming if key != "instruction"
+            normalized_old[key] == incoming[key]
+            for key in incoming
+            if key not in {"instruction", "redaction_confirmed", "data_policy"}
         )
         explainable_before_save = not record.get("proposal_stale") or record.get(
             "explain_stale_allowed", False
         )
+        if old["sources"] != incoming["sources"]:
+            incoming["redaction_confirmed"] = False
         if old["trusted_ids"] != incoming["trusted_ids"]:
             incoming["trust_reviewed"] = False
         if any(old[k] != incoming[k] for k in ("expected_nodes", "forbidden_nodes")):
@@ -992,9 +1004,15 @@ def create_app(
     ) -> dict[str, Any]:
         record = get(owner, draft_id, body.revision)
         content = Content.model_validate(record["content"])
+        if record.get("journey"):
+            raise HTTPException(409, "Story permissions do not authorize pack authoring.")
         if author is None:
             raise HTTPException(503, "No authoring model configured; no data was sent")
-        if content.data_policy != "provider_allowed" or not readiness(record)["begin"]["ready"]:
+        if (
+            content.data_policy != "provider_allowed"
+            or not content.redaction_confirmed
+            or not readiness(record)["begin"]["ready"]
+        ):
             raise HTTPException(
                 409, "Review provider permission, redaction, scope and inputs first"
             )
@@ -1092,6 +1110,42 @@ def create_app(
             }
         record.update(sandbox=None, approval=None)
         return put(owner, record, body.revision, "engine_validated")
+
+    @app.get("/admin/tenants/{draft_id}/guidance")
+    async def suggest_cases(draft_id: str, owner: str = Depends(authenticate)) -> dict[str, Any]:
+        record = get(owner, draft_id)
+        try:
+            return await asyncio.to_thread(guidance, record)
+        except ValueError as exc:
+            raise HTTPException(422, "Check the source formats first.") from exc
+
+    @app.post("/admin/tenants/{draft_id}/confirm-and-run", status_code=202)
+    async def confirm_and_run(
+        draft_id: str, body: Confirmation, owner: str = Depends(authenticate)
+    ) -> dict[str, Any]:
+        record = get(owner, draft_id, body.revision)
+        if record.get("journey") or not record.get("proposal") or record.get("proposal_stale"):
+            raise HTTPException(409, "Review the current proposal first.")
+        try:
+            content = await asyncio.to_thread(confirm, record, body)
+        except ValueError as exc:
+            raise HTTPException(
+                409, "Review the selected examples and existing expectations."
+            ) from exc
+        if (record.get("validation") or {}).get("engine_revision") != revision_identity:
+            raise HTTPException(409, "Revalidate the current proposal first.")
+        checks = await asyncio.to_thread(validate, content, record["proposal"]["pack"])
+        checks.update(engine_revision=revision_identity, input_digest=digest(content.model_dump()))
+        # This action adds reviewed checks only. Existing source material,
+        # decisions and their supporting evidence are unchanged.
+        record["authoring_context"] = proposal_context(record)
+        for field in ("pending_state", "blocker"):
+            record.get("clarifications", {}).pop(field, None)
+        record.update(content=content.model_dump(), validation=checks)
+        missing = readiness(record)["run"]["missing"]
+        if missing:
+            raise HTTPException(409, missing[0])
+        return launch(owner, record, "sandbox")
 
     @app.post("/admin/tenants/{draft_id}/sandbox", status_code=202)
     async def sandbox(

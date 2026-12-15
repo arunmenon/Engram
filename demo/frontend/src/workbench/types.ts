@@ -95,6 +95,7 @@ export interface Draft {
   };
   proposal_stale?: boolean;
   explain_stale_allowed?: boolean;
+  affected_questions?: string[];
   pending_decisions?: boolean;
   clarifications?: { rounds: number; repeats: number; blocker?: string;
     suggestions?: Record<string, { source_id: string; record: number; example: string; answer: string }>;
@@ -122,6 +123,7 @@ export interface Draft {
     input_digest?: string;
   } | null;
   sandbox: {
+    authority_checks?: Record<string, string[]>;
     backend?: string;
     passed: boolean;
     steps: any[];

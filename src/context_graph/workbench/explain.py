@@ -18,6 +18,7 @@ from context_graph.workbench.models import Strict
 
 
 class ExplainRequest(Strict):
+    reviewed_external_send_once: bool = Field(default=False, strict=True)
     revision: int = Field(ge=1)
     scope: Literal[
         "problem", "limitation", "author_error", "pack", "node", "edge", "decision", "failed_check"

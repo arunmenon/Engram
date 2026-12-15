@@ -496,6 +496,15 @@ async def test_rejected_proposals_are_carried_into_revision_and_removed_sources_
         draft = (
             await client.put(root, json={"revision": draft["revision"], "content": changed})
         ).json()
+        assert not draft["content"]["redaction_confirmed"]
+        assert (
+            await client.post(root + "/author", json={"revision": draft["revision"]})
+        ).status_code == 409
+        draft = (
+            (await client.put(root, json={"revision": draft["revision"], "content": changed}))
+            .raise_for_status()
+            .json()
+        )
         await client.post(root + "/author", json={"revision": draft["revision"]})
         draft = await wait_job(client, draft["id"])
         assert contexts[-1] is None  # do not resend removed excerpts from prior proposals
@@ -1246,6 +1255,13 @@ async def test_accepted_baseline_survives_review_reset(tmp_path, reset):
             await client.put(root, json={"revision": draft["revision"], "content": content})
         ).json()
         assert draft["review"] is None
+        if reset == "sources":
+            assert not draft["content"]["redaction_confirmed"]
+            draft = (
+                (await client.put(root, json={"revision": draft["revision"], "content": content}))
+                .raise_for_status()
+                .json()
+            )
         await client.post(root + "/author", json={"revision": draft["revision"]})
         draft = await wait_job(client, draft["id"])
         assert any(c["path"][-1] == "extra_note" for c in draft["proposal_changes"])
@@ -1362,3 +1378,78 @@ def test_short_quotes_cannot_launder_relationship_evidence(quote):
     )
     with pytest.raises(ValueError, match="instruction quote"):
         verify_proposal(proposal, content)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("producer", [None, "new-feed"])
+async def test_local_validation_does_not_require_external_permission_or_trust(tmp_path, producer):
+    fixture = reviewable_incident_fixture()
+    content = fixture["content"]
+    content.update(producer_ids=[], trusted_ids=[], trust_reviewed=False)
+    for source in content["sources"]:
+        if source["kind"] == "samples":
+            events = json.loads(source["text"])
+            for event in events:
+                event.pop("producer_id", None)
+                if producer:
+                    event["producer_id"] = producer
+            source["text"] = json.dumps(events)
+    calls = []
+
+    async def author(inputs):
+        calls.append(True)
+        return Proposal.model_validate(fixture["proposal"])
+
+    app = create_app(database=tmp_path / "test.db", operators={"a": "demo"}, author=author)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app),
+        base_url="http://test",
+        headers={"Authorization": "Bearer a"},
+    ) as client:
+        draft = (await client.post("/admin/tenants", json=content)).raise_for_status().json()
+        root = "/admin/tenants/" + draft["id"]
+        await client.post(root + "/author", json={"revision": draft["revision"]})
+        draft = await wait_job(client, draft["id"])
+        draft = (
+            (
+                await client.post(
+                    root + "/review",
+                    json=dict(
+                        revision=draft["revision"],
+                        accepted_facts=["incident", "relationship-adoption"],
+                        pack_accepted=True,
+                    ),
+                )
+            )
+            .raise_for_status()
+            .json()
+        )
+        content.update(data_policy="local_only", redaction_confirmed=False)
+        draft = (
+            (await client.put(root, json=dict(content=content, revision=draft["revision"])))
+            .raise_for_status()
+            .json()
+        )
+        assert draft["readiness"]["run"]["ready"], draft["readiness"]["run"]["missing"]
+        assert not draft["content"]["trust_reviewed"] and not draft["content"]["trusted_ids"]
+        assert (
+            await client.post(root + "/author", json={"revision": draft["revision"]})
+        ).status_code == 409
+        assert len(calls) == 1
+        (
+            await client.post(root + "/sandbox", json={"revision": draft["revision"]})
+        ).raise_for_status()
+        draft = await wait_job(client, draft["id"])
+        assert draft["sandbox"]["passed"]
+        # A persistent policy change invalidates the seal but retains the previous run.
+        consent = {
+            **draft["content"],
+            "data_policy": "provider_allowed",
+            "redaction_confirmed": True,
+        }
+        changed = (
+            (await client.put(root, json=dict(content=consent, revision=draft["revision"])))
+            .raise_for_status()
+            .json()
+        )
+        assert changed["previous_sandbox"]["result"] == draft["sandbox"]
