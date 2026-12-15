@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
+import pydantic
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from context_graph.workbench.catalog import pack_names
@@ -14,13 +15,18 @@ class Strict(BaseModel):
 
 
 class Source(Strict):
-    ontology_hint: str | None = Field(
-        default=None, max_length=120, exclude_if=lambda value: value is None
-    )
+    ontology_hint: str | None = Field(default=None, max_length=120)
     id: str = Field(pattern=r"^[a-zA-Z0-9_-]{1,64}$")
     name: str = Field(min_length=1, max_length=160)
     kind: Literal["specification", "schema", "samples"]
     text: str = Field(min_length=1, max_length=40000)
+
+    @pydantic.model_serializer(mode="wrap")
+    def serialize_source(self, handler: pydantic.SerializerFunctionWrapHandler) -> dict[str, Any]:
+        values: dict[str, Any] = handler(self)
+        if self.ontology_hint is None:
+            values.pop("ontology_hint", None)
+        return values
 
 
 class Question(Strict):

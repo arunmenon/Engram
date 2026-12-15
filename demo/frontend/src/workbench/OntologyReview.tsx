@@ -199,7 +199,7 @@ export function OntologyReview({
               Restore revision {draft.group_snapshot}
             </button>
           )}
-          {(groups.length > 1 || data.warnings.length > 0) && (
+          {data.requires_confirmation && (
             <label>
               <input
                 type="checkbox"

@@ -1401,7 +1401,7 @@ export default function Workbench() {
                       onSave={groups=>void perform(()=>action("groups",{groups}))}
                       onRestore={()=>void perform(()=>action("restore-groups"))}/>
                     <ModelReview
-                      groupsPending={editingGroup===groupKey || (!!draft.group_review && (!!draft.group_review.problems.length || ((draft.group_review.groups.length>1 || !!draft.group_review.warnings.length) && confirmedGroup!==groupKey)))}
+                      groupsPending={editingGroup===groupKey || (!!draft.group_review && (!!draft.group_review.problems.length || (draft.group_review.requires_confirmation && confirmedGroup!==groupKey)))}
                       draft={draft}
                       content={content}
                       busy={busy}

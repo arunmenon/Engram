@@ -334,6 +334,7 @@ async def test_incident_groups_and_request(tmp_path, monkeypatch):
         draft = await wait(client, root)
         assert draft["sandbox"]["passed"]
         assert draft["proposal"]["pack"]["types"]["nodes"]["Incident"]["lifecycle"]
+        assert draft["proposal"]["pack"]["types"]["nodes"]["Incident"]["key"] == ["account", "id"]
         draft = await submit("approve")
         changed = deepcopy(draft)
         changed["proposal"]["groups"][0]["name"] = "Other"
@@ -347,3 +348,114 @@ async def test_incident_groups_and_request(tmp_path, monkeypatch):
         )
         assert draft["group_review"]["warnings"]
         assert len(draft["proposal"]["groups"]) == 2
+
+
+@pytest.mark.asyncio
+async def test_manual_then_new_group_acceptance_updates_authoritative_baseline(tmp_path):
+    from context_graph.workbench.groups import baseline
+
+    data, proposal = example("Payment", "Customer", False)
+    calls = 0
+
+    async def author(content):
+        nonlocal calls
+        calls += 1
+        candidate = proposal.model_dump()
+        names = ["Payment", "Customer"]
+        group = dict(
+            id="a",
+            name="Billing",
+            reason="Guide",
+            source_ids=["policy", "sample", "schema"],
+            entities=names,
+        )
+        candidate["groups"] = [group]
+        if calls > 1:
+            candidate["pack"]["types"]["nodes"]["Audit"] = {
+                "key": ["id"],
+                "properties": {"id": "string"},
+            }
+            candidate["pack"]["types"]["edges"]["AUDITS"] = {"from": ["Audit"], "to": ["Payment"]}
+            candidate["facts"][0]["pack_paths"].append("/types/edges/AUDITS")
+            if calls == 2:
+                candidate["groups"].append(
+                    dict(
+                        id="c",
+                        name="Audits",
+                        reason="Ledger",
+                        source_ids=["ledger"],
+                        entities=["Audit"],
+                    )
+                )
+            else:
+                names.append("Audit")
+                group["source_ids"].append("ledger")
+        return Proposal.model_validate(candidate)
+
+    app = create_app(database=tmp_path / "test.db", operators={"fixture": "tester"}, author=author)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://test",
+        headers={"Authorization": "Bearer fixture"},
+    ) as client:
+        draft = (await client.post("/admin/tenants", json=data)).raise_for_status().json()
+        root = "/admin/tenants/" + draft["id"]
+
+        async def submit(action, **kwargs):
+            return (
+                (
+                    await client.post(
+                        root + "/" + action, json=dict(revision=draft["revision"], **kwargs)
+                    )
+                )
+                .raise_for_status()
+                .json()
+            )
+
+        await submit("author")
+        draft = await wait(client, root)
+        draft = await submit("groups", groups=draft["proposal"]["groups"])
+        draft = await submit("review", pack_accepted=True, accepted_facts=["relationship"])
+        data["sources"].append(
+            dict(
+                id="ledger", name="Ledger", kind="specification", text="Audit logs track payments."
+            )
+        )
+        for _ in range(2):
+            draft = (
+                (await client.put(root, json=dict(revision=draft["revision"], content=data)))
+                .raise_for_status()
+                .json()
+            )
+        await submit("author")
+        draft = await wait(client, root)
+        assert len(draft["group_review"]["links"]) == 1
+        draft = await submit(
+            "review",
+            pack_accepted=True,
+            groups_confirmed=True,
+            accepted_facts=["relationship"],
+            accepted_changes=[c["id"] for c in draft["proposal_changes"]],
+        )
+        assert [g["id"] for g in baseline(draft)] == ["a", "c"]
+        await submit("author")
+        draft = await wait(client, root)
+        assert draft["group_review"]["warnings"]
+        assert len(draft["group_review"]["links"]) == 1
+        merged = [
+            dict(
+                draft["proposal"]["groups"][0],
+                source_ids=["ledger", "policy", "sample", "schema"],
+                entities=["Payment", "Customer", "Audit"],
+            )
+        ]
+        draft = await submit("groups", groups=merged)
+        assert draft["group_review"]["requires_confirmation"]
+        assert (
+            await client.post(
+                root + "/review",
+                json=dict(
+                    revision=draft["revision"], pack_accepted=True, accepted_facts=["relationship"]
+                ),
+            )
+        ).status_code == 409

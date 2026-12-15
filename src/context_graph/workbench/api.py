@@ -1131,11 +1131,13 @@ def create_app(
             raise HTTPException(422, "Unknown proposal fact")
         if set(body.accepted_facts) & set(body.rejected_facts):
             raise HTTPException(422, "A proposal cannot be both accepted and rejected")
-        if body.pack_accepted and record["proposal"].get("groups"):
+        if body.pack_accepted and (
+            record["proposal"].get("groups") or record.get("accepted_groups")
+        ):
             info = group_review(record)
             if info["problems"]:
                 raise HTTPException(409, info["problems"][0])
-            if (len(info["groups"]) > 1 or info["warnings"]) and not body.groups_confirmed:
+            if info["requires_confirmation"] and not body.groups_confirmed:
                 raise HTTPException(409, "Confirm the ontology assignments and links first.")
         if body.pack_accepted and record["proposal"].get("pack"):
             support = proposal_evidence_status(record, set(body.accepted_facts))
@@ -1147,6 +1149,8 @@ def create_app(
                 )
             record["accepted_pack"] = copy.deepcopy(record["proposal"]["pack"])
             record["accepted_groups"] = record["proposal"].get("groups", [])
+            if record.get("manual_groups"):
+                record["manual_groups"] = copy.deepcopy(record["accepted_groups"])
             record["accepted_links"] = group_review(record)["links"]
             if record["accepted_groups"] and not record.get("approved_snapshot"):
                 record["group_snapshot"] = body.revision + 1

@@ -11,6 +11,10 @@ def group_review(record: dict[str, Any]) -> dict[str, Any]:
     sources = {s["id"] for s in record["content"]["sources"]}
     info = describe(groups, proposal.get("pack") or {}, sources)
     info.update(summary(record, groups, info["links"]))
+    changes = info["changes"]
+    info["requires_confirmation"] = bool(
+        len(groups) > 1 or info["warnings"] or changes["removed"] or changes["removed_links"]
+    )
     return info
 
 
@@ -92,6 +96,23 @@ def summary(
         if signature(previous[k], record.get("accepted_pack") or {})
         != signature(current[k], (record.get("proposal") or {}).get("pack") or {})
     }
+    old = record.get("accepted_pack") or {}
+    new = (record.get("proposal") or {}).get("pack") or {}
+    if old and any(old.get(k) != new.get(k) for k in ("events", "projection", "retrieval")):
+        changed.update(same)
+    for key in same:
+
+        def relevant_edges(pack: dict[str, Any], names: list[str]) -> dict[str, Any]:
+            return {
+                n: e
+                for n, e in pack.get("types", {}).get("edges", {}).items()
+                if set(names).intersection(e.get("from", []) + e.get("to", []))
+            }
+
+        if relevant_edges(old, previous[key]["entities"]) != relevant_edges(
+            new, current[key]["entities"]
+        ):
+            changed.add(key)
     coverage = []
     results = ((record.get("sandbox") or {}).get("evaluation") or {}).get("questions", [])
     for g in groups:
@@ -143,10 +164,10 @@ def baseline(record: dict[str, Any]) -> list[dict[str, Any]]:
 def retain_choices(record: dict[str, Any], candidate: dict[str, Any]) -> list[str]:
     """Keep corrections, allow additions, and surface conflicting suggestions."""
     manual = record.get("manual_groups") or record.get("accepted_groups")
-    if not candidate.get("pack"):
+    if not candidate.get("pack") or not (manual or candidate["groups"]):
         return []
     groups = candidate["groups"]
-    nodes = candidate["pack"]["types"]["nodes"]
+    nodes = candidate["pack"].get("types", {}).get("nodes", {})
     sources = {s["id"] for s in record["content"]["sources"]}
     warnings = []
     for g in groups:
@@ -154,9 +175,18 @@ def retain_choices(record: dict[str, Any], candidate: dict[str, Any]) -> list[st
             filtered = list(dict.fromkeys(x for x in g[key] if x in valid))
             if filtered != g[key]:
                 warnings.append(f"Check {g['name']}. Removed unknown or duplicate {key}.")
-                if not filtered:
-                    raise ValueError("A proposed group has no valid evidence or definitions.")
                 g[key] = filtered
+    groups = candidate["groups"] = [g for g in groups if g["source_ids"] and g["entities"]]
+    if not groups and not manual and nodes and sources:
+        candidate["groups"] = [
+            dict(
+                id="review",
+                name="Review assignments",
+                entities=list(nodes),
+                source_ids=sorted(sources),
+                reason="No valid group was supplied. Review all assignments.",
+            )
+        ]
     if not manual:
         return warnings
     if (
@@ -199,6 +229,16 @@ def retain_choices(record: dict[str, Any], candidate: dict[str, Any]) -> list[st
         warnings.append("The previous grouping no longer fits. Review replacement assignments.")
         return warnings
     if not kept:
-        raise ValueError("Propose groups with evidence from the new sources.")
+        if not nodes or not sources:
+            raise ValueError("Propose groups with evidence from the new sources.")
+        kept = [
+            dict(
+                id="review",
+                name="Review assignments",
+                entities=list(nodes),
+                source_ids=sorted(sources),
+                reason="Previous sources were replaced. Review the new grouping.",
+            )
+        ]
     candidate["groups"] = kept
     return warnings
