@@ -113,11 +113,15 @@ function Results({ arm, mode }: { arm: Arm; mode: string }) {
     delivery &&
     arm.missing.some((id) => decision.test(id)) &&
     arm.unexpected.some((id) => decision.test(id));
+  const scopeTarget = (id: string) =>
+    /^Decision:[a-f0-9]{64} APPLIES_TO (DesignElement:.+)$/.exec(id)?.[1];
+  const missingTargets = new Set(arm.missing.map(scopeTarget));
   const extraScope =
     delivery &&
-    arm.unexpected.some((id) =>
-      /^Decision:[a-f0-9]{64} APPLIES_TO DesignElement:/.test(id),
-    );
+    arm.unexpected.some((id) => {
+      const target = scopeTarget(id);
+      return target !== undefined && !missingTargets.has(target);
+    });
   const retrievalMatched =
     arm.questions.length > 0 &&
     arm.questions.every(

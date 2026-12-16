@@ -1,4 +1,4 @@
-// Chrome replay of sanitized Spanner evidence. Only scripted comparisons reach the API.
+// Requires a fresh fixture database. Chrome replay of sanitized Spanner evidence. Only scripted comparisons reach the API.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const {
@@ -26,6 +26,12 @@ async function check(page, tenant, pack) {
   const { report } = records.find(
     (r) => r.pack === pack && r.report.mode === "openai",
   );
+  if (pack === "pdlc") {
+    // A changed ID alone can make an expected relationship appear unexpected.
+    const repeat = report.arms[1];
+    const oldId = repeat.missing.find((id) => !id.includes(" "));
+    repeat.missing.push(oldId + " APPLIES_TO DesignElement:refunds|retry|1");
+  }
   await page.route("**/admin/prompts/" + tenant + "/compare", async (route) => {
     assert.equal(route.request().postDataJSON().openai_calls, 0);
     const response = await route.fetch();
@@ -39,6 +45,22 @@ async function check(page, tenant, pack) {
   });
   await button("Compare draft 1").click();
   await page.getByText(/Simulated responses/).waitFor();
+  assert.equal(
+    await page.getByText("Review differences", { exact: true }).count(),
+    pack === "pdlc" ? 3 : 0,
+  );
+  for (const arm of report.arms) {
+    for (const [label, ids] of [
+      ["Missing", arm.missing],
+      ["Unexpected", arm.unexpected],
+    ]) {
+      for (const id of ids)
+        assert(
+          (await page.getByText(label + " · " + id, { exact: true }).count()) >
+            0,
+        );
+    }
+  }
   const warning = page.getByText(/Decision IDs depend on the exact statement/);
   if (pack === "pdlc") {
     await warning.first().waitFor({ timeout: 3000 });
@@ -47,7 +69,7 @@ async function check(page, tenant, pack) {
       await page
         .getByText(/The sample did not expect this APPLIES_TO link/)
         .count(),
-      3,
+      2,
     );
     assert.equal(
       await page.getByText(/Unexpected · Decision:.* APPLIES_TO /).count(),
@@ -57,7 +79,17 @@ async function check(page, tenant, pack) {
       await page.getByText(/Retrieval matched the expected events/).count(),
       3,
     );
-  } else assert.equal(await warning.count(), 0);
+  } else {
+    assert.equal(await warning.count(), 0);
+    assert.equal(
+      await page
+        .getByText(
+          /The sample did not expect|Retrieval matched the expected events/,
+        )
+        .count(),
+      0,
+    );
+  }
   console.log(pack, "replay passed");
 }
 (async () => {

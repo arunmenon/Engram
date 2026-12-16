@@ -342,3 +342,7 @@ Before offline replay, preserve Delivery v1. Expect the original statement alone
 Before UI changes replay the sanitized Spanner reports in Chrome as simulations. For Delivery expect a specific explanation of differing decision IDs, extra scope link and matched retrieval. For Procurement expect no such warning. Preserve every original difference and the failed gate.
 
 Chrome initially failed on the missing explanation. Build Dqx-K4B1 and Chrome replay passed. All three Delivery arms displayed ID guidance, extra scope guidance, the unexpected raw link and successful retrieval. Procurement showed no decision warning. This is a simulated display check using saved results. The original failed provider trial remains failed.
+
+Before diagnostic recheck, simulate an expected APPLIES_TO relationship under the old decision ID in the repeat arm. Retain the unexpected raw link while suppressing misleading scope guidance for that arm only. Check all graph differences and status labels in both packs.
+
+[Diagnostic review](Fable-diagnostic-bc02ad68.md) identified misleading scope guidance for a changed decision ID. The extended Chrome test reproduced three warnings instead of two. It passed after checking for a missing relationship to the same target. Both packs passed simulated replay and build Dt9P4lVQ passed.
