@@ -314,3 +314,9 @@ At 1676754f the scripted PDLC trial committed one node and one edge atomically o
 Next test both PDLC and Procurement with the Spanner ledger double. Accept under r1, permit an epoch advance retaining r1 and reject interpretation under r2 even when ownership is current.
 
 Both packs accepted the epoch-only restart and fenced the re-pinned read. All 30 interpretation tests passed on the ledger double.
+
+Before worker composition, lease the registered ready sandbox sequentially for synthetic PDLC and Procurement. Expect matching pins, successful processing authority and a PDLC profile only. After release the prior check must fail. No subscriptions consumed or provider requests.
+
+At 3eb5f4e8 the real _build_consumer("pack_extraction") used the leased binding and the registry processing check. PDLC epoch 210 had one profile and Procurement epoch 211 had zero. Both matched their slot revision and manifest, passed during ownership and raised RuntimeFencedError after cleanup. Final state ready. This covers construction and authority only. No subscription loop or model call ran.
+
+[Independent recheck](Fable-combined-3eb5f4e8.md) cleared B1–B3. Remaining work includes accessibility and failure guidance, stacked CI coverage and live acceptance. Unit suite at 1676754f passed 3707 with 15 skipped. At 3eb5f4e8 Ruff, formatting, mypy (202 files), Workbench build and Chrome removal/save/reload passed. PR #234 still has three passing checks. Stacked #235 is outside the workflow base filter.
