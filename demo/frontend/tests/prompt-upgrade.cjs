@@ -36,6 +36,7 @@ async function check(page, tenant) {
     await route.fulfill({ response, json: record });
   });
   await button("Prompt library").click();
+  await button("Advanced").click();
   const chooseTenant = async () => {
     await page
       .getByRole("combobox", { name: "Tenant", exact: true })
@@ -74,6 +75,7 @@ async function check(page, tenant) {
     .waitFor();
   await button("Close").click();
   await button("Prompt library").click();
+  await button("Advanced").click();
   if (tenant === "demo-purchasing") await chooseTenant();
   await button(/Understand a question/).click();
   assert.equal(await guidance.inputValue(), "Keep this edit");

@@ -405,3 +405,28 @@ Chrome initially missed the no_proposals explanation. Build BTcD2WZ6 passed and 
 [Empty-result review](Fable-empty-6f8e0c9e.md) cleared b364095b runtime and 6f8e0c9e Workbench. The 81-test run covers the runtime changes and Chrome covers the Workbench change. The planner records rejection reasons for invalid proposals, duplicates and limit violations. No in-repository extraction consumer was found that requires the old applied reason. The historical OpenAI run preceded the telemetry change. The browser test injects the new reason and checks the failure count. No new live model claim.
 
 [CI at b364095b](https://github.com/arunmenon/Engram/actions/runs/49754808441) passed lint, integration and unit jobs. Workbench 6f8e0c9e passed 3,718 local unit tests with 15 skips and 239 warnings in 289.01 seconds. The stacked PR still has no independent CI run.
+
+### Paused checkpoint · #198 / PR #235 · 16 December 2026
+
+Parts 1 and 2 are implemented. Scripted comparisons disclose their limits. Teach Engram
+uses two built-in examples and saves through the tenant draft action. Check shows
+illustrations only. Custom outcomes remain unknown. Advanced retains the detailed
+editor. This checkpoint includes the previously local extraction guidance renderer
+and preview changes.
+
+Local evidence: 134 Python tests passed with one deprecation warning. Six Chrome
+scenarios passed, including recovery and tenant switching. The Workbench build
+passed. Provider confirmation was exercised with the provider blocked. No paid
+calls, live comparison, promotion, deployment or merge occurred in this checkpoint.
+
+Pending when work resumes:
+
+- Fable independent UX review, unassisted first-time operator test and resulting fixes.
+- Check CI for this checkpoint and complete combined sandbox and staging verification.
+- Coordinate renderer v2 with #199, independently review the guidance change and
+  revalidate custom revision pins. Investigate the earlier PDLC comparison missing
+  Decision and DERIVED_FROM. The illustrative results do not resolve that failure.
+- Part 3 (actual before/after extraction) is paused. Scoring is undecided. Agree on
+  the synthetic examples, call count and spending limit before any paid run. Obtain
+  explicit product owner approval first. Keep tenant messages out of scope.
+- Approval and promotion through #197 remain pending. No merge without owner approval.

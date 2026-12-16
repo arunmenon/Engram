@@ -56,6 +56,17 @@ def test_library_uses_only_granted_bindings_and_runtime_renderers(tmp_path, pack
         preview = res.json()
         rows = {r["step"]: r for r in preview["prompts"]}
         assert ("extraction" in rows) == (pack == "pdlc")
+        if pack == "pdlc":
+            criteria = {"step": "extraction", "pack": pack, "guidance": "Skip proposals."}
+            result = api.post(
+                url + "/preview",
+                json=dict(body, steps=[criteria], query="approval", text="A decision"),
+            )
+            assert result.status_code == 200
+            row = next(r for r in result.json()["prompts"] if r["step"] == "extraction")
+            assert row["candidate"].startswith("Apply the guidance field")
+            assert "Skip proposals." in row["candidate"]
+            assert row["candidate"].endswith(row["baseline"])
         assert rows["intent"]["enabled"] and not rows["hyde"]["enabled"]
         assert rows["intent"]["baseline"] == build_intent_prompt("approval")
         assert rows["intent"]["candidate"].endswith(build_intent_prompt("approval"))

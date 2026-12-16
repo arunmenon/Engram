@@ -5,6 +5,7 @@ import {
 } from "./PromptComparison";
 import { useEffect, useRef, useState } from "react";
 import "./prompt-library.css";
+import { TeachEngram, start, type Lesson } from "./TeachEngram";
 
 type Step = "extraction" | "intent" | "hyde";
 type Target = { pack: string; kind: "node" | "edge"; target: string };
@@ -81,6 +82,7 @@ const equal = (a: unknown, b: unknown) => stable(a) === stable(b);
 
 export function PromptLibrary({ tenants, operator, request }: Props) {
   const modal = useRef<HTMLDialogElement>(null);
+  const [advanced, setAdvanced] = useState(false);
   const [open, setOpen] = useState(false);
   const [tenant, setTenant] = useState(tenants[0]);
   return (
@@ -88,6 +90,7 @@ export function PromptLibrary({ tenants, operator, request }: Props) {
       <button
         className="wb-secondary"
         onClick={() => {
+          setAdvanced(false);
           setOpen(true);
           modal.current?.showModal();
         }}
@@ -101,15 +104,20 @@ export function PromptLibrary({ tenants, operator, request }: Props) {
         onClose={() => setOpen(false)}
       >
         <header>
-          <h2 id="prompt-title">Prompt library</h2>
+          <h2 id="prompt-title">
+            {advanced ? "Prompt library" : "Teach Engram"}
+          </h2>
+          <button className="wb-text" onClick={() => setAdvanced(!advanced)}>
+            {advanced ? "Teach Engram" : "Advanced"}
+          </button>
           <button className="wb-text" onClick={() => modal.current?.close()}>
-            Close
+            {advanced ? "Close" : "Exit"}
           </button>
         </header>
         {open && (
           <Editor
             key={tenant}
-            {...{ tenant, tenants, setTenant, operator, request }}
+            {...{ tenant, tenants, setTenant, operator, request, advanced }}
           />
         )}
       </dialog>
@@ -118,12 +126,18 @@ export function PromptLibrary({ tenants, operator, request }: Props) {
 }
 
 function Editor({
+  advanced,
   tenant,
   tenants,
   setTenant,
   operator,
   request,
-}: Props & { tenant: string; setTenant: (value: string) => void }) {
+}: Props & {
+  advanced: boolean;
+  tenant: string;
+  setTenant: (value: string) => void;
+}) {
+  const [lesson, setLesson] = useState<Lesson>(start);
   const [record, setRecord] = useState<Library>();
   const [steps, setSteps] = useState<Guidance[]>([]);
   const [selected, select] = useState(0);
@@ -171,6 +185,7 @@ function Editor({
             )
               setConflict(true);
             setSteps(local.steps);
+            if (local.lesson) setLesson(local.lesson);
             setText(local.text);
             setQuery(local.query);
             setNotice("Recovered your unsaved input from this tab.");
@@ -188,11 +203,16 @@ function Editor({
       current = false;
     };
   }, [tenant]);
+  const recoveringLesson =
+    lesson.page !== "saved" &&
+    !equal(lesson, start) &&
+    (lesson.page !== "done" || !equal(lesson.rules, start.rules));
   const dirty = record && !equal(record.steps, steps);
   useEffect(() => {
     if (!record || conflict) return;
     try {
       if (
+        recoveringLesson ||
         dirty ||
         query !== "What was approved?" ||
         text !== "The team approved the request after review."
@@ -203,6 +223,7 @@ function Editor({
             base: record.base,
             revision: record.revision,
             steps,
+            lesson: recoveringLesson ? lesson : undefined,
             query,
             text,
           }),
@@ -211,7 +232,7 @@ function Editor({
     } catch {
       setError("Tab recovery is unavailable. Save your draft before closing.");
     }
-  }, [steps, record, text, query, conflict]);
+  }, [steps, record, text, query, conflict, lesson]);
   const scope = record?.scopes[selected] ?? record?.scopes[0];
   const unavailable = steps.filter(
     (step) => !record?.scopes.some((s) => keyOf(s) === keyOf(step)),
@@ -342,11 +363,12 @@ function Editor({
   async function perform(
     action: "preview" | "draft" | "restore",
     source?: number,
+    guidedSteps?: Guidance[],
   ) {
     if (!record || busy || conflict) return;
     setNotice("");
     if (action !== "restore") {
-      for (const draft of steps) {
+      for (const draft of guidedSteps ?? steps) {
         const blank = draft.terminology.findIndex(
           (t) => !t.term.trim() || !t.description.trim(),
         );
@@ -378,7 +400,9 @@ function Editor({
       const body = {
         base: record.base,
         revision: record.revision,
-        ...(action === "restore" ? { source } : { steps }),
+        ...(action === "restore"
+          ? { source }
+          : { steps: guidedSteps ?? steps }),
         ...(action === "preview" ? { query, text } : {}),
       };
       const result = await request(url + "/" + action, "POST", body);
@@ -388,6 +412,8 @@ function Editor({
       } else {
         setRecord(result);
         setSteps(result.steps);
+        if (guidedSteps) setLesson({ ...start, page: "saved" });
+        else if (lesson.page === "saved") setLesson(start);
         setNotice(
           "Saved draft " +
             result.revision +
@@ -400,6 +426,83 @@ function Editor({
       setBusy(false);
     }
   }
+  const target = record?.scopes.find(
+    (s) =>
+      s.step === "extraction" &&
+      s.enabled &&
+      s.pack === "pdlc" &&
+      s.nodes?.includes("Decision"),
+  );
+  const prior = steps.find((s) => target && keyOf(s) === keyOf(target));
+  function saveRule(value: string) {
+    if (!target || dirty || record?.stale || unavailable.length) return;
+    const previous = prior?.guidance ?? "";
+    if (previous.split("\n").includes(value)) {
+      setError(
+        "This rule is already in your instructions. Review it in Advanced.",
+      );
+      return;
+    }
+    const next: Guidance = {
+      step: target.step,
+      pack: target.pack,
+      examples: [],
+      terminology: [],
+      ...prior,
+      guidance: previous ? previous + "\n" + value : value,
+    };
+    perform("draft", undefined, [...steps.filter((s) => s !== prior), next]);
+  }
+  if (!advanced)
+    return (
+      <>
+        <div className="teach-tenant">
+          <label>
+            Tenant{" "}
+            <select
+              disabled={busy}
+              value={tenant}
+              onChange={(e) => setTenant(e.target.value)}
+            >
+              {tenants.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          {target && <span>PDLC · Decisions</span>}
+          {notice.startsWith("Recovered") && (
+            <span role="status">{notice}</span>
+          )}
+        </div>
+        {!record ? (
+          <p className="teach-info" role="status">
+            {error || "Loading examples…"}
+          </p>
+        ) : !target ? (
+          <p className="teach-info">
+            This tenant does not use the decision example. Open Advanced to
+            review its instructions.
+          </p>
+        ) : conflict || record.stale || unavailable.length || dirty ? (
+          <p className="teach-info" role="alert">
+            Review the existing changes in Advanced before adding a rule. Your
+            work is still here.
+          </p>
+        ) : (
+          <TeachEngram
+            lesson={lesson}
+            setLesson={(next) => {
+              invalidate();
+              setLesson(next);
+            }}
+            existing={prior?.guidance ?? ""}
+            busy={busy}
+            error={error}
+            save={saveRule}
+          />
+        )}
+      </>
+    );
   return (
     <div className="pl-body">
       <div className="pl-line">
@@ -441,6 +544,7 @@ function Editor({
                   className="wb-secondary"
                   onClick={() => {
                     setSteps(record.steps);
+                    setLesson(start);
                     setConflict(false);
                     invalidate();
                   }}
@@ -456,7 +560,7 @@ function Editor({
               baseline before saving again.
             </p>
           )}
-          <div role="status">{notice.startsWith("Removed ") && notice}</div>
+          {notice.startsWith("Removed ") && <div role="status">{notice}</div>}
           {unavailable.length > 0 && (
             <section aria-label="Unavailable prompt steps">
               <p role="alert">
@@ -535,6 +639,13 @@ function Editor({
               )}
               <label>
                 Guidance for this step
+                {scope.step === "extraction" && (
+                  <small>
+                    Tell Engram which facts to include or skip. This adds to the
+                    pack’s rules and cannot replace them. Leave blank to use the
+                    default instructions.
+                  </small>
+                )}
                 <textarea
                   rows={4}
                   maxLength={8192}

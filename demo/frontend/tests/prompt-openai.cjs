@@ -14,6 +14,7 @@ async function check(page) {
     .fill(process.env.ENGRAM_WORKBENCH_TOKEN);
   await button("Open workspace").click();
   await button("Prompt library").click();
+  await button("Advanced").click();
   await button(/Run OpenAI · up to 9 paid calls/).waitFor();
   await page
     .getByRole("combobox", { name: "Tenant", exact: true })

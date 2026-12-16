@@ -13,7 +13,9 @@ async function check(page) {
     .fill(process.env.ENGRAM_WORKBENCH_TOKEN);
   await button("Open workspace").click();
   await button("Prompt library").click();
-  await guidance.fill("Recover this guidance");
+  await button("Advanced").click();
+  assert.equal(await page.locator('.pl-body [role="status"]:empty').count(), 0);
+  await guidance.fill("Never record any decision at all.");
   await button("Close").click();
   await page.route(path, async (route) => {
     const response = await route.fetch();
@@ -23,17 +25,45 @@ async function check(page) {
     });
   });
   await button("Prompt library").click();
+  await button("Advanced").click();
   await button("Keep my edits").waitFor();
   await page.unroute(path);
-  assert.equal(await guidance.inputValue(), "Recover this guidance");
+  assert.equal(
+    await guidance.inputValue(),
+    "Never record any decision at all.",
+  );
   await button("Close").click();
   await button("Prompt library").click();
-  assert.equal(await guidance.inputValue(), "Recover this guidance");
+  await button("Advanced").click();
+  assert.equal(
+    await guidance.inputValue(),
+    "Never record any decision at all.",
+  );
   await button("Save draft").click();
   const compare = button("Compare draft 1");
   await compare.click();
-  const pass = page.getByText("Sample checks passed");
-  await pass.first().waitFor();
+  const limitation = page.getByText(
+    "This test cannot show the effect of your instruction",
+  );
+  await limitation.first().waitFor();
+  if (process.env.SCREENSHOT_DIR) {
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await limitation
+        .first()
+        .evaluate((el) => el.scrollIntoView({ block: "center" }));
+      await page.screenshot({
+        path: process.env.SCREENSHOT_DIR + "/0-scripted-" + width + ".png",
+      });
+    }
+  }
+  assert.equal(
+    await page
+      .getByRole("dialog")
+      .getByText(/passed/i)
+      .count(),
+    0,
+  );
   await button("Close").click();
   await page.route(path, async (route) => {
     const response = await route.fetch();
@@ -46,6 +76,7 @@ async function check(page) {
     await route.fulfill({ response, json: record });
   });
   await button("Prompt library").click();
+  await button("Advanced").click();
   await page.getByText("intent · dispatch missing").waitFor();
   const candidate = page
     .getByRole("article")
@@ -55,7 +86,8 @@ async function check(page) {
   await page.unroute(path);
   await button("Close").click();
   await button("Prompt library").click();
-  await pass.first().waitFor();
+  await button("Advanced").click();
+  await limitation.first().waitFor();
   let release;
   const pause = new Promise((resolve) => {
     release = resolve;
@@ -77,10 +109,10 @@ async function check(page) {
   });
   await compare.click();
   await page.getByText(/Checking sandbox runs/).waitFor();
-  assert.equal(await pass.count(), 0);
+  assert.equal(await limitation.count(), 0);
   release();
   await button(/Reviewed.*start fresh/).waitFor();
-  assert.equal(await pass.count(), 0);
+  assert.equal(await limitation.count(), 0);
   console.log(
     "Recovered edits after simulated drift. No stale pass during or after simulated interruption.",
   );

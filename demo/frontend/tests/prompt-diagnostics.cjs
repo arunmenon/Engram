@@ -14,6 +14,7 @@ async function check(page, tenant, pack) {
     .fill(process.env.ENGRAM_WORKBENCH_TOKEN);
   await button("Open workspace").click();
   await button("Prompt library").click();
+  await button("Advanced").click();
   if (pack !== "pdlc")
     await page
       .getByRole("combobox", { name: "Tenant", exact: true })

@@ -13,6 +13,7 @@ async function check(page) {
     .fill(process.env.ENGRAM_WORKBENCH_TOKEN);
   await button("Open workspace").click();
   await button("Prompt library").click();
+  await button("Advanced").click();
 
   await button(/Understand a question.*Sandbox only/).click();
   await page.getByText(/Search questions stay inside Engram/).waitFor();

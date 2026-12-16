@@ -137,7 +137,11 @@ function Results({ arm, mode }: { arm: Arm; mode: string }) {
     <article>
       <h4>{armName[arm.name]}</h4>
       <p className={arm.checks_passed ? "" : "pc-issue"}>
-        {arm.checks_passed ? "Sample checks passed" : "Review differences"}
+        {!arm.checks_passed
+          ? "Review differences"
+          : mode === "scripted"
+            ? "This test cannot show the effect of your instruction"
+            : "Sample checks passed"}
       </p>
       {arm.issues?.map((issue, i) => (
         <p className="pc-issue" key={i}>
