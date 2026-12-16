@@ -105,3 +105,24 @@ async def test_local_cache_os_error_disables_embedding_but_tenant_denial_propaga
     encoder.embed_text.side_effect = TenantAuthorizationError("expired authority")
     with pytest.raises(TenantAuthorizationError):
         await engine._embed_query("invoice")
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+def test_legacy_snapshot_ignores_ambient_prompt_pin(monkeypatch, pack):
+    import json
+    from dataclasses import replace
+
+    from tests.unit.test_tenant_catalog import bind, configuration
+
+    config = configuration()
+    config.ontology.packs = [pack]
+    config.ontology.pack_dirs = ["docs/examples/procurement"]
+    current = bind(settings=config)
+    snapshot = json.loads(current._settings_json)
+    snapshot["llm"].pop("prompt_manifest_digest")
+    snapshot["query"].pop("provider_policy")
+    monkeypatch.setenv("CG_LLM_PROMPT_MANIFEST_DIGEST", "sha256:" + "a" * 64)
+    legacy = replace(current, _settings_json=json.dumps(snapshot))
+    assert legacy.settings().llm.prompt_manifest_digest is None
+    assert legacy.prompt_manifest_digest == current.prompt_manifest_digest
+    assert legacy.bundle_digest == current.bundle_digest

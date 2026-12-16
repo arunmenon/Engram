@@ -332,3 +332,282 @@ def test_claim_skips_unreachable_sibling_without_memory_fallback(bundle):
     assert slot is healthy
     assert binding.binding_id == lease.fence.binding_id == "run-healthy"
     assert binding.settings().storage.graph == "spanner"
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+async def test_prompt_slot_keeps_logical_identity_and_physical_ownership(pack, monkeypatch):
+    from dataclasses import replace
+
+    from context_graph.workbench.engine import engine_revision
+    from context_graph.workbench.execution import open_environment
+    from tests.unit.test_prompt_comparison import edited
+    from tests.unit.test_workbench_prompts import target
+
+    slot = Slot()
+    source = edited(replace(target("a", pack), engine_revision=engine_revision()))
+
+    async def close():
+        pass
+
+    async def opened(settings, *, prepare_ingest, bundle, tenant_binding):
+        assert settings.spanner.database == "dedicated-sandbox"
+        assert settings.llm.model_id == "sample"
+        assert settings.intent.use_llm
+        assert tenant_binding.tenant_id == "wb-test-pool"
+        assert tenant_binding.prompt_revision.tenant_id == "wb-test-pool"
+        assert tenant_binding.prompt_revision.steps == source.prompt_revision.steps
+        assert tenant_binding.prompt_manifest_digest == settings.llm.prompt_manifest_digest
+        return SimpleNamespace(close=close)
+
+    monkeypatch.setattr("context_graph.workbench.execution.open_stores", opened)
+    async with open_environment(source.bundle, [], runner(slot), prompt_target=source) as runtime:
+        evidence = runtime.evidence
+        assert evidence["source_manifest"] == source.prompt_manifest_digest
+        assert evidence["slot_manifest"] == runtime.binding.prompt_manifest_digest
+        assert evidence["slot_manifest"] != evidence["source_manifest"]
+        assert runtime.binding.binding_id.endswith(evidence["source_fingerprint"])
+        assert source.database_resource != runtime.binding.database_resource
+    assert slot.cleaned and evidence["cleanup"] == "verified"
+
+
+async def test_invalid_prompt_slot_never_claimed():
+    from context_graph.workbench.execution import open_environment
+    from tests.unit.test_workbench_prompts import target
+
+    slot = Slot()
+    source = target("a", "pdlc")
+    from dataclasses import replace
+
+    from context_graph.workbench.engine import engine_revision
+
+    for bundle, current in (
+        (source.bundle, source),
+        (target("b", "procurement_ops").bundle, replace(source, engine_revision=engine_revision())),
+    ):
+        with pytest.raises(ValueError, match="target"):
+            async with open_environment(bundle, [], runner(slot), prompt_target=current):
+                pytest.fail("opened")
+    assert not slot.claimed.is_set()
+
+
+def test_prompt_backend_switch_excludes_memory_and_refuses_fallback(tmp_path):
+    from dataclasses import replace
+
+    from fastapi.testclient import TestClient
+
+    from context_graph.workbench.api import create_app
+    from context_graph.workbench.engine import engine_revision
+    from context_graph.workbench.prompt_comparison import fixture_suite
+    from context_graph.workbench.spanner_pool import SlotUnavailableError
+    from tests.unit.test_workbench_prompts import target
+
+    class BusySlot(Slot):
+        def claim(self, **kwargs):
+            self.claimed.set()
+            raise SlotUnavailableError("busy")
+
+    slot = BusySlot()
+    source = replace(target("a", "procurement_ops"), engine_revision=engine_revision())
+    suite = fixture_suite("procurement_ops")
+    options = dict(
+        database=tmp_path / "db",
+        operators={"alpha": "alice"},
+        prompt_grants={"alice": [source]},
+        prompt_suites={"a": suite},
+    )
+    headers = {"Authorization": "Bearer alpha"}
+    path = "/admin/prompts/a"
+    with TestClient(create_app(**options), headers=headers) as api:
+        base = api.get(path).json()["base"]
+        api.post(path + "/draft", json=dict(base=base, revision=0, steps=[])).raise_for_status()
+        body = dict(base=base, revision=1, dataset=suite.digest)
+        assert api.post(path + "/compare", json=body).json()["comparison"]["status"] == "complete"
+    with TestClient(create_app(**options, execution=runner(slot)), headers=headers) as api:
+        view = api.get(path).json()
+        assert view["dataset"]["backend"] == "spanner"
+        assert view["comparison"]["status"] == "stale"
+        assert api.post(path + "/compare", json=body).status_code == 409
+        assert not slot.claimed.is_set()
+        assert api.post(path + "/compare", json=dict(body, backend="spanner")).status_code == 409
+        assert slot.claimed.is_set()
+        assert api.get(path).json()["comparison"]["status"] == "interrupted"
+
+
+async def test_prompt_slot_rejects_live_alias():
+    from dataclasses import replace
+
+    from context_graph.workbench.engine import engine_revision
+    from context_graph.workbench.execution import open_environment
+    from tests.unit.test_workbench_prompts import target
+
+    slot = Slot()
+    source = replace(target("a", "pdlc"), engine_revision=engine_revision())
+    slot.resource = source.database_resource
+    with pytest.raises(ValueError, match="target"):
+        async with open_environment(source.bundle, [], runner(slot), prompt_target=source):
+            pytest.fail("opened")
+    assert not slot.claimed.is_set()
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+@pytest.mark.parametrize("sdk", [False, True])
+async def test_three_prompt_leases_with_controlled_stores(pack, monkeypatch, sdk, tmp_path):
+    """Real orchestration and consumers, simulated storage and provider."""
+    from dataclasses import replace
+
+    import httpx
+
+    from context_graph.adapters.registry import open_stores as original
+    from context_graph.domain.event_acceptance import stamp_acceptance
+    from context_graph.domain.source_trust import AcceptedRecord, VerifiedSourceProvenance
+    from context_graph.workbench.engine import engine_revision
+    from context_graph.workbench.execution import open_environment
+    from context_graph.workbench.prompt_approval import eligible
+    from context_graph.workbench.prompt_comparison import compare, fixture_suite
+    from context_graph.workbench.prompt_openai import MODEL, OpenAISandbox
+    from tests.unit.test_prompt_comparison import edited
+    from tests.unit.test_workbench_prompts import target
+
+    slot = Slot()
+    source = replace(
+        target("a", pack, MODEL) if sdk else target("a", pack), engine_revision=engine_revision()
+    )
+    leases = []
+
+    class Ledger:
+        requires_source_provenance = True
+
+        def __init__(self, inner):
+            self.inner = inner
+            self.accepted = {}
+
+        def __getattr__(self, key):
+            return getattr(self.inner, key)
+
+        def admission_writer(self, context):
+            async def append(event, payload):
+                self.accepted[str(event.event_id)] = stamp_acceptance(context, event, payload)
+                return await self.inner.append(event, payload)
+
+            return SimpleNamespace(append=append)
+
+        async def get_accepted_records(self, ids):
+            docs = await self.inner.get_documents(ids)
+            return [
+                AcceptedRecord(doc, VerifiedSourceProvenance(key, self.accepted[key]))
+                for key, doc in zip(ids, docs, strict=True)
+            ]
+
+    async def check():
+        pass
+
+    async def stores(settings, *, prepare_ingest, bundle, tenant_binding=None):
+        if tenant_binding is None:
+            return await original(settings, prepare_ingest=prepare_ingest, bundle=bundle)
+        leases.append(tenant_binding)
+        context = open_environment(bundle, [])
+        runtime = await context.__aenter__()
+
+        async def close():
+            await context.__aexit__(None, None, None)
+
+        return replace(
+            runtime.stores,
+            event_log=Ledger(runtime.stores.event_log),
+            tenant_read_check=check,
+            _closers=[close],
+        )
+
+    monkeypatch.setattr("context_graph.adapters.spanner.log.SpannerEventLog", Ledger)
+    monkeypatch.setattr("context_graph.workbench.execution.open_stores", stores)
+    suite = fixture_suite(pack)
+    candidate = edited(source)
+    if sdk:
+        answers = ([suite.extraction_answer] if pack == "pdlc" else []) + [suite.intent_answer]
+        replies = iter(enumerate(answers * 3))
+
+        def respond(request):
+            index, answer = next(replies)
+            return httpx.Response(
+                200,
+                json=dict(
+                    id=f"synthetic-{index}",
+                    model=MODEL,
+                    choices=[dict(finish_reason="stop", message=dict(content=answer))],
+                    usage=dict(prompt_tokens=10, completion_tokens=4),
+                ),
+            )
+
+        from fastapi.testclient import TestClient
+
+        from context_graph.workbench.api import create_app
+        from context_graph.workbench.prompts import _candidate
+
+        candidate = _candidate(source, list(candidate.prompt_revision.steps))
+        app = create_app(
+            database=tmp_path / "sdk.sqlite",
+            operators={"alpha": "alice"},
+            prompt_grants={"alice": [source]},
+            prompt_suites={"a": suite},
+            execution=runner(slot),
+            prompt_providers={
+                ("alice", "a"): lambda: OpenAISandbox(
+                    "test-only", transport=httpx.MockTransport(respond)
+                )
+            },
+        )
+        path = "/admin/prompts/a"
+        with TestClient(app, headers={"Authorization": "Bearer alpha"}) as api:
+            base = api.get(path).json()["base"]
+            api.post(
+                path + "/draft",
+                json=dict(
+                    base=base,
+                    revision=0,
+                    steps=candidate.prompt_revision.model_dump(mode="json")["steps"],
+                ),
+            ).raise_for_status()
+            api.post(
+                path + "/compare",
+                json=dict(
+                    base=base,
+                    revision=1,
+                    dataset=suite.digest,
+                    backend="spanner",
+                    openai_calls=len(answers) * 3,
+                ),
+            ).raise_for_status()
+            evidence = api.get(path).json()["comparison"]
+            assert (
+                api.post(
+                    path + "/approve",
+                    json=dict(base=base, revision=1, run_id=evidence["id"], seal=evidence["seal"]),
+                ).status_code
+                == 403
+            )
+        result = evidence["report"]
+        assert evidence["attempts"] == len(answers) * 3
+        assert result["mode"] == "simulated-openai"
+        assert not eligible(evidence, source, candidate, suite)
+        synthetic = dict(evidence, report=dict(result, mode="openai", approval_eligible=True))
+        assert eligible(synthetic, source, candidate, suite)
+        assert not eligible(dict(synthetic, backend="memory"), source, candidate, suite)
+        from copy import deepcopy
+
+        failed = deepcopy(synthetic)
+        failed["report"]["arms"][2]["sandbox"]["cleanup"] = "failed"
+        assert not eligible(failed, source, candidate, suite)
+    else:
+        result = await compare(source, candidate, suite, runner(slot))
+    assert len({binding.binding_id for binding in leases}) == 3
+    for binding, arm in zip(leases, result["arms"], strict=True):
+        assert arm["checks_passed"] and arm["backend"] == "spanner"
+        assert arm["sandbox"]["slot_manifest"] == binding.prompt_manifest_digest
+        assert arm["sandbox"]["slot_bundle"] == binding.bundle_digest
+        assert arm["sandbox"]["cleanup"] == "verified"
+        assert arm["run_id"] == binding.binding_id
+    assert not result["approval_eligible"]
+    slot.cleanup_failed = True
+    with pytest.raises(SandboxCleanupError):
+        await compare(source, edited(source), fixture_suite(pack), runner(slot))
+    assert len(leases) == 4

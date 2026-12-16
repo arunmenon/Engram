@@ -9,6 +9,8 @@ Pure Python -- ZERO framework imports.
 
 from __future__ import annotations
 
+PROMPT_VERSION = 1
+
 
 def build_hyde_prompt(query: str) -> str:
     """Build a prompt that asks the LLM to generate a hypothetical document.

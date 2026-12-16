@@ -117,6 +117,7 @@ async def test_all_store_mutations_share_exact_verified_fence():
             assert ledger._tenant_fence is graph._tenant_fence is subscription._tenant_fence
             assert ledger._tenant_fence == TenantFence.from_binding(binding)
             database.row[3] += 1
+            assert stores.tenant_processing_check is None
             with pytest.raises(TenantFenceError):
                 await subscription.ensure_group()
         finally:
@@ -233,10 +234,13 @@ async def test_response_check_is_fresh_active_even_for_draining_worker_store():
         try:
             await stores.tenant_read_check()
             database.row[-1] = "draining"
+            await stores.tenant_processing_check()
             with pytest.raises(TenantFenceError):
                 await stores.tenant_read_check()
             database.row[-1] = "active"
             database.row[3] += 1
+            with pytest.raises(TenantFenceError):
+                await stores.tenant_processing_check()
             with pytest.raises(TenantFenceError):
                 await stores.tenant_read_check()
         finally:
