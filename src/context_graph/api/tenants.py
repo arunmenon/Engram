@@ -126,7 +126,7 @@ class _TenantDispatcher:
                 await send(
                     {"type": "lifespan.shutdown.failed", "message": "Tenant shutdown failed"}
                 )
-                return
+                return  # noqa: B012 - an error from receive() is dropped here
         await send({"type": "lifespan.shutdown.complete"})
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
