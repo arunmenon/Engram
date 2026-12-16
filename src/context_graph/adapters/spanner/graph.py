@@ -69,7 +69,7 @@ from context_graph.ports.errors import RuntimeFencedError
 from context_graph.ports.relationship_recovery import RECOVERY_LABEL
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
     from context_graph.adapters.spanner.tenant_control import TenantFence
     from context_graph.ports.pack_graph import EdgeWrite, NodeWrite, StateChange
@@ -79,6 +79,23 @@ log = structlog.get_logger(__name__)
 
 NODE_COLUMNS = ["label", "node_id", "props", "embedding"]
 EDGE_COLUMNS = ["src_label", "src_id", "edge_type", "dst_label", "dst_id", "props"]
+
+# Read counts saved per transaction, far below the commit limits
+ACCESS_EVENTS_PER_COMMIT = 500
+ADD_EVENT_READS = """
+UPDATE GraphNodes
+SET props = JSON_SET(
+    props,
+    '$.access_count',
+    IFNULL(SAFE_CAST(JSON_VALUE(props, '$.access_count') AS INT64), 0) + (
+        SELECT read_count FROM UNNEST(@reads) AS read_count WITH OFFSET AS read_at
+        JOIN UNNEST(@ids) AS read_id WITH OFFSET AS id_at ON read_at = id_at
+        WHERE read_id = node_id
+    ),
+    '$.last_accessed_at', @accessed_at
+)
+WHERE label = 'Event' AND node_id IN UNNEST(@ids)
+""".strip()
 
 # Nodes per newest-neighbour statement: each may read ``scan_limit`` links on the server
 NEWEST_NEIGHBOR_BATCH = 50
@@ -526,6 +543,36 @@ class SpannerGraphStore(GraphOperations):
         await self._write_in_commits(
             group_by_key(items, lambda item: item[0]), self._node_estimate, write
         )
+
+    async def _add_event_reads(self, counts: Mapping[str, int], accessed_at: str) -> None:
+        """Add read counts inside Spanner, so events are not fetched and sent back.
+
+        The add happens in the update itself, so concurrent writers lose nothing.
+        Spanner still rewrites ``props`` and its copy in the session index.
+        """
+        from google.cloud.spanner_v1 import param_types
+
+        events = sorted(counts)
+        for start in range(0, len(events), ACCESS_EVENTS_PER_COMMIT):
+            batch = events[start : start + ACCESS_EVENTS_PER_COMMIT]
+            params = {
+                "ids": batch,
+                "reads": [counts[event_id] for event_id in batch],
+                "accessed_at": accessed_at,
+            }
+
+            def add(transaction: Any, params: dict[str, Any] = params) -> None:
+                transaction.execute_update(
+                    ADD_EVENT_READS,
+                    params=params,
+                    param_types={
+                        "ids": param_types.Array(param_types.STRING),
+                        "reads": param_types.Array(param_types.INT64),
+                        "accessed_at": param_types.STRING,
+                    },
+                )
+
+            await self._transact(add)
 
     async def _merge_nodes(
         self, items: list[tuple[NodeKey, dict[str, Any], dict[str, Any]]]

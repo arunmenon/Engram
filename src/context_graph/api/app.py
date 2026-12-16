@@ -39,6 +39,7 @@ from context_graph.ontology.runtime import configured_bundle
 from context_graph.ontology.versioning import EvalPending
 from context_graph.prompt_audit import record_loaded_manifest
 from context_graph.retrieval import RetrievalEngine
+from context_graph.retrieval.access import AccessRecorder
 from context_graph.retrieval.artifacts import ArtifactRetriever
 from context_graph.settings import Settings
 
@@ -93,6 +94,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if tenant_binding is not None:
         store_options["tenant_binding"] = tenant_binding
     stores = await open_stores(settings, prepare_ingest=True, **store_options)
+    access_recorder: AccessRecorder | None = None
     try:
         await stores.graph.ensure_pack_schema(ontology, settings.embedding.dimensions)
 
@@ -101,6 +103,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.eval_pending = EvalPending(
             stores.graph, ontology, settings.ontology.eval_state_ttl_s
         )
+        if settings.query.record_access:
+            access_recorder = AccessRecorder(
+                stores.graph_reads,
+                flush_interval_s=settings.query.access_flush_interval_s,
+                max_pending_events=settings.query.access_max_pending_events,
+            )
+            access_recorder.start()
         retrieval = RetrievalEngine(
             stores.graph_reads,
             decay=settings.decay,
@@ -120,6 +129,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             else app.state.eval_pending.packs,
             bundle=bundle,
             pack_graph=stores.pack_reads if stores.pack_reads is not None else stores.graph,
+            record_access=settings.query.record_access,
+            access_recorder=access_recorder,
         )
         artifacts = ArtifactRetriever(
             stores.pack_reads if stores.pack_reads is not None else stores.graph,
@@ -160,6 +171,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
 
     finally:
+        if access_recorder is not None:
+            await access_recorder.stop()
         await stores.close()
         logger.info("app_stopped")
 

@@ -168,6 +168,12 @@ class QuerySettings(BaseSettings):
     # Maximum neighbors returned per seed node in subgraph traversal
     default_neighbor_limit: int = 50
 
+    # Read counts of returned events feed ranking and retention. Turn them off
+    # for evaluation runs, where one query must not change the next one's scores.
+    record_access: bool = True
+    access_flush_interval_s: float = Field(default=5.0, gt=0)
+    access_max_pending_events: int = Field(default=10_000, ge=1)
+
 
 class PreferenceSettings(BaseSettings):
     """Preference-specific settings (ADR-0012)."""

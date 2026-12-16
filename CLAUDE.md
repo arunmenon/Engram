@@ -77,6 +77,7 @@ src/context_graph/
         extraction.py         # ExtractionService protocol
     retrieval/                # Backend-neutral retrieval engine (ADR-0019) — ports only
         engine.py             # get_subgraph / get_context / get_lineage
+        access.py             # AccessRecorder: read counts saved in batches, off the query path
         atlas.py              # Atlas node + adjacency helpers
         artifacts.py          # ArtifactRetriever: pack-type questions (seeds, traversal, admission, completeness)
     adapters/
