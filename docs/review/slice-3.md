@@ -15,9 +15,9 @@ Write expected and counterexample results before tests, regression tests before 
 | Work | Owner pillars | Dependency | State | Proof required |
 |---|---|---|---|---|
 | Contract and threat review | 2,3,5,6 | Open #199 and #198 | Approved for runtime work | [Design recheck](Fable-recheck.md) |
-| #199 runtime | 2,3,6 | Contract | In progress | Default parity, tenant isolation across restart, rejection before serving, call traces |
-| #198 operator experience | 5 | Resolver | Library, comparisons and conditional handoff implemented locally through 3b0b7d79 | Browser and API journeys, audit and stale approval denial |
-| Sandbox and combined verification | 2,3,5,6 | #177 coordination | OpenAI memory trial recorded, Delivery mismatch open, controlled leases passed, live Spanner pending | Separate graph states, actual worker and retrieval evidence, full regression |
+| #199 runtime | 2,3,6 | Contract | Draft #234. API retrieval local-only, live sandbox worker exercised | Default parity, tenant isolation across restart, rejection before serving, call traces |
+| #198 operator experience | 5 | Resolver | Draft #235. Synthetic authorization and handoff verified, no activation | Browser and API journeys, audit and stale approval denial |
+| Sandbox and combined verification | 2,3,5,6 | #177 coordination | Live Spanner verified at 036e88c0. Delivery exact graph checks failed, Procurement passed | Separate graph states, actual worker and retrieval evidence, full regression |
 | Staging verification | 2,3,6 | #197 authorized promotion | Pending external verification | Digest matching on both processes, mismatch refused |
 
 ## Proposed decisions for review
@@ -278,3 +278,25 @@ Pre-refresh 02c697ee selected regression passed 825, two unavailable backend ski
 ### Refreshed Workbench verification
 
 Base be250e49 with #199 e15ac33a. The Workbench uses SandboxRetrieval for synthetic queries. Only the built-in PDLC and Procurement suites may reach the paid comparison transport. Modified-question probes failed before that restriction on both packs. Chrome verified the sandbox-only labeling and simulated approval journey, including invalid transfer error focus. Build CdjDkDqN, Ruff and mypy (202 source files) passed. Run full tests/unit at this checkpoint, expecting default local search, non-regression across the built-ins and loaded examples, and explicit skips for missing backends. The historical OpenAI reports are not acceptance evidence for the refreshed revision.
+
+### Combined verification at 036e88c0
+
+Runtime draft #234 at eadced4a and stacked Workbench draft #235 at 036e88c0 include the legacy pin correction. The Workbench branch carries the same correction without rewriting the earlier branch. Run `pytest tests/unit -rs --tb=short` with the project environment, src and scripts on PYTHONPATH and external providers disabled. 3,700 passed, 15 skipped (13 Spanner emulator, 2 Neo4j), 239 warnings. The previous run at e5e931d3 passed 3,698 with the same skips. Coverage includes PDLC, procurement_ops, CRM, toy and composed pack scenarios. No dedicated Finance evidence. Hosted CI applies to #234 targeting integration, not the stacked #235 base.
+
+[Spanner comparison evidence](slice-3-spanner-036e88c0.json) records synthetic inputs only, without credentials, database names or raw model completions. The registered single-slot Workbench sandbox reported ready before and after both sequences. No provisioning, recovery, tenant activation, promotion or staging access. The Spanner SDK separately reported a Cloud Monitoring metrics export error (HTTP 400, missing instance label). Do not infer monitoring delivery from storage success.
+
+Reproduction requires the existing approved single-slot configuration, a sandbox principal and explicit paid-call authorization. Use configured_execution on that allowlist. For each fixture_prompts(openai=True) tenant, use fixture_suite(pack) and the synthetic-v1 intent edit from scripts/compare_openai_prompts.py. Pass execution to compare first with provider=None and then with OpenAISandbox, bounded to nine PDLC and six Procurement calls. The CLI alone runs in memory. Inspect each lease, completion ID digest, request digest, manifest, result and cleanup. Distinct epochs refer to successive leases of one resource.
+
+| Domain and mode | Epochs | Evidence | Decision |
+|---|---|---|---|
+| PDLC scripted | 195–197 | Exact decision, design element, provenance and ranked event on all three arms | Control only |
+| Procurement scripted | 198–200 | Exact supplier, provenance and ranked event on all three arms | Control only |
+| PDLC OpenAI | 201–203 | Nine SDK completions. Expected event ranked first every time. Each arm missed the expected decision ID and its provenance, returning a different ID, its provenance and an extra APPLIES_TO edge. The two unchanged baseline graphs disagreed. | Fail. No causal inference about the intent edit |
+| Procurement OpenAI | 204–206 | Six SDK completions for HyDE and intent. No extraction profile. HyDE text varied but the exact supplier, link and ranked event matched every time. | Passed comparison only. No approval issued |
+
+The evidence audit checked 12 distinct run IDs and epochs, logical manifest equality for baseline and repeat and change for candidate, source fingerprint suffix, storage backend, verified cleanup, exact graph sets, ranked event, expected step order, model, 15 unique completion receipts and request hash matches. Every arm cleaned up. This direct comparison does not create an approval journal entry. Existing historical memory runs do not substitute for this evidence. Staging API and worker pin verification and #197 promotion remain external. Delivery needs a reviewed extraction fixture or model improvement and fresh evidence without relaxing the existing checks.
+No override golden parity: compare UTF-8 digest of both retrieval renderers and each enabled extraction profile, including zero-profile cases, for all shipped built-ins and examples plus composed PDLC and Procurement.
+
+[Golden digests](slice-3-default-parity.json) matched byte for byte across fresh git archives of be250e49 and 036e88c0 using the same settings. Configurations were core, user, memory, PDLC, procurement_ops, Workbench CRM, incident_ops syntax example and PDLC plus Procurement. Inputs were `What changed in résumé 42?` for intent and HyDE, and `Decision: Retry failed refunds.` with no known items for extraction. The original intent envelope came from the base classifier. Only PDLC in standalone and composed configurations had an extraction profile. This establishes unchanged default prompt rendering for these cases, not model determinism.
+
+[Runtime CI run 49747315135](https://github.com/arunmenon/Engram/actions/runs/49747315135) passed lint, unit and integration jobs at eadced4a. The stacked branch did not trigger this workflow. No staging claim.
