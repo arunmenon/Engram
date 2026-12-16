@@ -286,3 +286,42 @@ async def test_bound_enrichment_refuses_unknown_existing_receipt_before_write():
     with pytest.raises(RuntimeFencedError):
         await ledger.set_document_fields(str(event().event_id), summary="must not write")
     assert not db.transactions[-1].effects
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+async def test_prompt_change_fences_accepted_event_after_epoch_restart(pack):
+    from context_graph.domain.prompt_revision import PromptRevision, StepGuidance
+    from tests.unit.test_workbench_prompts import target
+
+    base = target("a", pack)
+
+    def pinned(revision, guidance):
+        return base.with_prompt_revision(
+            PromptRevision(
+                tenant_id=base.tenant_id,
+                revision=revision,
+                steps=(StepGuidance(step="intent", guidance=guidance),),
+            )
+        )
+
+    original, db, ledger = setup(pinned("r1", "Prefer explicit facts"))
+    await ledger.append(event(), {"number": 1}, admission_context=context(original))
+    ids = [str(event().event_id)]
+
+    def restart(binding, epoch):
+        current = replace(binding, epoch=epoch)
+        db.owner[3:5] = [epoch, current.bundle_digest]
+        return SpannerEventLog(
+            db,
+            tenant_fence=TenantFence.from_binding(current),
+            tenant_engine_revision=current.engine_revision,
+            tenant_read_operation="processing",
+            tenant_binding=current,
+        )
+
+    assert len(await restart(original, 2).get_accepted_records(ids)) == 1
+    changed = pinned("r2", "Prefer dated facts")
+    assert changed.bundle_digest != original.bundle_digest
+    with pytest.raises(RuntimeFencedError):
+        await restart(changed, 3).get_accepted_records(ids)
