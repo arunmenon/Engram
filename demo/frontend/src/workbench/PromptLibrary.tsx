@@ -136,6 +136,7 @@ function Editor({
   const [notice, setNotice] = useState("");
   const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(false);
+  const selectedStep = useRef<HTMLButtonElement>(null);
   const approvalStatus = useRef<HTMLParagraphElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
   const comparison = useRef<HTMLElement>(null);
@@ -143,6 +144,7 @@ function Editor({
     if (busy) return;
     if (notice === "Approved" || notice.startsWith("Verified handoff"))
       approvalStatus.current?.focus();
+    else if (notice.startsWith("Removed ")) selectedStep.current?.focus();
     else if (preview) comparison.current?.focus();
     else if (error || notice.startsWith("Saved")) feedback.current?.focus();
   }, [busy, preview, error, notice]);
@@ -453,6 +455,7 @@ function Editor({
               baseline before saving again.
             </p>
           )}
+          <div role="status">{notice.startsWith("Removed ") && notice}</div>
           {unavailable.length > 0 && (
             <section aria-label="Unavailable prompt steps">
               <p role="alert">
@@ -470,7 +473,9 @@ function Editor({
                     onClick={() => {
                       invalidate();
                       setSteps(steps.filter((s) => keyOf(s) !== keyOf(step)));
-                      select(0);
+                      setNotice(
+                        `Removed ${names[step.step]} · ${step.pack} from this draft. Save to keep this change.`,
+                      );
                     }}
                   >
                     Remove {names[step.step]} · {step.pack}
@@ -484,6 +489,7 @@ function Editor({
               {record.scopes.map((s, i) => (
                 <button
                   key={keyOf(s)}
+                  ref={selected === i ? selectedStep : undefined}
                   aria-pressed={selected === i}
                   onClick={() => select(i)}
                 >

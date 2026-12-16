@@ -3,6 +3,7 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 
 async function check(page) {
+  await page.setViewportSize({ width: 640, height: 800 });
   page.setDefaultTimeout(20000);
   const button = (name) => page.getByRole("button", { name });
   const guidance = page.getByLabel(/Guidance for this step/);
@@ -41,6 +42,17 @@ async function check(page) {
   assert(await button("Save draft").isDisabled());
   await remove.focus();
   await page.keyboard.press("Enter");
+  const selected = page
+    .getByRole("navigation", { name: "Prompt steps" })
+    .getByRole("button", { pressed: true });
+  assert(
+    await selected.evaluate((el) => el === document.activeElement),
+    "focus returns to selected prompt",
+  );
+  await page
+    .getByRole("status")
+    .filter({ hasText: /Removed .*retired_pack/ })
+    .waitFor({ timeout: 3000 });
   await button("Save draft").click();
   await page
     .getByText(/Saved draft 1/)

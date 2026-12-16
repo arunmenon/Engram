@@ -320,3 +320,9 @@ Before worker composition, lease the registered ready sandbox sequentially for s
 At 3eb5f4e8 the real _build_consumer("pack_extraction") used the leased binding and the registry processing check. PDLC epoch 210 had one profile and Procurement epoch 211 had zero. Both matched their slot revision and manifest, passed during ownership and raised RuntimeFencedError after cleanup. Final state ready. This covers construction and authority only. No subscription loop or model call ran.
 
 [Independent recheck](Fable-combined-3eb5f4e8.md) cleared B1–B3. Remaining work includes accessibility and failure guidance, stacked CI coverage and live acceptance. Unit suite at 1676754f passed 3707 with 15 skipped. At 3eb5f4e8 Ruff, formatting, mypy (202 files), Workbench build and Chrome removal/save/reload passed. PR #234 still has three passing checks. Stacked #235 is outside the workflow base filter.
+
+Before changing retired-step recovery, require Enter to return focus to the selected prompt step and announce the removed scope in a persistent status region. Check at narrow width and ensure the saved valid edit survives reload.
+
+Chrome initially failed the selected-step focus assertion. After the change, focus, status text and retained guidance passed at 640 CSS pixels and the build produced CAxxiLCY. No screen reader was used.
+
+Before the next dedicated slot check, construct two synthetic tenant bindings per pack with the same revision label and different guidance. Require distinct manifest digests, the correct guidance per worker, rejection of the prior worker during the next lease and rejection after release. This exercises rebinding on a shared sandbox, without production access or model calls.
