@@ -2,10 +2,10 @@
  "totals": {
   "records_written": 2328,
   "records_found": 2325,
-  "records_not_in_ledger": 111,
+  "records_not_in_ledger": 67,
   "links_in_ledger": 980,
-  "links_found": 971,
-  "links_not_in_ledger": 183
+  "links_found": 961,
+  "links_not_in_ledger": 53
  },
  "records": {
   "AccessGrant": {
@@ -31,12 +31,12 @@
   "Change": {
    "ledger": 306,
    "ledger_written_in_traces": 306,
-   "graph": 360,
+   "graph": 323,
    "written_and_in_graph": 306,
    "written_and_missing": 0,
    "share_of_written_found": 1.0,
    "in_graph_but_only_mentioned": 0,
-   "in_graph_not_in_ledger": 54
+   "in_graph_not_in_ledger": 17
   },
   "Deal": {
    "ledger": 212,
@@ -101,12 +101,12 @@
   "Release": {
    "ledger": 42,
    "ledger_written_in_traces": 42,
-   "graph": 98,
+   "graph": 91,
    "written_and_in_graph": 42,
    "written_and_missing": 0,
    "share_of_written_found": 1.0,
    "in_graph_but_only_mentioned": 0,
-   "in_graph_not_in_ledger": 56
+   "in_graph_not_in_ledger": 49
   },
   "Review": {
    "ledger": 155,
@@ -160,75 +160,75 @@
   },
   "ASSOCIATED_DEPLOYMENT": {
    "ledger": 37,
-   "graph": 70,
+   "graph": 43,
    "in_both": 37,
    "missing": 0,
    "share_found": 1.0,
-   "in_graph_not_in_ledger": 33
+   "in_graph_not_in_ledger": 6
   },
   "BILLED_AGAINST": {
    "ledger": 127,
-   "graph": 131,
+   "graph": 128,
    "in_both": 127,
+   "missing": 0,
+   "share_found": 1.0,
+   "in_graph_not_in_ledger": 1
+  },
+  "DEPLOYS": {
+   "ledger": 157,
+   "graph": 163,
+   "in_both": 145,
+   "missing": 12,
+   "share_found": 0.9236,
+   "in_graph_not_in_ledger": 18
+  },
+  "ESCALATED_TO": {
+   "ledger": 90,
+   "graph": 94,
+   "in_both": 90,
    "missing": 0,
    "share_found": 1.0,
    "in_graph_not_in_ledger": 4
   },
-  "DEPLOYS": {
-   "ledger": 157,
-   "graph": 178,
-   "in_both": 149,
-   "missing": 8,
-   "share_found": 0.949,
-   "in_graph_not_in_ledger": 29
-  },
-  "ESCALATED_TO": {
-   "ledger": 90,
-   "graph": 106,
-   "in_both": 90,
-   "missing": 0,
-   "share_found": 1.0,
-   "in_graph_not_in_ledger": 16
-  },
   "FULFILLED_BY_RELEASE": {
    "ledger": 13,
-   "graph": 33,
+   "graph": 21,
    "in_both": 13,
    "missing": 0,
    "share_found": 1.0,
-   "in_graph_not_in_ledger": 20
+   "in_graph_not_in_ledger": 8
   },
   "GRANTED_TO": {
    "ledger": 238,
-   "graph": 281,
+   "graph": 243,
    "in_both": 238,
    "missing": 0,
    "share_found": 1.0,
-   "in_graph_not_in_ledger": 43
+   "in_graph_not_in_ledger": 5
   },
   "INCLUDES": {
    "ledger": 44,
-   "graph": 64,
+   "graph": 55,
    "in_both": 44,
    "missing": 0,
    "share_found": 1.0,
-   "in_graph_not_in_ledger": 20
+   "in_graph_not_in_ledger": 11
   },
   "LINKED_CHANGE": {
    "ledger": 34,
-   "graph": 51,
-   "in_both": 34,
-   "missing": 0,
-   "share_found": 1.0,
-   "in_graph_not_in_ledger": 17
+   "graph": 30,
+   "in_both": 30,
+   "missing": 4,
+   "share_found": 0.8824,
+   "in_graph_not_in_ledger": 0
   },
   "REVIEWS": {
    "ledger": 155,
-   "graph": 155,
-   "in_both": 154,
-   "missing": 1,
-   "share_found": 0.9935,
-   "in_graph_not_in_ledger": 1
+   "graph": 152,
+   "in_both": 152,
+   "missing": 3,
+   "share_found": 0.9806,
+   "in_graph_not_in_ledger": 0
   }
  },
  "graph_record_kinds_the_ledger_does_not_have": {

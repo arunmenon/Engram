@@ -3589,22 +3589,6 @@
 ],
 [
 "Change",
-"Change:Amara|0",
-{
-"node_id": "Change:Amara|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "Amara",
-"scope": "cashier view of loyalty points expiring; show the value on tills",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-16T14:15:06+00:00",
-"title": "loyalty change"
-}
-],
-[
-"Change",
 "Change:Imports|3163",
 {
 "body": "Samir confirmed trailing spaces can distinguish products.",
@@ -3618,43 +3602,6 @@
 "status": "open",
 "status_changed_at": "2026-10-13T19:32:35+00:00",
 "title": "abandon the identifier trim"
-}
-],
-[
-"Change",
-"Change:acme/addresses|0",
-{
-"body": "Removes leading apt or unit before comparing apartment numbers for duplicate addresses.",
-"files": [
-"src/normalise/unit.ts",
-"test/normalise/unit.test.ts"
-],
-"node_id": "Change:acme/addresses|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/addresses",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-13T15:18:07+00:00",
-"title": "Strip redundant unit prefixes from address line two"
-}
-],
-[
-"Change",
-"Change:acme/addresses|1",
-{
-"body": "Accept one slash between nonempty unit components and preserve it in the value. Cover 12/4 and 3/17, retain hyphen handling, and reject leading, trailing, or repeated slashes.",
-"files": [],
-"node_id": "Change:acme/addresses|1",
-"node_type": "Change",
-"number": 1,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/addresses",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-27T16:54:34+00:00",
-"title": "Allow a single slash in unit values"
 }
 ],
 [
@@ -3765,24 +3712,6 @@
 "status": "open",
 "status_changed_at": "2026-12-01T14:02:24+00:00",
 "title": "Allow building names without street numbers"
-}
-],
-[
-"Change",
-"Change:acme/analytics|0",
-{
-"body": "Cover same visitor counting once per day, a next-day visit counting separately, and empty input yielding no daily rows. Leave production aggregation unchanged.",
-"change_type": "test-only",
-"node_id": "Change:acme/analytics|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/analytics",
-"scope": "Tests for daily visitor aggregation; production aggregation unchanged.",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-13T13:25:16+00:00",
-"title": "Add test-only coverage for daily visitor counting"
 }
 ],
 [
@@ -4266,27 +4195,6 @@
 ],
 [
 "Change",
-"Change:acme/carts|0",
-{
-"body": "Cache eligibility response for 60 seconds by cart ID and coupon code.",
-"files": [
-"src/pricing/coupon-cache.ts",
-"src/cart/update-quantity.ts",
-"test/pricing/coupon-cache.test.ts"
-],
-"node_id": "Change:acme/carts|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/carts",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-28T16:06:02+00:00",
-"title": "reuse coupon eligibility results across quantity edits"
-}
-],
-[
-"Change",
 "Change:acme/carts|3907",
 {
 "body": "Add a test-only case confirming that removing the final line leaves the cart valid with a zero item count and subtotal. Opened for review; not merged.",
@@ -4603,11 +4511,10 @@
 "Change",
 "Change:acme/catalog|0",
 {
-"body": "Generic numeric coercion turns 000417 into 417; preserve merchant product codes as strings.",
-"change_type": "Open change",
+"body": "The feed worker uses undici for outbound HTTPS downloads. Existing timeout and redirect settings remain unchanged.",
 "files": [
-"src/bulk/normalize_product.ts",
-"test/bulk/normalize_product.test.ts"
+"package.json",
+"package-lock.json"
 ],
 "node_id": "Change:acme/catalog|0",
 "node_type": "Change",
@@ -4616,8 +4523,8 @@
 "repo": "acme/catalog",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-09-22T14:09:54+00:00",
-"title": "Keep merchant product codes as strings in bulk edits"
+"status_changed_at": "2026-11-26T08:22:22+00:00",
+"title": "Update undici from 6.21.0 to 6.21.1 for feed downloads"
 }
 ],
 [
@@ -4765,7 +4672,6 @@
 "Change:acme/catalog|938",
 {
 "body": "Serialize the existing pack quantity as units_per_case for case products. Omit units_per_case for products sold individually. Add test coverage for both cases.",
-"change_type": "feature",
 "files": [
 "src/catalog/serialize_product.ts",
 "test/catalog/serialize_product.test.ts"
@@ -4777,7 +4683,7 @@
 "repo": "acme/catalog",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-10-07T15:14:59+00:00",
+"status_changed_at": "2026-10-07T15:15:01+00:00",
 "title": "Expose case pack quantity in catalog output"
 }
 ],
@@ -5044,27 +4950,6 @@
 ],
 [
 "Change",
-"Change:acme/checkout|0",
-{
-"body": "Patch-level dependency update only. No changes to rounding configuration or application code.",
-"change_type": "patch update",
-"files": [
-"package.json",
-"package-lock.json"
-],
-"node_id": "Change:acme/checkout|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/checkout",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-30T14:49:07+00:00",
-"title": "Update dependencies with patch versions"
-}
-],
-[
-"Change",
 "Change:acme/checkout|1745",
 {
 "body": "Patch-only package changes. Checkout total fixtures remain unchanged and still match.",
@@ -5303,9 +5188,11 @@
 "Change",
 "Change:acme/consent|0",
 {
-"body": "Add test-only coverage for the preference summary formatter: an empty list, one selected category, and multiple categories in display order. Follow existing test conventions; do not change production behavior. Leave the change open for review.",
+"body": "The patch keeps the existing preference cookie attributes and adds a regression assertion for the serialized SameSite value.",
 "files": [
-"tests/preference-summary.test.ts"
+"package.json",
+"package-lock.json",
+"test/preferences/cookie.test.ts"
 ],
 "node_id": "Change:acme/consent|0",
 "node_type": "Change",
@@ -5314,8 +5201,8 @@
 "repo": "acme/consent",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-10-16T13:13:21+00:00",
-"title": "Test preference summary formatting"
+"status_changed_at": "2026-10-27T10:04:14+00:00",
+"title": "Update cookie from 0.7.1 to 0.7.2"
 }
 ],
 [
@@ -5588,44 +5475,6 @@
 "status": "open",
 "status_changed_at": "2026-12-01T14:03:41+00:00",
 "title": "Test summary when all optional purposes are declined"
-}
-],
-[
-"Change",
-"Change:acme/coupons|0",
-{
-"body": "Add test-only cases for campaign names of 1 and 64 characters, rejection of 65 characters, and whitespace-only input. Follow existing test conventions; make no production changes.",
-"change_type": "test-only",
-"files": [
-"tests/campaign-name-validation.test.ts"
-],
-"node_id": "Change:acme/coupons|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/coupons",
-"scope": "campaign name validation tests",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-17T15:09:17+00:00",
-"ticket_exempt": false,
-"title": "Add campaign name validation tests"
-}
-],
-[
-"Change",
-"Change:acme/coupons|1",
-{
-"body": "Add test coverage using a fresh coupon fixture. Verify the first redemption by a customer succeeds and a second redemption by the same customer returns the existing already-redeemed result. Test-only change; leave implementation untouched.",
-"node_id": "Change:acme/coupons|1",
-"node_type": "Change",
-"number": 1,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/coupons",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-30T13:27:43+00:00",
-"title": "Test single-use coupon redemption"
 }
 ],
 [
@@ -6020,23 +5869,6 @@
 ],
 [
 "Change",
-"Change:acme/experiments|0",
-{
-"body": "Add a shared cache for experiment assignments with a 10-minute lifetime. Include tests verifying assignments are reused on repeat visits.",
-"files": [],
-"node_id": "Change:acme/experiments|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/experiments",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-29T15:08:29+00:00",
-"title": "Add shared 10-minute assignment cache"
-}
-],
-[
-"Change",
 "Change:acme/experiments|2768",
 {
 "body": "Add tests for valid 50/50 and 0/100 splits, a negative weight, and a total weight of 101. Leave validator and runtime behavior unchanged.",
@@ -6420,26 +6252,6 @@
 ],
 [
 "Change",
-"Change:acme/exports|21265",
-{
-"body": "Keep null order references blank in XLSX exports and add a regression test covering historic rows.",
-"files": [
-"src/xlsx/orders.ts",
-"test/xlsx/orders.test.ts"
-],
-"node_id": "Change:acme/exports|21265",
-"node_type": "Change",
-"number": 21265,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/exports",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-29T17:26:52+00:00",
-"title": "Export null order references as blank cells"
-}
-],
-[
-"Change",
 "Change:acme/exports|731",
 {
 "body": "Preserve leading zeroes in XLSX order references; 000731 currently comes out as 731. CSV writer is untouched.",
@@ -6456,28 +6268,6 @@
 "status": "open",
 "status_changed_at": "2026-11-30T14:21:22+00:00",
 "title": "Write order references as text in XLSX exports"
-}
-],
-[
-"Change",
-"Change:acme/fraud|0",
-{
-"body": "Patch-only dependency update; no changes to transaction scoring thresholds or rounding configuration.",
-"change_type": "dependency update",
-"files": [
-"package.json",
-"package-lock.json"
-],
-"node_id": "Change:acme/fraud|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/fraud",
-"scope": "Dependency version only; transaction scoring thresholds and rounding configuration remain unchanged.",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-26T10:20:06+00:00",
-"title": "Bump decimal.js from 10.4.2 to 10.4.3"
 }
 ],
 [
@@ -6627,8 +6417,7 @@
 "Change",
 "Change:acme/fraud|1981",
 {
-"body": "Add a stable review_reason to fraud API responses when an order requires manual review, using reason codes such as amount_threshold and address_mismatch. Omit review_reason for approved and declined orders. Cover the response behavior and reason selection with tests, and document the response field and supported reasons.",
-"change_type": "feature",
+"body": "Add a stable `review_reason` to fraud API responses when an order requires manual review, using reason codes such as `amount_threshold` and `address_mismatch`. Omit `review_reason` for approved and declined orders. Cover the response behavior and reason selection with tests, and document the response field and supported reasons.",
 "files": [
 "src",
 "tests",
@@ -6639,10 +6428,9 @@
 "number": 1981,
 "ontology_version": "sha256:86cfc1b09d27157b",
 "repo": "acme/fraud",
-"scope": "Fraud API manual decisions",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-10-12T09:18:50+00:00",
+"status_changed_at": "2026-10-12T09:18:54+00:00",
 "title": "Return stable reasons for manual fraud decisions"
 }
 ],
@@ -6728,27 +6516,6 @@
 "status": "open",
 "status_changed_at": "2026-11-26T10:20:18+00:00",
 "title": "Bump decimal.js from 10.4.2 to 10.4.3"
-}
-],
-[
-"Change",
-"Change:acme/gateway|0",
-{
-"body": "The idle lifetime goes from 10 to 45 seconds to reduce connection churn during bursts of merchant traffic.",
-"files": [
-"src/upstream/pool.ts",
-"config/pool-defaults.json",
-"test/upstream/pool.test.ts"
-],
-"node_id": "Change:acme/gateway|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/gateway",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-14T18:14:01+00:00",
-"title": "Reuse idle upstream connections for 45 seconds"
 }
 ],
 [
@@ -6935,7 +6702,7 @@
 "repo": "acme/gateway",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-11-18T14:25:14+00:00",
+"status_changed_at": "2026-11-18T14:25:18+00:00",
 "title": "Preserve merchant reference in refunds"
 }
 ],
@@ -7042,27 +6809,6 @@
 "status": "open",
 "status_changed_at": "2026-11-05T16:08:22+00:00",
 "title": "Bump pytest-mock from 3.14.0 to 3.14.1"
-}
-],
-[
-"Change",
-"Change:acme/geocoding|1",
-{
-"body": "Normalize Canadian street prefixes before address matching. Split leading numeric tokens from street names before building the provider query, and use the normalized street in the response.",
-"files": [
-"src/normalize/canada.ts",
-"src/providers/query.ts",
-"test/fixtures/ca-addresses.json"
-],
-"node_id": "Change:acme/geocoding|1",
-"node_type": "Change",
-"number": 1,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/geocoding",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-01T16:26:36+00:00",
-"title": "Normalize Canadian street prefixes before matching"
 }
 ],
 [
@@ -7185,27 +6931,6 @@
 "status": "open",
 "status_changed_at": "2026-12-03T14:15:59+00:00",
 "title": "Prefer unique road matches for unnumbered addresses"
-}
-],
-[
-"Change",
-"Change:acme/identity|0",
-{
-"body": "Current cleanup keeps expired sessions 7d; proposal cuts to 1d for all session types.",
-"change_type": "open change",
-"files": [
-"config/session_cleanup.yaml",
-"tests/jobs/session_cleanup_test.py"
-],
-"node_id": "Change:acme/identity|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/identity",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-25T14:07:04+00:00",
-"title": "Shorten expired session retention to 24 hours"
 }
 ],
 [
@@ -7513,26 +7238,6 @@
 ],
 [
 "Change",
-"Change:acme/imports|0",
-{
-"body": "Remove a single leading BOM from the first header before required-column validation. Preserve all other fields. Add coverage for marked and unmarked files, quoted first headers, and files genuinely missing the sku column.",
-"files": [
-"src/imports/header-validation.ts",
-"tests/imports/header-validation.test.ts"
-],
-"node_id": "Change:acme/imports|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/imports",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-25T19:11:05+00:00",
-"title": "Strip leading BOM before header validation"
-}
-],
-[
-"Change",
 "Change:acme/imports|3159",
 {
 "body": "Remove a single leading BOM from the first header before required-column validation. Preserve all other fields. Add coverage for marked and unmarked files, quoted first headers, and files genuinely missing the sku column.",
@@ -7587,7 +7292,7 @@
 "repo": "acme/imports",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-10-02T03:17:57+00:00",
+"status_changed_at": "2026-10-02T03:18:01+00:00",
 "title": "Clarify missing and empty CSV fields"
 }
 ],
@@ -7629,7 +7334,7 @@
 "repo": "acme/imports",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-10-07T16:13:32+00:00",
+"status_changed_at": "2026-10-07T16:13:36+00:00",
 "title": "Trim product identifiers before lookup"
 }
 ],
@@ -7887,27 +7592,6 @@
 "status": "open",
 "status_changed_at": "2026-11-30T03:04:40+00:00",
 "title": "Include row and field reasons in product rejects CSV"
-}
-],
-[
-"Change",
-"Change:acme/inventory|0",
-{
-"body": "Recheck available units on every reservation retry. Add a concurrent last-unit test verifying one reservation fails with INSUFFICIENT_STOCK.",
-"change_type": "code change",
-"files": [
-"commit.go",
-"commit_test.go"
-],
-"node_id": "Change:acme/inventory|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/inventory",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-25T14:13:31+00:00",
-"title": "Recheck available units on every reservation retry"
 }
 ],
 [
@@ -8177,26 +7861,6 @@
 ],
 [
 "Change",
-"Change:acme/loyalty|0",
-{
-"body": "Add a developer-guide example showing that a $24.75 eligible transaction earns 24 points when the illustrative programme awards one point per whole dollar. Discard the fractional amount for that transaction. Label the rate as illustrative, not universal. Documentation-only change; leave open for review.",
-"change_type": "documentation",
-"files": [
-"docs/developer-guide.md"
-],
-"node_id": "Change:acme/loyalty|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/loyalty",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-28T16:24:48+00:00",
-"title": "Document whole-dollar points example"
-}
-],
-[
-"Change",
 "Change:acme/loyalty|2341",
 {
 "body": "Add test-only coverage for empty history, one full page, and a partially filled final page with no next-page cursor. No runtime code changes.",
@@ -8310,7 +7974,7 @@
 "repo": "acme/loyalty",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-10-06T13:28:08+00:00",
+"status_changed_at": "2026-10-06T13:28:09+00:00",
 "title": "Add fixed-clock points expiry boundary tests"
 }
 ],
@@ -8496,8 +8160,13 @@
 "Change",
 "Change:acme/messaging|0",
 {
-"body": "Remove the 20-character slice from the pending-send lookup and add long, short, and shared-prefix receipt tests.",
-"change_type": "code change",
+"body": "Upgrade p-retry from 6.2.0 to 7.0.0. Adjust the failed-attempt callback for the new version and keep transport retries limited to three attempts.",
+"files": [
+"package.json",
+"package-lock.json",
+"src/transport/retry.ts",
+"test/transport/retry.test.ts"
+],
 "node_id": "Change:acme/messaging|0",
 "node_type": "Change",
 "number": 0,
@@ -8505,8 +8174,8 @@
 "repo": "acme/messaging",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-09-22T15:50:10+00:00",
-"title": "Remove 20-char slice from pending-send lookup; add receipt tests"
+"status_changed_at": "2026-09-23T16:20:21+00:00",
+"title": "Upgrade p-retry to 7.0.0"
 }
 ],
 [
@@ -8955,7 +8624,7 @@
 "repo": "acme/messaging",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-11-19T01:04:11+00:00",
+"status_changed_at": "2026-11-19T01:04:13+00:00",
 "title": "Test plain-text subjects with ampersands"
 }
 ],
@@ -9260,26 +8929,6 @@
 ],
 [
 "Change",
-"Change:acme/onboarding|0",
-{
-"body": "Ignore apostrophes and full stops when checking business names for duplicates.",
-"files": [
-"src/validation/businessName.ts",
-"tests/validation/businessName.test.ts"
-],
-"node_id": "Change:acme/onboarding|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/onboarding",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-30T16:25:24+00:00",
-"title": "Ignore punctuation in duplicate business names"
-}
-],
-[
-"Change",
 "Change:acme/onboarding|2182",
 {
 "body": "On application resume, restore the saved country before considering the browser locale. Add tests confirming a saved country is restored and a genuinely new application still uses the browser locale.",
@@ -9370,7 +9019,7 @@
 "repo": "acme/onboarding",
 "source_trust": "untrusted",
 "status": "open",
-"status_changed_at": "2026-10-27T14:26:32+00:00",
+"status_changed_at": "2026-10-27T14:26:37+00:00",
 "title": "Update address-validator and cover Canadian postal-code spaces"
 }
 ],
@@ -9393,28 +9042,6 @@
 "status": "open",
 "status_changed_at": "2026-11-24T14:34:20+00:00",
 "title": "Scope school CSV duplicate checks"
-}
-],
-[
-"Change",
-"Change:acme/partners|0",
-{
-"body": "Page changed partners by updated_at cursor, with no offsets; expected to reduce query time for nightly reconciliation export.",
-"change_type": "code change",
-"files": [
-"internal/export/pages.go",
-"pages_test.go"
-],
-"node_id": "Change:acme/partners|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/partners",
-"scope": "Partner exports",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-19T15:04:35+00:00",
-"title": "Use timestamp cursors for incremental partner exports"
 }
 ],
 [
@@ -9717,46 +9344,6 @@
 ],
 [
 "Change",
-"Change:acme/scheduler|0",
-{
-"body": "One transaction claims a page of due jobs instead of a DB round trip per job; existing 2m lease unchanged.",
-"files": [
-"worker/claim.py",
-"worker/dispatch.py",
-"tests/test_claim_batches.py"
-],
-"node_id": "Change:acme/scheduler|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/scheduler",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-16T16:20:59+00:00",
-"title": "Claim due jobs in batches of 100"
-}
-],
-[
-"Change",
-"Change:acme/scheduler|1",
-{
-"body": "Add separate timing for the settlement worker claim loop and lease acquisition to identify which stage contributes to dispatch delay. Add tests in tests/worker/claim_metrics.test.ts. Diagnostic only; do not change worker counts. Reference investigation: INC-9195, Scheduler dispatch lag on settlement queue.",
-"files": [
-"tests/worker/claim_metrics.test.ts"
-],
-"node_id": "Change:acme/scheduler|1",
-"node_type": "Change",
-"number": 1,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/scheduler",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-12-04T15:16:30+00:00",
-"title": "Separate settlement worker claim and lease wait metrics"
-}
-],
-[
-"Change",
 "Change:acme/scheduler|2045",
 {
 "body": "Store branch timezone with recurrence rule; calculate each next occurrence from local calendar time. Link COM-2045.",
@@ -9943,27 +9530,6 @@
 "status": "open",
 "status_changed_at": "2026-12-04T15:16:35+00:00",
 "title": "Separate settlement worker claim and lease wait metrics"
-}
-],
-[
-"Change",
-"Change:acme/webhooks|0",
-{
-"body": "Claim up to 100 due deliveries per pass. Batching reduces database round trips when a destination comes back online.",
-"files": [
-"internal/retry/claim.go",
-"worker.go",
-"claim_test.go"
-],
-"node_id": "Change:acme/webhooks|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/webhooks",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-09T14:01:27+00:00",
-"title": "Batch claims for due webhook retries"
 }
 ],
 [
@@ -10266,56 +9832,6 @@
 ],
 [
 "Change",
-"Change:exports|2181",
-{
-"change_type": "feature",
-"node_id": "Change:exports|2181",
-"node_type": "Change",
-"number": 2181,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "exports",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-17T06:00:00+00:00",
-"title": "Show the selected date range in the export confirmation screen"
-}
-],
-[
-"Change",
-"Change:exports|2182",
-{
-"change_type": "improvement",
-"node_id": "Change:exports|2182",
-"node_type": "Change",
-"number": 2182,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "exports",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-17T06:00:00+00:00",
-"title": "Improve the description of the empty report state"
-}
-],
-[
-"Change",
-"Change:fraud|0",
-{
-"body": "Add just three formatter tests following the existing conventions; leave scoring and thresholds unchanged.",
-"change_type": "test",
-"node_id": "Change:fraud|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "fraud",
-"scope": "formatter tests",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-05T13:30:55+00:00",
-"title": "Add three formatter tests"
-}
-],
-[
-"Change",
 "Change:fraud|1977",
 {
 "node_id": "Change:fraud|1977",
@@ -10359,24 +9875,6 @@
 ],
 [
 "Change",
-"Change:nimbletide|0",
-{
-"body": "Retry-after change; comment says delay is bounded and the existing delivery key carries through.",
-"change_type": "unspecified",
-"node_id": "Change:nimbletide|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "nimbletide",
-"scope": "retry-after",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-06T09:17:57+00:00",
-"title": "retry-after change"
-}
-],
-[
-"Change",
 "Change:scheduler|2756",
 {
 "node_id": "Change:scheduler|2756",
@@ -10401,176 +9899,6 @@
 "source_trust": "untrusted",
 "status": "open",
 "status_changed_at": "2026-11-06T02:14:43+00:00"
-}
-],
-[
-"Change",
-"Change:unknown|0",
-{
-"node_id": "Change:unknown|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"scope": "One invoice with a separate subtotal for every hotel, not separate invoices.",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-01T11:11:01+00:00",
-"title": "Property subtotals"
-}
-],
-[
-"Change",
-"Change:unknown|1322",
-{
-"node_id": "Change:unknown|1322",
-"node_type": "Change",
-"number": 1322,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-05T02:21:26+00:00"
-}
-],
-[
-"Change",
-"Change:unknown|2756",
-{
-"node_id": "Change:unknown|2756",
-"node_type": "Change",
-"number": 2756,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-09-18T15:13:15+00:00",
-"title": "unknown"
-}
-],
-[
-"Change",
-"Change:unknown|2759",
-{
-"node_id": "Change:unknown|2759",
-"node_type": "Change",
-"number": 2759,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-10T15:37:25+00:00"
-}
-],
-[
-"Change",
-"Change:unknown|2761",
-{
-"node_id": "Change:unknown|2761",
-"node_type": "Change",
-"number": 2761,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-24T19:05:16+00:00"
-}
-],
-[
-"Change",
-"Change:unknown|2766",
-{
-"node_id": "Change:unknown|2766",
-"node_type": "Change",
-"number": 2766,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-12-04T09:38:10+00:00"
-}
-],
-[
-"Change",
-"Change:unknown|2848",
-{
-"node_id": "Change:unknown|2848",
-"node_type": "Change",
-"number": 2848,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-21T16:31:55+00:00"
-}
-],
-[
-"Change",
-"Change:unknown|3164",
-{
-"node_id": "Change:unknown|3164",
-"node_type": "Change",
-"number": 3164,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-10-12T14:25:13+00:00",
-"title": "reader change and regression cases"
-}
-],
-[
-"Change",
-"Change:unknown|3594",
-{
-"node_id": "Change:unknown|3594",
-"node_type": "Change",
-"number": 3594,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-11T17:20:14+00:00",
-"title": "100-claim change"
-}
-],
-[
-"Change",
-"Change:unknown|3714",
-{
-"body": "Specifies exporting the reference unchanged, preserving leading zeros and suffixes such as “-A.”",
-"node_id": "Change:unknown|3714",
-"node_type": "Change",
-"number": 3714,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"scope": "Export reference without normalizing leading zeros or suffixes",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-12-02T14:27:27+00:00",
-"title": "Export reference unchanged"
-}
-],
-[
-"Change",
-"Change:webhooks|0",
-{
-"body": "Pool outbound delivery connections per destination origin, capped at 8 per origin, and expire idle connections after 30 seconds to avoid repeated setup on busy destinations.",
-"files": [
-"src/delivery/client.ts",
-"src/delivery/pool.ts",
-"test/delivery/pool.test.ts"
-],
-"node_id": "Change:webhooks|0",
-"node_type": "Change",
-"number": 0,
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "webhooks",
-"scope": "Outbound delivery connections",
-"source_trust": "untrusted",
-"status": "open",
-"status_changed_at": "2026-11-10T14:16:15+00:00",
-"title": "Reuse outbound delivery connections per destination origin"
 }
 ],
 [
@@ -27571,20 +26899,6 @@
 ],
 [
 "Deployment",
-"Deployment:on-call linked deployment|build-40128",
-{
-"artifact_id": "build-40128",
-"environment": "on-call linked deployment",
-"node_id": "Deployment:on-call linked deployment|build-40128",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-26T11:12:53+00:00"
-}
-],
-[
-"Deployment",
 "Deployment:prod: coupons|build-40129",
 {
 "artifact_id": "build-40129",
@@ -30528,161 +29842,6 @@
 "source_trust": "untrusted",
 "status": "started",
 "status_changed_at": "2026-12-04T13:27:03+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unknown|build-40027",
-{
-"artifact_id": "build-40027",
-"environment": "unknown",
-"node_id": "Deployment:unknown|build-40027",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-10-07T15:48:01+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unknown|build-40042",
-{
-"artifact_id": "build-40042",
-"environment": "unknown",
-"node_id": "Deployment:unknown|build-40042",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-30T01:25:55+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unknown|build-40067",
-{
-"artifact_id": "build-40067",
-"environment": "unknown",
-"node_id": "Deployment:unknown|build-40067",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-20T13:18:16+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unknown|build-40073",
-{
-"artifact_id": "build-40073",
-"environment": "unknown",
-"node_id": "Deployment:unknown|build-40073",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-10T02:41:10+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unknown|build-40085",
-{
-"artifact_id": "build-40085",
-"environment": "unknown",
-"node_id": "Deployment:unknown|build-40085",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-03T15:09:56+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unknown|build-40099",
-{
-"artifact_id": "build-40099",
-"environment": "unknown",
-"node_id": "Deployment:unknown|build-40099",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-30T01:25:55+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unknown|build-40121",
-{
-"artifact_id": "build-40121",
-"environment": "unknown",
-"node_id": "Deployment:unknown|build-40121",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-20T02:41:52+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unknown|build-40128",
-{
-"artifact_id": "build-40128",
-"environment": "unknown",
-"node_id": "Deployment:unknown|build-40128",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-26T11:12:57+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unspecified|build-40067",
-{
-"artifact_id": "build-40067",
-"environment": "unspecified",
-"node_id": "Deployment:unspecified|build-40067",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/carts",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-10-28T20:29:07+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unspecified|build-40121",
-{
-"artifact_id": "build-40121",
-"environment": "unspecified",
-"node_id": "Deployment:unspecified|build-40121",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-20T02:41:52+00:00"
-}
-],
-[
-"Deployment",
-"Deployment:unspecified|build-40128",
-{
-"artifact_id": "build-40128",
-"environment": "unspecified",
-"node_id": "Deployment:unspecified|build-40128",
-"node_type": "Deployment",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"source_trust": "untrusted",
-"status": "started",
-"status_changed_at": "2026-11-26T11:12:53+00:00"
 }
 ],
 [
@@ -698314,26 +697473,12 @@
 "Release",
 "Release:acme/experiments|3.18.0",
 {
-"breaking": false,
 "node_id": "Release:acme/experiments|3.18.0",
 "node_type": "Release",
 "ontology_version": "sha256:86cfc1b09d27157b",
 "repo": "acme/experiments",
 "source_trust": "untrusted",
 "version": "3.18.0"
-}
-],
-[
-"Release",
-"Release:acme/exports|2.14.6",
-{
-"breaking": false,
-"node_id": "Release:acme/exports|2.14.6",
-"node_type": "Release",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "acme/exports",
-"source_trust": "untrusted",
-"version": "2.14.6"
 }
 ],
 [
@@ -698984,19 +698129,6 @@
 ],
 [
 "Release",
-"Release:coupons|2.16.1",
-{
-"breaking": false,
-"node_id": "Release:coupons|2.16.1",
-"node_type": "Release",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "coupons",
-"source_trust": "untrusted",
-"version": "2.16.1"
-}
-],
-[
-"Release",
 "Release:experiments|3.18.0",
 {
 "node_id": "Release:experiments|3.18.0",
@@ -699169,68 +698301,6 @@
 "repo": "scheduler",
 "source_trust": "untrusted",
 "version": "4.12.0"
-}
-],
-[
-"Release",
-"Release:unknown|2.2.1",
-{
-"breaking": false,
-"node_id": "Release:unknown|2.2.1",
-"node_type": "Release",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"version": "2.2.1"
-}
-],
-[
-"Release",
-"Release:unknown|2.26.0",
-{
-"node_id": "Release:unknown|2.26.0",
-"node_type": "Release",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"version": "2.26.0"
-}
-],
-[
-"Release",
-"Release:unknown|3.18.0",
-{
-"node_id": "Release:unknown|3.18.0",
-"node_type": "Release",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"version": "3.18.0"
-}
-],
-[
-"Release",
-"Release:unknown|4.28.0",
-{
-"node_id": "Release:unknown|4.28.0",
-"node_type": "Release",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unknown",
-"source_trust": "untrusted",
-"version": "4.28.0"
-}
-],
-[
-"Release",
-"Release:unspecified|4.19.0",
-{
-"breaking": false,
-"node_id": "Release:unspecified|4.19.0",
-"node_type": "Release",
-"ontology_version": "sha256:86cfc1b09d27157b",
-"repo": "unspecified",
-"source_trust": "untrusted",
-"version": "4.19.0"
 }
 ],
 [
@@ -708846,13 +707916,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30002",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1061"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30003",
 "DERIVED_FROM",
 "Event",
@@ -709406,13 +708469,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30009",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1072"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30010",
 "DERIVED_FROM",
 "Event",
@@ -709809,13 +708865,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1149"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30014",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1150"
 ],
 [
 "AccessGrant",
@@ -710404,13 +709453,6 @@
 "DERIVED_FROM",
 "Event",
 "f690cff8-3676-57ce-bc6f-f82cb970a768"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30021",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1147"
 ],
 [
 "AccessGrant",
@@ -712223,13 +711265,6 @@
 "AccessGrant:GRT-30034",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1059"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30034",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1061"
 ],
 [
@@ -712252,27 +711287,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1082"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30034",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1083"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30034",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1123"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30034",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1128"
 ],
 [
 "AccessGrant",
@@ -713071,13 +712085,6 @@
 "DERIVED_FROM",
 "Event",
 "edebcc8b-4088-5a34-bf01-28b463e52644"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30042",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1133"
 ],
 [
 "AccessGrant",
@@ -714729,13 +713736,6 @@
 "AccessGrant:GRT-30060",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1069"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30060",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1070"
 ],
 [
@@ -715496,13 +714496,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30068",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1074"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30069",
 "DERIVED_FROM",
 "Event",
@@ -715885,13 +714878,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1072"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30071",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1074"
 ],
 [
 "AccessGrant",
@@ -717011,13 +715997,6 @@
 "AccessGrant:GRT-30085",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1072"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30085",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1078"
 ],
 [
@@ -717498,13 +716477,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30091",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1100"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30092",
 "DERIVED_FROM",
 "Event",
@@ -717649,13 +716621,6 @@
 "DERIVED_FROM",
 "Event",
 "52f67ca8-52fb-5495-84eb-adc9a50ae3b9"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30093",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1093"
 ],
 [
 "AccessGrant",
@@ -718433,13 +717398,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1085"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30100",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1148"
 ],
 [
 "AccessGrant",
@@ -719654,13 +718612,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30115",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1117"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30116",
 "DERIVED_FROM",
 "Event",
@@ -720361,13 +719312,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30121",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1148"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30122",
 "DERIVED_FROM",
 "Event",
@@ -720799,13 +719743,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1150"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30126",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1189"
 ],
 [
 "AccessGrant",
@@ -721407,13 +720344,6 @@
 "AccessGrant:GRT-30130",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1108"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30130",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1117"
 ],
 [
@@ -721877,13 +720807,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1069"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30136",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1072"
 ],
 [
 "AccessGrant",
@@ -723021,13 +721944,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30146",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1147"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30147",
 "DERIVED_FROM",
 "Event",
@@ -723480,13 +722396,6 @@
 "DERIVED_FROM",
 "Event",
 "e790fba9-914b-53fb-8edf-a7e3774079f8"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30151",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1111"
 ],
 [
 "AccessGrant",
@@ -724144,13 +723053,6 @@
 "AccessGrant:GRT-30157",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1069"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30157",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1072"
 ],
 [
@@ -724585,13 +723487,6 @@
 "AccessGrant:GRT-30162",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1148"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30162",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1149"
 ],
 [
@@ -724971,13 +723866,6 @@
 "DERIVED_FROM",
 "Event",
 "f9711d69-85bc-58df-b371-b6765e8a8a95"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30167",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1109"
 ],
 [
 "AccessGrant",
@@ -726293,20 +725181,6 @@
 "AccessGrant:GRT-30180",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1082"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30180",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1083"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30180",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1084"
 ],
 [
@@ -726584,13 +725458,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30185",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1148"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30186",
 "DERIVED_FROM",
 "Event",
@@ -726637,13 +725504,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1085"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30186",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1148"
 ],
 [
 "AccessGrant",
@@ -726913,13 +725773,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30188",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1070"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30189",
 "DERIVED_FROM",
 "Event",
@@ -727042,13 +725895,6 @@
 "AccessGrant:GRT-30190",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1097"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30190",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1100"
 ],
 [
@@ -727140,13 +725986,6 @@
 "AccessGrant:GRT-30192",
 "GRANTED_TO",
 "Employee",
-"Employee:EMP-1069"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30192",
-"GRANTED_TO",
-"Employee",
 "Employee:EMP-1072"
 ],
 [
@@ -727190,13 +726029,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1030"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30193",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1148"
 ],
 [
 "AccessGrant",
@@ -727316,13 +726148,6 @@
 "DERIVED_FROM",
 "Event",
 "e3392b77-2342-576d-90a6-90f4f2af77cb"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30195",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1148"
 ],
 [
 "AccessGrant",
@@ -727967,13 +726792,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1115"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30204",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1116"
 ],
 [
 "AccessGrant",
@@ -729314,13 +728132,6 @@
 ],
 [
 "AccessGrant",
-"AccessGrant:GRT-30224",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1150"
-],
-[
-"AccessGrant",
 "AccessGrant:GRT-30225",
 "DERIVED_FROM",
 "Event",
@@ -729605,13 +728416,6 @@
 "GRANTED_TO",
 "Employee",
 "Employee:EMP-1133"
-],
-[
-"AccessGrant",
-"AccessGrant:GRT-30231",
-"GRANTED_TO",
-"Employee",
-"Employee:EMP-1148"
 ],
 [
 "AccessGrant",
@@ -731939,31 +730743,10 @@
 ],
 [
 "Change",
-"Change:Amara|0",
-"DERIVED_FROM",
-"Event",
-"7ba2a5f3-4f06-5e21-9562-4afee84df14a"
-],
-[
-"Change",
 "Change:Imports|3163",
 "DERIVED_FROM",
 "Event",
 "65858fde-75c3-59dd-bc44-f484ad4027ac"
-],
-[
-"Change",
-"Change:acme/addresses|0",
-"DERIVED_FROM",
-"Event",
-"5cb8e650-7f5b-57c8-aeea-8e604e67258c"
-],
-[
-"Change",
-"Change:acme/addresses|1",
-"DERIVED_FROM",
-"Event",
-"929ce3d2-c94d-5473-ae7b-99b8abdeb18e"
 ],
 [
 "Change",
@@ -732412,27 +731195,6 @@
 "DERIVED_FROM",
 "Event",
 "fc5e8f6d-1100-5327-bd8b-dba8739fc2d3"
-],
-[
-"Change",
-"Change:acme/analytics|0",
-"DERIVED_FROM",
-"Event",
-"02cf4a57-359c-5471-9826-8c24a4b1b2de"
-],
-[
-"Change",
-"Change:acme/analytics|0",
-"DERIVED_FROM",
-"Event",
-"2028aeb0-d7c8-5cf6-803a-563ea22f52ba"
-],
-[
-"Change",
-"Change:acme/analytics|0",
-"DERIVED_FROM",
-"Event",
-"5e7efa42-26fa-5bb9-944d-9643a2325a53"
 ],
 [
 "Change",
@@ -734410,20 +733172,6 @@
 ],
 [
 "Change",
-"Change:acme/carts|0",
-"DERIVED_FROM",
-"Event",
-"d0c6be33-90b9-519a-8338-a8df539f9c18"
-],
-[
-"Change",
-"Change:acme/carts|0",
-"DERIVED_FROM",
-"Event",
-"d12084b4-d0b6-5cc1-9d1a-52091b108ffe"
-],
-[
-"Change",
 "Change:acme/carts|3907",
 "DERIVED_FROM",
 "Event",
@@ -735463,13 +734211,6 @@
 "Change:acme/catalog|0",
 "DERIVED_FROM",
 "Event",
-"1277a8f0-7d98-5ae2-ba6d-25507dee46fb"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
 "253973a0-580f-59bb-a27e-2cbd7debed15"
 ],
 [
@@ -735477,63 +734218,7 @@
 "Change:acme/catalog|0",
 "DERIVED_FROM",
 "Event",
-"6ac10e82-15dd-515d-b310-386246ebeb51"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
-"78df9e5d-6473-5e1d-9f0d-2524fd105a96"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
-"a75c9c2d-c7f1-59f7-80cf-433e2aa6646b"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
-"b409d01b-ec99-5532-b703-a7d6e40c6f38"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
 "b8290f35-9631-5672-b8a3-35f7d34f10c4"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
-"c9a46be8-79e6-52ad-ba1f-5773910b68ee"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
-"e1cbd862-5411-5e05-bee9-8995d5f16ec0"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
-"e73fc45d-356c-54e0-9c86-c6bf56dadcad"
-],
-[
-"Change",
-"Change:acme/catalog|0",
-"DERIVED_FROM",
-"Event",
-"fd0609b8-b553-5710-9420-502616c91fcf"
 ],
 [
 "Change",
@@ -736163,13 +734848,6 @@
 "Change:acme/catalog|938",
 "DERIVED_FROM",
 "Event",
-"82151d96-0015-5eab-bc6d-f956daba0466"
-],
-[
-"Change",
-"Change:acme/catalog|938",
-"DERIVED_FROM",
-"Event",
 "9f9fb702-27a0-5209-b6ae-d76f9eda3ab9"
 ],
 [
@@ -736696,13 +735374,6 @@
 "DERIVED_FROM",
 "Event",
 "f86bf8b0-2ae6-5a45-bd6b-da54b68392a5"
-],
-[
-"Change",
-"Change:acme/checkout|0",
-"DERIVED_FROM",
-"Event",
-"a6f59327-99d1-5e75-a2a8-c8d71c2d1ad8"
 ],
 [
 "Change",
@@ -737934,13 +736605,6 @@
 "Change:acme/consent|0",
 "DERIVED_FROM",
 "Event",
-"59b2a2ed-c1d8-5e5d-8ebd-6bfdda554de3"
-],
-[
-"Change",
-"Change:acme/consent|0",
-"DERIVED_FROM",
-"Event",
 "c35b03bb-aed5-57fa-9748-dbb9a096ef99"
 ],
 [
@@ -738054,13 +736718,6 @@
 "DERIVED_FROM",
 "Event",
 "9a2ee5ae-42aa-5703-bebf-6a368c7a43ba"
-],
-[
-"Change",
-"Change:acme/consent|1235",
-"DERIVED_FROM",
-"Event",
-"9be24360-fb8a-570c-9db2-ed9c5915f63e"
 ],
 [
 "Change",
@@ -738621,27 +737278,6 @@
 "DERIVED_FROM",
 "Event",
 "4e369194-8d31-5fd8-8267-646a4cd6b3c9"
-],
-[
-"Change",
-"Change:acme/coupons|0",
-"DERIVED_FROM",
-"Event",
-"8e9ff556-3fe2-5d54-97a6-e8ccb914264c"
-],
-[
-"Change",
-"Change:acme/coupons|0",
-"DERIVED_FROM",
-"Event",
-"a0eb10a8-0d5e-50e4-a75a-efa2615adb31"
-],
-[
-"Change",
-"Change:acme/coupons|1",
-"DERIVED_FROM",
-"Event",
-"ed4ce814-c872-51be-85ea-2f8920248384"
 ],
 [
 "Change",
@@ -739597,20 +738233,6 @@
 ],
 [
 "Change",
-"Change:acme/experiments|0",
-"DERIVED_FROM",
-"Event",
-"8d911f53-9204-5bea-87f3-7e0ed76f66c1"
-],
-[
-"Change",
-"Change:acme/experiments|0",
-"DERIVED_FROM",
-"Event",
-"dee66fd3-7150-590d-93ad-c3eb2f65cb17"
-],
-[
-"Change",
 "Change:acme/experiments|2768",
 "DERIVED_FROM",
 "Event",
@@ -740021,13 +738643,6 @@
 "DERIVED_FROM",
 "Event",
 "b549cd1e-eda6-5acd-8337-d7a349bbd1b9"
-],
-[
-"Change",
-"Change:acme/experiments|2772",
-"DERIVED_FROM",
-"Event",
-"b63138b5-5ff2-5f11-9fdd-4adf614fbd11"
 ],
 [
 "Change",
@@ -740997,24 +739612,10 @@
 ],
 [
 "Change",
-"Change:acme/exports|21265",
-"DERIVED_FROM",
-"Event",
-"b8d8a271-0a67-57d0-9764-d12fad0af4ce"
-],
-[
-"Change",
 "Change:acme/exports|731",
 "DERIVED_FROM",
 "Event",
 "822b5729-0814-5d8d-ac2e-de9c39a0b429"
-],
-[
-"Change",
-"Change:acme/fraud|0",
-"DERIVED_FROM",
-"Event",
-"74fca446-89bf-5dfa-95d0-e7fd2af60f5b"
 ],
 [
 "Change",
@@ -741497,13 +740098,6 @@
 "Change:acme/fraud|1981",
 "DERIVED_FROM",
 "Event",
-"a454d520-d41f-5344-b0f8-9b563553ac73"
-],
-[
-"Change",
-"Change:acme/fraud|1981",
-"DERIVED_FROM",
-"Event",
 "af16565b-0bd2-53a2-9646-8cc62c301dbe"
 ],
 [
@@ -741792,20 +740386,6 @@
 "DERIVED_FROM",
 "Event",
 "f54eaaca-3f95-5940-92d7-6af8272200ef"
-],
-[
-"Change",
-"Change:acme/gateway|0",
-"DERIVED_FROM",
-"Event",
-"21feb436-d432-5c11-ac54-c8e76ddd1809"
-],
-[
-"Change",
-"Change:acme/gateway|0",
-"DERIVED_FROM",
-"Event",
-"58b28893-2319-55c9-911d-a23c5473815a"
 ],
 [
 "Change",
@@ -742477,13 +741057,6 @@
 "Change:acme/gateway|808",
 "DERIVED_FROM",
 "Event",
-"070a6d1a-ed84-5eac-9685-4f45e48459cf"
-],
-[
-"Change",
-"Change:acme/gateway|808",
-"DERIVED_FROM",
-"Event",
 "095568da-9be8-5820-8a29-34619a95db30"
 ],
 [
@@ -742876,28 +741449,7 @@
 "Change:acme/geocoding|0",
 "DERIVED_FROM",
 "Event",
-"354e0f93-2a88-5bfb-9f4d-b4cd1d3b60b9"
-],
-[
-"Change",
-"Change:acme/geocoding|0",
-"DERIVED_FROM",
-"Event",
-"7aeab42c-097d-5341-918b-e55a04568253"
-],
-[
-"Change",
-"Change:acme/geocoding|0",
-"DERIVED_FROM",
-"Event",
 "b5bd6cb9-a8fa-5157-b580-2e457a1b32b0"
-],
-[
-"Change",
-"Change:acme/geocoding|1",
-"DERIVED_FROM",
-"Event",
-"f7a74ccf-0854-592a-873a-18a27d0a0009"
 ],
 [
 "Change",
@@ -743339,20 +741891,6 @@
 "DERIVED_FROM",
 "Event",
 "fabb8da8-581e-51fa-9df9-1143c3609d66"
-],
-[
-"Change",
-"Change:acme/identity|0",
-"DERIVED_FROM",
-"Event",
-"1e12dc02-4140-537a-8119-29d53234a713"
-],
-[
-"Change",
-"Change:acme/identity|0",
-"DERIVED_FROM",
-"Event",
-"34cbdcaa-d3ad-5bb8-b8ca-c520a9d6117f"
 ],
 [
 "Change",
@@ -744728,41 +743266,6 @@
 ],
 [
 "Change",
-"Change:acme/imports|0",
-"DERIVED_FROM",
-"Event",
-"2f34dfc2-ee7a-59b0-8a2c-3e69748ce012"
-],
-[
-"Change",
-"Change:acme/imports|0",
-"DERIVED_FROM",
-"Event",
-"5ada1ebb-2b76-58d4-b2e8-480317ce61b1"
-],
-[
-"Change",
-"Change:acme/imports|0",
-"DERIVED_FROM",
-"Event",
-"5fad3853-1516-59d3-80a6-40028ad32ae9"
-],
-[
-"Change",
-"Change:acme/imports|0",
-"DERIVED_FROM",
-"Event",
-"aa918dbd-187e-521e-b7a4-dac1cab34a3c"
-],
-[
-"Change",
-"Change:acme/imports|0",
-"DERIVED_FROM",
-"Event",
-"ed0e44a3-da8d-53e7-801b-74627d74f7b0"
-],
-[
-"Change",
 "Change:acme/imports|3159",
 "DERIVED_FROM",
 "Event",
@@ -744910,13 +743413,6 @@
 ],
 [
 "Change",
-"Change:acme/imports|3161",
-"DERIVED_FROM",
-"Event",
-"fda229ea-f36f-5fa4-b20b-4dfac5fa475c"
-],
-[
-"Change",
 "Change:acme/imports|3162",
 "DERIVED_FROM",
 "Event",
@@ -744998,13 +743494,6 @@
 "DERIVED_FROM",
 "Event",
 "30f16099-d653-5d06-a144-e87c233c3363"
-],
-[
-"Change",
-"Change:acme/imports|3163",
-"DERIVED_FROM",
-"Event",
-"b5fe2929-af0d-5935-91d3-11e53a96fa5e"
 ],
 [
 "Change",
@@ -746289,20 +744778,6 @@
 ],
 [
 "Change",
-"Change:acme/inventory|0",
-"DERIVED_FROM",
-"Event",
-"77113156-3f6e-534b-bc87-1c89e597922d"
-],
-[
-"Change",
-"Change:acme/inventory|0",
-"DERIVED_FROM",
-"Event",
-"cbedd3f7-c364-555a-b21a-c73641a2f351"
-],
-[
-"Change",
 "Change:acme/inventory|3860",
 "DERIVED_FROM",
 "Event",
@@ -747192,13 +745667,6 @@
 ],
 [
 "Change",
-"Change:acme/loyalty|0",
-"DERIVED_FROM",
-"Event",
-"e69064c3-a295-52f7-9f6f-b2bfb7c771e5"
-],
-[
-"Change",
 "Change:acme/loyalty|2341",
 "DERIVED_FROM",
 "Event",
@@ -747420,13 +745888,6 @@
 "DERIVED_FROM",
 "Event",
 "0e09ddb1-c319-5e19-9ad7-b085eb8ec948"
-],
-[
-"Change",
-"Change:acme/loyalty|2346",
-"DERIVED_FROM",
-"Event",
-"3f42540d-d0e6-5588-a5d9-26d57d25ad10"
 ],
 [
 "Change",
@@ -747951,63 +746412,7 @@
 "Change:acme/messaging|0",
 "DERIVED_FROM",
 "Event",
-"0940ad37-a046-5703-9065-45955185d4d5"
-],
-[
-"Change",
-"Change:acme/messaging|0",
-"DERIVED_FROM",
-"Event",
 "3b3c357e-f343-5422-af87-c2794f492cd9"
-],
-[
-"Change",
-"Change:acme/messaging|0",
-"DERIVED_FROM",
-"Event",
-"3f614fb4-6a9d-56a1-9396-80a01d8f1bec"
-],
-[
-"Change",
-"Change:acme/messaging|0",
-"DERIVED_FROM",
-"Event",
-"5d041711-cb38-5bea-9094-c593349886ca"
-],
-[
-"Change",
-"Change:acme/messaging|0",
-"DERIVED_FROM",
-"Event",
-"616e7efd-d8d6-5885-8ef3-302f62b06726"
-],
-[
-"Change",
-"Change:acme/messaging|0",
-"DERIVED_FROM",
-"Event",
-"8f645daa-787e-5170-9a86-193c5ef78c5b"
-],
-[
-"Change",
-"Change:acme/messaging|0",
-"DERIVED_FROM",
-"Event",
-"a6836d8a-8b2b-58e5-8c7a-561232dbca22"
-],
-[
-"Change",
-"Change:acme/messaging|0",
-"DERIVED_FROM",
-"Event",
-"bbff14ad-25dd-5da3-9fe9-02ce10d72d23"
-],
-[
-"Change",
-"Change:acme/messaging|1",
-"DERIVED_FROM",
-"Event",
-"1da6131e-d70f-5b6a-8885-32f910045c48"
 ],
 [
 "Change",
@@ -749169,13 +747574,6 @@
 "Change:acme/messaging|2848",
 "DERIVED_FROM",
 "Event",
-"52203140-f274-5278-9009-e85e409ed476"
-],
-[
-"Change",
-"Change:acme/messaging|2848",
-"DERIVED_FROM",
-"Event",
 "7a6f6956-8c0a-5aa7-bde2-b3e5ef1b44b6"
 ],
 [
@@ -749751,13 +748149,6 @@
 "DERIVED_FROM",
 "Event",
 "4774e808-347d-5f30-9b23-b64bc8977812"
-],
-[
-"Change",
-"Change:acme/messaging|2856",
-"DERIVED_FROM",
-"Event",
-"5b74f031-fde1-5e1b-8d7f-70f2f1ad65ac"
 ],
 [
 "Change",
@@ -750769,20 +749160,6 @@
 ],
 [
 "Change",
-"Change:acme/onboarding|0",
-"DERIVED_FROM",
-"Event",
-"17ebec01-c12b-5a64-893e-ecd7a221b6fe"
-],
-[
-"Change",
-"Change:acme/onboarding|0",
-"DERIVED_FROM",
-"Event",
-"59b558b7-ead6-55b8-94e9-d90c00180b9e"
-],
-[
-"Change",
 "Change:acme/onboarding|2182",
 "DERIVED_FROM",
 "Event",
@@ -751143,13 +749520,6 @@
 "Change:acme/onboarding|2186",
 "DERIVED_FROM",
 "Event",
-"96598776-d566-57a7-abfd-ed16b1a60a2a"
-],
-[
-"Change",
-"Change:acme/onboarding|2186",
-"DERIVED_FROM",
-"Event",
 "97b2b0ab-e005-56f5-a2bc-d25c1dd3ef68"
 ],
 [
@@ -751242,13 +749612,6 @@
 "DERIVED_FROM",
 "Event",
 "df35de70-0a99-5196-82f9-7a535cae7b8e"
-],
-[
-"Change",
-"Change:acme/partners|0",
-"DERIVED_FROM",
-"Event",
-"f02705e5-ea99-5318-8666-806ad5563cb0"
 ],
 [
 "Change",
@@ -752187,55 +750550,6 @@
 "DERIVED_FROM",
 "Event",
 "b1d31675-80c7-51fc-9a89-e275c33eface"
-],
-[
-"Change",
-"Change:acme/scheduler|0",
-"DERIVED_FROM",
-"Event",
-"0f8a9672-339a-52a9-b90d-741ec6e2d2b2"
-],
-[
-"Change",
-"Change:acme/scheduler|0",
-"DERIVED_FROM",
-"Event",
-"1bad45dc-e756-5a44-8cd9-9f6661e73b4e"
-],
-[
-"Change",
-"Change:acme/scheduler|0",
-"DERIVED_FROM",
-"Event",
-"1fb7a052-39c7-59ba-b7ae-a06d063f2ddc"
-],
-[
-"Change",
-"Change:acme/scheduler|0",
-"DERIVED_FROM",
-"Event",
-"7c31bafc-ac1e-5ec6-8d4d-a3ecbdd806fb"
-],
-[
-"Change",
-"Change:acme/scheduler|0",
-"DERIVED_FROM",
-"Event",
-"93d57658-0d27-56ca-9ebe-4ccd7d6f8ee3"
-],
-[
-"Change",
-"Change:acme/scheduler|0",
-"DERIVED_FROM",
-"Event",
-"ca3332e1-262f-571d-827a-1bb87238cef6"
-],
-[
-"Change",
-"Change:acme/scheduler|1",
-"DERIVED_FROM",
-"Event",
-"7c95c74c-3255-559d-b567-7868a40704c3"
 ],
 [
 "Change",
@@ -753328,20 +751642,6 @@
 "DERIVED_FROM",
 "Event",
 "9a13929a-81e6-57fa-bd2f-e979840662d6"
-],
-[
-"Change",
-"Change:acme/webhooks|0",
-"DERIVED_FROM",
-"Event",
-"a80b97f4-dd2f-51e6-b3f8-10c9d7827bd0"
-],
-[
-"Change",
-"Change:acme/webhooks|0",
-"DERIVED_FROM",
-"Event",
-"ee21b9d5-4c78-57b5-8e7c-0e419e98e115"
 ],
 [
 "Change",
@@ -755011,27 +753311,6 @@
 ],
 [
 "Change",
-"Change:exports|2181",
-"DERIVED_FROM",
-"Event",
-"b78a8ec0-07cd-52d8-b662-306ce618f1f7"
-],
-[
-"Change",
-"Change:exports|2182",
-"DERIVED_FROM",
-"Event",
-"b78a8ec0-07cd-52d8-b662-306ce618f1f7"
-],
-[
-"Change",
-"Change:fraud|0",
-"DERIVED_FROM",
-"Event",
-"5858f535-63e5-5500-9cfa-4367a74fb89f"
-],
-[
-"Change",
 "Change:fraud|1977",
 "DERIVED_FROM",
 "Event",
@@ -755067,13 +753346,6 @@
 ],
 [
 "Change",
-"Change:nimbletide|0",
-"DERIVED_FROM",
-"Event",
-"af4a25f9-d93d-5a4c-bda7-d0edceb5ff3e"
-],
-[
-"Change",
 "Change:scheduler|2756",
 "DERIVED_FROM",
 "Event",
@@ -755085,97 +753357,6 @@
 "DERIVED_FROM",
 "Event",
 "6676a960-98e9-5947-a936-a9717f313605"
-],
-[
-"Change",
-"Change:unknown|0",
-"DERIVED_FROM",
-"Event",
-"5ef22120-b94c-5c95-8d2e-217c5cc61295"
-],
-[
-"Change",
-"Change:unknown|0",
-"DERIVED_FROM",
-"Event",
-"78d1ff75-3408-5127-a2b7-1085d0aa1877"
-],
-[
-"Change",
-"Change:unknown|0",
-"DERIVED_FROM",
-"Event",
-"a17ab380-f9d6-5386-9498-392a570745af"
-],
-[
-"Change",
-"Change:unknown|1322",
-"DERIVED_FROM",
-"Event",
-"9f8b821e-57c5-5459-b39f-2095d159b433"
-],
-[
-"Change",
-"Change:unknown|2756",
-"DERIVED_FROM",
-"Event",
-"f1634f1f-b2ae-5d6e-ab5c-08b9b271d06b"
-],
-[
-"Change",
-"Change:unknown|2759",
-"DERIVED_FROM",
-"Event",
-"9556f2e9-af90-5467-a8d6-c732fd0b3b09"
-],
-[
-"Change",
-"Change:unknown|2761",
-"DERIVED_FROM",
-"Event",
-"5e32726e-7270-552a-93df-e626cc55775a"
-],
-[
-"Change",
-"Change:unknown|2766",
-"DERIVED_FROM",
-"Event",
-"2493d0cd-0470-56e4-8050-628228ddc2d6"
-],
-[
-"Change",
-"Change:unknown|2848",
-"DERIVED_FROM",
-"Event",
-"66a33c64-026c-582b-a68d-a0be6f3ada8d"
-],
-[
-"Change",
-"Change:unknown|3164",
-"DERIVED_FROM",
-"Event",
-"a5f8e4d0-201a-5c6f-8088-7605c2da0e7d"
-],
-[
-"Change",
-"Change:unknown|3594",
-"DERIVED_FROM",
-"Event",
-"f1682c0a-1031-523b-b19f-9e7e4cdb7ed9"
-],
-[
-"Change",
-"Change:unknown|3714",
-"DERIVED_FROM",
-"Event",
-"f5252bfe-133f-5f33-add8-8072a5b9dbda"
-],
-[
-"Change",
-"Change:webhooks|0",
-"DERIVED_FROM",
-"Event",
-"351ef054-3246-5d84-ae4f-df20f4486d3b"
 ],
 [
 "Change",
@@ -762753,13 +760934,6 @@
 ],
 [
 "Deployment",
-"Deployment:on-call linked deployment|build-40128",
-"DERIVED_FROM",
-"Event",
-"378022d8-3974-50c6-85d5-c4ab0b529437"
-],
-[
-"Deployment",
 "Deployment:prod: coupons|build-40129",
 "DEPLOYS",
 "Change",
@@ -762974,13 +761148,6 @@
 "DERIVED_FROM",
 "Event",
 "b200d519-399c-51b5-8266-c48e618b4c83"
-],
-[
-"Deployment",
-"Deployment:production|build-40117",
-"DEPLOYS",
-"Release",
-"Release:acme/experiments|1.26.2"
 ],
 [
 "Deployment",
@@ -763275,13 +761442,6 @@
 "DEPLOYS",
 "Change",
 "Change:acme/partners|3700"
-],
-[
-"Deployment",
-"Deployment:prod|build-40006",
-"DEPLOYS",
-"Change",
-"Change:acme/partners|3701"
 ],
 [
 "Deployment",
@@ -766800,13 +764960,6 @@
 [
 "Deployment",
 "Deployment:prod|build-40087",
-"DEPLOYS",
-"Change",
-"Change:acme/billing|427"
-],
-[
-"Deployment",
-"Deployment:prod|build-40087",
 "DERIVED_FROM",
 "Event",
 "05d404cc-13ae-566f-88f5-e138cb7c9a64"
@@ -766908,13 +765061,6 @@
 "DEPLOYS",
 "Change",
 "Change:acme/exports|1321"
-],
-[
-"Deployment",
-"Deployment:prod|build-40089",
-"DEPLOYS",
-"Release",
-"Release:acme/exports|2.14.6"
 ],
 [
 "Deployment",
@@ -767153,13 +765299,6 @@
 "DERIVED_FROM",
 "Event",
 "ff34379f-ede6-55a3-acec-d768ecea634c"
-],
-[
-"Deployment",
-"Deployment:prod|build-40093",
-"DEPLOYS",
-"Change",
-"Change:acme/exports|1333"
 ],
 [
 "Deployment",
@@ -767451,13 +765590,6 @@
 [
 "Deployment",
 "Deployment:prod|build-40105",
-"DEPLOYS",
-"Change",
-"Change:acme/geocoding|2119"
-],
-[
-"Deployment",
-"Deployment:prod|build-40105",
 "DERIVED_FROM",
 "Event",
 "c27acffe-b4b0-5a2f-8da4-fcb7e99ada5b"
@@ -767489,13 +765621,6 @@
 "DEPLOYS",
 "Change",
 "Change:acme/inventory|3867"
-],
-[
-"Deployment",
-"Deployment:prod|build-40110",
-"DEPLOYS",
-"Change",
-"Change:acme/inventory|3870"
 ],
 [
 "Deployment",
@@ -768007,13 +766132,6 @@
 "DERIVED_FROM",
 "Event",
 "9db53a0b-4dd2-57c6-a7e2-778204674984"
-],
-[
-"Deployment",
-"Deployment:prod|build-40120",
-"DEPLOYS",
-"Change",
-"Change:acme/imports|3167"
 ],
 [
 "Deployment",
@@ -768833,13 +766951,6 @@
 "DERIVED_FROM",
 "Event",
 "3e3bc30d-eda7-5c33-bfb5-47cccdaf1c15"
-],
-[
-"Deployment",
-"Deployment:prod|build-40142",
-"DEPLOYS",
-"Change",
-"Change:acme/scheduler|2762"
 ],
 [
 "Deployment",
@@ -769852,13 +767963,6 @@
 [
 "Deployment",
 "Deployment:staging|build-40039",
-"DEPLOYS",
-"Change",
-"Change:acme/catalog|937"
-],
-[
-"Deployment",
-"Deployment:staging|build-40039",
 "DERIVED_FROM",
 "Event",
 "2a38d383-2c5f-5820-91c0-e7255117e1e7"
@@ -770657,23 +768761,9 @@
 [
 "Deployment",
 "Deployment:staging|build-40072",
-"DEPLOYS",
-"Change",
-"Change:acme/notifications|3319"
-],
-[
-"Deployment",
-"Deployment:staging|build-40072",
 "DERIVED_FROM",
 "Event",
 "de6618ce-4c99-553a-8105-98da5262f9f9"
-],
-[
-"Deployment",
-"Deployment:staging|build-40074",
-"DEPLOYS",
-"Change",
-"Change:acme/inventory|3861"
 ],
 [
 "Deployment",
@@ -770716,13 +768806,6 @@
 "DEPLOYS",
 "Change",
 "Change:acme/experiments|2769"
-],
-[
-"Deployment",
-"Deployment:staging|build-40078",
-"DEPLOYS",
-"Change",
-"Change:acme/experiments|2772"
 ],
 [
 "Deployment",
@@ -771028,13 +769111,6 @@
 [
 "Deployment",
 "Deployment:staging|build-40094",
-"DEPLOYS",
-"Change",
-"Change:acme/catalog|937"
-],
-[
-"Deployment",
-"Deployment:staging|build-40094",
 "DERIVED_FROM",
 "Event",
 "296817b5-9562-5071-ada4-dbc4bc3045af"
@@ -771203,13 +769279,6 @@
 [
 "Deployment",
 "Deployment:staging|build-40103",
-"DEPLOYS",
-"Change",
-"Change:acme/webhooks|3600"
-],
-[
-"Deployment",
-"Deployment:staging|build-40103",
 "DERIVED_FROM",
 "Event",
 "b327b209-770a-572c-b4e8-1caec49efff7"
@@ -771290,13 +769359,6 @@
 "DERIVED_FROM",
 "Event",
 "6e656e61-5798-5da6-a48e-c0ae7a18b163"
-],
-[
-"Deployment",
-"Deployment:staging|build-40108",
-"DEPLOYS",
-"Change",
-"Change:acme/coupons|2947"
 ],
 [
 "Deployment",
@@ -771728,13 +769790,6 @@
 [
 "Deployment",
 "Deployment:staging|build-40135",
-"DEPLOYS",
-"Release",
-"Release:acme/checkout|4.38.2"
-],
-[
-"Deployment",
-"Deployment:staging|build-40135",
 "DERIVED_FROM",
 "Event",
 "2225444f-344f-5db7-8600-95b04a851399"
@@ -772011,153 +770066,6 @@
 "DERIVED_FROM",
 "Event",
 "ceb78553-0187-57be-bfbe-69014d826379"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40027",
-"DERIVED_FROM",
-"Event",
-"542eec30-8512-52c9-9ea0-f0506b5efc1b"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40027",
-"DERIVED_FROM",
-"Event",
-"9ace8d56-e785-5963-b67d-8536a3124398"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40027",
-"DERIVED_FROM",
-"Event",
-"ebe719ad-23a1-5066-9ee9-dd2531397174"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40042",
-"DEPLOYS",
-"Change",
-"Change:acme/gateway|804"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40042",
-"DERIVED_FROM",
-"Event",
-"83f571ce-7d52-57a0-ac03-14c97d77b1a1"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40067",
-"DERIVED_FROM",
-"Event",
-"13cb5b9c-6f23-50ed-9445-97e15f64a811"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40067",
-"DERIVED_FROM",
-"Event",
-"80a6fed8-a911-545d-9e60-7c66c537b200"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40073",
-"DERIVED_FROM",
-"Event",
-"fca698b7-5eff-5376-98c9-3f61ae80a184"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40085",
-"DERIVED_FROM",
-"Event",
-"1976dd0b-6ad7-525e-82a3-4c1502526f90"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40085",
-"DERIVED_FROM",
-"Event",
-"3d58272d-45da-5de5-88f3-a3383e219128"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40099",
-"DEPLOYS",
-"Change",
-"Change:acme/gateway|804"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40099",
-"DERIVED_FROM",
-"Event",
-"83f571ce-7d52-57a0-ac03-14c97d77b1a1"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40121",
-"DERIVED_FROM",
-"Event",
-"4e932aee-d4db-5d73-a442-060b0401ba00"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40121",
-"DERIVED_FROM",
-"Event",
-"9517cd6c-4f3f-502d-aa7d-9ae5cddb731c"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40121",
-"DERIVED_FROM",
-"Event",
-"ca79547b-7c3f-5134-a1d6-f71b87870f05"
-],
-[
-"Deployment",
-"Deployment:unknown|build-40128",
-"DERIVED_FROM",
-"Event",
-"8bf2a37d-8456-577a-815e-e24b716c8f8b"
-],
-[
-"Deployment",
-"Deployment:unspecified|build-40067",
-"DEPLOYS",
-"Change",
-"Change:acme/carts|3913"
-],
-[
-"Deployment",
-"Deployment:unspecified|build-40067",
-"DERIVED_FROM",
-"Event",
-"6ae16e2d-88b9-55c9-82a2-ba691ecf0b7b"
-],
-[
-"Deployment",
-"Deployment:unspecified|build-40067",
-"DERIVED_FROM",
-"Event",
-"ffced750-e929-5b07-8e4e-6689cc4f6bfb"
-],
-[
-"Deployment",
-"Deployment:unspecified|build-40121",
-"DERIVED_FROM",
-"Event",
-"4e932aee-d4db-5d73-a442-060b0401ba00"
-],
-[
-"Deployment",
-"Deployment:unspecified|build-40128",
-"DERIVED_FROM",
-"Event",
-"378022d8-3974-50c6-85d5-c4ab0b529437"
 ],
 [
 "Deployment",
@@ -1334485,13 +1332393,6 @@
 ],
 [
 "R01Deal",
-"R01Deal:global|DEAL-4005",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/scheduler|2756"
-],
-[
-"R01Deal",
 "R01Deal:global|DEAL-4006",
 "DERIVED_FROM",
 "Event",
@@ -1335119,13 +1333020,6 @@
 "DERIVED_FROM",
 "Event",
 "e7b92c2b-f318-5800-9bbf-ad026028e51b"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4019",
-"LINKED_CHANGE",
-"Change",
-"Change:unknown|0"
 ],
 [
 "R01Deal",
@@ -1336620,13 +1334514,6 @@
 ],
 [
 "R01Deal",
-"R01Deal:global|DEAL-4050",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/checkout|1747"
-],
-[
-"R01Deal",
 "R01Deal:global|DEAL-4051",
 "DERIVED_FROM",
 "Event",
@@ -1336750,13 +1334637,6 @@
 "DERIVED_FROM",
 "Event",
 "d103df4f-7619-5a93-bfa7-436c49dd8951"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4052",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/analytics|1029"
 ],
 [
 "R01Deal",
@@ -1338020,13 +1335900,6 @@
 ],
 [
 "R01Deal",
-"R01Deal:global|DEAL-4081",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/scheduler|2756"
-],
-[
-"R01Deal",
 "R01Deal:global|DEAL-4082",
 "DERIVED_FROM",
 "Event",
@@ -1338276,13 +1336149,6 @@
 "DERIVED_FROM",
 "Event",
 "f9a789a2-ec27-5dbf-9925-281d607418b2"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4087",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/billing|422"
 ],
 [
 "R01Deal",
@@ -1338650,13 +1336516,6 @@
 ],
 [
 "R01Deal",
-"R01Deal:global|DEAL-4095",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/billing|425"
-],
-[
-"R01Deal",
 "R01Deal:global|DEAL-4096",
 "DERIVED_FROM",
 "Event",
@@ -1338766,13 +1336625,6 @@
 "DERIVED_FROM",
 "Event",
 "f15fd79d-ae15-5ffd-9f3e-997c8f09d420"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4097",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/partners|3707"
 ],
 [
 "R01Deal",
@@ -1338906,20 +1336758,6 @@
 "LINKED_CHANGE",
 "Change",
 "Change:acme/inventory|3864"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4100",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/inventory|3866"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4100",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/loyalty|2354"
 ],
 [
 "R01Deal",
@@ -1339574,13 +1337412,6 @@
 ],
 [
 "R01Deal",
-"R01Deal:global|DEAL-4115",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/gateway|802"
-],
-[
-"R01Deal",
 "R01Deal:global|DEAL-4116",
 "DERIVED_FROM",
 "Event",
@@ -1339655,20 +1337486,6 @@
 "DERIVED_FROM",
 "Event",
 "e1261762-625e-550b-ad91-13677c08a543"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4116",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/identity|3976"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4116",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/identity|3979"
 ],
 [
 "R01Deal",
@@ -1339858,20 +1337675,6 @@
 "DERIVED_FROM",
 "Event",
 "e380d3d9-8e40-5cf8-8f98-24dd32a36b8f"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4121",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/checkout|1748"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4121",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/checkout|1753"
 ],
 [
 "R01Deal",
@@ -1340505,13 +1338308,6 @@
 ],
 [
 "R01Deal",
-"R01Deal:global|DEAL-4134",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/audit|203"
-],
-[
-"R01Deal",
 "R01Deal:global|DEAL-4135",
 "DERIVED_FROM",
 "Event",
@@ -1340841,13 +1338637,6 @@
 ],
 [
 "R01Deal",
-"R01Deal:global|DEAL-4141",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/loyalty|2345"
-],
-[
-"R01Deal",
 "R01Deal:global|DEAL-4142",
 "DERIVED_FROM",
 "Event",
@@ -1341051,13 +1338840,6 @@
 ],
 [
 "R01Deal",
-"R01Deal:global|DEAL-4146",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/billing|428"
-],
-[
-"R01Deal",
 "R01Deal:global|DEAL-4147",
 "DERIVED_FROM",
 "Event",
@@ -1341195,13 +1338977,6 @@
 "LINKED_CHANGE",
 "Change",
 "Change:acme/partners|3711"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4149",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/partners|3714"
 ],
 [
 "R01Deal",
@@ -1341790,13 +1339565,6 @@
 "DERIVED_FROM",
 "Event",
 "b9abee30-947a-50e9-ba94-6e3a95a3ad56"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4163",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/coupons|2948"
 ],
 [
 "R01Deal",
@@ -1343267,13 +1341035,6 @@
 "DERIVED_FROM",
 "Event",
 "f84af9be-f32a-53d1-8b6e-940a3aa88e6b"
-],
-[
-"R01Deal",
-"R01Deal:global|DEAL-4195",
-"LINKED_CHANGE",
-"Change",
-"Change:acme/imports|3174"
 ],
 [
 "R01Deal",
@@ -1346176,13 +1343937,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9016",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40001"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9016",
 "DERIVED_FROM",
 "Event",
 "0abc5740-24d5-5118-87ea-04ad097558e0"
@@ -1346361,13 +1344115,6 @@
 "DERIVED_FROM",
 "Event",
 "fa4b8adf-de26-595b-a4cd-dc05e2ad8f02"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9018",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40066"
 ],
 [
 "R01Incident",
@@ -1347450,13 +1345197,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9028",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40010"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9028",
 "DERIVED_FROM",
 "Event",
 "07b13471-538f-582b-b9a6-5523d3cc16fe"
@@ -1348059,13 +1345799,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9031",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40011"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9031",
 "DERIVED_FROM",
 "Event",
 "04084be1-5a5d-5a56-8015-f6975219b6e3"
@@ -1348195,13 +1345928,6 @@
 "DERIVED_FROM",
 "Event",
 "fe2d2b61-1887-58d4-b789-d6567100de5c"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9032",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40010"
 ],
 [
 "R01Incident",
@@ -1349473,20 +1347199,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9049",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40001"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9049",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40006"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9049",
 "DERIVED_FROM",
 "Event",
 "154e0431-ca24-54d9-8d00-27e638dd04a2"
@@ -1350656,13 +1348368,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9059",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:unknown|build-40027"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9059",
 "DERIVED_FROM",
 "Event",
 "019953c9-8c2e-56e8-b726-2ca6b9f4213d"
@@ -1351051,13 +1348756,6 @@
 "DERIVED_FROM",
 "Event",
 "f44fccad-37d7-5e38-864b-7c6f478d591c"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9061",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40018"
 ],
 [
 "R01Incident",
@@ -1351548,13 +1349246,6 @@
 "DERIVED_FROM",
 "Event",
 "eb2e7892-b8d5-5c9a-a1e5-c4b363df134b"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9064",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:production|build-40026"
 ],
 [
 "R01Incident",
@@ -1354331,13 +1352022,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9080",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40047"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9080",
 "DERIVED_FROM",
 "Event",
 "01e2a799-88f8-5f76-9983-26b8d643fd8c"
@@ -1354835,13 +1352519,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9082",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40045"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9082",
 "DERIVED_FROM",
 "Event",
 "041f393f-c182-5164-b1b4-d85623ddff1f"
@@ -1355150,13 +1352827,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9085",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40047"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9085",
 "DERIVED_FROM",
 "Event",
 "2c931f86-9f1b-5bfe-98fc-7229f254221d"
@@ -1355300,13 +1352970,6 @@
 "ASSOCIATED_DEPLOYMENT",
 "Deployment",
 "Deployment:prod|build-40047"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9086",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40067"
 ],
 [
 "R01Incident",
@@ -1355636,13 +1353299,6 @@
 "DERIVED_FROM",
 "Event",
 "fa8d47f3-f534-5299-87c0-69e963ceddaf"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9088",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40048"
 ],
 [
 "R01Incident",
@@ -1357007,28 +1354663,7 @@
 "R01Incident:prod|INC-9099",
 "ASSOCIATED_DEPLOYMENT",
 "Deployment",
-"Deployment:production|build-40051"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9099",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:production|build-40059"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9099",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
 "Deployment:production|build-40061"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9099",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40059"
 ],
 [
 "R01Incident",
@@ -1357985,13 +1355620,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9107",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40073"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9107",
 "DERIVED_FROM",
 "Event",
 "01de8db6-cbf7-5171-bd8f-cd8ac608c07b"
@@ -1358804,20 +1356432,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9112",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40117"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9112",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40121"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9112",
 "DERIVED_FROM",
 "Event",
 "0cac0e43-0db3-59be-a4a9-5954ab4f7bab"
@@ -1359511,13 +1357125,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9119",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:unknown|build-40085"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9119",
 "DERIVED_FROM",
 "Event",
 "085ca8c5-2532-51eb-94ea-e57c993380b6"
@@ -1359920,13 +1357527,6 @@
 "DERIVED_FROM",
 "Event",
 "e734f1df-81c0-5be2-88c8-31d15237826c"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9121",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40073"
 ],
 [
 "R01Incident",
@@ -1361919,13 +1359519,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9136",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:unknown|build-40073"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9136",
 "DERIVED_FROM",
 "Event",
 "0647ed60-c540-5860-ab2d-624ba5c4da8b"
@@ -1363739,13 +1361332,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9149",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40098"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9149",
 "DERIVED_FROM",
 "Event",
 "03d5d741-8c80-5349-bb8e-36f4bd97baee"
@@ -1364316,13 +1361902,6 @@
 "DERIVED_FROM",
 "Event",
 "f9a2ec9b-db89-56ac-8af0-06676f16c13e"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9152",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40099"
 ],
 [
 "R01Incident",
@@ -1365258,13 +1362837,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9159",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40150"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9159",
 "DERIVED_FROM",
 "Event",
 "18a25bc2-20d3-589c-97da-f656da5088fa"
@@ -1365559,13 +1363131,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9161",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40112"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9161",
 "DERIVED_FROM",
 "Event",
 "07e0e030-f7f2-5445-8816-9e3b08facb52"
@@ -1365776,13 +1363341,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9162",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:unknown|build-40121"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9162",
 "DERIVED_FROM",
 "Event",
 "24783676-d6cb-52e1-a278-13fcc6386f65"
@@ -1365926,20 +1363484,6 @@
 "ASSOCIATED_DEPLOYMENT",
 "Deployment",
 "Deployment:prod|build-40067"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9165",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:unknown|build-40067"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9165",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:unspecified|build-40067"
 ],
 [
 "R01Incident",
@@ -1366777,13 +1364321,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9174",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40110"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9174",
 "DERIVED_FROM",
 "Event",
 "0455e0a8-a255-54cd-8b38-200e954ab8d0"
@@ -1367550,20 +1365087,6 @@
 "ASSOCIATED_DEPLOYMENT",
 "Deployment",
 "Deployment:prod|build-40128"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9182",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:unknown|build-40128"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9182",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:unspecified|build-40128"
 ],
 [
 "R01Incident",
@@ -1369052,13 +1366575,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9190",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40138"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9190",
 "DERIVED_FROM",
 "Event",
 "1169ba5b-5c14-529a-8284-c516a0fc7411"
@@ -1370032,13 +1367548,6 @@
 [
 "R01Incident",
 "R01Incident:prod|INC-9199",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40110"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9199",
 "DERIVED_FROM",
 "Event",
 "05a521f1-94a4-5bef-a7a4-a5f8742ad3ca"
@@ -1370399,13 +1367908,6 @@
 "DERIVED_FROM",
 "Event",
 "fbbd05b9-90f4-5844-8da5-aea9c51c3f85"
-],
-[
-"R01Incident",
-"R01Incident:prod|INC-9201",
-"ASSOCIATED_DEPLOYMENT",
-"Deployment",
-"Deployment:prod|build-40129"
 ],
 [
 "R01Incident",
@@ -1371910,13 +1369412,6 @@
 "Release:acme/experiments|3.18.0",
 "DERIVED_FROM",
 "Event",
-"1e07a8ae-7e3d-5107-9f1c-ed81503ceac0"
-],
-[
-"Release",
-"Release:acme/experiments|3.18.0",
-"DERIVED_FROM",
-"Event",
 "1f31331b-7f82-5dd9-bd73-a39b1fbe302d"
 ],
 [
@@ -1372002,41 +1369497,6 @@
 "INCLUDES",
 "Change",
 "Change:acme/experiments|2768"
-],
-[
-"Release",
-"Release:acme/exports|2.14.6",
-"DERIVED_FROM",
-"Event",
-"2141302a-fe9b-5989-b204-8ca6a5ff6f30"
-],
-[
-"Release",
-"Release:acme/exports|2.14.6",
-"DERIVED_FROM",
-"Event",
-"2302327c-096b-5f65-b0d5-c2cbd435b544"
-],
-[
-"Release",
-"Release:acme/exports|2.14.6",
-"DERIVED_FROM",
-"Event",
-"59f58a0b-752a-5960-bb71-da401b9e47d3"
-],
-[
-"Release",
-"Release:acme/exports|2.14.6",
-"DERIVED_FROM",
-"Event",
-"e12e1069-80b2-5986-bbd8-3d29c2e0bf69"
-],
-[
-"Release",
-"Release:acme/exports|2.14.6",
-"INCLUDES",
-"Change",
-"Change:acme/exports|1333"
 ],
 [
 "Release",
@@ -1372586,20 +1370046,6 @@
 ],
 [
 "Release",
-"Release:acme/identity|3.24.1",
-"INCLUDES",
-"Change",
-"Change:acme/identity|3984"
-],
-[
-"Release",
-"Release:acme/identity|3.24.1",
-"INCLUDES",
-"Change",
-"Change:acme/identity|3986"
-],
-[
-"Release",
 "Release:acme/identity|4.18.1",
 "DERIVED_FROM",
 "Event",
@@ -1372625,13 +1370071,6 @@
 "INCLUDES",
 "Change",
 "Change:acme/identity|3984"
-],
-[
-"Release",
-"Release:acme/identity|4.18.1",
-"INCLUDES",
-"Change",
-"Change:acme/identity|3987"
 ],
 [
 "Release",
@@ -1372971,13 +1370410,6 @@
 ],
 [
 "Release",
-"Release:acme/messaging|2.18.4",
-"INCLUDES",
-"Change",
-"Change:acme/messaging|2841"
-],
-[
-"Release",
 "Release:acme/messaging|3.12.0",
 "DERIVED_FROM",
 "Event",
@@ -1373293,13 +1370725,6 @@
 ],
 [
 "Release",
-"Release:acme/messaging|3.19.0",
-"INCLUDES",
-"Change",
-"Change:acme/messaging|2847"
-],
-[
-"Release",
 "Release:acme/notifications|2.11.6",
 "DERIVED_FROM",
 "Event",
@@ -1373318,13 +1370743,6 @@
 "DERIVED_FROM",
 "Event",
 "f0df7415-9bad-513c-89ed-947174870485"
-],
-[
-"Release",
-"Release:acme/notifications|2.11.6",
-"INCLUDES",
-"Change",
-"Change:acme/notifications|3317"
 ],
 [
 "Release",
@@ -1373423,13 +1370841,6 @@
 "DERIVED_FROM",
 "Event",
 "f8d26da2-67a5-59b3-aba9-73cdcaf79c8c"
-],
-[
-"Release",
-"Release:acme/onboarding|2.14.6",
-"INCLUDES",
-"Change",
-"Change:acme/onboarding|2186"
 ],
 [
 "Release",
@@ -1373909,13 +1371320,6 @@
 ],
 [
 "Release",
-"Release:acme/webhooks|3.18.2",
-"INCLUDES",
-"Change",
-"Change:acme/webhooks|3601"
-],
-[
-"Release",
 "Release:analytics|3.16.0",
 "DERIVED_FROM",
 "Event",
@@ -1373955,13 +1371359,6 @@
 "DERIVED_FROM",
 "Event",
 "37b5df6a-882a-5054-b93a-a5038fa5df5e"
-],
-[
-"Release",
-"Release:coupons|2.16.1",
-"DERIVED_FROM",
-"Event",
-"88658a9f-156a-5d9b-b0d0-5fbe8a4f849e"
 ],
 [
 "Release",
@@ -1374137,62 +1371534,6 @@
 "DERIVED_FROM",
 "Event",
 "450808f1-7dfc-5c63-9d86-27bd3120c948"
-],
-[
-"Release",
-"Release:unknown|2.2.1",
-"DERIVED_FROM",
-"Event",
-"fea95834-d2c8-5d28-a666-939f54f071d0"
-],
-[
-"Release",
-"Release:unknown|2.26.0",
-"DERIVED_FROM",
-"Event",
-"9556f2e9-af90-5467-a8d6-c732fd0b3b09"
-],
-[
-"Release",
-"Release:unknown|3.18.0",
-"DERIVED_FROM",
-"Event",
-"acb9e247-df3b-581f-b0af-36a9339b8ed4"
-],
-[
-"Release",
-"Release:unknown|3.18.0",
-"DERIVED_FROM",
-"Event",
-"c0546601-cb23-541a-96bd-68f4a58bea50"
-],
-[
-"Release",
-"Release:unknown|3.18.0",
-"DERIVED_FROM",
-"Event",
-"c2cbe338-f56d-583f-8d4d-50a2d76184d4"
-],
-[
-"Release",
-"Release:unknown|4.28.0",
-"DERIVED_FROM",
-"Event",
-"20cabf30-1a63-56cb-a3a8-00906a74ba39"
-],
-[
-"Release",
-"Release:unknown|4.28.0",
-"DERIVED_FROM",
-"Event",
-"38a624cd-55bb-5f95-b8dd-e87d1df518b4"
-],
-[
-"Release",
-"Release:unspecified|4.19.0",
-"DERIVED_FROM",
-"Event",
-"aaf9d5a4-e604-5168-a8d7-7a14ea1820fa"
 ],
 [
 "Release",
@@ -1374515,13 +1371856,6 @@
 "DERIVED_FROM",
 "Event",
 "e93753d4-c181-5f24-a354-fe3464fe0078"
-],
-[
-"Review",
-"Review:acme/billing|424|RV-90065",
-"REVIEWS",
-"Change",
-"Change:acme/billing|424"
 ],
 [
 "Review",
@@ -1376779,13 +1374113,6 @@
 ],
 [
 "Review",
-"Review:acme/identity|3984|RV-90133",
-"REVIEWS",
-"Change",
-"Change:acme/identity|3984"
-],
-[
-"Review",
 "Review:acme/identity|3984|RV-90136",
 "DERIVED_FROM",
 "Event",
@@ -1377014,13 +1374341,6 @@
 "DERIVED_FROM",
 "Event",
 "50aed074-aae6-5d47-b11a-bb40984045e0"
-],
-[
-"Review",
-"Review:acme/imports|3164|RV-90039",
-"REVIEWS",
-"Change",
-"Change:acme/imports|3164"
 ],
 [
 "Review",
@@ -1379397,13 +1376717,6 @@
 ],
 [
 "SalesCommitment",
-"SalesCommitment:COM-2009",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:unknown|4.28.0"
-],
-[
-"SalesCommitment",
 "SalesCommitment:COM-2010",
 "DERIVED_FROM",
 "Event",
@@ -1379450,13 +1376763,6 @@
 "FULFILLED_BY_RELEASE",
 "Release",
 "Release:acme/catalog|3.18.0"
-],
-[
-"SalesCommitment",
-"SalesCommitment:COM-2010",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:catalog|3.18.0"
 ],
 [
 "SalesCommitment",
@@ -1379520,13 +1376826,6 @@
 "FULFILLED_BY_RELEASE",
 "Release",
 "Release:acme/analytics|3.16.0"
-],
-[
-"SalesCommitment",
-"SalesCommitment:COM-2012",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:analytics|3.16.0"
 ],
 [
 "SalesCommitment",
@@ -1380195,13 +1377494,6 @@
 ],
 [
 "SalesCommitment",
-"SalesCommitment:COM-2039",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:identity|5.12.1"
-],
-[
-"SalesCommitment",
 "SalesCommitment:COM-2040",
 "DERIVED_FROM",
 "Event",
@@ -1380262,13 +1377554,6 @@
 "FULFILLED_BY_RELEASE",
 "Release",
 "Release:acme/checkout|4.18.0"
-],
-[
-"SalesCommitment",
-"SalesCommitment:COM-2042",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:checkout|4.18.0"
 ],
 [
 "SalesCommitment",
@@ -1380346,13 +1377631,6 @@
 "FULFILLED_BY_RELEASE",
 "Release",
 "Release:acme/gateway|3.18.4"
-],
-[
-"SalesCommitment",
-"SalesCommitment:COM-2044",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:gateway|3.18.4"
 ],
 [
 "SalesCommitment",
@@ -1380479,13 +1377757,6 @@
 "FULFILLED_BY_RELEASE",
 "Release",
 "Release:acme/scheduler|2.9.0"
-],
-[
-"SalesCommitment",
-"SalesCommitment:COM-2045",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:scheduler|2.26.0"
 ],
 [
 "SalesCommitment",
@@ -1380720,13 +1377991,6 @@
 ],
 [
 "SalesCommitment",
-"SalesCommitment:COM-2056",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:identity|3.18.0"
-],
-[
-"SalesCommitment",
 "SalesCommitment:COM-2057",
 "DERIVED_FROM",
 "Event",
@@ -1380829,13 +1378093,6 @@
 "FULFILLED_BY_RELEASE",
 "Release",
 "Release:acme/gateway|5.24.0"
-],
-[
-"SalesCommitment",
-"SalesCommitment:COM-2058",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:gateway|5.24.0"
 ],
 [
 "SalesCommitment",
@@ -1381189,13 +1378446,6 @@
 ],
 [
 "SalesCommitment",
-"SalesCommitment:COM-2069",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:gateway|2.34.0"
-],
-[
-"SalesCommitment",
 "SalesCommitment:COM-2070",
 "DERIVED_FROM",
 "Event",
@@ -1381228,13 +1378478,6 @@
 "DERIVED_FROM",
 "Event",
 "d93b8aa7-55e4-5fac-a83e-74579e919133"
-],
-[
-"SalesCommitment",
-"SalesCommitment:COM-2070",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:acme/imports|3.18.2"
 ],
 [
 "SalesCommitment",
@@ -1381284,13 +1378527,6 @@
 "DERIVED_FROM",
 "Event",
 "ff7fb244-c30d-5554-8bb3-a5897eef7323"
-],
-[
-"SalesCommitment",
-"SalesCommitment:COM-2073",
-"FULFILLED_BY_RELEASE",
-"Release",
-"Release:unknown|3.18.0"
 ],
 [
 "SalesCommitment",
@@ -1385039,13 +1382275,6 @@
 ],
 [
 "SupportTicket",
-"SupportTicket:SUP-600058",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9024"
-],
-[
-"SupportTicket",
 "SupportTicket:SUP-600059",
 "DERIVED_FROM",
 "Event",
@@ -1387398,13 +1384627,6 @@
 ],
 [
 "SupportTicket",
-"SupportTicket:SUP-600098",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9091"
-],
-[
-"SupportTicket",
 "SupportTicket:SUP-600099",
 "DERIVED_FROM",
 "Event",
@@ -1388920,13 +1386142,6 @@
 "SupportTicket:SUP-600123",
 "ESCALATED_TO",
 "R01Incident",
-"R01Incident:prod|INC-9016"
-],
-[
-"SupportTicket",
-"SupportTicket:SUP-600123",
-"ESCALATED_TO",
-"R01Incident",
 "R01Incident:prod|INC-9082"
 ],
 [
@@ -1389299,13 +1386514,6 @@
 "ESCALATED_TO",
 "R01Incident",
 "R01Incident:prod|INC-9070"
-],
-[
-"SupportTicket",
-"SupportTicket:SUP-600128",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9087"
 ],
 [
 "SupportTicket",
@@ -1390894,13 +1388102,6 @@
 "SupportTicket:SUP-600151",
 "ESCALATED_TO",
 "R01Incident",
-"R01Incident:prod|INC-9080"
-],
-[
-"SupportTicket",
-"SupportTicket:SUP-600151",
-"ESCALATED_TO",
-"R01Incident",
 "R01Incident:prod|INC-9094"
 ],
 [
@@ -1391686,13 +1388887,6 @@
 "ESCALATED_TO",
 "R01Incident",
 "R01Incident:prod|INC-9055"
-],
-[
-"SupportTicket",
-"SupportTicket:SUP-600166",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9105"
 ],
 [
 "SupportTicket",
@@ -1392798,13 +1389992,6 @@
 "SupportTicket:SUP-600183",
 "ESCALATED_TO",
 "R01Incident",
-"R01Incident:prod|INC-9072"
-],
-[
-"SupportTicket",
-"SupportTicket:SUP-600183",
-"ESCALATED_TO",
-"R01Incident",
 "R01Incident:prod|INC-9120"
 ],
 [
@@ -1393702,13 +1390889,6 @@
 "ESCALATED_TO",
 "R01Incident",
 "R01Incident:prod|INC-9132"
-],
-[
-"SupportTicket",
-"SupportTicket:SUP-600197",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9133"
 ],
 [
 "SupportTicket",
@@ -1397051,13 +1394231,6 @@
 ],
 [
 "SupportTicket",
-"SupportTicket:SUP-600247",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9094"
-],
-[
-"SupportTicket",
 "SupportTicket:SUP-600248",
 "DERIVED_FROM",
 "Event",
@@ -1397478,13 +1394651,6 @@
 ],
 [
 "SupportTicket",
-"SupportTicket:SUP-600251",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9162"
-],
-[
-"SupportTicket",
 "SupportTicket:SUP-600252",
 "DERIVED_FROM",
 "Event",
@@ -1397860,13 +1395026,6 @@
 "DERIVED_FROM",
 "Event",
 "d1fb2e2e-cf2d-57d7-86f7-e04dca5df0c1"
-],
-[
-"SupportTicket",
-"SupportTicket:SUP-600258",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9150"
 ],
 [
 "SupportTicket",
@@ -1398973,13 +1396132,6 @@
 "DERIVED_FROM",
 "Event",
 "f1c04387-5fe3-55a0-b9bd-40c642f4e638"
-],
-[
-"SupportTicket",
-"SupportTicket:SUP-600276",
-"ESCALATED_TO",
-"R01Incident",
-"R01Incident:prod|INC-9069"
 ],
 [
 "SupportTicket",
@@ -1402809,13 +1399961,6 @@
 "DERIVED_FROM",
 "Event",
 "bbd8bbd6-9e39-5be2-b45a-9688a7d2325e"
-],
-[
-"VendorInvoice",
-"VendorInvoice:INV-80042",
-"BILLED_AGAINST",
-"PurchaseOrder",
-"PurchaseOrder:PO-50024"
 ],
 [
 "VendorInvoice",
@@ -1408254,13 +1405399,6 @@
 "VendorInvoice:INV-80136",
 "BILLED_AGAINST",
 "PurchaseOrder",
-"PurchaseOrder:PO-50093"
-],
-[
-"VendorInvoice",
-"VendorInvoice:INV-80136",
-"BILLED_AGAINST",
-"PurchaseOrder",
 "PurchaseOrder:PO-50193"
 ],
 [
@@ -1410929,13 +1408067,6 @@
 "DERIVED_FROM",
 "Event",
 "dc94caaf-865e-59a7-a91e-38fc7891cd24"
-],
-[
-"VendorInvoice",
-"VendorInvoice:INV-80182",
-"BILLED_AGAINST",
-"PurchaseOrder",
-"PurchaseOrder:PO-50217"
 ],
 [
 "VendorInvoice",
