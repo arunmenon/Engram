@@ -497,3 +497,39 @@ async def test_extraction_trace_separates_skip_invalid_and_applied_without_conte
     ]
     assert traces[-1].reason == "no_proposals"
     assert "private-marker" not in repr(logs)
+
+
+@pytest.mark.parametrize("delayed_projection", [False, True])
+async def test_atomic_worker_retries_new_delivery_without_restart(delayed_projection):
+    from unittest.mock import AsyncMock
+
+    revision = PromptRevision(
+        tenant_id="a",
+        revision="r1",
+        steps=(StepGuidance(step="extraction", pack="pdlc", guidance="Use explicit evidence"),),
+    )
+    answer = orjson.dumps(_answer(links=[])).decode()
+    model = ScriptedModel(answer if delayed_projection else "invalid", answer)
+    consumer, log, graph = await _consumer(model, revision, AsyncMock())
+    event = _event()
+    await log.append(event, {"body": "We will retry refunds with idempotency keys."})
+    if not delayed_projection:
+        await graph.merge_event_node(event_to_node(event))
+    else:
+        generate = model.generate_text
+
+        async def after_projection(prompt):
+            if model.prompts:
+                assert not await graph.get_nodes([NodeRef("Decision", DECISION)])
+                await graph.merge_event_node(event_to_node(event))
+            return await generate(prompt)
+
+        model.generate_text = after_projection
+    consumer._block_timeout_ms = 1
+    consumer._transient_backoff_ms = 1
+    consumer.on_idle = AsyncMock(side_effect=consumer.stop)
+    await consumer.run()
+    assert len(model.prompts) == 2
+    assert await graph.get_nodes([NodeRef("Decision", DECISION)])
+    assert await consumer._get_delivery_counts() == {}
+    assert not consumer._subscription.dead_letters

@@ -18,6 +18,8 @@ type Guidance = Scope & {
 };
 type Library = {
   can_approve: boolean;
+  contributors: string[];
+  comparison_warning: string | null;
   approval: {
     approved_by: string;
     approved_at: string;
@@ -117,7 +119,15 @@ export function PromptLibrary({ tenants, operator, request }: Props) {
         {open && (
           <Editor
             key={tenant}
-            {...{ tenant, tenants, setTenant, operator, request, advanced }}
+            {...{
+              tenant,
+              tenants,
+              setTenant,
+              operator,
+              request,
+              advanced,
+              setAdvanced,
+            }}
           />
         )}
       </dialog>
@@ -127,6 +137,7 @@ export function PromptLibrary({ tenants, operator, request }: Props) {
 
 function Editor({
   advanced,
+  setAdvanced,
   tenant,
   tenants,
   setTenant,
@@ -134,6 +145,7 @@ function Editor({
   request,
 }: Props & {
   advanced: boolean;
+  setAdvanced: (value: boolean) => void;
   tenant: string;
   setTenant: (value: string) => void;
 }) {
@@ -153,6 +165,15 @@ function Editor({
   const selectedStep = useRef<HTMLButtonElement>(null);
   const approvalStatus = useRef<HTMLParagraphElement>(null);
   const feedback = useRef<HTMLDivElement>(null);
+  const jumpToComparison = useRef(false);
+  const reviewTarget = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (advanced && jumpToComparison.current) {
+      jumpToComparison.current = false;
+      reviewTarget.current?.focus();
+      reviewTarget.current?.scrollIntoView({ block: "center" });
+    }
+  }, [advanced]);
   const comparison = useRef<HTMLElement>(null);
   useEffect(() => {
     if (busy) return;
@@ -178,13 +199,19 @@ function Editor({
         try {
           const local = JSON.parse(sessionStorage.getItem(storage) || "null");
           if (local) {
-            if (
-              local.base !== data.base ||
-              (local.revision !== data.revision &&
-                !equal(local.steps, data.steps))
-            )
+            // A guided correction is independent of the steps fetched when the tab opened.
+            // Only recover actual Advanced edits over the latest saved draft.
+            if (local.steps) {
+              if (
+                local.base !== data.base ||
+                (local.revision !== data.revision &&
+                  !equal(local.steps, data.steps))
+              )
+                setConflict(true);
+              setSteps(local.steps);
+            } else if (local.lesson && local.base !== data.base) {
               setConflict(true);
-            setSteps(local.steps);
+            }
             if (local.lesson) setLesson(local.lesson);
             setText(local.text);
             setQuery(local.query);
@@ -222,7 +249,7 @@ function Editor({
           JSON.stringify({
             base: record.base,
             revision: record.revision,
-            steps,
+            steps: dirty ? steps : undefined,
             lesson: recoveringLesson ? lesson : undefined,
             query,
             text,
@@ -499,6 +526,15 @@ function Editor({
             busy={busy}
             error={error}
             save={saveRule}
+            warning={record.comparison_warning}
+            openTest={
+              record.dataset
+                ? () => {
+                    jumpToComparison.current = true;
+                    setAdvanced(true);
+                  }
+                : undefined
+            }
           />
         )}
       </>
@@ -544,7 +580,6 @@ function Editor({
                   className="wb-secondary"
                   onClick={() => {
                     setSteps(record.steps);
-                    setLesson(start);
                     setConflict(false);
                     invalidate();
                   }}
@@ -877,19 +912,24 @@ function Editor({
             </section>
           )}
           {record.dataset && (
-            <PromptComparison
-              key={record.revision}
-              dataset={record.dataset}
-              model={record.model}
-              comparison={record.comparison}
-              revision={record.revision}
-              unavailable={
-                !!dirty || conflict || record.stale || !record.revision
-              }
-              busy={busy}
-              run={(reviewed, calls) => runComparison(false, reviewed, calls)}
-              refresh={() => runComparison(true)}
-            />
+            <div ref={reviewTarget} tabIndex={-1}>
+              {record.comparison_warning && (
+                <p role="alert">{record.comparison_warning}</p>
+              )}
+              <PromptComparison
+                key={record.revision}
+                dataset={record.dataset}
+                model={record.model}
+                comparison={record.comparison}
+                revision={record.revision}
+                unavailable={
+                  !!dirty || conflict || record.stale || !record.revision
+                }
+                busy={busy}
+                run={(reviewed, calls) => runComparison(false, reviewed, calls)}
+                refresh={() => runComparison(true)}
+              />
+            </div>
           )}
           {record.comparison?.seal && (
             <section aria-label="Prompt approval">
@@ -897,10 +937,15 @@ function Editor({
                 Review saved draft {record.revision} by {record.author}
               </h3>
               <p>
+                Contributors excluded from approval:{" "}
+                {record.contributors.join(", ")}
+              </p>
+              <p>
                 Intent and search expansion are sandbox-only. Custom extraction
                 guidance makes the event write atomic. If a proposal fails
                 validation, the worker writes none of that event’s extracted
-                facts.
+                facts. Failed events are retried and repeated failures go to the
+                dead-letter queue.
               </p>
               {record.approval ? (
                 <p role="status" tabIndex={-1} ref={approvalStatus}>

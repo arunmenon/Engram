@@ -20,6 +20,7 @@ from context_graph.workbench.engine import engine_revision
 from context_graph.workbench.prompt_comparison import (
     call_budget,
     compare,
+    comparison_warning,
     fingerprint,
     profiles_for,
     synthetic_suite,
@@ -168,6 +169,11 @@ def register_prompts(
                 (_scope(binding),),
             ).fetchall()
             latest = rows[-1] if rows else None
+            authors = (
+                prompt_approval.contributors(db, _scope(binding), _base(binding), latest[2])
+                if latest
+                else []
+            )
             steps = (
                 json.loads(
                     db.execute(
@@ -197,6 +203,7 @@ def register_prompts(
             ]
         )
         suite = suites.get(binding.tenant_id)
+        warning = comparison_warning(suite, steps)
         dataset = suite.digest if suite else None
         run = runs.latest(
             _scope(binding),
@@ -224,7 +231,7 @@ def register_prompts(
                 candidate = _candidate(binding, [StepGuidance.model_validate(s) for s in steps])
                 can_approve = (
                     (not approval or approval["approved_by"] == owner)
-                    and not any(r[2] == latest[2] and r[3] == owner for r in rows)
+                    and owner not in authors
                     and candidate.prompt_manifest_digest == latest[2]
                     and engine_revision() == binding.engine_revision
                     and prompt_approval.eligible(run, binding, candidate, suite)
@@ -232,11 +239,14 @@ def register_prompts(
             except (HTTPException, ValueError):
                 pass
         return dict(
+            contributors=authors,
+            comparison_warning=warning,
             dataset=dict(
                 version=suite.version,
                 backend=backend,
                 openai_calls=call_budget(binding, suite)
-                if (owner, binding.tenant_id) in providers
+                if not warning
+                and (owner, binding.tenant_id) in providers
                 and settings.llm.model_id == MODEL
                 and synthetic_suite(suite)
                 else 0,
@@ -317,6 +327,8 @@ def register_prompts(
             raise ConflictError("No validated candidate")
         factory = providers.get((owner, tenant)) if request.openai_calls else None
         if request.openai_calls:
+            if current["comparison_warning"]:
+                raise ConflictError(current["comparison_warning"])
             if (
                 factory is None
                 or binding.settings().llm.model_id != MODEL

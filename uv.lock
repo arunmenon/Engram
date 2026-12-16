@@ -587,7 +587,7 @@ requires-dist = [
     { name = "neo4j", specifier = ">=5.25" },
     { name = "neo4j", marker = "extra == 'infra-test'", specifier = ">=5.25" },
     { name = "numpy", marker = "extra == 'embedding'", specifier = ">=1.26" },
-    { name = "openai", specifier = ">=1.30" },
+    { name = "openai", specifier = ">=1.30,<3" },
     { name = "orjson", specifier = ">=3.10" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.0" },
     { name = "prometheus-client", specifier = ">=0.21" },

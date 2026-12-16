@@ -12,7 +12,7 @@ const questions = {
   details: "Which details should change?",
   other: "What should Engram do differently?",
   edit: "Say it in your own words",
-  check: "Is this better?",
+  check: "Review your rule",
   saved: "Saved, not live yet",
   done: "Nothing to fix",
 };
@@ -22,6 +22,7 @@ export type Lesson = {
   page: Page;
   example: 0 | 1;
   choice: Choice;
+  lastEdited?: Choice;
   rules: Record<Choice, string>;
 };
 export const start: Lesson = {
@@ -79,6 +80,8 @@ export function TeachEngram({
   error,
   existing,
   save,
+  warning,
+  openTest,
 }: {
   lesson: Lesson;
   setLesson: (next: Lesson) => void;
@@ -86,9 +89,22 @@ export function TeachEngram({
   error: string;
   existing: string;
   save: (text: string) => void;
+  warning: string | null;
+  openTest?: () => void;
 }) {
   const { page, example, choice, rules } = lesson;
   const value = rules[choice];
+  const candidates: (Choice | undefined)[] = [
+    lesson.lastEdited,
+    choice,
+    "details",
+    "other",
+    "preset",
+  ];
+  const resume = candidates.find(
+    (key): key is Choice =>
+      !!key && !!rules[key].trim() && rules[key] !== start.rules[key],
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const step =
     page === "look"
@@ -165,8 +181,11 @@ export function TeachEngram({
                 </button>
               )}
             </div>
-            {(rules.details || rules.other || rules.preset !== rule) && (
-              <button className="back" onClick={() => go("edit")}>
+            {resume && (
+              <button
+                className="back"
+                onClick={() => go("edit", { choice: resume })}
+              >
                 Resume your rule
               </button>
             )}
@@ -215,6 +234,7 @@ export function TeachEngram({
                 onChange={(e) =>
                   setLesson({
                     ...lesson,
+                    lastEdited: choice,
                     rules: { ...rules, [choice]: e.target.value },
                   })
                 }
@@ -234,24 +254,28 @@ export function TeachEngram({
         )}
         {page === "check" && (
           <>
-            <small>New rule</small>
+            {existing && (
+              <>
+                <small>Existing instructions</small>
+                <p className="rule">{existing}</p>
+              </>
+            )}
+            <small>{existing ? "Rule to add" : "New rule"}</small>
             <p className="rule">{value.trim()}</p>
             {existing && (
-              <details>
-                <summary>
-                  This rule will be added to your existing instructions
-                </summary>
-                <p>{existing}</p>
-              </details>
+              <p>
+                Both will be saved together. If they disagree, edit the existing
+                instructions in Advanced first.
+              </p>
             )}
-            <Illustration known={value.trim() === rule} />
+            <Illustration known={!existing && value.trim() === rule} />
             <div className="actions">
               <button
                 disabled={busy || !value.trim()}
                 className="primary"
                 onClick={() => save(value.trim())}
               >
-                {busy ? "Saving…" : "Yes, save it"}
+                {busy ? "Saving…" : "Save draft"}
               </button>
               <button disabled={busy} onClick={() => go("edit")}>
                 Change the rule
@@ -267,10 +291,19 @@ export function TeachEngram({
           </>
         )}
         {page === "saved" && (
-          <p>
-            A different tenant administrator must review the draft before it can
-            go live.
-          </p>
+          <>
+            <p>
+              Before this goes live, the draft must pass a live comparison on
+              Spanner. A different tenant administrator must approve it.
+              Activation is a separate step.
+            </p>
+            {warning && <p className="teach-warning">{warning}</p>}
+            {openTest && (
+              <button className="back" onClick={openTest}>
+                View comparison options
+              </button>
+            )}
+          </>
         )}
         {page === "done" && (
           <p>You accepted both examples. No changes were saved.</p>

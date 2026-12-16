@@ -430,3 +430,29 @@ Pending when work resumes:
   the synthetic examples, call count and spending limit before any paid run. Obtain
   explicit product owner approval first. Keep tenant messages out of scope.
 - Approval and promotion through #197 remain pending. No merge without owner approval.
+
+### PR #237 bug review — expectations before testing
+
+- Delivery memory worker and Redis subscription double: a fresh failed delivery
+  must retry without restart. A later valid answer must be acknowledged. Repeated
+  failures must reach the dead-letter queue, never disappear or double-process
+  successful siblings. Deferred batches and fenced consumers must stay protected.
+- Delivery and Procurement use different identities (decisions versus suppliers).
+  Both must reject review by a prior contributor after another author appends.
+  A third administrator remains eligible with complete evidence. Test with synthetic
+  SQLite evidence only. The Delivery approval-only preset must not be certified by
+  the ambiguous v1 refund dataset. Procurement has no such decision rule.
+- Guided Delivery must preserve a pending rule and a concurrent saved edit together.
+  Existing instructions cannot inherit the preset illustration. Purchasing must
+  never show Delivery text. Test the local fixture UI, including failed saves.
+- No live model calls. Hosted two-pack Spanner checks and staged acceptance remain
+  open. Ask reviewers to flag assumptions specific to one domain.
+
+PR #237 local results — 144 focused tests passed (consumer, pack extraction,
+approval, Workbench prompts, comparison and provider adapter). Seven browser
+checks passed including concurrent recovery, guided editing, synthetic approval,
+both pack replays, interruption, scope upgrade and cancellation with zero requests.
+Workbench build, Ruff, mypy and offline lock validation passed. The v1 guard
+covers the known preset wording only. Compatible reviewed examples are still
+needed. The previous live Delivery Decision/DERIVED_FROM miss is unverified.
+Independent re-review, first-time usability, hosted Spanner and staging remain open.

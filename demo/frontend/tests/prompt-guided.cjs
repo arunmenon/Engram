@@ -73,7 +73,7 @@ async function check(page) {
   await press("No, fix it");
   await screen("What went wrong?", "2-fix");
   await press("It was not a decision yet");
-  await screen("Is this better?", "3-check");
+  await screen("Review your rule", "3-check");
   await dialog
     .getByText("Example only. Engram has not run this rule.")
     .waitFor();
@@ -92,7 +92,7 @@ async function check(page) {
   await screen("What should Engram do differently?", "8-other");
   await field.fill("Include only final changes.");
   await press("Review rule");
-  await screen("Is this better?", "5-custom");
+  await screen("Review your rule", "5-custom");
   assert.equal(await dialog.getByText("Unknown").count(), 2);
   await press("Back");
   await press("It saved the wrong details");
@@ -114,7 +114,7 @@ async function check(page) {
     (route) => route.fulfill({ status: 503, json: { detail: "Unavailable" } }),
     { times: 1 },
   );
-  await press("Yes, save it");
+  await press("Save draft");
   await dialog.getByRole("alert").waitFor();
   await press("Change the rule");
   assert.equal(await field.inputValue(), text);
@@ -122,13 +122,15 @@ async function check(page) {
   await press("Back");
   await press("It was not a decision yet");
   const request = page.waitForRequest(draft);
-  await press("Yes, save it");
+  await press("Save draft");
   const payload = (await request).postDataJSON();
   assert.equal(payload.steps.length, 1);
   assert.equal(payload.steps[0].pack, "pdlc");
   assert.equal(payload.steps[0].guidance, rule);
   await screen("Saved, not live yet", "6-saved");
-  await press("Advanced");
+  await dialog.getByText(/Approval is blocked/).waitFor();
+  await press("View comparison options");
+  await dialog.getByRole("region", { name: "Sandbox comparison" }).waitFor();
   assert.equal(
     await page.getByLabel(/Guidance for this step/).inputValue(),
     rule,
@@ -148,7 +150,7 @@ async function check(page) {
   await page.keyboard.type(text);
   assert.equal(await field.inputValue(), text);
   await press("Review rule");
-  await press("Yes, save it");
+  await press("Save draft");
   await dialog.getByText("Saved, not live yet").waitFor();
   await press("Advanced");
   assert.equal(

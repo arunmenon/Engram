@@ -11,6 +11,7 @@ from fastapi import HTTPException
 from context_graph.workbench.execution import _source_fingerprint
 from context_graph.workbench.prompt_comparison import (
     call_budget,
+    candidate_warning,
     exercised_changes,
     fingerprint,
     synthetic_suite,
@@ -59,6 +60,7 @@ def eligible(
         budget = call_budget(binding, suite)
         if not (
             synthetic_suite(suite)
+            and not candidate_warning(suite, candidate)
             and report["approval_eligible"] is True
             and report["mode"] == "openai"
             and report["baseline_comparable"] is True
@@ -105,6 +107,18 @@ def eligible(
         return False
 
 
+def contributors(db: Connection, scope: str, base: str, candidate: str) -> list[str]:
+    """Conservatively exclude this baseline's authors and prior identical revisions."""
+    return [
+        row[0]
+        for row in db.execute(
+            "SELECT DISTINCT author FROM prompt_history "
+            "WHERE scope=? AND (base=? OR candidate=?) ORDER BY author",
+            (scope, base, candidate),
+        )
+    ]
+
+
 def package(
     db: Connection,
     scope: str,
@@ -116,11 +130,9 @@ def package(
     *,
     approve: bool,
 ) -> dict[str, Any]:
-    if db.execute(
-        "SELECT 1 FROM prompt_history WHERE scope=? AND author=? AND candidate=?",
-        (scope, owner, draft["candidate"]),
-    ).fetchone():
-        raise HTTPException(403, "Another administrator must review this author's draft.")
+    authors = contributors(db, scope, draft["base"], draft["candidate"])
+    if owner in authors:
+        raise HTTPException(403, "An administrator who did not contribute must review this draft.")
     existing = db.execute(
         "SELECT package FROM prompt_approvals WHERE scope=? AND run_id=?", (scope, run["id"])
     ).fetchone()
@@ -139,6 +151,7 @@ def package(
         bundle_digest=candidate.bundle_digest,
         engine_revision=binding.engine_revision,
         author=draft["author"],
+        contributors=authors,
         approved_by=owner,
         approved_at=previous["approved_at"] if previous else datetime.now(UTC).isoformat(),
         revision=draft["revision"],

@@ -126,8 +126,8 @@ def review(tmp_path, request):
                             ],
                             dispatches=[
                                 dict(
-                                    step="hyde" if omit_intent else "intent",
-                                    pack=None,
+                                    step="hyde" if omit_intent else draft["steps"][0]["step"],
+                                    pack=draft["steps"][0].get("pack"),
                                     manifest_digest=pin,
                                     transport="sdk",
                                     request_digest=str(i),
@@ -150,7 +150,7 @@ def review(tmp_path, request):
                     openai_calls=3 * count,
                     id="run",
                     scope=scope,
-                    revision=1,
+                    revision=draft["revision"],
                     base=base,
                     candidate=draft["candidate"],
                     dataset=suite.digest,
@@ -163,7 +163,9 @@ def review(tmp_path, request):
                     "INSERT INTO prompt_runs VALUES (?,?,'complete',?)",
                     ("run", scope, json.dumps(record)),
                 )
-                return dict(base=base, revision=1, run_id="run", seal=record["seal"])
+                return dict(
+                    base=base, revision=draft["revision"], run_id="run", seal=record["seal"]
+                )
 
         yield SimpleNamespace(
             post=post,
@@ -286,3 +288,45 @@ def test_invalid_handoff_number(review):
     package = review.post("approve", body).json()
     assert review.post("handoff/verify", dict(package, epoch=2**60)).status_code == 422
     assert review.post("handoff/verify", package).json()["valid"]
+
+
+def test_prior_contributor_cannot_approve_combined_draft(review):
+    steps = [dict(step="intent", guidance="Use explicit evidence\nKeep dates")]
+    review.draft.update(
+        review.post("draft", dict(base=review.base, revision=1, steps=steps), "second").json()
+    )
+    body = review.publish()
+    assert review.post("approve", body, "author").status_code == 403
+    assert review.post("approve", body, "second").status_code == 403
+    package = review.post("approve", body, "reviewer").json()
+    assert package["contributors"] == ["author", "second"]
+
+
+def test_approval_rule_conflicts_with_unapproved_delivery_fixture(review):
+    if review.pack != "pdlc":
+        assert not review.get().get("comparison_warning")
+        return
+    steps = [
+        dict(step="extraction", pack="pdlc", guidance="Save a decision only when it was approved.")
+    ]
+    review.draft.update(
+        review.post("draft", dict(base=review.base, revision=1, steps=steps), "author").json()
+    )
+    body = review.publish()
+    assert review.post("approve", body).status_code == 409
+    assert not review.get()["can_approve"]
+    record = review.get()
+    assert record["comparison_warning"]
+    assert record["dataset"]["openai_calls"] == 0
+    blocked = review.post(
+        "compare",
+        dict(
+            base=review.base,
+            revision=2,
+            dataset=record["dataset"]["digest"],
+            backend="spanner",
+            openai_calls=9,
+        ),
+    )
+    assert blocked.status_code == 409
+    assert "Approval is blocked" in blocked.text

@@ -814,3 +814,27 @@ class TestIdleHook:
         # Empty read, delivery, empty read, final empty read that stops the loop
         assert idle_hook.await_count == 3
         assert consumer.processed == [("1-0", {"event_id": "e1"})]
+
+
+@pytest.mark.asyncio()
+@pytest.mark.parametrize("recover", [False, True])
+async def test_new_failure_retries_without_restart(recover):
+    fake = FakePel([], new=[("100-0", {"event_id": "bad"}), ("200-0", {"event_id": "ok"})])
+    consumer = FailingConsumer(
+        fake.redis, "grp", "worker", "events", failing=["bad"], max_retries=2
+    )
+    fake.consumer = consumer
+    process = consumer.process_message
+
+    async def deliver(entry_id, fields):
+        if recover and consumer.attempts:
+            consumer.failing.clear()
+        await process(entry_id, fields)
+
+    consumer.process_message = deliver
+    with patch("context_graph.worker.consumer.asyncio.sleep", new_callable=AsyncMock) as sleep:
+        await consumer.run()
+    assert consumer.attempts == ["bad", "ok"] + ["bad"] * (1 if recover else 2)
+    assert not fake.pel
+    assert len(fake.dead_letters) == (0 if recover else 1)
+    assert sleep.await_count >= 1
