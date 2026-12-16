@@ -533,3 +533,47 @@ async def test_atomic_worker_retries_new_delivery_without_restart(delayed_projec
     assert await graph.get_nodes([NodeRef("Decision", DECISION)])
     assert await consumer._get_delivery_counts() == {}
     assert not consumer._subscription.dead_letters
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+async def test_worker_retries_document_read_in_both_domains(pack, monkeypatch):
+    from pathlib import Path
+    from unittest.mock import DEFAULT, AsyncMock
+
+    delivery = pack == "pdlc"
+    registry = (
+        REGISTRY
+        if delivery
+        else load_registry(
+            [pack], [Path(__file__).resolve().parents[2] / "docs/examples/procurement"]
+        )
+    )
+    log, graph = MemoryEventLog(), MemoryGraphStore()
+    model = ScriptedModel(orjson.dumps(_answer(links=[])).decode())
+    worker = PackExtractionConsumer(
+        subscription=MemorySubscription(log.stream, "pack-extraction", "c1"),
+        event_log=log,
+        graph=graph,
+        profiles=list(extraction_profiles(registry, max_nodes=3, max_links=3, max_text_chars=500)),
+        projector=PackProjector(registry, frozenset()),
+        model=model,
+        settings=Settings(),
+    )
+    event = _event() if delivery else _event("procurement.supplier.recorded")
+    payload = (
+        {"body": "We will retry refunds with idempotency keys."}
+        if delivery
+        else {"company_id": "us", "supplier_id": "VEN-1", "name": "Atlas Office Supplies"}
+    )
+    await log.append(event, payload)
+    await graph.merge_event_node(event_to_node(event))
+    read = AsyncMock(wraps=log.get_documents, side_effect=[TimeoutError(), DEFAULT])
+    monkeypatch.setattr(log, "get_documents", read)
+    worker._block_timeout_ms = worker._transient_backoff_ms = 1
+    worker.on_idle = AsyncMock(side_effect=worker.stop)
+    await worker.run()
+    assert read.await_count == 2
+    assert len(model.prompts) == int(delivery)
+    assert bool(await graph.get_nodes([NodeRef("Decision", DECISION)])) == delivery
+    assert await worker._get_delivery_counts() == {}
+    assert not worker._subscription.dead_letters

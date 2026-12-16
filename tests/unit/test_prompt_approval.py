@@ -302,13 +302,14 @@ def test_prior_contributor_cannot_approve_combined_draft(review):
     assert package["contributors"] == ["author", "second"]
 
 
-def test_approval_rule_conflicts_with_unapproved_delivery_fixture(review):
+@pytest.mark.parametrize(
+    "rule", ["Save a decision only when it was approved.", "Only extract approved decisions."]
+)
+def test_approval_rule_conflicts_with_unapproved_delivery_fixture(review, rule):
     if review.pack != "pdlc":
         assert not review.get().get("comparison_warning")
         return
-    steps = [
-        dict(step="extraction", pack="pdlc", guidance="Save a decision only when it was approved.")
-    ]
+    steps = [dict(step="extraction", pack="pdlc", guidance=rule)]
     review.draft.update(
         review.post("draft", dict(base=review.base, revision=1, steps=steps), "author").json()
     )
@@ -330,3 +331,26 @@ def test_approval_rule_conflicts_with_unapproved_delivery_fixture(review):
     )
     assert blocked.status_code == 409
     assert "Approval is blocked" in blocked.text
+
+
+def test_reset_discards_unrelated_contributors(review):
+    review.post("draft", dict(base=review.base, revision=1, steps=[]), "author").raise_for_status()
+    steps = [dict(step="intent", guidance="Keep dates")]
+    review.draft.update(
+        review.post("draft", dict(base=review.base, revision=2, steps=steps), "second").json()
+    )
+    package = review.post("approve", review.publish(), "author")
+    assert package.status_code == 200, package.text
+    assert package.json()["contributors"] == ["second"]
+
+
+def test_restore_keeps_original_contributors(review):
+    steps = [dict(step="intent", guidance="Use explicit evidence\nKeep dates")]
+    review.post(
+        "draft", dict(base=review.base, revision=1, steps=steps), "second"
+    ).raise_for_status()
+    review.post("draft", dict(base=review.base, revision=2, steps=[]), "second").raise_for_status()
+    review.draft.update(
+        review.post("restore", dict(base=review.base, revision=3, source=2), "second").json()
+    )
+    assert review.post("approve", review.publish(), "author").status_code == 403

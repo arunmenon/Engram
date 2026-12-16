@@ -456,3 +456,25 @@ Workbench build, Ruff, mypy and offline lock validation passed. The v1 guard
 covers the known preset wording only. Compatible reviewed examples are still
 needed. The previous live Delivery Decision/DERIVED_FROM miss is unverified.
 Independent re-review, first-time usability, hosted Spanner and staging remain open.
+
+### #237 follow-up expectations
+
+SQLite with synthetic receipts, Delivery and Procurement. After reset and an
+unrelated new draft the former author may review. Restoring combined guidance
+must still exclude its original contributors. Delivery v1 cannot distinguish
+approved decisions from proposals, so block certification of custom extraction
+regardless of wording. Intent-only and Procurement checks should remain available.
+Memory worker, both packs. Fail the first document read and recover on the
+same worker. Delivery must extract a Decision and Procurement must acknowledge
+its supplier event with no extraction call (no profile). Neither may strand
+a delivery, duplicate generation or dead-letter it.
+
+Observed locally against 03076ef8 plus follow-up changes. The paraphrase and
+both reset tests failed before the fix. All 152 focused tests and six browser
+checks passed after changes. Repeated all 34 SQLite approval tests after retaining
+identical candidate protection across rebindings. Both packs passed reset and
+restore. Memory worker retried both reads, generating once for Delivery and
+zero times for Procurement with empty pending and dead-letter queues.
+Delivery v1 blocks live comparison and approval for custom extraction until
+compatible examples are reviewed. Scripted diagnostics remain available.
+Hosted acceptance and staging remain open.

@@ -125,17 +125,16 @@ def synthetic_suite(suite: PromptSuite) -> bool:
 
 def comparison_warning(suite: PromptSuite | None, steps: list[dict[str, Any]]) -> str | None:
     """The reviewed refund control expects a decision without stating approval."""
-    if suite and suite.version == "pdlc-v1":
-        for step in steps:
-            if step.get("step") != "extraction" or step.get("pack") != "pdlc":
-                continue
-            guidance = " ".join((step.get("guidance") or "").casefold().split())
-            if "save a decision only when it was approved" in guidance:
-                return (
-                    "The refund example expects a decision without saying it was approved. "
-                    "It cannot test this rule. Approval is blocked until compatible "
-                    "examples are available."
-                )
+    if (
+        suite
+        and suite.version == "pdlc-v1"
+        and any(step.get("step") == "extraction" and step.get("pack") == "pdlc" for step in steps)
+    ):
+        return (
+            "The refund example expects a decision without saying it was approved. "
+            "This dataset cannot verify custom extraction instructions. "
+            "Approval is blocked until compatible examples are available."
+        )
     return None
 
 

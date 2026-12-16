@@ -108,15 +108,30 @@ def eligible(
 
 
 def contributors(db: Connection, scope: str, base: str, candidate: str) -> list[str]:
-    """Conservatively exclude this baseline's authors and prior identical revisions."""
-    return [
-        row[0]
-        for row in db.execute(
-            "SELECT DISTINCT author FROM prompt_history "
-            "WHERE scope=? AND (base=? OR candidate=?) ORDER BY author",
-            (scope, base, candidate),
-        )
-    ]
+    """Follow edits back to reset, including earlier copies of reused revisions."""
+    authors: set[str] = set()
+    inherited = {candidate}
+    following = False
+    for revision_base, digest, author, action in db.execute(
+        "SELECT base,candidate,author,action FROM prompt_history "
+        "WHERE scope=? AND (base=? OR candidate=?) ORDER BY revision DESC",
+        (scope, base, candidate),
+    ):
+        if revision_base != base:
+            # An identical candidate is still the author's work after a rebind.
+            authors.add(author)
+            following = False
+            continue
+        if not following and digest not in inherited:
+            continue
+        if action != "reset" or digest == candidate:
+            authors.add(author)
+        # A restore replaces the draft. Follow the original candidate instead
+        # of attributing the overwritten draft to the restored one.
+        following = action == "saved"
+        if action != "reset":
+            inherited.add(digest)
+    return sorted(authors)
 
 
 def package(
