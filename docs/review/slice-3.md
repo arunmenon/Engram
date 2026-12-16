@@ -1,6 +1,6 @@
 # Engram onboarding Slice 3 | Tenant prompt lifecycle
 
-The drafts started from be250e49. A separate compatibility run tested integration 3b430975 before the startup and empty-result changes. Results before the integration refresh refer to 1bed7f28. Search remains local. Provider-backed intent and HyDE trials are confined to synthetic sandbox comparisons.
+Current integration base be250e49. Results before the integration refresh refer to 1bed7f28. Search remains local. Provider-backed intent and HyDE trials are confined to synthetic sandbox comparisons.
 
 [Runtime draft PR #234](https://github.com/arunmenon/Engram/pull/234) targets integration/engram-ontology-v2. [Integration review](Fable-v2-runtime.md) identified an ambient prompt pin on legacy snapshots. Fixed in f93e0e1a, 107 tests passed including PDLC and Procurement. [Focused recheck](Fable-v2-pin-recheck.md) cleared the finding. [Workbench draft PR #235](https://github.com/arunmenon/Engram/pull/235) stacks on #234. Both issues remain open pending combined and live evidence.
 
@@ -21,6 +21,8 @@ Write expected and counterexample results before tests, regression tests before 
 | Staging verification | 2,3,6 | #197 authorized promotion | Pending external verification | Digest matching on both processes, mismatch refused |
 
 ### Evidence by acceptance criterion
+
+The drafts started from be250e49. A separate compatibility run tested integration 3b430975 before the startup and empty-result changes.
 
 | Criterion | Verified | Remaining boundary |
 |---|---|---|
