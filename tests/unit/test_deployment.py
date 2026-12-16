@@ -329,3 +329,206 @@ def test_duplicate_consumer_groups_refused(tmp_path, monkeypatch):
     source.write_text(json.dumps(data))
     with pytest.raises(operator.DeploymentError, match="distinct"):
         operator.prepare(source, tmp_path / "private.engram-resolved.json")
+
+
+def test_prepared_prompt_revision_survives_restart_and_rejects_tampering(prepared, tmp_path):
+    from context_graph.domain.prompt_revision import PromptRevision, StepGuidance
+
+    source, initial = prepared
+    original = operator.Deployment(initial).binding("customer-a")
+    revision = PromptRevision(
+        tenant_id="customer-a",
+        revision="v2",
+        steps=(StepGuidance(step="intent", guidance="Prioritize incident chronology"),),
+    )
+    data = manifest()
+    tenant = data["tenants"][0]
+    tenant["prompt_revision"] = revision.model_dump(mode="json")
+    pin = revision.digest(original.prompt_manifest_digest)
+    tenant["settings"]["llm"]["prompt_manifest_digest"] = pin
+    source.write_text(json.dumps(data))
+    target = tmp_path / "pinned.json"
+    operator.prepare(source, target)
+    for _ in range(2):
+        bound = operator.Deployment(target).binding("customer-a")
+        assert bound.prompt_revision == revision
+        assert bound.prompt_manifest_digest == pin
+    frozen = json.loads(target.read_text())
+    frozen["tenants"][0]["prompt_revision"]["steps"][0]["guidance"] = "altered"
+    target.write_text(json.dumps(frozen))
+    with pytest.raises(operator.DeploymentError):
+        operator.Deployment(target)
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+def test_retained_prompt_candidates_are_private_and_scoped(
+    prepared, tmp_path, pack, monkeypatch, capsys
+):
+    from context_graph.domain.prompt_revision import PromptRevision, StepGuidance
+
+    source, _ = prepared
+    data = manifest()
+    tenant = data["tenants"][0]
+    settings = tenant["settings"]
+    settings["ontology"].update(packs=[pack], pack_dirs=["docs/examples/procurement"])
+    source.write_text(json.dumps(data))
+    baseline = tmp_path / "baseline.json"
+    operator.prepare(source, baseline)
+    base = operator.Deployment(baseline).binding("customer-a")
+    assert not (tmp_path / ".engram-prompts").exists()
+
+    def prepare_revision(label):
+        revision = (
+            None
+            if label == "default"
+            else PromptRevision(
+                tenant_id="customer-a",
+                revision=label,
+                steps=(StepGuidance(step="intent", guidance="private-" + label),)
+                + (
+                    (StepGuidance(step="extraction", pack="pdlc", guidance="private-" + label),)
+                    if pack == "pdlc"
+                    else ()
+                ),
+            )
+        )
+        candidate = base.with_prompt_revision(revision)
+        tenant["prompt_revision"] = revision.model_dump(mode="json") if revision else None
+        settings["llm"]["prompt_manifest_digest"] = candidate.prompt_manifest_digest
+        source.write_text(json.dumps(data))
+        path = tmp_path / f"{label}.json"
+        operator.prepare(source, path)
+        deployment = operator.Deployment(path)
+        record = deployment.inspect()["tenants"][0]
+        assert "private-" not in repr(record)
+        assert record["prompt_manifest_digest"] == candidate.prompt_manifest_digest
+        return path, candidate, record["prompt_archive_digest"]
+
+    _, default, default_key = prepare_revision("default")
+    _, prior, key = prepare_revision("first")
+    latest, current, _ = prepare_revision("second")
+    deployment = operator.Deployment(latest)
+    assert deployment.restore_candidate("customer-a", key).bundle_digest == prior.bundle_digest
+    assert (
+        deployment.restore_candidate("customer-a", default_key).bundle_digest
+        == default.bundle_digest
+    )
+    assert deployment.binding("customer-a").bundle_digest == current.bundle_digest
+    before = latest.read_bytes()
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "deploy",
+            "check-prompt-restore",
+            "--config",
+            str(latest),
+            "--tenant",
+            "customer-a",
+            "--archive-digest",
+            key,
+        ],
+    )
+    capsys.readouterr()
+    operator.main()
+    output = capsys.readouterr().out
+    assert output.startswith("{"), output[:300]
+    report = json.loads(output)
+    assert report["candidate_digest"] == prior.prompt_manifest_digest
+    assert report["current_digest"] == current.prompt_manifest_digest
+    assert report["activated"] is False
+    assert report["extraction_changed"] == (pack == "pdlc")
+    assert "private-" not in repr(report)
+    assert latest.read_bytes() == before
+    archive = tmp_path / ".engram-prompts" / (key.removeprefix("sha256:") + ".json")
+    assert archive.stat().st_mode & 0o777 == 0o600
+    assert "CUSTOMER_A_TOKEN" not in archive.read_text()
+    assert "settings" not in json.loads(archive.read_text())
+    for bad_key in ("../first.json", "sha256:" + "f" * 64):
+        with pytest.raises(operator.DeploymentError):
+            deployment.restore_candidate("customer-a", bad_key)
+
+    for field in ("tenant_id", "database", "model_id"):
+        other = manifest()
+        spec = other["tenants"][0]
+        spec["settings"]["ontology"] = settings["ontology"]
+        if field == "tenant_id":
+            spec[field] = other["credentials"][0][field] = "customer-b"
+        elif field == "database":
+            spec["settings"]["spanner"][field] = "customer-b"
+        else:
+            spec["settings"]["llm"][field] = "different-model"
+        source.write_text(json.dumps(other))
+        path = tmp_path / (field + ".json")
+        operator.prepare(source, path)
+        with pytest.raises(operator.DeploymentError):
+            operator.Deployment(path).restore_candidate(spec["tenant_id"], key)
+
+    moved = archive.rename(tmp_path / "away.json")
+    with pytest.raises(operator.DeploymentError):
+        operator.Deployment(tmp_path / "first.json").binding("customer-a")
+    damaged = operator.Deployment(tmp_path / "first.json")
+    assert damaged.inspect()["tenants"][0]["archive_unavailable"]
+    assert (
+        damaged.restore_candidate("customer-a", default_key).bundle_digest == default.bundle_digest
+    )
+    archive.symlink_to(moved)
+    with pytest.raises(operator.DeploymentError):
+        deployment.restore_candidate("customer-a", key)
+    archive.unlink()
+    moved.rename(archive)
+    archive.chmod(0o644)
+    with pytest.raises(operator.DeploymentError):
+        deployment.restore_candidate("customer-a", key)
+    archive.chmod(0o600)
+    archive.write_text(archive.read_text().replace("private-first", "altered"))
+    with pytest.raises(operator.DeploymentError):
+        deployment.restore_candidate("customer-a", key)
+    with pytest.raises(operator.DeploymentError):
+        operator.Deployment(tmp_path / "first.json").binding("customer-a")
+
+
+def test_unavailable_archive_isolated_from_other_tenants(prepared, tmp_path, monkeypatch):
+    source, _ = prepared
+    data = manifest()
+    tenant = data["tenants"][0]
+    tenant["settings"]["ontology"]["packs"] = ["pdlc"]
+    source.write_text(json.dumps(data))
+    initial = tmp_path / "initial.json"
+    operator.prepare(source, initial)
+    pin = operator.Deployment(initial).binding("customer-a").prompt_manifest_digest
+    tenant["settings"]["llm"]["prompt_manifest_digest"] = pin
+    other = manifest()
+    b = other["tenants"][0]
+    b.update(tenant_id="customer-b", binding_id="binding-b")
+    b["settings"]["spanner"]["database"] = "customer-b"
+    b["settings"]["ontology"].update(
+        packs=["procurement_ops"], pack_dirs=["docs/examples/procurement"]
+    )
+    data["tenants"].append(b)
+    data["credentials"].append(
+        dict(
+            data["credentials"][0],
+            tenant_id="customer-b",
+            credential_id="producer-b",
+            token_env="CUSTOMER_B_TOKEN",
+        )
+    )
+    source.write_text(json.dumps(data))
+    both = tmp_path / "both.json"
+    operator.prepare(source, both)
+    (archive,) = (tmp_path / ".engram-prompts").glob("*.json")
+    archive.rename(tmp_path / "unavailable.json")
+    deployment = operator.Deployment(both)
+    assert deployment.binding("customer-b").tenant_id == "customer-b"
+    with pytest.raises(operator.DeploymentError):
+        deployment.binding("customer-a")
+    monkeypatch.setenv("CUSTOMER_A_TOKEN", "a" * 48)
+    monkeypatch.setenv("CUSTOMER_B_TOKEN", "b" * 48)
+    catalog = deployment.catalog()
+    assert catalog.authenticate("b" * 48).tenant_id == "customer-b"
+    with pytest.raises(TenantAuthorizationError):
+        catalog.authenticate("a" * 48)
+    monkeypatch.setenv("CUSTOMER_B_TOKEN", "a" * 48)
+    with pytest.raises(TenantConfigurationError):
+        deployment.catalog()

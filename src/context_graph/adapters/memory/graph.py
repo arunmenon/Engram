@@ -118,6 +118,16 @@ class MemoryGraphStore(GraphOperations):
         self.edges = {}
         self._recovery_keys = []
 
+    async def apply_extraction(
+        self, nodes: list[NodeWrite], edges: list[EdgeWrite]
+    ) -> dict[str, int]:
+        from context_graph.adapters.extraction_writes import extraction_rows
+
+        new_nodes, new_edges, counts = extraction_rows(nodes, edges, self.nodes, self.edges)
+        self.nodes.update(new_nodes)
+        self.edges.update(new_edges)
+        return counts
+
     async def apply_ordered_mutations(
         self,
         nodes: list[NodeWrite],

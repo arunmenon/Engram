@@ -10,15 +10,20 @@ Source: ADR-0009 amendment (LLM intent classification)
 from __future__ import annotations
 
 import asyncio
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import orjson
 import structlog
 
 from context_graph.domain.intent import classify_intent
+from context_graph.domain.intent_prompt import TEMPLATE as _FEW_SHOT_PROMPT_TEMPLATE
 from context_graph.domain.models import IntentType
 from context_graph.ports.errors import RuntimeFencedError
+from context_graph.prompt_audit import PromptDispatch, PromptOutcome
 from context_graph.tenancy import TenantAuthorizationError
+
+if TYPE_CHECKING:
+    from context_graph.domain.prompt_revision import PromptRevision
 
 logger = structlog.get_logger(__name__)
 
@@ -34,45 +39,6 @@ _VALID_INTENTS: set[str] = {
     IntentType.PERSONALIZE,
 }
 
-_FEW_SHOT_PROMPT_TEMPLATE = (
-    "You are an intent classifier for a context graph query system.\n"
-    "Given a user query enclosed in <user_query> XML tags, classify it into\n"
-    "one or more intent types with confidence scores (0.0 to 1.0).\n"
-    "Return ONLY valid JSON.\n\n"
-    "## Intent Types\n"
-    "- why: Causal reasoning, root cause analysis\n"
-    "- when: Temporal ordering, time-based queries\n"
-    "- what: Entity identification, description\n"
-    "- related: Associative, similarity queries\n"
-    "- general: Balanced, no specific intent\n"
-    "- who_is: Person/user identification\n"
-    "- how_does: Process, method, workflow queries\n"
-    "- personalize: User preference, customization queries\n\n"
-    "## Examples\n\n"
-    "<user_query>Why did the payment fail?</user_query>\n"
-    'Output: {"why": 0.9, "what": 0.3}\n\n'
-    "<user_query>When did the user last log in?</user_query>\n"
-    'Output: {"when": 0.9}\n\n'
-    "<user_query>Who is Sarah Chen?</user_query>\n"
-    'Output: {"who_is": 0.95}\n\n'
-    "<user_query>Find events similar to the deployment failure</user_query>\n"
-    'Output: {"related": 0.85, "what": 0.3}\n\n'
-    "<user_query>How does the authentication flow work?</user_query>\n"
-    'Output: {"how_does": 0.9, "what": 0.3}\n\n'
-    "<user_query>Show me my preferred tools and settings</user_query>\n"
-    'Output: {"personalize": 0.9}\n\n'
-    "<user_query>What happened before the crash and why?</user_query>\n"
-    'Output: {"why": 0.7, "when": 0.6, "what": 0.4}\n\n'
-    "<user_query>Tell me about the recent API changes</user_query>\n"
-    'Output: {"what": 0.7, "when": 0.4}\n\n'
-    "## Rules\n"
-    "- Return a JSON object mapping intent types to confidence scores\n"
-    "- Only include intents with confidence > 0.1\n"
-    "- At least one intent must be present\n"
-    "- Confidence scores should sum to roughly 1.0-2.0 "
-    "(can exceed 1.0 for multi-intent)\n\n"
-)
-
 
 class LLMIntentClassifier:
     """LLM-based intent classifier conforming to IntentClassifier protocol.
@@ -86,7 +52,12 @@ class LLMIntentClassifier:
         timeout_seconds: int = 5,
         fallback_on_error: bool = True,
         report_failure: bool = False,
+        *,
+        prompt_revision: PromptRevision | None = None,
+        prompt_digest: str | None = None,
     ) -> None:
+        self._prompt_revision = prompt_revision
+        self._prompt_digest = prompt_digest
         self._model_id = model_id
         self._timeout_seconds = timeout_seconds
         self._fallback_on_error = fallback_on_error
@@ -95,6 +66,7 @@ class LLMIntentClassifier:
     async def classify(self, query: str) -> dict[str, float]:
         """Classify query intent using LLM with keyword fallback."""
         if not query or not query.strip():
+            PromptOutcome("intent", "skipped", "empty_query", self._prompt_digest).emit()
             return {IntentType.GENERAL: 0.5}
 
         try:
@@ -105,6 +77,7 @@ class LLMIntentClassifier:
         except (TenantAuthorizationError, RuntimeFencedError):
             raise
         except TimeoutError:
+            PromptOutcome("intent", "fallback", "timeout", self._prompt_digest).emit()
             if self._report_failure:
                 raise
             logger.warning(
@@ -115,12 +88,12 @@ class LLMIntentClassifier:
             if self._fallback_on_error:
                 return classify_intent(query)
             return {IntentType.GENERAL: 0.5}
-        except Exception as exc:
+        except Exception:
+            PromptOutcome(
+                "intent", "fallback", "request_or_parse_failed", self._prompt_digest
+            ).emit()
             if self._report_failure:
                 raise
-            logger.warning(
-                "llm_intent_error", error_type=type(exc).__name__, query_length=len(query)
-            )
             if self._fallback_on_error:
                 return classify_intent(query)
             return {IntentType.GENERAL: 0.5}
@@ -131,6 +104,9 @@ class LLMIntentClassifier:
 
         prompt = _FEW_SHOT_PROMPT_TEMPLATE + f"<user_query>{query}</user_query>\nOutput:"
 
+        if self._prompt_revision is not None:
+            prompt = self._prompt_revision.render("intent", prompt)
+        PromptDispatch("intent", self._prompt_digest).emit()
         response = await litellm.acompletion(
             model=self._model_id,
             messages=[{"role": "user", "content": prompt}],
@@ -143,6 +119,7 @@ class LLMIntentClassifier:
 
         raw_text = response.choices[0].message.content
         if not raw_text:
+            PromptOutcome("intent", "fallback", "empty_response", self._prompt_digest).emit()
             if self._report_failure:
                 raise ValueError("No usable provider classification")
             return classify_intent(query)
@@ -153,6 +130,7 @@ class LLMIntentClassifier:
         """Parse and validate the LLM JSON response."""
         parsed: Any = orjson.loads(raw_text)
         if not isinstance(parsed, dict):
+            PromptOutcome("intent", "fallback", "invalid_shape", self._prompt_digest).emit()
             if self._report_failure:
                 raise ValueError("No usable provider classification")
             logger.warning("llm_intent_not_dict", response_length=len(raw_text))
@@ -163,15 +141,22 @@ class LLMIntentClassifier:
         # Filter to valid intents with numeric scores
         result: dict[str, float] = {}
         for key, value in parsed.items():
-            if key in _VALID_INTENTS and isinstance(value, (int, float)) and value > 0.1:
+            if (
+                key in _VALID_INTENTS
+                and isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                and 0.1 < value <= 1
+            ):
                 result[key] = float(value)
 
         if not result:
+            PromptOutcome("intent", "fallback", "no_valid_intent", self._prompt_digest).emit()
             if self._report_failure:
                 raise ValueError("No usable provider classification")
             return classify_intent(query)
 
         # Normalize so max confidence = 1.0
+        PromptOutcome("intent", "generated", "validated", self._prompt_digest).emit()
         return _normalize_scores(result)
 
 

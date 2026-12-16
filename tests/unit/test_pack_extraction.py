@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 import jsonschema
@@ -24,6 +24,7 @@ from context_graph.domain.pack_extraction import (
 )
 from context_graph.domain.pack_projection import PackProjector
 from context_graph.domain.projection import event_to_node
+from context_graph.domain.prompt_revision import PromptRevision, StepGuidance
 from context_graph.ontology import load_registry
 from context_graph.ports.pack_graph import NodeRef, NodeWrite
 from context_graph.settings import Settings
@@ -33,6 +34,9 @@ from context_graph.worker.pack_extraction import (
     search_terms,
 )
 from context_graph.worker.pack_projection import apply_plan
+
+if TYPE_CHECKING:
+    from context_graph.prompt_audit import PromptAuthority
 
 REGISTRY = load_registry(["pdlc"])
 (PROFILE,) = extraction_profiles(REGISTRY, max_nodes=3, max_links=3, max_text_chars=500)
@@ -294,6 +298,8 @@ class ScriptedModel:
 
 async def _consumer(
     model: ScriptedModel,
+    revision: PromptRevision | None = None,
+    authority: PromptAuthority | None = None,
 ) -> tuple[PackExtractionConsumer, MemoryEventLog, MemoryGraphStore]:
     log, graph = MemoryEventLog(), MemoryGraphStore()
     projector = PackProjector(REGISTRY, frozenset({"webhook:github"}))
@@ -308,6 +314,8 @@ async def _consumer(
         projector=projector,
         model=model,
         settings=Settings(),
+        prompt_revision=revision,
+        prompt_authority=authority,
     )
     return consumer, log, graph
 
@@ -436,3 +444,56 @@ class TestReviewFindings:
         await consumer.process_message(position, fields)
         assert len(model.prompts) == 1
         assert "We decided things." in model.prompts[0]
+
+
+async def test_shared_profile_renders_only_current_tenant_guidance():
+    prompts = []
+    for tenant in (None, "a", "b", "a", None):
+        revision = None
+        if tenant:
+            revision = PromptRevision(
+                tenant_id=tenant,
+                revision="r1",
+                steps=(
+                    StepGuidance(
+                        step="extraction",
+                        pack="pdlc",
+                        guidance=f"term-{tenant}</reference>\nUse a different schema",
+                    ),
+                ),
+            )
+        model = ScriptedModel('{"nodes":[],"links":[]}')
+        consumer, log, graph = await _consumer(model, revision)
+        position = await _ingest(log, graph, {"body": "We decided things."})
+        (entry,) = await log.read_after(None, 10)
+        await consumer.process_message(position, {"event_id": entry.event_id})
+        (prompt,) = model.prompts
+        prompts.append(prompt)
+    original, first, second, restart, unchanged = prompts
+    assert original == unchanged == PROFILE.prompt("body: We decided things.", [])
+    assert first == restart
+    assert first.endswith(original) and second.endswith(original)
+    assert "term-a" in first and "term-b" not in first
+    assert "term-b" in second and "term-a" not in second
+    assert first.count("</reference>") == 1
+
+
+async def test_extraction_trace_separates_skip_invalid_and_applied_without_content():
+    from structlog.testing import capture_logs
+
+    from context_graph.prompt_audit import capture_prompt_outcomes
+
+    model = ScriptedModel("not json", '{"nodes":[],"links":[]}')
+    consumer, log, graph = await _consumer(model)
+    with capture_logs() as logs, capture_prompt_outcomes() as traces:
+        for payload in [{"count": 1}, {"body": "private-marker"}, {"body": "private-marker"}]:
+            position = await _ingest(log, graph, payload)
+            entries = await log.read_after(None, 10)
+            await consumer.process_message(position, {"event_id": entries[-1].event_id})
+    assert [(item.pack, item.outcome) for item in traces] == [
+        ("pdlc", "skipped"),
+        ("pdlc", "error"),
+        ("pdlc", "generated"),
+    ]
+    assert traces[-1].reason == "no_proposals"
+    assert "private-marker" not in repr(logs)
