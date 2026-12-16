@@ -135,12 +135,30 @@ class TestMicroBatching:
         consumer._BATCH_TIMEOUT_MS = 0  # immediate timeout
 
         with patch.object(consumer, "_fetch_batch", new_callable=AsyncMock, return_value={}):
-            # Set last flush time in the past
-            consumer._last_flush_time = 0.0
             await consumer.process_message("entry-0", {"event_id": "evt-0"})
 
         # Buffer should have been flushed due to timeout
         assert consumer._buffer == []
+
+    @pytest.mark.asyncio
+    async def test_a_slow_flush_does_not_send_the_next_events_alone(self) -> None:
+        """The timeout runs from the oldest buffered event, not from the last flush."""
+        consumer = _make_consumer(redis_client=AsyncMock(), graph_store=AsyncMock())
+        consumer._BATCH_SIZE = 3
+        consumer._BATCH_TIMEOUT_MS = 60_000
+        flushed: list[int] = []
+
+        async def slow_fetch(batch: list) -> dict:
+            flushed.append(len(batch))
+            # A flush that took far longer than the batch timeout
+            consumer._batch_started -= 3600
+            return {}
+
+        with patch.object(consumer, "_fetch_batch", side_effect=slow_fetch):
+            for index in range(6):
+                await consumer.process_message(f"entry-{index}", {"event_id": f"evt-{index}"})
+
+        assert flushed == [3, 3]
 
     @pytest.mark.asyncio
     async def test_merge_event_nodes_batch_called(self) -> None:
@@ -263,7 +281,7 @@ class TestIdleFlush:
         await event_log.append(_event("sess-fail", minutes_ago=1))
         (delivery,) = await subscription.read_new(10, 0)
         await consumer.process_message(delivery.position, delivery.fields)
-        consumer._last_flush_time = 0.0
+        consumer._batch_started = 0.0
 
         failing = AsyncMock(side_effect=RuntimeError("graph down"))
         with (
