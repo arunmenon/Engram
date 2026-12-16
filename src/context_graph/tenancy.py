@@ -244,6 +244,8 @@ class TenantBinding:
         # A binding pinned before provider policy existed is local-only. Populate
         # the missing field before BaseSettings can consult ambient configuration.
         snapshot.setdefault("query", {}).setdefault("provider_policy", {"operations": []})
+        # Legacy snapshots have no explicit pin. Never inherit one from the process.
+        snapshot.setdefault("llm", {}).setdefault("prompt_manifest_digest", None)
         return Settings.model_validate(snapshot)
 
     def with_prompt_revision(self, revision: PromptRevision | None) -> TenantBinding:
