@@ -1,4 +1,7 @@
+export type FieldRule = {event:string;field:string};
+export type PackPin = {version:string;digest:string;required_fields:FieldRule[]};
 export interface Source {
+  ontology_hint?: string;
   id: string;
   name: string;
   kind: "specification" | "schema" | "samples";
@@ -20,6 +23,7 @@ export interface Content {
   environment: string;
   roots: string[];
   existing_packs: string[];
+  pack_pins?: Record<string,PackPin>;
   scope: string;
   data_policy: "undecided" | "local_only" | "provider_allowed";
   redaction_confirmed: boolean;
@@ -46,7 +50,11 @@ export interface Fact {
   instruction_quote?: string | null;
   trusted_producers?: string[] | null;
 }
+export interface OntologyGroup {id:string;name:string;reason:string;entities:string[];source_ids:string[]}
+interface Link {source:string;target:string;edge:string;start:string;end:string}
 export interface Draft {
+  group_snapshot?:number;
+  group_review?:{requires_confirmation:boolean;prior_names:Record<string,string>;affected_questions:string[];groups:OntologyGroup[];links:Link[];problems:string[];warnings:string[];changes:Record<string,(string|Link)[]>;coverage:{questions:string[];results:{id:string;f1:number}[]}[]};
   proposal_evidence?: { ready: boolean; problems: string[] };
   storage_run?: { backend: string; phase: string; resource?: string; cleanup?: string };
   journey_pack_snapshot?: {primary_pack: string; packs: unknown[]};
@@ -95,7 +103,14 @@ export interface Draft {
   };
   proposal_stale?: boolean;
   explain_stale_allowed?: boolean;
+  affected_questions?: string[];
   pending_decisions?: boolean;
+  clarifications?: { rounds: number; repeats: number; blocker?: string;
+    suggestions?: Record<string, { source_id: string; record: number; example: string; answer: string }>;
+  };
+  withdrawn_answers?: Record<string, { question: string; answer: string; reason: string }>;
+  question_basis?: Record<string,string> | null;
+  resolved_decisions?: Record<string, { question: string; revision: number }>;
   review: {
     accepted_facts: string[];
     rejected_facts?: string[];
@@ -116,6 +131,7 @@ export interface Draft {
     input_digest?: string;
   } | null;
   sandbox: {
+    authority_checks?: Record<string, string[]>;
     backend?: string;
     passed: boolean;
     steps: any[];
@@ -135,7 +151,7 @@ export interface Draft {
 }
 export interface Capabilities {
   packs?: string[];
-  pack_catalog?: { name: string; description: string; version: string; requires: string[]; has_lifecycle: boolean }[];
+  pack_catalog?: { digest:string; entities:string[];relationships:string[];fields:(FieldRule & {kind:string;required:boolean})[]; name: string; description: string; version: string; requires: string[]; has_lifecycle: boolean }[];
   explaining?: boolean;
   operator: string;
   model: string | null;

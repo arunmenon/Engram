@@ -65,8 +65,12 @@ def evidence(content: Content) -> dict[str, Any]:
     source_names = {source.id: source.name for source in content.sources}
     return {
         "sample_records": [
-            {"event_type": event["event_type"], "payload": event["payload"],
-             "source_name": source_names[event["_source_id"]], "number": event["_index"] + 1}
+            {
+                "event_type": event["event_type"],
+                "payload": event["payload"],
+                "source_name": source_names[event["_source_id"]],
+                "number": event["_index"] + 1,
+            }
             for event in events
         ],
         "sample_count": len(events),
@@ -84,6 +88,13 @@ def evidence(content: Content) -> dict[str, Any]:
 
 def verify_proposal(proposal: Proposal, content: Content) -> None:
     sources = {s.id: s.text for s in content.sources}
+    for decision in proposal.decisions:
+        citation = decision.conflict
+        if citation and (
+            len(citation.quote.strip()) < 20
+            or citation.quote not in sources.get(citation.source_id, "")
+        ):
+            raise ValueError("Conflict citation must be an exact excerpt of the current source")
     for fact in proposal.facts:
         if not set(fact.decision_ids) <= set(content.decisions):
             raise ValueError(f"{fact.id}: references an unknown operator decision")
@@ -284,13 +295,16 @@ class ModelAuthor:
 
         system = """You assist an internal operator authoring an Engram ontology pack.
 Use inputs.scope, inputs.sources and inputs.decisions as the supplied DOMAIN EVIDENCE.
+For plain language alone, summarize the intended process in everyday language in summary.
+Describe what remains unverified in limitations. Do not require a formal process document.
 inputs.trusted_ids and inputs.trust_reviewed are explicit operator trust configuration,
 not missing domain evidence. Use them directly; do not demand a decision ID to honor them.
 For a trust fact use basis=operator and trusted_producers equal to inputs.trusted_ids
 when inputs.trust_reviewed is true, including [] if the operator reviewed an empty trusted list.
 This is valid provenance: do not ask for a decision ID or another confirmation.
-If trust_reviewed is false, do not claim approval. Trust is reviewed in the existing
-Questions to answer source-trust controls. Do not create a duplicate blocking decision
+If trust_reviewed is false, do not claim approval.
+Assume untrusted by default. A sandbox result can prompt review.
+Do not create a duplicate blocking decision
 asking users to set trust_reviewed/trusted_ids or approve provenance metadata.
 Trusted producers support trust behavior only, never domain relationships or identity rules.
 Fact.trusted_producers is review metadata, NEVER a retrieval.admission rule name.
@@ -307,7 +321,10 @@ Technical settings belong in the proposed pack, not in questions the operator mu
 For example ask: "Which supplier belongs to each request, and which document or event
 shows that connection?" The operator need not name the internal relationship.
 When supplied policies conflict, show the conflict and ask which policy applies; never
-silently choose one. State what remains unavailable until the operator decides.
+silently choose one. To reopen a resolved choice, reuse its exact question, identify
+the new contradictory source in decision.conflict and explain the consequences.
+The latest resolved revision for that question supersedes earlier answers.
+State what remains unavailable until the operator decides.
 For initial authoring, if the requested question lacks relationship evidence, return
 pack=null with cited concepts and business questions, even when a simpler record-only
 pack could be generated. Do not replace the requested question with an unrelated intent.
@@ -325,6 +342,8 @@ business decision. Do not narrate JSON repair, quotation matching, property-type
 or internal review flags in the summary. Keep implementation settings in the pack.
 Prefer 4-8 grouped facts covering entities/identity, lifecycle, mapping and retrieval;
 each group may cite multiple excerpts. Never omit a material assumption just to meet that target.
+Use previous_review_and_engine_feedback.resolved_decisions to interpret short answers
+in inputs.decisions by matching their IDs to the original questions.
 Do not ask questions already resolved in supplied sources or operator decisions.
 If inputs.instruction is empty, every instruction_quote MUST be null. An absent quote
 is JSON null, never a placeholder string. Trust configuration uses trusted_producers,
@@ -341,6 +360,15 @@ When applying supplied answers, return decisions: [] unless a genuinely NEW miss
 prevents implementation. Do not rephrase answered questions under new IDs. Put explanations
 of implemented choices in facts or summary instead. Record IDs of any still-open questions
 unchanged across revisions. Operator policy answers are authoritative within this draft.
+For an executable pack with sources, propose named ontology groups. Group by business
+meaning, never file count. Complementary guide, schema and examples usually form one
+group. Use optional ontology_hint as evidence. Cite source_ids for every group, covering
+all inputs. A source may support multiple groups. Explain the evidence in reason.
+Assign each local node type to exactly one group by name in entities. Connect groups
+through ordinary typed edges. Keep stable IDs and operator corrections from
+ontology_baseline. Extend the existing group unless the evidence distinguishes a new
+domain. Ask a decision for a contradictory or ambiguous boundary. Keep groups outside
+the executable pack. Use [] when no local entities or no sources exist.
 Explain changes from the previous proposal and unresolved limitations in plain domain language.
 Graph properties and event payload contracts have DIFFERENT supported type vocabularies.
 Use the scoped vocabularies supplied below. In particular, graph float and payload number

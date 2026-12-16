@@ -37,17 +37,18 @@ from context_graph.domain.models import (
     Pagination,
     QueryCapacity,
     QueryMeta,
+    RetrievalChannelOutcome,
 )
 from context_graph.domain.pack_intents import EligibilityUnavailableError, UnsupportedIntentError
 from context_graph.domain.pagination import decode_cursor, encode_cursor
 from context_graph.domain.ppr import approximate_ppr
-from context_graph.domain.query_expansion import build_hyde_prompt, expand_query
 from context_graph.domain.reranking import reciprocal_rank_fusion
 from context_graph.domain.scoring import score_entity_node, score_node
 from context_graph.metrics import GRAPH_QUERY_DURATION
 from context_graph.ports.errors import RuntimeFencedError
 from context_graph.retrieval.atlas import build_adjacency, build_atlas_node
-from context_graph.settings import INTENT_WEIGHTS
+from context_graph.settings import INTENT_WEIGHTS, RetrievalProviderPolicy
+from context_graph.tenancy import TenantAuthorizationError
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -103,6 +104,8 @@ class RetrievalEngine:
         query_timeout_s: float = 5.0,
         neighbor_limit: int = 50,
         hyde_hot_path_timeout: float = 2.0,
+        provider_policy: RetrievalProviderPolicy | None = None,
+        provider_tenant: str | None = None,
         provenance_source: str = "redis",
         intents: RegistryIntents | None = None,
         pending_packs: Callable[[], Awaitable[frozenset[str]]] | None = None,
@@ -113,13 +116,14 @@ class RetrievalEngine:
         self._keyword_index = keyword_index
         self._vector_index = vector_index
         self._embedding_service = embedding_service
-        self._intent_classifier = intent_classifier
-        self._llm_client = llm_client
         self._decay = decay
         self._ppr_settings = ppr_settings
         self._query_timeout_s = query_timeout_s
         self._neighbor_limit = neighbor_limit
-        self._hyde_hot_path_timeout = hyde_hot_path_timeout
+        # Legacy options remain readable. They can only affect status reporting.
+        self._external_intent_requested = intent_classifier is not None or (
+            provider_policy is not None and "intent" in provider_policy.operations
+        )
         self._provenance_source = provenance_source
         # The active packs' intents (ADR-0018); without them, today's fixed tables
         self._pending_packs = pending_packs
@@ -149,51 +153,27 @@ class RetrievalEngine:
             )
         try:
             excluded = await self._pending_packs() if self._pending_packs else frozenset()
-        except RuntimeFencedError:
+        except (TenantAuthorizationError, RuntimeFencedError):
             raise
         except Exception as exc:
             raise EligibilityUnavailableError("Pack evaluation status is unavailable") from exc
         start_ms = time.monotonic_ns()
 
-        # HyDE query expansion (L6) — with configurable timeout
-        hot_path_timeout = self._hyde_hot_path_timeout
-        query_text_for_embedding = query.query
-        if query.use_hyde and self._llm_client is not None:
-            try:
-                hyde_prompt = build_hyde_prompt(query.query)
-                hyde_response = await asyncio.wait_for(
-                    self._llm_client.generate_text(hyde_prompt),
-                    timeout=hot_path_timeout,
-                )
-                if hyde_response:
-                    query_text_for_embedding = expand_query(query.query, hyde_response)
-            except TimeoutError:
-                logger.warning("hyde_timeout", query_length=len(query.query))
-            except Exception:
-                logger.warning("hyde_expansion_failed", query_length=len(query.query))
+        provider_status = {}
+        if query.use_hyde:
+            provider_status["hyde"] = "disabled"
+        if self._external_intent_requested:
+            provider_status["intent"] = "disabled"
 
-        # Embed query text for relevance scoring
-        query_embedding = await self._embed_query(query_text_for_embedding)
-
-        # Classify intent from the query text — with configurable timeout
-        if self._intent_classifier is not None:
-            try:
-                inferred_intents = await asyncio.wait_for(
-                    self._intent_classifier.classify(query.query),
-                    timeout=hot_path_timeout,
-                )
-            except TimeoutError:
-                logger.warning("intent_classification_timeout", query_length=len(query.query))
-                inferred_intents = self._classify(query.query)
-        else:
-            inferred_intents = self._classify(query.query)
+        inferred_intents = self._classify(query.query)
+        query_embedding = await self._embed_query(query.query)
 
         # If explicit intent override, use that
         if query.intent is not None:
             inferred_intents = {str(query.intent): 1.0}
 
         if self._intents is not None:
-            # An external classifier or explicit override cannot activate an
+            # An explicit override cannot activate an
             # intent absent from the selected packs.
             inferred_intents = {
                 name: confidence
@@ -222,7 +202,7 @@ class RetrievalEngine:
         )
 
         for result in channel_results:
-            if isinstance(result, RuntimeFencedError):
+            if isinstance(result, (RuntimeFencedError, PermissionError, asyncio.CancelledError)):
                 raise result
 
         # Preserve the channel's declared identity; an unresolved caller ID is
@@ -237,18 +217,32 @@ class RetrievalEngine:
         # Collect valid channel results, filtering out exceptions
         ranked_lists: list[list[tuple[str, float]]] = []
         retrieval_channels: dict[str, int] = {}
-        channel_names = ["graph", "vector", "bm25"]
-        for idx, ch_result in enumerate(channel_results):
-            if isinstance(ch_result, BaseException):
-                logger.warning(
-                    "seed_channel_failed",
-                    channel=channel_names[idx],
-                    error=str(ch_result),
-                )
-                retrieval_channels[channel_names[idx]] = 0
+        outcomes = {}
+        for name, result in zip(("graph", "vector", "bm25"), channel_results, strict=True):
+            reason = None
+            if isinstance(result, BaseException):
+                status = "failed"
+                reason = "timeout" if isinstance(result, TimeoutError) else "unavailable"
+                logger.warning("seed_channel_failed", channel=name, reason=reason)
+                count = 0
             else:
-                ranked_lists.append(ch_result)
-                retrieval_channels[channel_names[idx]] = len(ch_result)
+                count = len(result)
+                ranked_lists.append(result)
+                if (
+                    name == "bm25"
+                    and self._keyword_index is None
+                    or name == "vector"
+                    and (self._vector_index is None or self._embedding_service is None)
+                ):
+                    status, reason = "disabled", "not_configured"
+                elif name == "vector" and query_embedding is None:
+                    status, reason = "failed", "embedding_unavailable"
+                else:
+                    status = "success" if count else "empty"
+            retrieval_channels[name] = count
+            outcomes[name] = RetrievalChannelOutcome(
+                status=status, reason=reason, count=count, limit=seed_limit
+            )
 
         # Fuse seed lists using Reciprocal Rank Fusion
         fused_seeds = reciprocal_rank_fusion(ranked_lists) if ranked_lists else []
@@ -339,6 +333,10 @@ class RetrievalEngine:
             seed_strategy=seed_strategy,
             proactive_nodes_count=proactive_count,
             retrieval_channels=retrieval_channels,
+            channel_outcomes=outcomes,
+            partial=bool(nodes)
+            and any(outcome.status == "failed" for outcome in outcomes.values()),
+            provider_decisions=provider_status,
             capacity=QueryCapacity(
                 max_nodes=query.max_nodes,
                 used_nodes=len(nodes),
@@ -594,52 +592,42 @@ class RetrievalEngine:
         """Channel 2: Vector similarity seed retrieval via entity embeddings."""
         if query_embedding is None or self._vector_index is None:
             return []
-        try:
-            hits = await self._vector_index.nearest(
-                query_embedding, top_k=limit, threshold=VECTOR_SEED_THRESHOLD
-            )
-            if self._pack_graph is not None:
-                # VectorIndex returns Entities. Resolve that typed identity,
-                # then seed its referencing Events; never fuse untyped Entity
-                # IDs with Event IDs or traverse an Entity as an Event.
-                from context_graph.ports.pack_graph import NodeRef
+        hits = await self._vector_index.nearest(
+            query_embedding, top_k=limit, threshold=VECTOR_SEED_THRESHOLD
+        )
+        if self._pack_graph is not None:
+            # VectorIndex returns Entities. Resolve that typed identity,
+            # then seed its referencing Events; never fuse untyped Entity
+            # IDs with Event IDs or traverse an Entity as an Event.
+            from context_graph.ports.pack_graph import NodeRef
 
-                refs = [NodeRef("Entity", hit.id, "entity_id") for hit in hits]
-                found = await self._pack_graph.get_nodes(refs)
-                scores = {hit.id: hit.score for hit in hits}
-                valid = [
-                    ref for ref in refs if ref in found and found[ref].get("entity_id") == ref.key
-                ]
-                if not valid:
-                    return []
-                rows = []
-                # Bound each Entity separately so a lower-scoring Entity's
-                # earlier storage key cannot crowd out a higher-scoring hit.
-                for ref in valid:
-                    rows.extend(
-                        await self._pack_graph.neighbors([ref], ["REFERENCES"], "in", limit)
-                    )
-                events: dict[str, float] = {}
-                for row in rows:
-                    target = NodeRef("Entity", str(row.get("target_key", "")), "entity_id")
-                    props = row.get("node", {})
-                    eid = str(row.get("source_key", ""))
-                    if (
-                        row.get("edge_type") == "REFERENCES"
-                        and row.get("source_label") == row.get("node_label") == "Event"
-                        and row.get("target_label") == "Entity"
-                        and target in valid
-                        and props.get("event_id") == eid
-                        and row.get("properties", {}).get("link_status", "confirmed") != "rejected"
-                    ):
-                        events[eid] = max(events.get(eid, 0.0), scores[target.key])
-                return sorted(events.items(), key=lambda item: (-item[1], item[0]))[:limit]
-            return [(hit.id, hit.score) for hit in hits]
-        except RuntimeFencedError:
-            raise
-        except Exception:
-            logger.warning("vector_seed_retrieval_failed")
-            return []
+            refs = [NodeRef("Entity", hit.id, "entity_id") for hit in hits]
+            found = await self._pack_graph.get_nodes(refs)
+            scores = {hit.id: hit.score for hit in hits}
+            valid = [ref for ref in refs if ref in found and found[ref].get("entity_id") == ref.key]
+            if not valid:
+                return []
+            rows = []
+            # Bound each Entity separately so a lower-scoring Entity's
+            # earlier storage key cannot crowd out a higher-scoring hit.
+            for ref in valid:
+                rows.extend(await self._pack_graph.neighbors([ref], ["REFERENCES"], "in", limit))
+            events: dict[str, float] = {}
+            for row in rows:
+                target = NodeRef("Entity", str(row.get("target_key", "")), "entity_id")
+                props = row.get("node", {})
+                eid = str(row.get("source_key", ""))
+                if (
+                    row.get("edge_type") == "REFERENCES"
+                    and row.get("source_label") == row.get("node_label") == "Event"
+                    and row.get("target_label") == "Entity"
+                    and target in valid
+                    and props.get("event_id") == eid
+                    and row.get("properties", {}).get("link_status", "confirmed") != "rejected"
+                ):
+                    events[eid] = max(events.get(eid, 0.0), scores[target.key])
+            return sorted(events.items(), key=lambda item: (-item[1], item[0]))[:limit]
+        return [(hit.id, hit.score) for hit in hits]
 
     async def _get_bm25_seeds(
         self,
@@ -650,14 +638,8 @@ class RetrievalEngine:
         """Channel 3: keyword (BM25) seed retrieval via the keyword index."""
         if self._keyword_index is None:
             return []
-        try:
-            hits = await self._keyword_index.search(query_text, session_id=session_id, limit=limit)
-            return [(hit.id, hit.score) for hit in hits]
-        except RuntimeFencedError:
-            raise
-        except Exception:
-            logger.warning("bm25_seed_retrieval_failed")
-            return []
+        hits = await self._keyword_index.search(query_text, session_id=session_id, limit=limit)
+        return [(hit.id, hit.score) for hit in hits]
 
     # ------------------------------------------------------------------
     # Helpers
@@ -697,6 +679,8 @@ class RetrievalEngine:
             return None
         try:
             return await self._embedding_service.embed_text(query_text)
+        except (TenantAuthorizationError, RuntimeFencedError):
+            raise
         except Exception:
             logger.warning("query_embedding_failed", query_length=len(query_text))
             return None

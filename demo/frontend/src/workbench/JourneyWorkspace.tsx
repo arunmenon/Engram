@@ -16,11 +16,9 @@ export function JourneyWorkspace({
   act,
   askCheck,
   explaining,
-  allowExplanations,
 }: {
   explaining: boolean;
   askCheck: (index: number, question: string, signal: AbortSignal) => Promise<ExplainResult>;
-  allowExplanations: () => void;
   draft: Draft;
   busy: boolean;
   run: () => void;
@@ -35,11 +33,9 @@ export function JourneyWorkspace({
   const [coverageLimit, setCoverageLimit] = useState(8);
   const [coverageSearch, setCoverageSearch] = useState("");
   const [suggestion, setSuggestion] = useState("");
-  const [consent, setConsent] = useState(false);
   const inspection = draft.story_inspection;
   const coverageLabels: Record<string, string> = {no_check: "No check", defined: "Defined · not executed", executed: "Executed · inspect outcome", passing: "Passing check", stale: "Stale result", needs_review: "Review assertion strength"};
   const coverageRows = (inspection?.rows || []).filter(row => (coverageFilter === "all" || row.status !== "passing") && `${row.label} ${row.kind}`.toLowerCase().includes(coverageSearch.toLowerCase()));
-  const allowed = draft.content.data_policy === "provider_allowed" && draft.content.redaction_confirmed;
   const journey = draft.journey;
   const graphFixture = journey.starting_state !== "empty";
   const result = draft.journey_result;
@@ -160,7 +156,6 @@ export function JourneyWorkspace({
             </div>
           ))}
           {inspection?.checks.some(check => check.warnings.length) && <p role="alert">Some assertions may pass without testing the intended behavior. Review the flagged prerequisites before treating this run as proof.</p>}
-          {!allowed && <details><summary>Allow agent explanations for this story</summary><label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />I reviewed this story for sensitive data and allow its events, pinned rules, specification and results to be sent to the agent's external service.</label><button disabled={!consent || busy} onClick={allowExplanations}>Save permission for explanations</button></details>}
           <label>
             <input
               type="checkbox"
@@ -185,7 +180,7 @@ export function JourneyWorkspace({
                   <p>{explainCheck(check, r)}</p>
                   {detail?.differences?.map(line => <p key={line}><strong>{line}</strong></p>)}
                   {detail && <><p><strong>Where to inspect: {detail.guidance.category}</strong></p><p>{detail.guidance.action}</p><p>{detail.guidance.boundary}</p><p>{detail.guidance.rerun}</p>{detail.warnings.map(warning => <p role="alert" key={warning}>{warning}</p>)}</>}
-                  {r.status !== "passed" && <CheckExplanation key={`${draft.id}:${draft.revision}:${r.check_id}`} ask={(question, signal) => askCheck(checkIndex, question, signal)} disabledReason={busy ? "Wait for the current task." : !allowed ? "Review and save provider permission above before asking the agent." : !explaining ? "The explanation agent is not configured." : draft.journey_result_stale ? "Rerun this pinned story before asking about old results." : ""} />}
+                  {r.status !== "passed" && <CheckExplanation key={`${draft.id}:${draft.revision}:${r.check_id}`} ask={(question, signal) => askCheck(checkIndex, question, signal)} disabledReason={busy ? "Wait for the current task." : !explaining ? "The explanation agent is not configured." : draft.journey_result_stale ? "Rerun this pinned story before asking about old results." : ""} />}
                   <button className="wb-secondary" onClick={() => setSuggestion(`Investigate: ${check?.description}. ${detail?.guidance.action || "Compare the reviewed expectation and observed evidence."} Keep existing expectations unchanged unless an operator supplies a source-backed correction.`)}>Plan a follow-up story</button>
                   {check?.after_step != null && (
                     <button onClick={() => { setStep(check.after_step); requestAnimationFrame(() => { const timeline = document.getElementById("story-timeline"); timeline?.focus(); timeline?.scrollIntoView({block: "start"}); }); }}>

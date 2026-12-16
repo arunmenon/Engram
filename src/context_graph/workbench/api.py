@@ -32,6 +32,12 @@ from context_graph.workbench.authoring import (
 )
 from context_graph.workbench.catalog import entries, has_lifecycle
 from context_graph.workbench.changes import pack_changes, pack_items, removed_items
+from context_graph.workbench.clarifications import (
+    author_context,
+    reconcile,
+    record_answers,
+    track_progress,
+)
 from context_graph.workbench.decision_preview import preview_options
 from context_graph.workbench.draft_stories import draft_story
 from context_graph.workbench.engine import digest, engine_revision, validate
@@ -42,6 +48,10 @@ from context_graph.workbench.explain import (
     context_for,
     verify_answer,
 )
+from context_graph.workbench.groups import baseline as group_baseline
+from context_graph.workbench.groups import group_review, retain_choices
+from context_graph.workbench.guidance import Confirmation, confirm, guidance, review_changes
+from context_graph.workbench.inheritance import inherited
 from context_graph.workbench.job_errors import AuthoringValidationError, job_failure_reason
 from context_graph.workbench.journey_authoring import (
     JourneyBrief,
@@ -61,7 +71,15 @@ from context_graph.workbench.journeys import (
     source_coverage,
 )
 from context_graph.workbench.limits import IntakeLimits
-from context_graph.workbench.models import Content, Proposal, Review, Revision, Save, StoryReview
+from context_graph.workbench.models import (
+    Content,
+    GroupEdit,
+    Proposal,
+    Review,
+    Revision,
+    Save,
+    StoryReview,
+)
 from context_graph.workbench.sandbox import evaluation_artifact, run_sandbox
 from context_graph.workbench.store import ConflictError, Store
 from context_graph.workbench.story_inspection import inspect_story, result_stale
@@ -123,13 +141,15 @@ def readiness(
         }
     c = Content.model_validate(record["content"])
     begin = []
-    if c.data_policy == "undecided" or not c.redaction_confirmed:
-        begin.append("Review data handling and redaction")
     if not c.scope.strip():
         begin.append("Describe the domain scope")
     if not c.sources:
         begin.append("Add a specification, schema or sample events")
     run = list(begin)
+    try:
+        inherited(c.pack_pins)
+    except ValueError as error:
+        run.append(str(error))
     if (record.get("job") or {}).get("status") == "running":
         run.append("Wait for the current job or cancel it")
     kinds = {source.kind for source in c.sources}
@@ -185,8 +205,8 @@ def readiness(
         run.append("Record the business expectation before reviewing generated answer candidates")
     if not c.graph_reviewed or not c.expected_nodes:
         run.append("Review expected graph nodes before execution")
-    if not c.trust_reviewed:
-        run.append("Review sandbox producer trust (untrusted is an explicit choice)")
+    if c.trusted_ids and not c.trust_reviewed:
+        run.append("Confirm the selected trusted sources or use the untrusted default")
     approve = list(run)
     if not (record.get("sandbox") or {}).get("passed"):
         approve.append("Pass the current revision's sandbox checks")
@@ -305,6 +325,7 @@ def create_app(
             record["job"]["cancelling"] = True
         support = proposal_evidence_status(record)
         record["proposal_evidence"] = support
+        record["group_review"] = group_review(record)
         record["readiness"] = readiness(record, evidence_status=support)
         if record.get("journey"):
             record["journey_coverage"] = source_coverage(record["journey"])
@@ -327,6 +348,7 @@ def create_app(
     def put(owner: str, record: dict[str, Any], revision: int, action: str) -> dict[str, Any]:
         record.pop("readiness", None)
         record.pop("proposal_evidence", None)
+        record.pop("group_review", None)
         record.pop("runtime", None)
         return view(store.put(owner, jsonable_encoder(record), revision, action))
 
@@ -352,7 +374,9 @@ def create_app(
     ) -> dict[str, Any]:
         record = get(owner, draft_id, body.revision)
         content = Content.model_validate(record["content"])
-        if content.data_policy != "provider_allowed" or not content.redaction_confirmed:
+        if not body.reviewed_external_send_once and (
+            content.data_policy != "provider_allowed" or not content.redaction_confirmed
+        ):
             raise HTTPException(
                 403, "Allow provider use and confirm redaction before asking the agent"
             )
@@ -624,6 +648,10 @@ def create_app(
 
     @app.post("/admin/tenants", status_code=201)
     async def create(content: Content, owner: str = Depends(authenticate)) -> dict[str, Any]:
+        try:
+            inherited(content.pack_pins)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
         return view(store.create(owner, content.model_dump()))
 
     @app.get("/admin/tenants/{draft_id}")
@@ -640,22 +668,37 @@ def create_app(
                     json.loads(source.text)
         except (ValueError, TypeError) as exc:
             raise HTTPException(422, str(exc)) from exc
+        try:
+            inherited(body.content.pack_pins)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+        incoming = body.content.model_dump()
+        if record["content"]["sources"] != incoming["sources"] and any(
+            q["id"].startswith("evidence-") for q in incoming["questions"]
+        ):
+            await asyncio.to_thread(review_changes, record, incoming)
+            get(owner, draft_id, body.revision)  # Never cancel a newer job.
+        else:
+            review_changes(record, incoming)
         if draft_id in active:
             active[draft_id].cancel()
         # Keep acceptance independent of transient review flags (including legacy records).
         if (record.get("review") or {}).get("pack_accepted"):
             record["accepted_pack"] = copy.deepcopy((record.get("proposal") or {}).get("pack"))
-        incoming = body.content.model_dump()
         old = record["content"]
         # A new instruction can invalidate its predecessor's provenance without
         # changing the saved evidence used to explain the retained proposal.
         normalized_old = Content.model_validate(old).model_dump()
         instruction_only_basis = all(
-            normalized_old[key] == incoming[key] for key in incoming if key != "instruction"
+            normalized_old.get(key) == incoming.get(key)
+            for key in incoming.keys() | normalized_old.keys()
+            if key not in {"instruction", "redaction_confirmed", "data_policy"}
         )
         explainable_before_save = not record.get("proposal_stale") or record.get(
             "explain_stale_allowed", False
         )
+        if old["sources"] != incoming["sources"]:
+            incoming["redaction_confirmed"] = False
         if old["trusted_ids"] != incoming["trusted_ids"]:
             incoming["trust_reviewed"] = False
         if any(old[k] != incoming[k] for k in ("expected_nodes", "forbidden_nodes")):
@@ -665,6 +708,10 @@ def create_app(
             prior = old_questions.get(question["id"])
             if prior and any(prior.get(k) != question.get(k) for k in question if k != "reviewed"):
                 question["reviewed"] = False
+        try:
+            record_answers(record, incoming)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
         body.content = Content.model_validate(incoming)
         provenance_changed = False
         if record.get("proposal"):
@@ -672,10 +719,20 @@ def create_app(
                 verify_proposal(Proposal.model_validate(record["proposal"]), body.content)
             except ValueError:
                 provenance_changed = True
-        model_fields = ("scope", "roots", "existing_packs", "sources")
-        model_changed = any(record["content"][key] != incoming[key] for key in model_fields)
+        model_fields = ("scope", "roots", "existing_packs", "sources", "pack_pins")
+        model_changed = any(record["content"].get(key) != incoming.get(key) for key in model_fields)
         answers_changed = record["content"]["decisions"] != incoming["decisions"]
-        same_sources = record["content"]["sources"] == incoming["sources"]
+        stats = record.get("clarifications", {})
+        if model_changed or any(
+            normalized_old[k] != incoming[k] for k in ("instruction", "questions", "trusted_ids")
+        ):
+            stats.pop("pending_state", None)
+            stats.pop("blocker", None)
+        elif answers_changed and not (
+            stats.get("pending_state") and stats.get("pending_rounds", 0) >= 4
+        ):
+            stats.pop("blocker", None)
+        same_sources = not model_changed
         record["authoring_context"] = proposal_context(record) if same_sources else None
         if record.get("sandbox"):
             record["previous_sandbox"] = {
@@ -685,6 +742,8 @@ def create_app(
         record.update(content=incoming, sandbox=None, approval=None, job=None)
         if answers_changed and record.get("proposal"):
             record.update(pending_decisions=True, review=None)
+        if model_changed:
+            record.get("clarifications", {}).pop("suggestions", None)
         if model_changed or provenance_changed:
             record.update(review=None, validation=None)
             record["proposal_stale"] = bool(record.get("proposal"))
@@ -742,14 +801,18 @@ def create_app(
                 if kind == "author":
                     assert author is not None
                     if isinstance(author, ModelAuthor):
+                        context = author_context(record)
+                        if saved_groups := group_baseline(record):
+                            context = {**(context or {}), "ontology_baseline": saved_groups}
                         proposal = await author(
                             content,
-                            previous=record.get("authoring_context"),
+                            previous=context,
                             on_attempt=report_attempt,
                         )
                     else:
                         proposal = await author(content)
                     verify_proposal(proposal, content)
+                    reconcile(record, proposal)
                     prior_proposal = record.get("proposal") or {}
                     prior_pack = prior_proposal.get("pack")
                     proposal.repair_removals = sorted(
@@ -787,9 +850,12 @@ def create_app(
                     changes = pack_changes(baseline, proposal.pack)
                     # Publish the replacement only after all awaited work finishes.
                     # Failure/cancellation must leave the previous proposal intact.
+                    candidate = proposal.model_dump()
+                    warnings = retain_choices(record, candidate)
                     record.pop("failed_author_candidate", None)
                     record.update(
-                        proposal=proposal.model_dump(),
+                        proposal=candidate,
+                        group_warnings=warnings,
                         proposal_change_base=baseline,
                         proposal_changes=changes,
                         proposal_stale=False,
@@ -867,6 +933,8 @@ def create_app(
         except Exception as exc:
             reference = secrets.token_hex(6)
             reason = job_failure_reason(exc)
+            if kind == "author" and isinstance(exc, AuthoringValidationError):
+                track_progress(record, reason)
             logging.getLogger(__name__).warning(
                 "Workbench job failed reference=%s kind=%s exception=%s reason=%s",
                 reference,
@@ -881,6 +949,8 @@ def create_app(
                 "error": f"{reason} Error reference: {reference}.",
             }
         if kind == "author":
+            if record["job"]["status"] == "completed":
+                track_progress(record)
             message = (
                 (record.get("proposal") or {}).get("summary")
                 if record["job"]["status"] == "completed"
@@ -941,6 +1011,7 @@ def create_app(
                     "revision": record["revision"] + 1,
                 }
             )
+            record_answers(record, record["content"])
             record["authoring_context"] = proposal_context(record)
             # Keep the currently saved state while the revision is pending. Input
             # edits already invalidate incompatible evidence in save(); a failed
@@ -964,12 +1035,20 @@ def create_app(
     ) -> dict[str, Any]:
         record = get(owner, draft_id, body.revision)
         content = Content.model_validate(record["content"])
+        if record.get("journey"):
+            raise HTTPException(409, "Story permissions do not authorize pack authoring.")
         if author is None:
             raise HTTPException(503, "No authoring model configured; no data was sent")
-        if content.data_policy != "provider_allowed" or not readiness(record)["begin"]["ready"]:
+        if (
+            content.data_policy != "provider_allowed"
+            or not content.redaction_confirmed
+            or not readiness(record)["begin"]["ready"]
+        ):
             raise HTTPException(
                 409, "Review provider permission, redaction, scope and inputs first"
             )
+        if blocker := record.get("clarifications", {}).get("blocker"):
+            raise HTTPException(409, blocker)
         return launch(owner, record, "author")
 
     @app.post("/admin/tenants/{draft_id}/cancel")
@@ -1000,6 +1079,47 @@ def create_app(
         record["job"] = {"status": "cancelled"}
         return put(owner, record, body.revision, "job_cancelled")
 
+    @app.post("/admin/tenants/{draft_id}/groups")
+    async def edit_groups(
+        draft_id: str, body: GroupEdit, owner: str = Depends(authenticate)
+    ) -> dict[str, Any]:
+        record = get(owner, draft_id, body.revision)
+        if (
+            draft_id in active
+            or record.get("journey")
+            or record.get("proposal_stale")
+            or not (record.get("proposal") or {}).get("pack")
+        ):
+            raise HTTPException(409, "Wait for a current pack before editing assignments.")
+        groups = [g.model_dump() for g in body.groups]
+        record["proposal"]["groups"] = groups
+        problems = group_review(record)["problems"]
+        if problems:
+            raise HTTPException(422, problems[0])
+        record.update(
+            manual_groups=groups,
+            group_warnings=[],
+            review=None,
+            approval=None,
+            sandbox=None,
+            authoring_context=None,
+        )
+        return put(owner, record, body.revision, "ontology_assignments_corrected")
+
+    @app.post("/admin/tenants/{draft_id}/restore-groups")
+    async def restore_groups(
+        draft_id: str, body: Revision, owner: str = Depends(authenticate)
+    ) -> dict[str, Any]:
+        record = get(owner, draft_id, body.revision)
+        saved = store.snapshot(owner, draft_id, record.get("group_snapshot", 0))
+        if not saved or draft_id in active or record.get("journey"):
+            raise HTTPException(409, "No available group revision.")
+        saved.update(
+            history=record["history"], sandbox=None, approval=None, validation=None, job=None
+        )
+        saved["content"].update(data_policy="local_only", redaction_confirmed=False)
+        return put(owner, saved, body.revision, "group_revision_restored")
+
     @app.post("/admin/tenants/{draft_id}/review")
     async def review(
         draft_id: str, body: Review, owner: str = Depends(authenticate)
@@ -1024,6 +1144,14 @@ def create_app(
             raise HTTPException(422, "Unknown proposal fact")
         if set(body.accepted_facts) & set(body.rejected_facts):
             raise HTTPException(422, "A proposal cannot be both accepted and rejected")
+        if body.pack_accepted and (
+            record["proposal"].get("groups") or record.get("accepted_groups")
+        ):
+            info = group_review(record)
+            if info["problems"]:
+                raise HTTPException(409, info["problems"][0])
+            if info["requires_confirmation"] and not body.groups_confirmed:
+                raise HTTPException(409, "Confirm the ontology assignments and links first.")
         if body.pack_accepted and record["proposal"].get("pack"):
             support = proposal_evidence_status(record, set(body.accepted_facts))
             if not support["ready"]:
@@ -1033,7 +1161,17 @@ def create_app(
                     + "; ".join(support["problems"]),
                 )
             record["accepted_pack"] = copy.deepcopy(record["proposal"]["pack"])
-        record.update(review=body.model_dump(exclude={"revision"}), sandbox=None, approval=None)
+            record["accepted_groups"] = record["proposal"].get("groups", [])
+            if record.get("manual_groups"):
+                record["manual_groups"] = copy.deepcopy(record["accepted_groups"])
+            record["accepted_links"] = group_review(record)["links"]
+            if record["accepted_groups"] and not record.get("approved_snapshot"):
+                record["group_snapshot"] = body.revision + 1
+        review_data = body.model_dump(exclude={"revision"})
+        if record.get("review") != review_data:
+            for key in ("last_failure", "pending_state", "blocker"):
+                record.get("clarifications", {}).pop(key, None)
+        record.update(review=review_data, sandbox=None, approval=None)
         return put(owner, record, body.revision, "proposal_reviewed")
 
     @app.post("/admin/tenants/{draft_id}/validate")
@@ -1059,6 +1197,42 @@ def create_app(
         record.update(sandbox=None, approval=None)
         return put(owner, record, body.revision, "engine_validated")
 
+    @app.get("/admin/tenants/{draft_id}/guidance")
+    async def suggest_cases(draft_id: str, owner: str = Depends(authenticate)) -> dict[str, Any]:
+        record = get(owner, draft_id)
+        try:
+            return await asyncio.to_thread(guidance, record)
+        except ValueError as exc:
+            raise HTTPException(422, "Check the source formats first.") from exc
+
+    @app.post("/admin/tenants/{draft_id}/confirm-and-run", status_code=202)
+    async def confirm_and_run(
+        draft_id: str, body: Confirmation, owner: str = Depends(authenticate)
+    ) -> dict[str, Any]:
+        record = get(owner, draft_id, body.revision)
+        if record.get("journey") or not record.get("proposal") or record.get("proposal_stale"):
+            raise HTTPException(409, "Review the current proposal first.")
+        try:
+            content = await asyncio.to_thread(confirm, record, body)
+        except ValueError as exc:
+            raise HTTPException(
+                409, "Review the selected examples and existing expectations."
+            ) from exc
+        if (record.get("validation") or {}).get("engine_revision") != revision_identity:
+            raise HTTPException(409, "Revalidate the current proposal first.")
+        checks = await asyncio.to_thread(validate, content, record["proposal"]["pack"])
+        checks.update(engine_revision=revision_identity, input_digest=digest(content.model_dump()))
+        # This action adds reviewed checks only. Existing source material,
+        # decisions and their supporting evidence are unchanged.
+        record["authoring_context"] = proposal_context(record)
+        for field in ("pending_state", "blocker"):
+            record.get("clarifications", {}).pop(field, None)
+        record.update(content=content.model_dump(), validation=checks)
+        missing = readiness(record)["run"]["missing"]
+        if missing:
+            raise HTTPException(409, missing[0])
+        return launch(owner, record, "sandbox")
+
     @app.post("/admin/tenants/{draft_id}/sandbox", status_code=202)
     async def sandbox(
         draft_id: str, body: Revision, owner: str = Depends(authenticate)
@@ -1075,6 +1249,8 @@ def create_app(
         record = get(owner, draft_id, body.revision)
         if not view(record)["readiness"]["approve"]["ready"]:
             raise HTTPException(409, "Resolve approval readiness items first")
+        if record["proposal"].get("groups"):
+            record["group_snapshot"] = record["approved_snapshot"] = body.revision + 1
         record["approval"] = {
             "digest": handoff.approval_digest(record),
             "operator": owner,
@@ -1091,6 +1267,7 @@ def create_app(
         name = pack["pack"]["name"]
         content = Content.model_validate(record["content"])
         return {
+            "inherited": (record.get("validation") or {}).get("inherited", {}),
             "pack_yaml": yaml.safe_dump(pack, sort_keys=False),
             "eval_yaml": yaml.safe_dump(evaluation_artifact(content, name), sort_keys=False),
             "record": view(record),

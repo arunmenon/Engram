@@ -161,7 +161,15 @@ async def test_failed_check_api_consent_owner_staleness_and_no_mutation(tmp_path
             "claims": [{"text": "Inspect the input before deciding.", "evidence": ["guidance"]}],
         }
 
-    app = create_app(database=store.path, operators={"a": "a", "b": "b"}, explainer=explain)
+    async def unexpected_author(_):
+        pytest.fail("Story permission must never enable pack authoring")
+
+    app = create_app(
+        database=store.path,
+        operators={"a": "a", "b": "b"},
+        explainer=explain,
+        author=unexpected_author,
+    )
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:
@@ -173,6 +181,12 @@ async def test_failed_check_api_consent_owner_staleness_and_no_mutation(tmp_path
         response = await client.post(path, json=body, headers={"Authorization": "Bearer a"})
         assert response.status_code == 200, response.text
         assert store.get("a", draft["id"]) == draft
+        denied = await client.post(
+            f"/admin/tenants/{draft['id']}/author",
+            json={"revision": draft["revision"]},
+            headers={"Authorization": "Bearer a"},
+        )
+        assert denied.status_code == 409
         changed = copy.deepcopy(draft)
         changed["content"]["data_policy"] = "local_only"
         changed = store.put("a", changed, draft["revision"], "withdraw consent")
@@ -181,6 +195,18 @@ async def test_failed_check_api_consent_owner_staleness_and_no_mutation(tmp_path
             await client.post(path, json=body, headers={"Authorization": "Bearer a"})
         ).status_code == 403
         assert len(calls) == 1
+        assert (
+            await client.post(
+                path,
+                json={**body, "reviewed_external_send_once": True},
+                headers={"Authorization": "Bearer a"},
+            )
+        ).status_code == 200
+        assert store.get("a", draft["id"]) == changed
+        assert (
+            await client.post(path, json=body, headers={"Authorization": "Bearer a"})
+        ).status_code == 403
+        assert len(calls) == 2
 
 
 @pytest.mark.parametrize(

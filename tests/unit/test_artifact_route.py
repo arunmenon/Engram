@@ -186,7 +186,7 @@ async def test_pending_contribution_to_another_packs_edge(monkeypatch):
                         "keywords": ["novel", "second", "third"],
                         "weights": {"IMPLEMENTS": 99},
                     }
-                }
+                },
             },
         }
     )

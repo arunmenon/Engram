@@ -10,39 +10,37 @@ export function nextTask(
   d: Draft,
   c: Content,
 ): { step: number; title: string; reason: string } {
-  if (
-    !c.scope.trim() ||
-    c.data_policy === "undecided" ||
-    !c.redaction_confirmed
-  )
+  if (!c.scope.trim())
     return {
       step: 0,
-      title: "Describe the tenant and confirm data handling",
+      title: "Describe the tenant or add a sample",
       reason:
-        "The agent needs a clear purpose and permission before using tenant material.",
+        "Tell us what to track or add an example to start.",
     };
+  if (d.clarifications?.blocker)
+    return {step: 2, title: "Review what stopped progress", reason: d.clarifications.blocker};
   if (d.proposal?.pack && !d.proposal_stale && d.proposal_evidence?.ready === false)
     return {
       step: 2,
       title: "Resolve the supporting statements",
       reason: c.data_policy === "local_only"
-        ? "Review the missing or outdated relationship support below. Revising the pack requires permission in Tenant setup."
+        ? "Review the missing or outdated relationship support below. Revising the pack requires permission when you send."
         : "Review the missing or outdated supporting statements below, then request a revision linked to current sources or an explicit team decision.",
     };
   if (d.proposal && !d.proposal_stale && !d.review?.pack_accepted && d.proposal.limitations.length)
     return c.data_policy === "local_only"
-      ? {step: 2, title: "Review the saved concerns", reason: "You can inspect the saved proposal locally. Asking the agent or sending a revision requires permission in Tenant setup."}
+      ? {step: 2, title: "Review the saved concerns", reason: "You can inspect the saved proposal locally. Asking the agent or sending a revision requires permission when you send."}
       : {step: 2, title: "Review the agent’s open questions", reason: "Read the unresolved items in the pack review. Ask the agent to explain their business impact before deciding; its concerns are not confirmed engine failures."};
   if (
     !c.sources.length ||
-    !c.sources.some((s) => s.kind === "schema") ||
-    !c.sources.some((s) => s.kind === "samples")
+    (d.proposal && !d.proposal_stale && (!c.sources.some((s) => s.kind === "schema") ||
+    !c.sources.some((s) => s.kind === "samples")))
   )
     return {
       step: 1,
       title: "Add the missing tenant evidence",
       reason:
-        "Bring a process description, the event contract and a few example events. You can begin a conceptual draft before all inputs are available.",
+        "Start with any source. Testing needs a schema and real examples.",
     };
   if (d.pending_decisions || JSON.stringify(c.decisions) !== JSON.stringify(d.content.decisions))
     return {step: 2, title: "Apply your pending answers", reason: "The agent has not incorporated these answers yet. Apply them together, then review and rerun the examples."};
@@ -106,9 +104,9 @@ export function nextTask(
         : "Choose what a correct result looks like",
       reason: c.expected_nodes.length > 0 && !c.graph_reviewed
         ? "Your selections are saved, but their review is not confirmed. Review them in Questions to answer, tick the graph review box and continue."
-        : "Select expected answers and graph outcomes before running the test. The agent must not choose the pass criteria for you.",
+        : "Check suggested answers against your examples or define what you expect to find.",
     };
-  if (!c.trust_reviewed) return {step: 0, title: "Review which sources this test trusts", reason: "Confirm the source-trust settings in Tenant setup before running examples. This does not grant production access."};
+  if (c.trusted_ids.length && !c.trust_reviewed) return {step: 5, title: "Confirm the selected reports", reason: "Check the systems selected for this test."};
   if (!d.sandbox)
     return {
       step: 5,
@@ -167,8 +165,6 @@ export function AuthorSession({
   }, [running, start]);
   const allowed =
     caps.authoring &&
-    content.data_policy === "provider_allowed" &&
-    content.redaction_confirmed &&
     !!content.scope.trim() &&
     !!content.sources.length;
   return (
@@ -259,9 +255,7 @@ export function AuthorSession({
             </>}
             {!allowed && (
               <p className="wb-muted">
-                To use the agent, complete tenant scope, provider
-                permission and data review, add at least one source, and
-                configure the agent.
+                Add a description or a source, check the scope and make sure the agent is configured.
               </p>
             )}
           </>
@@ -293,6 +287,7 @@ export function AuthorSession({
 }
 
 export function ModelReview({
+  groupsPending,
   draft,
   content,
   busy,
@@ -313,6 +308,7 @@ export function ModelReview({
   busy: boolean;
   dirty: boolean;
   onDecision: (id: string, value: string) => void;
+  groupsPending?: boolean;
   onAccept: (acceptedRemovals: string[], acceptedChanges: string[], confirmedPolicies: string[]) => void;
   onApplyAnswers: () => void;
   onAddMaterial: () => void;
@@ -501,6 +497,24 @@ export function ModelReview({
       </section>
       <section className="wb-card" aria-label="Decide and accept">
         <h2>Decide and accept</h2>
+        {draft.withdrawn_answers && <details>
+          <summary>Earlier answers set aside after scope or source changes</summary>
+          <p>These answers no longer apply. They are kept here for reference.</p>
+          <ul>{Object.entries(draft.withdrawn_answers).map(([id, value]) =>
+            <li key={id}><strong>{value.question}</strong> {value.answer} — {value.reason}</li>)}</ul>
+        </details>}
+        {draft.resolved_decisions && Object.keys(draft.resolved_decisions).some(id => !decisions.some(d => d.id === id)) && (
+          <details>
+            <summary>Review saved answers</summary>
+            {Object.entries(draft.resolved_decisions).filter(([id]) => !decisions.some(d => d.id === id)).map(([id, entry]) => (
+              <label key={id}>{entry.question} · revision {entry.revision}
+                <textarea rows={2} disabled={disabled} value={content.decisions[id] || ""}
+                  onChange={e => onDecision(id, e.target.value)} />
+              </label>
+            ))}
+            <p>Edit an answer and apply your changes together. Clearing an answer withdraws that decision.</p>
+          </details>
+        )}
         {proposal && !pending.length && <p>No additional recorded decisions are waiting. Items above may still need your input; this does not mean the pack is ready.</p>}
         {proposal && <h3 id="recorded-decisions" tabIndex={-1}>Recorded decisions · {pending.length} awaiting your answer</h3>}
         {pack && <fieldset><legend>Confirm this pack</legend>
@@ -513,13 +527,24 @@ export function ModelReview({
           </label>)}
         </fieldset>}
         {!!decisions.length && <button type="button" className="wb-secondary" onClick={onAddMaterial}>Add supporting material</button>}
-        {decisions.map((d, index) => (
-          <div key={d.id}><label>
+        {draft.proposal_stale && !draft.question_basis && !!decisions.length && <p>Update the proposal before answering. These questions used earlier evidence.</p>}
+        {decisions.map((d, index) => {
+          const suggestion = draft.clarifications?.suggestions?.[d.id];
+          return <div key={d.id}><label>
             {d.question}<small>{d.effect}</small>
-            <textarea rows={2} value={content.decisions[d.id] || ""}
+            <textarea rows={2} disabled={draft.proposal_stale && !draft.question_basis} value={content.decisions[d.id] || ""}
               onChange={(e) => onDecision(d.id, e.target.value)} />
-          </label>{explain?.("decision", index)}</div>
-        ))}
+          </label>
+          {suggestion && !content.decisions[d.id] && (
+            <div className="wb-muted">
+              <p>From {content.sources.find(s => s.id === suggestion.source_id)?.name}, example {suggestion.record}: {suggestion.example}</p>
+              <p>Suggested answer: {suggestion.answer}</p>
+              <button type="button" className="wb-secondary" disabled={disabled}
+                onClick={() => onDecision(d.id, suggestion.answer)}>Use this answer</button>
+            </div>
+          )}
+          {explain?.("decision", index)}</div>;
+        })}
         {unapplied && <p role="status">Your answers are pending. Apply them together before accepting or testing this pack.</p>}
         {(decisions.length > 0 || unapplied) && <p id="apply-answers-reason" role="status">{busy || draft.job?.status === "running" ? "Wait for the current task to finish before applying answers." : pending.length ? `Answer all recorded questions before applying them. Still unanswered: ${pending.length} recorded questions. If you do not know, leave the question blank. You can return with more information; nothing is sent or approved.` : !unapplied ? "There are no new answers to apply." : "All questions have answers. Apply them together to request a revised proposal; this does not approve it."}</p>}
         {(decisions.length > 0 || unapplied) && <button aria-describedby="apply-answers-reason" disabled={busy || draft.job?.status === "running" || !unapplied || !!pending.length}
@@ -606,7 +631,7 @@ export function ModelReview({
               aria-describedby={!draft.proposal_evidence?.ready ? "workbench-proposal-evidence" : undefined}
               disabled={
                 disabled ||
-                !policiesReady || !!pending.length || changes.some(change => !acceptedChanges.includes(change.id)) || removals.some(item => !acceptedRemovals.includes(item)) ||
+                groupsPending || !policiesReady || !!pending.length || changes.some(change => !acceptedChanges.includes(change.id)) || removals.some(item => !acceptedRemovals.includes(item)) ||
                 !draft.validation?.passed || !draft.proposal_evidence?.ready ||
                 !!draft.review?.rejected_facts?.length ||
                 (!!draft.review?.pack_accepted &&

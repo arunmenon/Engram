@@ -181,7 +181,8 @@ async def test_constraints_from_constraints_cypher(session):
     except neo4j.exceptions.DatabaseError:
         print("  NOT NULL constraints NOT available (Community Edition confirmed)")
         print(
-            "  -> NOT NULL enforcement delegated to application layer (Pydantic + projection worker)"
+            "  -> NOT NULL enforcement delegated to application layer "
+            "(Pydantic + projection worker)"
         )
 
 
@@ -452,7 +453,7 @@ async def test_node_property_lists(session):
     # Float comparison with tolerance
     retrieved_embedding = list(record["embedding"])
     assert len(retrieved_embedding) == len(embedding)
-    for expected_val, actual_val in zip(embedding, retrieved_embedding):
+    for expected_val, actual_val in zip(embedding, retrieved_embedding, strict=True):
         assert abs(expected_val - actual_val) < 1e-6, (
             f"Embedding value mismatch: expected {expected_val}, got {actual_val}"
         )

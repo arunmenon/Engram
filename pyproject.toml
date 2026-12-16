@@ -60,6 +60,7 @@ packages = ["src/context_graph"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+pythonpath = ["scripts"]  # tests import the Spanner case scripts by module name
 markers = [
     "infra: infrastructure validation tests (require docker services)",
     "unit: unit tests (no external dependencies)",

@@ -29,6 +29,11 @@ class Store:
                 "(id TEXT PRIMARY KEY, owner TEXT NOT NULL, revision INTEGER NOT NULL, "
                 "record TEXT NOT NULL)"
             )
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS group_snapshots "
+                "(owner TEXT, draft TEXT, revision INTEGER, record TEXT, "
+                "PRIMARY KEY(owner,draft,revision))"
+            )
         path.chmod(0o600)
 
     def connect(self) -> sqlite3.Connection:
@@ -85,6 +90,11 @@ class Store:
         record["revision"] = revision + 1
         self.audit(record, action, owner)
         with self.connect() as db:
+            if record.get("group_snapshot") == record["revision"]:
+                db.execute(
+                    "INSERT INTO group_snapshots VALUES (?,?,?,?)",
+                    (owner, record["id"], record["revision"], json.dumps(record)),
+                )
             changed = db.execute(
                 "UPDATE drafts SET revision=?, record=? WHERE id=? AND owner=? AND revision=?",
                 (record["revision"], json.dumps(record), record["id"], owner, revision),
@@ -92,6 +102,14 @@ class Store:
             if changed.rowcount != 1:
                 raise ConflictError("Draft changed. Reload before applying this result.")
         return record
+
+    def snapshot(self, owner: str, draft: str, revision: int) -> dict[str, Any] | None:
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT record FROM group_snapshots WHERE owner=? AND draft=? AND revision=?",
+                (owner, draft, revision),
+            ).fetchone()
+            return json.loads(row[0]) if row else None
 
     def recover_jobs(self) -> None:
         """Called under the process lock before accepting requests after a restart."""

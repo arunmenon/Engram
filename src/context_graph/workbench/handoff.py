@@ -30,7 +30,8 @@ import yaml
 from pydantic import ValidationError
 
 from context_graph.workbench.engine import digest, engine_revision
-from context_graph.workbench.models import Content
+from context_graph.workbench.groups import describe, group_review
+from context_graph.workbench.models import Content, OntologyGroup
 from context_graph.workbench.sandbox import evaluation_artifact
 
 KIND = "engram.approved-pack-handoff"
@@ -70,6 +71,27 @@ def approval_digest(record: dict[str, Any]) -> str:
     return digest({key: record[key] for key in ("content", "proposal", "validation", "sandbox")})
 
 
+def check_package(package: Any, engine: str | None = None) -> list[str]:
+    """Version four wraps a sealed pack with frozen, reproducible dependencies."""
+    from context_graph.workbench.inheritance import rebuild, verify_snapshot
+
+    if not isinstance(package, dict) or package.get("version") != 4:
+        return _check_base(package, engine)
+    if type(package["version"]) is not int or not verify_snapshot(package):
+        return ["Invalid inherited pack metadata"]
+    body = dict(package)
+    if body.pop("handoff_digest", None) != _seal(body):
+        return ["The package was changed after it was issued"]
+    try:
+        rebuild(package)
+    except (KeyError, AttributeError, TypeError, ValueError, RecursionError, yaml.YAMLError):
+        return ["Cannot rebuild the approved bundle from the inherited definitions"]
+    del body["dependency_snapshots"]
+    body["version"] = body.pop("base_handoff_version", None)
+    del body["inherited"]
+    return _check_base({**body, "handoff_digest": _seal(body)}, engine)
+
+
 def _sha256(text: str) -> str:
     return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
 
@@ -79,6 +101,37 @@ def _seal(body: dict[str, Any]) -> str:
 
 
 def build(record: dict[str, Any], engine: str) -> dict[str, Any]:
+    from context_graph.workbench.inheritance import rebuild, verify_snapshot
+
+    package = _base_package(record, engine)
+    pins = record["content"].get("pack_pins")
+    if not pins:
+        return package
+    items = record["validation"].get("inherited")
+    package.update(
+        base_handoff_version=package["version"],
+        version=4,
+        inherited=items,
+        dependency_snapshots=record["validation"].get("dependency_snapshots"),
+    )
+    if not verify_snapshot(package) or {k: v["pin"] for k, v in items.items()} != pins:
+        raise HandoffError("Revalidate inherited definitions before handoff")
+    try:
+        rebuild(package)
+    except (
+        KeyError,
+        AttributeError,
+        TypeError,
+        ValueError,
+        RecursionError,
+        yaml.YAMLError,
+    ) as error:
+        raise HandoffError("Check the inherited bundle before handoff") from error
+    package.pop("handoff_digest")
+    return {**package, "handoff_digest": _seal(package)}
+
+
+def _base_package(record: dict[str, Any], engine: str) -> dict[str, Any]:
     """Return the handoff package, or refuse if the approval is absent or not current."""
     approval = record.get("approval")
     pack = (record.get("proposal") or {}).get("pack")
@@ -133,15 +186,25 @@ def build(record: dict[str, Any], engine: str) -> dict[str, Any]:
         "sandbox_backend": sandbox_backend,
         "activation": "not_requested",
     }
+    if record["proposal"].get("groups"):
+        info = group_review(record)
+        if info["problems"]:
+            raise HandoffError("Resolve the group assignments first")
+        body["version"] = 3
+        body["ontology_groups"] = {
+            "groups": info["groups"],
+            "links": info["links"],
+            "sources": {s.id: s.name for s in content.sources},
+        }
     return {**body, "handoff_digest": _seal(body)}
 
 
-def check_package(package: Any, engine: str | None = None) -> list[str]:
+def _check_base(package: Any, engine: str | None = None) -> list[str]:
     """Problems found in the file itself. An empty list means it is internally consistent."""
     if not isinstance(package, dict) or package.get("kind") != KIND:
         return ["Not an approved pack handoff (a draft preview export is not one)"]
     version = package.get("version")
-    if isinstance(version, bool) or version != VERSION:
+    if type(version) is not int or version not in (VERSION, 3):
         return ["Unsupported handoff version"]
     shape_problems = _shape_problems(package)
     if shape_problems:
@@ -162,8 +225,32 @@ def check_package(package: Any, engine: str | None = None) -> list[str]:
 def _shape_problems(package: dict[str, Any]) -> list[str]:
     """Field set and types, checked before any digest so later reads cannot fail."""
     missing = sorted(_PACKAGE_FIELDS - package.keys())
-    unexpected = sorted(package.keys() - _PACKAGE_FIELDS, key=str)
-    problems = []
+    problems: list[str] = []
+    extra = {"ontology_groups"} if package["version"] == 3 else set()
+    unexpected = sorted(package.keys() - _PACKAGE_FIELDS - extra, key=str)
+    if extra:
+        metadata = package.get("ontology_groups")
+        try:
+            if not isinstance(metadata, dict):
+                raise ValueError
+            if (
+                set(metadata) != {"groups", "links", "sources"}
+                or not isinstance(metadata["groups"], list)
+                or len(metadata["groups"]) > 40
+            ):
+                raise ValueError
+            if not isinstance(metadata["sources"], dict) or not all(
+                isinstance(n, str) and n.strip() for n in metadata["sources"].values()
+            ):
+                raise ValueError
+            groups = [OntologyGroup.model_validate(g).model_dump() for g in metadata["groups"]]
+            if not groups or not isinstance(metadata["sources"], dict):
+                raise ValueError
+            info = describe(groups, yaml.safe_load(package["pack_yaml"]), set(metadata["sources"]))
+            if info["problems"] or info["links"] != metadata["links"]:
+                raise ValueError
+        except (KeyError, TypeError, ValueError, AttributeError, RecursionError, yaml.YAMLError):
+            problems.append("Invalid ontology group metadata")
     if missing:
         problems.append("Missing fields: " + ", ".join(missing))
     if unexpected:
