@@ -1,4 +1,4 @@
-// Requires a fresh fixture database. Chrome replay of sanitized Spanner evidence. Only scripted comparisons reach the API.
+// The repeat arm includes one injected expected link. Requires a fresh fixture database. Chrome replay of sanitized Spanner evidence. Only scripted comparisons reach the API.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const {
@@ -50,13 +50,26 @@ async function check(page, tenant, pack) {
     pack === "pdlc" ? 3 : 0,
   );
   for (const arm of report.arms) {
+    const title = {
+      baseline: "Configured",
+      repeat: "Repeat control",
+      candidate: "Draft",
+    }[arm.name];
+    const card = page
+      .locator("article")
+      .filter({
+        has: page
+          .locator("h4")
+          .filter({ hasText: new RegExp("^" + title + "$") }),
+      });
+    assert.equal(await card.count(), 1);
     for (const [label, ids] of [
       ["Missing", arm.missing],
       ["Unexpected", arm.unexpected],
     ]) {
       for (const id of ids)
         assert(
-          (await page.getByText(label + " · " + id, { exact: true }).count()) >
+          (await card.getByText(label + " · " + id, { exact: true }).count()) >
             0,
         );
     }

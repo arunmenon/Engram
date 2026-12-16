@@ -346,3 +346,11 @@ Chrome initially failed on the missing explanation. Build Dqx-K4B1 and Chrome re
 Before diagnostic recheck, simulate an expected APPLIES_TO relationship under the old decision ID in the repeat arm. Retain the unexpected raw link while suppressing misleading scope guidance for that arm only. Check all graph differences and status labels in both packs.
 
 [Diagnostic review](Fable-diagnostic-bc02ad68.md) identified misleading scope guidance for a changed decision ID. The extended Chrome test reproduced three warnings instead of two. It passed after checking for a missing relationship to the same target. Both packs passed simulated replay and build Dt9P4lVQ passed.
+
+[Scope recheck](Fable-diagnostic-bb61294e.md) cleared the warning. A further fresh Chrome run scoped each missing and unexpected graph record to its own result card. Both domains passed.
+
+### Integration compatibility with 3b430975
+
+The integration branch added curated task retrieval via #192. Applied the binary diff be250e49..bc02ad68 to a detached 3b430975 checkout without merging, producing tree dde696120da1481aaaa21b8adf905b6e1b502189. Ruff and mypy (203 files) passed. Compared default intent, HyDE and applicable extraction prompt hashes against the clean 3b430975 archive using the eight pack configurations from the parity record. All matched. Later scope edits affect only frontend and review files. This local check leaves the PR bases unchanged.
+
+The isolated combined unit suite on tree dde69612 passed 3,765 tests with 15 skipped and 252 warnings in 282.06 seconds. The tree hash was unchanged after execution. This does not establish GitHub CI on the stacked PR.
