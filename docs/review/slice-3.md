@@ -1,6 +1,6 @@
 # Engram onboarding Slice 3 | Tenant prompt lifecycle
 
-Current integration base be250e49. Results before the integration refresh refer to 1bed7f28. Search remains local. Provider-backed intent and HyDE trials are confined to synthetic sandbox comparisons.
+The drafts started from be250e49. A separate compatibility run tested integration 3b430975 before the startup and empty-result changes. Results before the integration refresh refer to 1bed7f28. Search remains local. Provider-backed intent and HyDE trials are confined to synthetic sandbox comparisons.
 
 [Runtime draft PR #234](https://github.com/arunmenon/Engram/pull/234) targets integration/engram-ontology-v2. [Integration review](Fable-v2-runtime.md) identified an ambient prompt pin on legacy snapshots. Fixed in f93e0e1a, 107 tests passed including PDLC and Procurement. [Focused recheck](Fable-v2-pin-recheck.md) cleared the finding. [Workbench draft PR #235](https://github.com/arunmenon/Engram/pull/235) stacks on #234. Both issues remain open pending combined and live evidence.
 
@@ -17,8 +17,21 @@ Write expected and counterexample results before tests, regression tests before 
 | Contract and threat review | 2,3,5,6 | Open #199 and #198 | Approved for runtime work | [Design recheck](Fable-recheck.md) |
 | #199 runtime | 2,3,6 | Contract | Draft #234. API retrieval local-only, live sandbox worker exercised | Default parity, tenant isolation across restart, rejection before serving, call traces |
 | #198 operator experience | 5 | Resolver | Draft #235. Synthetic authorization and handoff verified, no activation | Browser and API journeys, audit and stale approval denial |
-| Sandbox and combined verification | 2,3,5,6 | #177 coordination | Live Spanner verified at 036e88c0. Delivery exact graph checks failed, Procurement passed | Separate graph states, actual worker and retrieval evidence, full regression |
+| Sandbox and combined verification | 2,3,5,6 | #177 coordination | Spanner delivery failed exact graph checks at 036e88c0 and d975e637. Procurement passed without extraction at 036e88c0 | Separate graph states, actual worker and retrieval evidence, full regression |
 | Staging verification | 2,3,6 | #197 authorized promotion | Pending external verification | Digest matching on both processes, mismatch refused |
+
+### Evidence by acceptance criterion
+
+| Criterion | Verified | Remaining boundary |
+|---|---|---|
+| #199.1 tenant separation | Restart tests render distinct tenant guidance. Dedicated leases 212–215 checked distinct manifests and prior-worker denial on each pack. | Sequential sandbox leases, no simultaneous deployed tenants. |
+| #199.2 actual execution | [Initial trial](slice-3-spanner-036e88c0.json), [atomic diagnostic](slice-3-atomic-1676754f.json) and [guidance trial](slice-3-guidance-d975e637.json) separate storage, dispatch, graph and ranking outcomes. | Delivery failed exact graph checks in both OpenAI runs. HyDE lacked an indexed embedding channel and cannot count as effective retrieval coverage. |
+| #199.3 startup and restoration | [Sandbox records](slice-3-startup-fe4299e0.json) agree and negative tests refused both wrong pins. Restoration checks preserve replay warnings. | #197 needs authorized staging records for the approved artifact, matching build and negative startup proof. |
+| #199.4 compatibility | Eight default prompt configurations matched. Disabled and fallback tests use synthetic workloads. | No production access or production behavior claim. |
+| #198.1–2 library and drafts | Browser preview, scoped editor, inherited reset, diff, and recovery. See test_workbench_prompts.py and prompt-upgrade.cjs. | Screen reader behavior unverified. |
+| #198.3 comparison | Three isolated arms, independent control, graph and ranking differences, failure traces and separate provider receipts. See prompt-diagnostics.cjs. | Simulated UI replay does not change the failed graph result. |
+| #198.4 approval and handoff | test_prompt_approval.py covers admin separation, revocation, invalidation and verified download. | No real approval, promotion or activation. |
+| #198.5 isolation and upgrades | Tenant grant, rebind and restoration tests plus keyboard recovery for both packs. | A restored prompt does not undo existing graph writes. |
 
 ## Proposed decisions for review
 
@@ -386,3 +399,7 @@ For reproduction use the same model and suite as 036e88c0. Configure PDLC extrac
 Before UI work simulate a generated no_proposals outcome in the candidate. Show an explicit empty result and preserve the graph failure. Procurement no_profile should stay a skip.
 
 Chrome initially missed the no_proposals explanation. Build BTcD2WZ6 passed and Chrome verified the injected reason in the Delivery candidate and its absence on Procurement. Raw failed comparisons remain unchanged.
+
+[Empty-result review](Fable-empty-6f8e0c9e.md) cleared b364095b runtime and 6f8e0c9e Workbench. The 81-test run covers the runtime changes and Chrome covers the Workbench change. The planner records rejection reasons for invalid proposals, duplicates and limit violations. No in-repository extraction consumer was found that requires the old applied reason. The historical OpenAI run preceded the telemetry change. The browser test injects the new reason and checks the failure count. No new live model claim.
+
+[CI at b364095b](https://github.com/arunmenon/Engram/actions/runs/49754808441) passed lint, integration and unit jobs. Workbench 6f8e0c9e passed 3,718 local unit tests with 15 skips and 239 warnings in 289.01 seconds. The stacked PR still has no independent CI run.
