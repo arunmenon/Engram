@@ -326,3 +326,9 @@ Before changing retired-step recovery, require Enter to return focus to the sele
 Chrome initially failed the selected-step focus assertion. After the change, focus, status text and retained guidance passed at 640 CSS pixels and the build produced CAxxiLCY. No screen reader was used.
 
 Before the next dedicated slot check, construct two synthetic tenant bindings per pack with the same revision label and different guidance. Require distinct manifest digests, the correct guidance per worker, rejection of the prior worker during the next lease and rejection after release. This exercises rebinding on a shared sandbox, without production access or model calls.
+
+At 7a911081 PDLC epochs 212–213 and Procurement 214–215 used two synthetic sources per pack on dedicated Spanner. Identical revision labels with different intent guidance produced distinct digests. Each pack extraction worker carried the correct marker, passed authority during its own lease and failed after release. During each second lease, the first worker remained open and was denied. Final state ready. This verifies the shared slot boundary, without proving concurrent deployments or model behavior. Expanded Chrome recovery to both tenants and verified both at 640 CSS pixels.
+
+Before the next edit, inject a blank example in the retained intent step. After removal, saving must move focus to the example validation error. Correct the example and verify a successful save.
+
+[Focus review](Fable-focus-7a911081.md) identified stale removal feedback taking priority over validation. Chrome reproduced this failure, then passed focus on removal and failed save, correction, save and reload in PDLC and Procurement at 640 CSS pixels. Build D8Ma7ECU passed.

@@ -144,9 +144,9 @@ function Editor({
     if (busy) return;
     if (notice === "Approved" || notice.startsWith("Verified handoff"))
       approvalStatus.current?.focus();
-    else if (notice.startsWith("Removed ")) selectedStep.current?.focus();
     else if (preview) comparison.current?.focus();
     else if (error || notice.startsWith("Saved")) feedback.current?.focus();
+    else if (notice.startsWith("Removed ")) selectedStep.current?.focus();
   }, [busy, preview, error, notice]);
   const url = "/prompts/" + encodeURIComponent(tenant);
   const storage =
@@ -344,6 +344,7 @@ function Editor({
     source?: number,
   ) {
     if (!record || busy || conflict) return;
+    setNotice("");
     if (action !== "restore") {
       for (const draft of steps) {
         const blank = draft.terminology.findIndex(
