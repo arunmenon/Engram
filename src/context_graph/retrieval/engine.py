@@ -309,7 +309,7 @@ class RetrievalEngine:
         nodes = {k: v for k, v in nodes.items() if k in keep_set}
 
         # Bump access counts for event nodes only
-        event_ids = [nid for nid in nodes if nid.startswith("evt")]
+        event_ids = [nid for nid, node in nodes.items() if node.node_type == "Event"]
         await self._bump_access_counts(event_ids)
 
         # Build next cursor (offset-based)
