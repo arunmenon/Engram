@@ -1,0 +1,147 @@
+{
+  "commit": "1676754f",
+  "engine": "sha256:e4ab4491d1af8df76a8b16c2e353ae449b5b675d6b17c1b98e34ca635e281f5c",
+  "atomic_writes": [
+    {
+      "nodes": 1,
+      "edges": 1
+    }
+  ],
+  "report": {
+    "output_changes": [],
+    "mode": "scripted",
+    "approval_eligible": false,
+    "dataset": "sha256:e5dd90e2341fa78a2d9131ed3cf6959054cad8bfc70782e70ab0a68c85cca51a",
+    "baseline_comparable": true,
+    "graph_changes": false,
+    "baseline_variance": false,
+    "arms": [
+      {
+        "name": "baseline",
+        "backend": "spanner",
+        "sandbox": {
+          "source_fingerprint": "193d41929706184df9ddbae0d6b03fe9cf0d1d43510d6a4770c5ec2704c1c599",
+          "slot_manifest": "sha256:09dbdf63c82c1d4ec18993a85b280bce0971188df54877e3f68cb7b021dc19d5",
+          "slot_bundle": "sha256:e499c7976d7585e0a5c7659cc0f6aa79efbe12da0ec77a5126565fac72f6c1c1",
+          "epoch": 207,
+          "cleanup": "verified"
+        },
+        "manifest": "sha256:09dbdf63c82c1d4ec18993a85b280bce0971188df54877e3f68cb7b021dc19d5",
+        "checks_passed": false,
+        "questions": [
+          {
+            "text": "How will failed refunds be retried?",
+            "ranked": [
+              "e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+              "972b96f8-7339-5465-a171-62987a351b84"
+            ],
+            "truncated": false,
+            "missing": [],
+            "unexpected": [
+              "972b96f8-7339-5465-a171-62987a351b84"
+            ]
+          }
+        ],
+        "missing": [],
+        "unexpected": [
+          "972b96f8-7339-5465-a171-62987a351b84 FOLLOWS e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+        ],
+        "entities": [
+          "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023",
+          "DesignElement:refunds|retry|1",
+          "Release:calendar|1"
+        ],
+        "links": [
+          "972b96f8-7339-5465-a171-62987a351b84 FOLLOWS e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "DesignElement:refunds|retry|1 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "Release:calendar|1 DERIVED_FROM 972b96f8-7339-5465-a171-62987a351b84"
+        ]
+      },
+      {
+        "name": "repeat",
+        "backend": "spanner",
+        "sandbox": {
+          "source_fingerprint": "193d41929706184df9ddbae0d6b03fe9cf0d1d43510d6a4770c5ec2704c1c599",
+          "slot_manifest": "sha256:09dbdf63c82c1d4ec18993a85b280bce0971188df54877e3f68cb7b021dc19d5",
+          "slot_bundle": "sha256:e499c7976d7585e0a5c7659cc0f6aa79efbe12da0ec77a5126565fac72f6c1c1",
+          "epoch": 208,
+          "cleanup": "verified"
+        },
+        "manifest": "sha256:09dbdf63c82c1d4ec18993a85b280bce0971188df54877e3f68cb7b021dc19d5",
+        "checks_passed": false,
+        "questions": [
+          {
+            "text": "How will failed refunds be retried?",
+            "ranked": [
+              "e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+              "972b96f8-7339-5465-a171-62987a351b84"
+            ],
+            "truncated": false,
+            "missing": [],
+            "unexpected": [
+              "972b96f8-7339-5465-a171-62987a351b84"
+            ]
+          }
+        ],
+        "missing": [],
+        "unexpected": [
+          "972b96f8-7339-5465-a171-62987a351b84 FOLLOWS e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+        ],
+        "entities": [
+          "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023",
+          "DesignElement:refunds|retry|1",
+          "Release:calendar|1"
+        ],
+        "links": [
+          "972b96f8-7339-5465-a171-62987a351b84 FOLLOWS e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "DesignElement:refunds|retry|1 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "Release:calendar|1 DERIVED_FROM 972b96f8-7339-5465-a171-62987a351b84"
+        ]
+      },
+      {
+        "name": "candidate",
+        "backend": "spanner",
+        "sandbox": {
+          "source_fingerprint": "4790b1ba2ba0901b8e5c2eb312cf7de0bb769c5ccd8333d2c99c2bf62438617e",
+          "slot_manifest": "sha256:2574da4d501425a820e610ab84d9fcb643773ffabf7443d07107f93245d853c6",
+          "slot_bundle": "sha256:35280d6d60aee20cbf2a6aef5946e8e997f66c73d76dbcc80216f37ecdfbab13",
+          "epoch": 209,
+          "cleanup": "verified"
+        },
+        "manifest": "sha256:9a5f5eed20f5e540d3715c3a61f8039b82f31ad8a671170fb93f69a11a891291",
+        "checks_passed": false,
+        "questions": [
+          {
+            "text": "How will failed refunds be retried?",
+            "ranked": [
+              "e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+              "972b96f8-7339-5465-a171-62987a351b84"
+            ],
+            "truncated": false,
+            "missing": [],
+            "unexpected": [
+              "972b96f8-7339-5465-a171-62987a351b84"
+            ]
+          }
+        ],
+        "missing": [],
+        "unexpected": [
+          "972b96f8-7339-5465-a171-62987a351b84 FOLLOWS e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+        ],
+        "entities": [
+          "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023",
+          "DesignElement:refunds|retry|1",
+          "Release:calendar|1"
+        ],
+        "links": [
+          "972b96f8-7339-5465-a171-62987a351b84 FOLLOWS e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "DesignElement:refunds|retry|1 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+          "Release:calendar|1 DERIVED_FROM 972b96f8-7339-5465-a171-62987a351b84"
+        ]
+      }
+    ]
+  }
+}

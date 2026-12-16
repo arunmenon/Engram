@@ -1071,8 +1071,27 @@ class SpannerGraphStore(GraphOperations):
         *,
         reinterpret: bool = False,
     ) -> dict[str, int]:
+        return await self._commit_graph_rows(nodes, states, edges, reinterpret=reinterpret)
+
+    async def apply_extraction(
+        self, nodes: list[NodeWrite], edges: list[EdgeWrite]
+    ) -> dict[str, int]:
+        if not nodes and not edges:
+            return {"nodes": 0, "edges": 0}
+        return await self._commit_graph_rows(nodes, [], edges, extraction=True)
+
+    async def _commit_graph_rows(
+        self,
+        nodes: list[NodeWrite],
+        states: list[StateChange],
+        edges: list[EdgeWrite],
+        *,
+        reinterpret: bool = False,
+        extraction: bool = False,
+    ) -> dict[str, int]:
         from google.cloud.spanner_v1 import KeySet
 
+        from context_graph.adapters.extraction_writes import extraction_keys, extraction_rows
         from context_graph.domain.pack_removals import (
             validate_edge_removals,
             validate_node_removals,
@@ -1081,7 +1100,9 @@ class SpannerGraphStore(GraphOperations):
 
         validate_node_removals(nodes)
         validate_edge_removals(edges)
-        node_keys, edge_keys = snapshot_keys(nodes, states, edges)
+        node_keys, edge_keys = (
+            extraction_keys(nodes, edges) if extraction else snapshot_keys(nodes, states, edges)
+        )
 
         def work(transaction: Any) -> dict[str, int]:
             rows = list(
@@ -1104,9 +1125,14 @@ class SpannerGraphStore(GraphOperations):
             current_edges = {
                 ((r[0], r[1]), r[2], (r[3], r[4])): json_value(r[5]) for r in edge_rows
             }
-            node_updates, edge_updates, report = decide(
-                nodes, states, edges, current_nodes, current_edges, reinterpret=reinterpret
-            )
+            if extraction:
+                node_updates, edge_updates, report = extraction_rows(
+                    nodes, edges, current_nodes, current_edges
+                )
+            else:
+                node_updates, edge_updates, report = decide(
+                    nodes, states, edges, current_nodes, current_edges, reinterpret=reinterpret
+                )
             self._budget.check(
                 [node_row_cost(k, v, embeddings.get(k)) for k, v in node_updates.items()]
                 + [edge_row_cost(k, v) for k, v in edge_updates.items()]

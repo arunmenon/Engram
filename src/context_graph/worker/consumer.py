@@ -150,7 +150,7 @@ class BaseConsumer:
 
     # -- Pending drain -----------------------------------------------------
 
-    async def _drain_pending(self) -> None:
+    async def _drain_pending(self, *, backoff: bool = False) -> None:
         """Process this consumer's pending items, retrying failures, then return.
 
         Each sweep reads the pending items once, in order, moving the cursor
@@ -167,8 +167,14 @@ class BaseConsumer:
         # Processed in this run; with deferred_ack they stay pending until the
         # subclass flushes, and must not be processed again
         processed_this_run: set[str] = set()
+        delay = self._transient_backoff_ms
 
         while not self._stopped:
+            if backoff:
+                await asyncio.sleep(delay / 1000)
+                if self._stopped:
+                    return
+                delay = min(delay * 2, self._transient_backoff_max_ms)
             # H5: Delivery counts for pending items (for dead-letter check)
             delivery_counts = await self._get_delivery_counts()
             cursor: str | None = None
@@ -276,6 +282,7 @@ class BaseConsumer:
                     )
                 continue
 
+            retry_pending = False
             for delivery in deliveries:
                 entry_id = delivery.position
                 try:
@@ -288,13 +295,18 @@ class BaseConsumer:
                     raise
                 except Exception:
                     CONSUMER_MESSAGE_ERRORS.labels(consumer=self._group_name).inc()
-                    # Item stays pending for retry on next read cycle
+                    # read_new advances past failures. Drain after siblings finish.
+                    # Deferred consumers own pending batches until they flush.
+                    retry_pending = not self.deferred_ack
                     log.exception(
                         "message_processing_failed",
                         entry_id=entry_id,
                         group=self._group_name,
                         consumer=self._consumer_name,
                     )
+
+            if retry_pending:
+                await self._drain_pending(backoff=True)
 
         await self.on_stop()
         log.info(

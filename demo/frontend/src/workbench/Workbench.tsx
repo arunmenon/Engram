@@ -1,3 +1,4 @@
+import { PromptLibrary } from "./PromptLibrary";
 import { OntologyReview } from "./OntologyReview";
 import { Guidance } from "./Guidance";
 import { IntakeEvidence } from "./IntakeEvidence";
@@ -101,7 +102,8 @@ export default function Workbench() {
     signal?: AbortSignal,
   ) {
     const response = await fetch(`/admin${path}`, {
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(35000)]) : AbortSignal.timeout(30000),
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(35000)])
+        : AbortSignal.timeout(path.startsWith("/prompts/") && path.endsWith("/compare") ? 570000 : 30000),
       method,
       headers: {
         Authorization: `Bearer ${key}`,
@@ -631,6 +633,8 @@ export default function Workbench() {
           >
             <ArrowLeft size={16} /> All tenants
           </button>
+          {!!caps.prompt_tenants?.length && <PromptLibrary tenants={caps.prompt_tenants}
+            operator={caps.operator} request={request} />}
           <div className="wb-nav-label">
             {context ? content.name : "TENANT DRAFTS"}
           </div>

@@ -337,6 +337,8 @@ class LLMSettings(BaseSettings):
 
     model_config = {"env_prefix": "CG_LLM_"}
 
+    prompt_manifest_digest: str | None = None
+
     model_id: str = "gpt-5.2-2025-12-11"
     temperature: float = 0.1
     max_tokens: int = 4096

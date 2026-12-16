@@ -64,6 +64,8 @@ if TYPE_CHECKING:
         ProposeDef,
     )
 
+PROMPT_VERSION = 1
+
 # Properties the system sets; a proposal never supplies them
 SYSTEM_PROPERTIES = frozenset(
     {

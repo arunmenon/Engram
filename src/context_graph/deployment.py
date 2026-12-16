@@ -13,13 +13,17 @@ import json
 import os
 import re
 import stat
+import sys
 import tempfile
+from contextlib import redirect_stdout
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any, Literal
 
+import rfc8785
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from context_graph.domain.prompt_revision import PromptRevision  # noqa: TC001 - deployment schema
 from context_graph.settings import Settings
 from context_graph.tenancy import (
     CredentialGrant,
@@ -45,6 +49,7 @@ class TenantSpec(_Strict):
     binding_id: str
     epoch: Literal[1] = 1
     settings: dict[str, Any]
+    prompt_revision: PromptRevision | None = Field(default=None, repr=False)
 
 
 class CredentialSpec(_Strict):
@@ -112,6 +117,7 @@ def _binding(spec: TenantSpec, digest: str) -> TenantBinding:
             spec.epoch,
             settings,
             engine_revision="source-sha256:" + digest,
+            prompt_revision=spec.prompt_revision,
         )
     except (ValueError, TypeError, KeyError) as exc:
         raise DeploymentError("Invalid tenant settings or pack configuration") from exc
@@ -195,6 +201,78 @@ def _require_real_endpoint() -> None:
         raise DeploymentError("Customer tenant deployment cannot use SPANNER_EMULATOR_HOST")
 
 
+def _prompt_snapshot(binding: TenantBinding) -> dict[str, Any]:
+    """Allowlist only reproducibility inputs. Never archive the settings object."""
+    settings = binding.settings()
+    revision = binding.prompt_revision
+    return {
+        "version": 1,
+        "tenant": binding.tenant_id,
+        "binding": binding.binding_id,
+        "database": binding.database_resource,
+        "engine": binding.engine_revision,
+        "bundle_digest": binding.bundle_digest,
+        "manifest_digest": binding.prompt_manifest_digest,
+        "revision": revision.model_dump(mode="json") if revision else None,
+        "packs": [p.canonical_json() for p in binding.bundle.registry.packs],
+        "model": settings.llm.model_dump(
+            include={"model_id", "temperature", "max_tokens", "timeout_seconds", "max_retries"}
+        ),
+        "intent": settings.intent.model_dump(
+            include={"use_llm", "fallback_on_error", "timeout_seconds"}
+        ),
+        "hyde": settings.hyde.model_dump(
+            include={"enabled", "temperature", "max_tokens", "hot_path_timeout_seconds"}
+        ),
+        "extraction": {
+            k: v
+            for k, v in settings.ontology.model_dump(mode="json").items()
+            if k.startswith("extraction_")
+        },
+    }
+
+
+def _snapshot_digest(snapshot: dict[str, Any]) -> str:
+    return "sha256:" + hashlib.sha256(rfc8785.dumps(snapshot)).hexdigest()
+
+
+def _history_path(config: Path, key: str) -> Path:
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", key):
+        raise DeploymentError("Invalid prompt archive identifier")
+    return config.parent / ".engram-prompts" / (key[7:] + ".json")
+
+
+def _read_snapshot(config: Path, key: str) -> dict[str, Any]:
+    path = _history_path(config, key)
+    try:
+        if path.parent.is_symlink() or path.parent.stat().st_mode & 0o077:
+            raise DeploymentError("Unsafe prompt history directory")
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+            mode = os.fstat(stream.fileno()).st_mode
+            if not stat.S_ISREG(mode) or mode & 0o077:
+                raise DeploymentError("Unsafe prompt archive")
+            data = json.load(stream)
+        if isinstance(data, dict) and _snapshot_digest(data) == key:
+            return data
+    except (OSError, ValueError, TypeError):
+        pass
+    raise DeploymentError("Prompt archive unavailable or changed")
+
+
+def _retain_prompt(config: Path, binding: TenantBinding) -> None:
+    snapshot = _prompt_snapshot(binding)
+    key = _snapshot_digest(snapshot)
+    path = _history_path(config, key)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if path.parent.is_symlink() or path.parent.stat().st_mode & 0o077:
+        raise DeploymentError("Unsafe prompt history directory")
+    try:
+        write_private_json(path, snapshot)
+    except DeploymentError:
+        # Concurrent preparation may have published the same content first.
+        _read_snapshot(config, key)
+
+
 def prepare(manifest: Path, output: Path) -> None:
     _require_real_endpoint()
     definition = _read(manifest, Manifest)
@@ -213,10 +291,14 @@ def prepare(manifest: Path, output: Path) -> None:
                 binding_id=spec.binding_id,
                 epoch=spec.epoch,
                 settings=json.loads(binding._settings_json),
+                prompt_revision=binding.prompt_revision,
                 bundle_digest=binding.bundle_digest,
             )
         )
     _validate_structure(bindings, definition.credentials)
+    for binding in bindings:
+        if binding.settings().llm.prompt_manifest_digest is not None:
+            _retain_prompt(output, binding)
     write_private_json(
         output,
         Resolved(
@@ -235,6 +317,7 @@ class Deployment:
         mode = path.stat().st_mode
         if not stat.S_ISREG(mode) or stat.S_IMODE(mode) & 0o077:
             raise DeploymentError("Resolved configuration must be a private 0400/0600 regular file")
+        self._path = path.absolute()
         self.resolved: Resolved = _read(path, Resolved)
         digest, _ = runtime_identity()
         if self.resolved.runtime_sha256 != digest:
@@ -247,11 +330,48 @@ class Deployment:
         ):
             raise DeploymentError("Resolved settings or pack contents changed")
 
-    def binding(self, tenant: str) -> TenantBinding:
+        self._configured = {b.tenant_id: b for b in self.bindings}
+        self._unavailable: set[str] = set()
+        self._archive_keys: dict[str, str] = {}
         for binding in self.bindings:
-            if binding.tenant_id == tenant:
-                return binding
-        raise DeploymentError("Unknown selected tenant")
+            if binding.settings().llm.prompt_manifest_digest is not None:
+                key = _snapshot_digest(_prompt_snapshot(binding))
+                self._archive_keys[binding.tenant_id] = key
+                try:
+                    _read_snapshot(self._path, key)
+                except DeploymentError:
+                    self._unavailable.add(binding.tenant_id)
+        self.bindings = [b for b in self.bindings if b.tenant_id not in self._unavailable]
+
+    def _review_binding(self, tenant: str) -> TenantBinding:
+        if tenant not in self._configured:
+            raise DeploymentError("Unknown selected tenant")
+        return self._configured[tenant]
+
+    def restore_candidate(self, tenant: str, key: str) -> TenantBinding:
+        """Reconstruct for review only. No authority to activate, replay or write."""
+        current = self._review_binding(tenant)
+        snapshot = _read_snapshot(self._path, key)
+        if (
+            snapshot.get("tenant") != current.tenant_id
+            or snapshot.get("database") != current.database_resource
+            or snapshot.get("binding") != current.binding_id
+        ):
+            raise DeploymentError("Incompatible prompt archive")
+        try:
+            raw = snapshot["revision"]
+            revision = PromptRevision.model_validate(raw) if raw is not None else None
+            candidate = current.with_prompt_revision(revision)
+            if _snapshot_digest(_prompt_snapshot(candidate)) == key:
+                return candidate
+        except (ValueError, KeyError, TypeError):
+            pass
+        raise DeploymentError("Prompt archive requires revalidation")
+
+    def binding(self, tenant: str) -> TenantBinding:
+        if tenant in self._unavailable:
+            raise DeploymentError("Selected tenant prompt archive unavailable")
+        return self._review_binding(tenant)
 
     def catalog(self) -> TenantCatalog:
         grants = []
@@ -260,7 +380,13 @@ class Deployment:
             if token is None:
                 raise DeploymentError("Missing credential environment variable: " + spec.token_env)
             grants.append(CredentialGrant.from_token(spec.principal(), token))
-        return TenantCatalog(tuple(self.bindings), tuple(grants))
+        # Check credential collisions across the entire configuration before
+        # filtering. A denied token must never authenticate as a healthy tenant.
+        catalog = TenantCatalog(tuple(self._configured.values()), tuple(grants))
+        if not self._unavailable:
+            return catalog
+        healthy = tuple(g for g in grants if g.principal.tenant_id not in self._unavailable)
+        return TenantCatalog(tuple(self.bindings), healthy)
 
     def inspect(self) -> dict[str, Any]:
         return {
@@ -274,10 +400,13 @@ class Deployment:
                     epoch=b.epoch,
                     bundle_digest=b.bundle_digest,
                     packs=[p.name for p in b.bundle.registry.packs],
+                    prompt_manifest_digest=b.prompt_manifest_digest,
+                    archive_unavailable=b.tenant_id in self._unavailable,
+                    prompt_archive_digest=self._archive_keys.get(b.tenant_id),
                     model=b.settings().llm.model_id,
                     unevaluated_override=b.settings().ontology.serve_unevaluated,
                 )
-                for b in self.bindings
+                for b in self._configured.values()
             ],
             "credential_env": [s.token_env for s in self.resolved.credentials],
         }
@@ -322,6 +451,12 @@ def main() -> None:
     prep = commands.add_parser("prepare", help="Freeze private settings once; no cloud calls")
     prep.add_argument("--manifest", required=True, type=Path)
     prep.add_argument("--output", required=True, type=Path)
+    restore = commands.add_parser(
+        "check-prompt-restore", help="Validate a retained prompt without activation"
+    )
+    restore.add_argument("--config", required=True, type=Path)
+    restore.add_argument("--tenant", required=True)
+    restore.add_argument("--archive-digest", required=True)
     for command in ("inspect", "schema", "initialize", "check", "serve", "worker"):
         sub = commands.add_parser(command)
         sub.add_argument("--config", required=True, type=Path)
@@ -342,9 +477,40 @@ def main() -> None:
             prepare(args.manifest, args.output)
             print("Private resolved configuration created; use it for every process")
             return
-        deployment = Deployment(args.config)
+        # Pack loading can emit warnings via structlog. Reserve stdout for CLI data.
+        with redirect_stdout(sys.stderr):
+            deployment = Deployment(args.config)
         if args.command == "inspect":
             print(json.dumps(deployment.inspect(), indent=2))
+        elif args.command == "check-prompt-restore":
+            current = deployment._review_binding(args.tenant)
+            candidate = deployment.restore_candidate(args.tenant, args.archive_digest)
+
+            def extraction(binding: TenantBinding) -> dict[str | None, str]:
+                revision = binding.prompt_revision
+                return (
+                    {
+                        step.pack: step.render("")
+                        for step in revision.steps
+                        if step.step == "extraction"
+                    }
+                    if revision
+                    else {}
+                )
+
+            print(
+                json.dumps(
+                    {
+                        "tenant": current.tenant_id,
+                        "current_digest": current.prompt_manifest_digest,
+                        "candidate_digest": candidate.prompt_manifest_digest,
+                        "activated": False,
+                        "extraction_changed": extraction(current) != extraction(candidate),
+                        "graph_effect": "Graph unchanged. Review replay if extraction changed.",
+                    },
+                    indent=2,
+                )
+            )
         elif args.command == "schema":
             from context_graph.adapters.spanner.schema import schema_statements
             from context_graph.adapters.spanner.tenant_control import TENANT_CONTROL_DDL
@@ -365,6 +531,8 @@ def main() -> None:
                 raise DeploymentError("Confirmation does not match the selected database resource")
             print(json.dumps(check_binding(binding, initialize=True)))
         elif args.command == "check":
+            if deployment._unavailable:
+                raise DeploymentError("Unavailable prompt archives. Inspect tenant status.")
             print(json.dumps([check_binding(b) for b in deployment.bindings], indent=2))
         elif args.command == "serve":
             import uvicorn

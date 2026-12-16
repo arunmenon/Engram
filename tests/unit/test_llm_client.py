@@ -573,3 +573,18 @@ async def _mock_generate_yes(prompt: str) -> str | None:
 
 async def _mock_generate_no(prompt: str) -> str | None:
     return "no"
+
+
+async def test_model_exception_never_logs_prompt_or_traceback(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from structlog.testing import capture_logs
+
+    completion = AsyncMock(side_effect=RuntimeError("private-marker"))
+    monkeypatch.setitem(sys.modules, "litellm", SimpleNamespace(acompletion=completion))
+    with capture_logs() as logs:
+        assert await LLMExtractionClient(model_id="test").generate_text("private-marker") is None
+    assert "private-marker" not in repr(logs)
+    assert not any(item.get("exc_info") or item["log_level"] == "exception" for item in logs)

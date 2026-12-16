@@ -150,6 +150,7 @@ export interface Draft {
   history: { action: string; operator: string; at: string; revision: number }[];
 }
 export interface Capabilities {
+  prompt_tenants?: string[];
   packs?: string[];
   pack_catalog?: { digest:string; entities:string[];relationships:string[];fields:(FieldRule & {kind:string;required:boolean})[]; name: string; description: string; version: string; requires: string[]; has_lifecycle: boolean }[];
   explaining?: boolean;

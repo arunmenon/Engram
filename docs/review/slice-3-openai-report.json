@@ -1,0 +1,614 @@
+[
+  {
+    "tenant": "demo-delivery",
+    "base": "sha256:ae0ae816ea7a9ccfb3baaf8aef132d7059f938f59d75a3cb22cc1f14b239bc2f",
+    "candidate": "sha256:44933e44099acda821e54c745d6849d45666bd434441dbdb0fb93171e31b4daa",
+    "engine": "sha256:bde53021e03e0ddd768feef6c70af471d2632bede1a9b0e2b993164fd65c5efd",
+    "model": "gpt-5.2-2025-12-11",
+    "report": {
+      "mode": "openai",
+      "approval_eligible": false,
+      "dataset": "sha256:3d957975ac5931d258639901241a1115d2a16f3523b963c2d2c2c429a6a12224",
+      "baseline_variance": false,
+      "arms": [
+        {
+          "name": "baseline",
+          "run_id": "55e269a6-19c6-46d1-8069-74731d7f77ae",
+          "backend": "isolated-memory",
+          "manifest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+          "dispatches": [
+            {
+              "step": "extraction",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": "pdlc",
+              "transport": "sdk",
+              "request_digest": "sha256:bc5a6997db5717cf27b730eec4ea5fbddd8f65bb7ecb155abab878642f302959"
+            },
+            {
+              "step": "hyde",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:5903198a91fbb7cb14ba96ff11fe673c3bfa01d15f637aac4bd08da44b8121da"
+            },
+            {
+              "step": "intent",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:4587aa73bf4d71f6bcac3feada5ceec781cc224564decd7b2f69a3d882d4b056"
+            }
+          ],
+          "receipts": [
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "0fed4e55ba12d6e1187bbf03ec9d6cfe7c9fd2ca84c0a1c1c77972fda51ffe46",
+              "output_digest": "c189f661bf0c6f42a10d0695c617165193ab484bcb9be2cd6cd2277905fd9700",
+              "prompt_tokens": 1518,
+              "completion_tokens": 144
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "ff5ed2a7f12e40ffbfefc1f99c376307557fcee0dba6da2855e77842d6a8cd19",
+              "output_digest": "a8fd6c3fc4e186f9fedb284ea67e49cb9a195f7a621189b88fd1f0a581386c87",
+              "prompt_tokens": 60,
+              "completion_tokens": 60
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "096761367b0ce43247e234834a8536bcea2753b5ed29593b569b88fa1f5fb48f",
+              "output_digest": "c9bbb3403fd84e9465fae5f86bd95fc0fc9e8b5d9d42eefad569b0a22179307e",
+              "prompt_tokens": 467,
+              "completion_tokens": 21
+            }
+          ],
+          "outcomes": [
+            {
+              "step": "extraction",
+              "outcome": "generated",
+              "reason": "applied",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": "pdlc",
+              "dispatched": true
+            },
+            {
+              "step": "hyde",
+              "outcome": "generated",
+              "reason": "expanded",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": null,
+              "dispatched": true
+            },
+            {
+              "step": "intent",
+              "outcome": "generated",
+              "reason": "validated",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": null,
+              "dispatched": true
+            }
+          ],
+          "issues": [],
+          "checks_passed": false,
+          "entities": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb",
+            "DesignElement:refunds|retry|1"
+          ],
+          "links": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb APPLIES_TO DesignElement:refunds|retry|1",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+            "DesignElement:refunds|retry|1 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ],
+          "questions": [
+            {
+              "text": "How will failed refunds be retried?",
+              "ranked": [
+                "e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+              ],
+              "truncated": false,
+              "missing": [],
+              "unexpected": []
+            }
+          ],
+          "missing": [
+            "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023",
+            "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ],
+          "unexpected": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb APPLIES_TO DesignElement:refunds|retry|1",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ]
+        },
+        {
+          "name": "repeat",
+          "run_id": "7966bd5f-2b5f-4078-9fce-fdd53873dd21",
+          "backend": "isolated-memory",
+          "manifest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+          "dispatches": [
+            {
+              "step": "extraction",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": "pdlc",
+              "transport": "sdk",
+              "request_digest": "sha256:bc5a6997db5717cf27b730eec4ea5fbddd8f65bb7ecb155abab878642f302959"
+            },
+            {
+              "step": "hyde",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:5903198a91fbb7cb14ba96ff11fe673c3bfa01d15f637aac4bd08da44b8121da"
+            },
+            {
+              "step": "intent",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:4587aa73bf4d71f6bcac3feada5ceec781cc224564decd7b2f69a3d882d4b056"
+            }
+          ],
+          "receipts": [
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "42dd7ae637fe454a8584a3e0c6c721438f1ed1edcf9d22313c5c6d2d7d0232f7",
+              "output_digest": "c189f661bf0c6f42a10d0695c617165193ab484bcb9be2cd6cd2277905fd9700",
+              "prompt_tokens": 1518,
+              "completion_tokens": 144
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "b2ec3227ef4e3adf7132b3c74d4baf30c3c18cf21ecbd48bdd73fcc1debdce76",
+              "output_digest": "ef2e164026207e6f31df6dfb2eb4ec0e6a420a0c1f3915a8e876cd871c7a51c4",
+              "prompt_tokens": 60,
+              "completion_tokens": 56
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "9a7d1a97ca81a0603c1b603503fed4f3dc38e5ea04ee3a216d672dcf11f3f4a9",
+              "output_digest": "c9bbb3403fd84e9465fae5f86bd95fc0fc9e8b5d9d42eefad569b0a22179307e",
+              "prompt_tokens": 467,
+              "completion_tokens": 21
+            }
+          ],
+          "outcomes": [
+            {
+              "step": "extraction",
+              "outcome": "generated",
+              "reason": "applied",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": "pdlc",
+              "dispatched": true
+            },
+            {
+              "step": "hyde",
+              "outcome": "generated",
+              "reason": "expanded",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": null,
+              "dispatched": true
+            },
+            {
+              "step": "intent",
+              "outcome": "generated",
+              "reason": "validated",
+              "manifest_digest": "sha256:bade8a5f183e6b3e47cab9d3e34a712130cd83a2e8693265f2bc7ba5208857c1",
+              "pack": null,
+              "dispatched": true
+            }
+          ],
+          "issues": [],
+          "checks_passed": false,
+          "entities": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb",
+            "DesignElement:refunds|retry|1"
+          ],
+          "links": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb APPLIES_TO DesignElement:refunds|retry|1",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+            "DesignElement:refunds|retry|1 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ],
+          "questions": [
+            {
+              "text": "How will failed refunds be retried?",
+              "ranked": [
+                "e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+              ],
+              "truncated": false,
+              "missing": [],
+              "unexpected": []
+            }
+          ],
+          "missing": [
+            "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023",
+            "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ],
+          "unexpected": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb APPLIES_TO DesignElement:refunds|retry|1",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ]
+        },
+        {
+          "name": "candidate",
+          "run_id": "dce0a6f2-efba-4c69-9d3a-b37b9d035ddb",
+          "backend": "isolated-memory",
+          "manifest": "sha256:e0738bcf146d2b57d33d7e9c4625c8b395cc22968d1582a71e228254d20d7273",
+          "dispatches": [
+            {
+              "step": "extraction",
+              "manifest_digest": "sha256:e0738bcf146d2b57d33d7e9c4625c8b395cc22968d1582a71e228254d20d7273",
+              "pack": "pdlc",
+              "transport": "sdk",
+              "request_digest": "sha256:bc5a6997db5717cf27b730eec4ea5fbddd8f65bb7ecb155abab878642f302959"
+            },
+            {
+              "step": "hyde",
+              "manifest_digest": "sha256:e0738bcf146d2b57d33d7e9c4625c8b395cc22968d1582a71e228254d20d7273",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:5903198a91fbb7cb14ba96ff11fe673c3bfa01d15f637aac4bd08da44b8121da"
+            },
+            {
+              "step": "intent",
+              "manifest_digest": "sha256:e0738bcf146d2b57d33d7e9c4625c8b395cc22968d1582a71e228254d20d7273",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:0c16dd0069f28112908ea9995433a0a36245fdd5f22bd98b9b1132c727d624f3"
+            }
+          ],
+          "receipts": [
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "dabe56b8f26baafd3a1a4b06f0db8b1de0247a06ed4c55fcf75cd5ba68f7ce66",
+              "output_digest": "c189f661bf0c6f42a10d0695c617165193ab484bcb9be2cd6cd2277905fd9700",
+              "prompt_tokens": 1518,
+              "completion_tokens": 144
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "00a64b3892f5174f56c945b7e76afb48e3f1d7f4957c611051f61122a13cb6d7",
+              "output_digest": "49e9632d0f7b3fb21f0bead22f6334f325ca52d6a1bdf87c372ec578ce2cda15",
+              "prompt_tokens": 60,
+              "completion_tokens": 56
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "ee976dea93056ab43ab86443411f0b84189dd304eb1cd9539cd950653afbc695",
+              "output_digest": "c9bbb3403fd84e9465fae5f86bd95fc0fc9e8b5d9d42eefad569b0a22179307e",
+              "prompt_tokens": 514,
+              "completion_tokens": 21
+            }
+          ],
+          "outcomes": [
+            {
+              "step": "extraction",
+              "outcome": "generated",
+              "reason": "applied",
+              "manifest_digest": "sha256:e0738bcf146d2b57d33d7e9c4625c8b395cc22968d1582a71e228254d20d7273",
+              "pack": "pdlc",
+              "dispatched": true
+            },
+            {
+              "step": "hyde",
+              "outcome": "generated",
+              "reason": "expanded",
+              "manifest_digest": "sha256:e0738bcf146d2b57d33d7e9c4625c8b395cc22968d1582a71e228254d20d7273",
+              "pack": null,
+              "dispatched": true
+            },
+            {
+              "step": "intent",
+              "outcome": "generated",
+              "reason": "validated",
+              "manifest_digest": "sha256:e0738bcf146d2b57d33d7e9c4625c8b395cc22968d1582a71e228254d20d7273",
+              "pack": null,
+              "dispatched": true
+            }
+          ],
+          "issues": [],
+          "checks_passed": false,
+          "entities": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb",
+            "DesignElement:refunds|retry|1"
+          ],
+          "links": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb APPLIES_TO DesignElement:refunds|retry|1",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8",
+            "DesignElement:refunds|retry|1 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ],
+          "questions": [
+            {
+              "text": "How will failed refunds be retried?",
+              "ranked": [
+                "e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+              ],
+              "truncated": false,
+              "missing": [],
+              "unexpected": []
+            }
+          ],
+          "missing": [
+            "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023",
+            "Decision:0c01d6f77f92e03edcf717497b964538cb8f2bf5145a642b27dc6c0055522023 DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ],
+          "unexpected": [
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb APPLIES_TO DesignElement:refunds|retry|1",
+            "Decision:7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb DERIVED_FROM e0902cbb-29cc-5250-8589-a36d4b98fbf8"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tenant": "demo-purchasing",
+    "base": "sha256:af850ae7d41086db7ee8190dd678d92791eb1d22d05b4ec695504e36970d5258",
+    "candidate": "sha256:82fdc788e134efa99959bd8744b341ff81d1f7f7f9e814e04ccc316e10f73152",
+    "engine": "sha256:bde53021e03e0ddd768feef6c70af471d2632bede1a9b0e2b993164fd65c5efd",
+    "model": "gpt-5.2-2025-12-11",
+    "report": {
+      "mode": "openai",
+      "approval_eligible": false,
+      "dataset": "sha256:9a855027b273e8cc53dc4e95b40f5ef60af70873ea862e1b947abfe519bb4d1d",
+      "baseline_variance": false,
+      "arms": [
+        {
+          "name": "baseline",
+          "run_id": "33df5c7f-25b8-4695-86eb-3825019e7b85",
+          "backend": "isolated-memory",
+          "manifest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+          "dispatches": [
+            {
+              "step": "hyde",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:860b920f6a92107d93a9d1060c5e75b5e76542321d49b3f578f77ff90cc577d1"
+            },
+            {
+              "step": "intent",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:4bd83fa361d2989ee79d0ec2e9269ea4709ac27f656c5e86135958406b071c19"
+            }
+          ],
+          "receipts": [
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "38286c1d1aa3df10aecb9aa59dd3270ccae2bc68215871f9bad113229c397e0d",
+              "output_digest": "ce470429915beb0fe72053cfcbe39b043e2b33af2ca13265891458b6b1338d71",
+              "prompt_tokens": 57,
+              "completion_tokens": 34
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "53eb85380bab242d474c7345adad1f3f04391eb16e172e694b956b8698a06ee7",
+              "output_digest": "601c3dd75e70180862e9f1fa1017fcc26d9b7105c41192f584d53fdcc12cde49",
+              "prompt_tokens": 464,
+              "completion_tokens": 13
+            }
+          ],
+          "outcomes": [
+            {
+              "step": "extraction",
+              "outcome": "skipped",
+              "reason": "no_profile",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "dispatched": false
+            },
+            {
+              "step": "hyde",
+              "outcome": "generated",
+              "reason": "expanded",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "dispatched": true
+            },
+            {
+              "step": "intent",
+              "outcome": "generated",
+              "reason": "validated",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "dispatched": true
+            }
+          ],
+          "issues": [],
+          "checks_passed": true,
+          "entities": [
+            "Supplier:us|VEN-1"
+          ],
+          "links": [
+            "Supplier:us|VEN-1 DERIVED_FROM c87d547b-bc52-5f23-88b9-30203a2e32d7"
+          ],
+          "questions": [
+            {
+              "text": "Which supplier was recorded?",
+              "ranked": [
+                "c87d547b-bc52-5f23-88b9-30203a2e32d7"
+              ],
+              "truncated": false,
+              "missing": [],
+              "unexpected": []
+            }
+          ],
+          "missing": [],
+          "unexpected": []
+        },
+        {
+          "name": "repeat",
+          "run_id": "53fb32aa-eb7a-4f47-b5d7-e5e88df55ce0",
+          "backend": "isolated-memory",
+          "manifest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+          "dispatches": [
+            {
+              "step": "hyde",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:860b920f6a92107d93a9d1060c5e75b5e76542321d49b3f578f77ff90cc577d1"
+            },
+            {
+              "step": "intent",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:4bd83fa361d2989ee79d0ec2e9269ea4709ac27f656c5e86135958406b071c19"
+            }
+          ],
+          "receipts": [
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "f45216ee2c6035bebdf0f2b944eb171b76be059fe2240563a42b601508b2d820",
+              "output_digest": "d11f294963646899710d54b40c2d57c3108befe2e0a1e9adcdefea219805bd15",
+              "prompt_tokens": 57,
+              "completion_tokens": 40
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "a9c40f08ba9c4c151e887c0d966cdd2d0aea77bca53e2ea29bc7521080342236",
+              "output_digest": "601c3dd75e70180862e9f1fa1017fcc26d9b7105c41192f584d53fdcc12cde49",
+              "prompt_tokens": 464,
+              "completion_tokens": 13
+            }
+          ],
+          "outcomes": [
+            {
+              "step": "extraction",
+              "outcome": "skipped",
+              "reason": "no_profile",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "dispatched": false
+            },
+            {
+              "step": "hyde",
+              "outcome": "generated",
+              "reason": "expanded",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "dispatched": true
+            },
+            {
+              "step": "intent",
+              "outcome": "generated",
+              "reason": "validated",
+              "manifest_digest": "sha256:f65d38fea4050aa0c338332322e82d238134b4c1bd759be08925427ccf226078",
+              "pack": null,
+              "dispatched": true
+            }
+          ],
+          "issues": [],
+          "checks_passed": true,
+          "entities": [
+            "Supplier:us|VEN-1"
+          ],
+          "links": [
+            "Supplier:us|VEN-1 DERIVED_FROM c87d547b-bc52-5f23-88b9-30203a2e32d7"
+          ],
+          "questions": [
+            {
+              "text": "Which supplier was recorded?",
+              "ranked": [
+                "c87d547b-bc52-5f23-88b9-30203a2e32d7"
+              ],
+              "truncated": false,
+              "missing": [],
+              "unexpected": []
+            }
+          ],
+          "missing": [],
+          "unexpected": []
+        },
+        {
+          "name": "candidate",
+          "run_id": "fd298e86-29fb-4681-a719-27af804ab6f0",
+          "backend": "isolated-memory",
+          "manifest": "sha256:44895bf5c467169558ad1042c2a16a0e3519700b5ca7598785457fb14eb99329",
+          "dispatches": [
+            {
+              "step": "hyde",
+              "manifest_digest": "sha256:44895bf5c467169558ad1042c2a16a0e3519700b5ca7598785457fb14eb99329",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:860b920f6a92107d93a9d1060c5e75b5e76542321d49b3f578f77ff90cc577d1"
+            },
+            {
+              "step": "intent",
+              "manifest_digest": "sha256:44895bf5c467169558ad1042c2a16a0e3519700b5ca7598785457fb14eb99329",
+              "pack": null,
+              "transport": "sdk",
+              "request_digest": "sha256:726f7e0482e05d20874fce4df5ee7cf9bf417005801ccdffd5a33bb6b7b23001"
+            }
+          ],
+          "receipts": [
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "ddcfb45489836e36f58f0cf98da10712714369bb0a1ee562050bb326eeeb4f2d",
+              "output_digest": "f8de05928d141622b91b3ba7b7e7ff66794ca81fadefc1a907b6ccba531757be",
+              "prompt_tokens": 57,
+              "completion_tokens": 47
+            },
+            {
+              "model": "gpt-5.2-2025-12-11",
+              "completion_digest": "7a0b06520b2365ac08d81afea5a7f4b57ef3ce5bda9d6683de1750e2206aeab9",
+              "output_digest": "601c3dd75e70180862e9f1fa1017fcc26d9b7105c41192f584d53fdcc12cde49",
+              "prompt_tokens": 511,
+              "completion_tokens": 13
+            }
+          ],
+          "outcomes": [
+            {
+              "step": "extraction",
+              "outcome": "skipped",
+              "reason": "no_profile",
+              "manifest_digest": "sha256:44895bf5c467169558ad1042c2a16a0e3519700b5ca7598785457fb14eb99329",
+              "pack": null,
+              "dispatched": false
+            },
+            {
+              "step": "hyde",
+              "outcome": "generated",
+              "reason": "expanded",
+              "manifest_digest": "sha256:44895bf5c467169558ad1042c2a16a0e3519700b5ca7598785457fb14eb99329",
+              "pack": null,
+              "dispatched": true
+            },
+            {
+              "step": "intent",
+              "outcome": "generated",
+              "reason": "validated",
+              "manifest_digest": "sha256:44895bf5c467169558ad1042c2a16a0e3519700b5ca7598785457fb14eb99329",
+              "pack": null,
+              "dispatched": true
+            }
+          ],
+          "issues": [],
+          "checks_passed": true,
+          "entities": [
+            "Supplier:us|VEN-1"
+          ],
+          "links": [
+            "Supplier:us|VEN-1 DERIVED_FROM c87d547b-bc52-5f23-88b9-30203a2e32d7"
+          ],
+          "questions": [
+            {
+              "text": "Which supplier was recorded?",
+              "ranked": [
+                "c87d547b-bc52-5f23-88b9-30203a2e32d7"
+              ],
+              "truncated": false,
+              "missing": [],
+              "unexpected": []
+            }
+          ],
+          "missing": [],
+          "unexpected": []
+        }
+      ]
+    }
+  }
+]
