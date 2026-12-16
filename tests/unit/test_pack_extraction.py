@@ -497,3 +497,83 @@ async def test_extraction_trace_separates_skip_invalid_and_applied_without_conte
     ]
     assert traces[-1].reason == "no_proposals"
     assert "private-marker" not in repr(logs)
+
+
+@pytest.mark.parametrize("delayed_projection", [False, True])
+async def test_atomic_worker_retries_new_delivery_without_restart(delayed_projection):
+    from unittest.mock import AsyncMock
+
+    revision = PromptRevision(
+        tenant_id="a",
+        revision="r1",
+        steps=(StepGuidance(step="extraction", pack="pdlc", guidance="Use explicit evidence"),),
+    )
+    answer = orjson.dumps(_answer(links=[])).decode()
+    model = ScriptedModel(answer if delayed_projection else "invalid", answer)
+    consumer, log, graph = await _consumer(model, revision, AsyncMock())
+    event = _event()
+    await log.append(event, {"body": "We will retry refunds with idempotency keys."})
+    if not delayed_projection:
+        await graph.merge_event_node(event_to_node(event))
+    else:
+        generate = model.generate_text
+
+        async def after_projection(prompt):
+            if model.prompts:
+                assert not await graph.get_nodes([NodeRef("Decision", DECISION)])
+                await graph.merge_event_node(event_to_node(event))
+            return await generate(prompt)
+
+        model.generate_text = after_projection
+    consumer._block_timeout_ms = 1
+    consumer._transient_backoff_ms = 1
+    consumer.on_idle = AsyncMock(side_effect=consumer.stop)
+    await consumer.run()
+    assert len(model.prompts) == 2
+    assert await graph.get_nodes([NodeRef("Decision", DECISION)])
+    assert await consumer._get_delivery_counts() == {}
+    assert not consumer._subscription.dead_letters
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+async def test_worker_retries_document_read_in_both_domains(pack, monkeypatch):
+    from pathlib import Path
+    from unittest.mock import DEFAULT, AsyncMock
+
+    delivery = pack == "pdlc"
+    registry = (
+        REGISTRY
+        if delivery
+        else load_registry(
+            [pack], [Path(__file__).resolve().parents[2] / "docs/examples/procurement"]
+        )
+    )
+    log, graph = MemoryEventLog(), MemoryGraphStore()
+    model = ScriptedModel(orjson.dumps(_answer(links=[])).decode())
+    worker = PackExtractionConsumer(
+        subscription=MemorySubscription(log.stream, "pack-extraction", "c1"),
+        event_log=log,
+        graph=graph,
+        profiles=list(extraction_profiles(registry, max_nodes=3, max_links=3, max_text_chars=500)),
+        projector=PackProjector(registry, frozenset()),
+        model=model,
+        settings=Settings(),
+    )
+    event = _event() if delivery else _event("procurement.supplier.recorded")
+    payload = (
+        {"body": "We will retry refunds with idempotency keys."}
+        if delivery
+        else {"company_id": "us", "supplier_id": "VEN-1", "name": "Atlas Office Supplies"}
+    )
+    await log.append(event, payload)
+    await graph.merge_event_node(event_to_node(event))
+    read = AsyncMock(wraps=log.get_documents, side_effect=[TimeoutError(), DEFAULT])
+    monkeypatch.setattr(log, "get_documents", read)
+    worker._block_timeout_ms = worker._transient_backoff_ms = 1
+    worker.on_idle = AsyncMock(side_effect=worker.stop)
+    await worker.run()
+    assert read.await_count == 2
+    assert len(model.prompts) == int(delivery)
+    assert bool(await graph.get_nodes([NodeRef("Decision", DECISION)])) == delivery
+    assert await worker._get_delivery_counts() == {}
+    assert not worker._subscription.dead_letters

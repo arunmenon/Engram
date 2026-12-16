@@ -31,6 +31,8 @@ from context_graph.prompt_audit import record_text_dispatch
 from context_graph.tenancy import TenantAuthorizationError
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
     from context_graph.domain.models import Event
 
 log = structlog.get_logger(__name__)
@@ -487,7 +489,9 @@ class LLMExtractionClient:
         max_retries: int = 2,
         prompt_version: str = "v1",
         include_user: bool = True,
+        sandbox_completion: Callable[..., Awaitable[str]] | None = None,
     ) -> None:
+        self._sandbox_completion = sandbox_completion
         self._model_id = model_id
         self._temperature = temperature
         self._max_tokens = max_tokens
@@ -499,17 +503,19 @@ class LLMExtractionClient:
     async def generate_text(self, prompt: str) -> str | None:
         """Generate text from a prompt. Used for HyDE and other expansions."""
         try:
-            import litellm
-
-            record_text_dispatch()
-            response = await litellm.acompletion(
+            record_text_dispatch(prompt)
+            options: dict[str, Any] = dict(
                 model=self._model_id,
                 messages=[{"role": "user", "content": prompt}],
                 temperature=self._temperature,
                 max_tokens=self._max_tokens,
                 timeout=self._timeout,
-                num_retries=self._max_retries,
             )
+            if self._sandbox_completion is not None:
+                return await self._sandbox_completion(**options)
+            import litellm
+
+            response = await litellm.acompletion(num_retries=self._max_retries, **options)
             content = response.choices[0].message.content
             return content if isinstance(content, str) and content else None
         except (TenantAuthorizationError, RuntimeFencedError):

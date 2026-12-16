@@ -40,3 +40,8 @@ TEMPLATE = (
     "- Confidence scores should sum to roughly 1.0-2.0 "
     "(can exceed 1.0 for multi-intent)\n\n"
 )
+
+
+def build_intent_prompt(query: str) -> str:
+    """Render the same query envelope for classification and Workbench previews."""
+    return TEMPLATE + f"<user_query>{query}</user_query>\nOutput:"
