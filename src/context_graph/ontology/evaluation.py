@@ -38,7 +38,14 @@ import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    ValidationError,
+    model_serializer,
+)
 
 from context_graph.domain.ontology import OPEN_PACKS, OntologyError
 from context_graph.domain.pack_intents import RegistryIntents
@@ -75,8 +82,18 @@ class EvalQuestion(BaseModel):
     expected: list[str]
     answer: AnswerReading = Field(default_factory=AnswerReading)
     intent: str | None = None
+    # A curated task id, in place of ``intent``
+    task: str | None = None
     seed_node_ids: list[str] = Field(default_factory=list)
     seed_mode: Literal["discover", "explicit"] = "discover"
+
+    @model_serializer(mode="wrap")
+    def _without_unset_task(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        """A set that names no task keeps the digest recorded before tasks existed."""
+        dumped: dict[str, Any] = handler(self)
+        if dumped.get("task") is None:
+            dumped.pop("task", None)
+        return dumped
 
 
 class EvalSet(BaseModel):
@@ -177,11 +194,9 @@ def load_eval_set(path: Path) -> EvalSet:
 
 
 def packs_needing_eval(registry: OntologyRegistry) -> list[str]:
-    """Active packs, beyond today's, that declare retrieval intents or curated tasks."""
+    """Active packs, beyond today's, that declare retrieval intents or active curated tasks."""
     return [
-        p.name
-        for p in registry.packs
-        if p.name not in OPEN_PACKS and (p.retrieval.intents or p.retrieval.tasks)
+        p.name for p in registry.packs if p.name not in OPEN_PACKS and p.retrieval.offers_questions
     ]
 
 
@@ -195,12 +210,17 @@ def _reading(response: AtlasResponse, reading: AnswerReading) -> set[str]:
 
 
 def _selector_error(question: EvalQuestion, registry: OntologyRegistry) -> str | None:
-    if question.intent and question.intent not in RegistryIntents.for_artifacts(registry).names:
+    if question.task is not None and question.intent is not None:
+        return "give an intent or a task, not both"
+    catalogue = RegistryIntents.for_artifacts(registry)
+    if question.intent and question.intent not in catalogue.names:
         return f"Unsupported artifact intent: {question.intent}"
+    if question.task is not None and question.task not in catalogue.tasks:
+        return f"Unsupported task: {question.task}"
     reading = question.answer
     if reading.node_type is not None and reading.node_type not in registry.node_types:
         return f"Unknown answer node type: {reading.node_type}"
-    reasons = evaluation_reasons(registry, question.intent)
+    reasons = evaluation_reasons(registry, question.task or question.intent)
     unknown = sorted(set(reading.reasons) - reasons)
     return f"Unknown answer reasons: {', '.join(unknown)}" if unknown else None
 
@@ -231,6 +251,7 @@ async def run_eval_set(
                     seed_node_ids=tuple(question.seed_node_ids),
                     seed_mode=question.seed_mode,
                     intent=question.intent,
+                    task=question.task,
                     max_nodes=max_nodes,
                 )
             )

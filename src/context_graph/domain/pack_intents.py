@@ -83,7 +83,7 @@ class RegistryIntents:
         catalogue.tasks = [
             name
             for name, intent in registry.intents.items()
-            if intent.task and intent.pack not in excluded
+            if intent.task and not excluded & registry.packs_of_task(name)
         ]
         return catalogue
 

@@ -37,9 +37,24 @@ def _qualified(pack: str, owner: str | None, type_name: str) -> str:
     return type_name if not owner or owner == pack else f"{owner}:{type_name}"
 
 
+def _list(entry: dict[str, Any], field: str, item: type) -> list[Any]:
+    """The list under ``field`` (absent: empty); another shape is refused, not guessed at."""
+    value = entry.get(field)
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(one, item) for one in value):
+        raise BindingsError(
+            f"task {entry.get('task')}: {field} must be a list of "
+            f"{'texts' if item is str else 'objects'}"
+        )
+    return value
+
+
 def _task(pack: str, entry: dict[str, Any]) -> dict[str, Any]:
-    lookups = [lookup for lookup in entry.get("lookups") or [] if lookup.get("answerable")]
-    tree = entry.get("tree") or []
+    lookups = [one for one in _list(entry, "lookups", dict) if one.get("answerable")]
+    if not all(isinstance(one["answerable"], str) for one in lookups):
+        raise BindingsError(f"task {entry.get('task')}: answerable must be the question as text")
+    tree = _list(entry, "tree", str)
     gap = str(entry.get("remaining_condition") or "").strip()
     if entry.get("verification") == "unavailable" or not lookups:
         deferred: dict[str, Any] = {
@@ -61,6 +76,8 @@ def _task(pack: str, entry: dict[str, Any]) -> dict[str, Any]:
             start_types.append(reference)
         edge = lookup.get("edge")
         if edge:
+            if not isinstance(edge, dict):
+                raise BindingsError(f"task {entry.get('task')}: edge must be an object")
             direction = DIRECTIONS.get(str(edge.get("direction")))
             if direction is None or not edge.get("name"):
                 raise BindingsError(
@@ -84,11 +101,13 @@ def _task(pack: str, entry: dict[str, Any]) -> dict[str, Any]:
 
 def tasks_for_pack(document: dict[str, Any], pack: str) -> dict[str, dict[str, Any]]:
     """The ``retrieval.tasks`` mapping of one pack, by task id."""
-    entries = document.get("tasks")
+    entries = document.get("tasks") if isinstance(document, dict) else None
     if not isinstance(entries, list):
         raise BindingsError("the bindings document has no 'tasks' list")
     tasks: dict[str, dict[str, Any]] = {}
     for entry in entries:
+        if not isinstance(entry, dict):
+            raise BindingsError("every task in the bindings document must be an object")
         if entry.get("ontology") != pack:
             continue
         task_id = entry.get("task")
@@ -107,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         tasks = tasks_for_pack(orjson.loads(Path(args.bindings).read_bytes()), args.pack)
-    except BindingsError as error:
+    except (BindingsError, OSError, orjson.JSONDecodeError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     sys.stdout.write(yaml.safe_dump({"tasks": tasks}, sort_keys=False, allow_unicode=True))

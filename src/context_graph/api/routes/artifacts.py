@@ -26,6 +26,7 @@ from context_graph.retrieval.artifacts import (
 )
 
 if TYPE_CHECKING:
+    from context_graph.domain.ontology import OntologyRegistry
     from context_graph.retrieval.artifacts import ArtifactRetriever
     from context_graph.settings import Settings
 
@@ -52,6 +53,11 @@ class ArtifactQueryRequest(BaseModel):
 
 def _invalid(detail: str) -> ORJSONResponse:
     return ORJSONResponse(status_code=422, content={"detail": detail})
+
+
+def _need(registry: OntologyRegistry, chosen: str | None, pack: str) -> str:
+    own = chosen is not None and registry.intents[chosen].pack == pack
+    return f"{'belongs to' if own else 'needs'} pack {pack!r}"
 
 
 @router.post("/query/artifacts")
@@ -83,7 +89,7 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
         return _invalid("give an intent or a task, not both")
     if body.task is not None and body.task not in retriever.tasks:
         return _invalid(f"task must be one of {sorted(retriever.tasks)}")
-    registry = request.app.state.ontology
+    registry: OntologyRegistry = request.app.state.ontology
     domain_packs = {pack.name for pack in registry.packs if pack.name not in OPEN_PACKS}
     unselected: frozenset[str] = frozenset()
     if body.selected_packs is not None:
@@ -95,17 +101,26 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
             )
         unselected = frozenset(domain_packs - set(body.selected_packs))
     chosen = body.task if body.task is not None else body.intent
-    if chosen is not None and registry.intents[chosen].pack in unselected:
+    kind = "task" if body.task is not None else "intent"
+    # A task may start at, or follow links of, another pack: without that pack it
+    # could only answer "nothing found", so it is refused like its own pack's absence
+    needed: list[str] = []
+    if body.task is not None:
+        needed = sorted(registry.packs_of_task(body.task))
+    elif chosen is not None:
+        needed = [registry.intents[chosen].pack]
+    left_out = next((pack for pack in needed if pack in unselected), None)
+    if left_out is not None:
         return _invalid(
-            f"{'task' if body.task is not None else 'intent'} {chosen!r} belongs to pack "
-            f"{registry.intents[chosen].pack!r}, which selected_packs leaves out"
+            f"{kind} {chosen!r} {_need(registry, chosen, left_out)}, "
+            "which selected_packs leaves out"
         )
     # Decision 10: packs whose evaluation set has not passed on this graph
     pending: frozenset[str] = frozenset()
     if not ontology.serve_unevaluated:
         pending = await request.app.state.eval_pending.packs()
-    if chosen is not None and registry.intents[chosen].pack in pending:
-        pack = registry.intents[chosen].pack
+    waiting = next((pack for pack in needed if pack in pending), None)
+    if waiting is not None:
         readiness = getattr(request.app.state.eval_pending, "readiness", None)
         remedy = (
             readiness["next_action"]
@@ -118,8 +133,7 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
         return ORJSONResponse(
             status_code=409,
             content={
-                "detail": f"{'task' if body.task is not None else 'intent'} {chosen!r} "
-                f"belongs to pack {pack!r}, whose evaluation "
+                "detail": f"{kind} {chosen!r} {_need(registry, chosen, waiting)}, whose evaluation "
                 f"set is not eligible on this graph; {remedy}"
             },
         )

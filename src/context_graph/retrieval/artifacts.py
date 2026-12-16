@@ -366,10 +366,11 @@ class ArtifactRetriever:
                 raise PendingIntentError(
                     f"Artifact intent unavailable while evaluation is pending: {query.intent}"
                 )
-            if query.task in self.tasks and query.task not in scoped.tasks:
+            if query.task and query.task in self.tasks and query.task not in scoped.tasks:
+                needed = sorted(self._registry.packs_of_task(query.task) & query.inactive_packs)
                 raise PendingIntentError(
-                    f"Task unavailable: its pack is unselected or its evaluation is pending: "
-                    f"{query.task}"
+                    f"Task {query.task} needs packs that are unselected or await "
+                    f"evaluation: {', '.join(needed)}"
                 )
             return await scoped._retrieve(query)
         return await self._retrieve(query)

@@ -535,6 +535,14 @@ class RetrievalSection(_Strict):
     # Intent used when no keyword matches
     fallback_intent: str | None = None
 
+    @property
+    def offers_questions(self) -> bool:
+        """Declares an intent or an active task, which an evaluation set must cover.
+
+        Deferred tasks only record gaps: they are never served.
+        """
+        return bool(self.intents) or any(t.status == "active" for t in self.tasks.values())
+
     @field_validator("core_intent_weights")
     @classmethod
     def _weights(cls, value: dict[str, dict[str, float]]) -> dict[str, dict[str, float]]:
@@ -941,6 +949,12 @@ class OntologyRegistry:
                 target_intent = self.intents.get(intent_name)
                 if target_intent is None:
                     problems.append(f"{pack.name}: adds weights to unknown intent {intent_name!r}")
+                    continue
+                if target_intent.task:
+                    problems.append(
+                        f"{pack.name}: adds weights to task {intent_name!r}; "
+                        "a task follows only its own links"
+                    )
                     continue
                 for edge_name, weight in weights.items():
                     if edge_name in target_intent.weights:
@@ -1476,6 +1490,8 @@ class OntologyRegistry:
     def _validate_tasks(self, pack: Pack, problems: list[str]) -> None:
         """Active tasks start at a seed type and follow links that leave (or reach) it."""
         seed_types = {name for other in self.packs for name in other.retrieval.seed_types}
+        # Retrieval follows links between pack records, never provenance or session links
+        records = [n for n, t in self.node_types.items() if t.pack not in OPEN_PACKS]
         for name, task in pack.retrieval.tasks.items():
             if task.status != "active":
                 continue
@@ -1497,14 +1513,24 @@ class OntologyRegistry:
                 if link not in self.edge_types:
                     problems.append(f"{pack.name}: {where} follows unknown edge {link!r}")
                     continue
-                leaves = any(self.allows(link, s, t) for s in starts for t in self.node_types)
-                reaches = any(self.allows(link, t, s) for s in starts for t in self.node_types)
+                leaves = any(self.allows(link, s, t) for s in starts for t in records)
+                reaches = any(self.allows(link, t, s) for s in starts for t in records)
                 joined = {"outbound": leaves, "inbound": reaches, "both": leaves or reaches}
                 if starts and not joined[task.direction]:
                     problems.append(
                         f"{pack.name}: {where} follows {link} {task.direction}, which does "
                         f"not connect to {', '.join(starts)}"
                     )
+
+    def packs_of_task(self, name: str) -> frozenset[str]:
+        """Domain packs a task needs: its own, and those declaring its start types and links."""
+        intent = self.intents[name]
+        owners = {
+            intent.pack,
+            *(self.node_types[t].pack for t in intent.definition.prefer_types),
+            *(self.edge_types[link].pack for link in intent.weights),
+        }
+        return frozenset(owners - OPEN_PACKS)
 
     def _validate_lifecycle(self, pack: Pack, problems: list[str]) -> None:
         for type_name in pack.lifecycle.decay:

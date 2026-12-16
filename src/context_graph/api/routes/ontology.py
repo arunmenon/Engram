@@ -75,6 +75,8 @@ def describe(registry: OntologyRegistry, settings: Settings) -> dict[str, Any]:
         "intent_definitions": {
             name: {
                 "pack": i.pack,
+                # True for a curated task: chosen by id, never by its words
+                "task": i.task,
                 "keywords": i.definition.keywords,
                 "weights": dict(sorted(i.weights.items())),
                 "seed_strategy": i.definition.seed_strategy,
