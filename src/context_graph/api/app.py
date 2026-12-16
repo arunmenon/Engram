@@ -37,6 +37,7 @@ from context_graph.api.routes.webhooks import router as webhooks_router
 from context_graph.domain.pack_intents import RegistryIntents
 from context_graph.ontology.runtime import configured_bundle
 from context_graph.ontology.versioning import EvalPending
+from context_graph.prompt_audit import record_loaded_manifest
 from context_graph.retrieval import RetrievalEngine
 from context_graph.retrieval.artifacts import ArtifactRetriever
 from context_graph.settings import Settings
@@ -147,6 +148,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 settings.ingest.events_per_minute, max_clients=settings.rate_limit.max_clients
             )
 
+        record_loaded_manifest(tenant_binding)
         logger.info(
             "app_started",
             redis_host=settings.redis.host,

@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any
 import structlog
 
 from context_graph.adapters.registry import open_stores
-from context_graph.prompt_audit import PromptAuthority
+from context_graph.prompt_audit import PromptAuthority, record_loaded_manifest
 from context_graph.settings import Settings
 
 if TYPE_CHECKING:
@@ -326,6 +326,7 @@ async def run_worker(
         for sig in (signal.SIGTERM, signal.SIGINT):
             loop.add_signal_handler(sig, _signal_handler)
 
+        record_loaded_manifest(tenant_binding, consumer=consumer_type)
         log.info("worker_running", consumer=consumer_type)
         await consumer.run()
 

@@ -569,3 +569,67 @@ async def test_sandbox_retrieval_traces_are_isolated_and_do_not_claim_fallback(
         for row in outcomes:
             assert row["manifest_digest"] == bound.prompt_manifest_digest
             assert row["outcome"] == ("generated" if tenant == "b" else "fallback")
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+async def test_bound_startup_manifest_evidence(monkeypatch, pack):
+    from context_graph import prompt_audit
+    from context_graph.domain.prompt_revision import PromptRevision, StepGuidance
+    from tests.unit.test_tenant_catalog import configuration
+
+    api = importlib.import_module("context_graph.api.app")
+    worker = importlib.import_module("context_graph.worker.__main__")
+    providers(monkeypatch)
+    settings = configuration()
+    settings.ontology.packs = [pack]
+    settings.ontology.pack_dirs = ["docs/examples/procurement"]
+    settings.ontology.serve_unevaluated = True
+    binding = bind(settings=settings).with_prompt_revision(
+        PromptRevision(
+            tenant_id="a",
+            revision="private-r1",
+            steps=(StepGuidance(step="intent", guidance="Private guidance"),),
+        )
+    )
+    audit = MagicMock()
+    monkeypatch.setattr(prompt_audit, "log", audit)
+    child = _create_bound_child(binding)
+    wrong = binding.settings()
+    wrong.llm.prompt_manifest_digest = "sha256:" + "0" * 64
+    child.state.configured_settings = wrong
+    with pytest.raises(TenantConfigurationError):
+        async with api.lifespan(child):
+            pytest.fail("invalid API pin")
+    with pytest.raises(TenantConfigurationError):
+        await worker.run_worker("pack_extraction", settings=wrong, tenant_binding=binding)
+    audit.info.assert_not_called()
+
+    async def open_memory(settings, **kwargs):
+        stores = await reference_open(memory_settings(), bundle=kwargs["bundle"])
+        stores.tenant_read_check = AsyncMock()
+        stores.tenant_processing_check = AsyncMock()
+        stores.event_log.get_accepted_records = AsyncMock(
+            side_effect=AssertionError("startup only")
+        )
+        return stores
+
+    from context_graph.worker.pack_extraction import PackExtractionConsumer
+
+    monkeypatch.setattr(api, "open_stores", open_memory)
+    monkeypatch.setattr(worker, "open_stores", open_memory)
+    monkeypatch.setattr(asyncio.get_running_loop(), "add_signal_handler", lambda *args: None)
+    monkeypatch.setattr(PackExtractionConsumer, "run", AsyncMock())
+    child.state.configured_settings = binding.settings()
+    async with api.lifespan(child):
+        await worker.run_worker("pack_extraction", tenant_binding=binding)
+    from unittest.mock import call
+
+    fields = dict(
+        manifest_digest=binding.prompt_manifest_digest,
+        bundle_digest=binding.bundle_digest,
+        epoch=binding.epoch,
+    )
+    assert audit.info.call_args_list == [
+        call("prompt_manifest_loaded", role="api", consumer=None, **fields),
+        call("prompt_manifest_loaded", role="worker", consumer="pack_extraction", **fields),
+    ]

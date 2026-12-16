@@ -15,7 +15,23 @@ from context_graph.ports.errors import RuntimeFencedError
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Callable, Iterator
 
+    from context_graph.tenancy import TenantBinding
+
 log = structlog.get_logger(__name__)
+
+
+def record_loaded_manifest(binding: TenantBinding | None, *, consumer: str | None = None) -> None:
+    """Record process configuration after startup, independent of model dispatch."""
+    if binding is None or binding.prompt_manifest_digest is None:
+        return
+    log.info(
+        "prompt_manifest_loaded",
+        role="worker" if consumer is not None else "api",
+        consumer=consumer,
+        manifest_digest=binding.prompt_manifest_digest,
+        bundle_digest=binding.bundle_digest,
+        epoch=binding.epoch,
+    )
 
 
 @dataclass(frozen=True)
