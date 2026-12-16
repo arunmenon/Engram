@@ -23,7 +23,8 @@ ENTITY_INDEX_DDL = (
 def _tokens(sql: str) -> tuple[str, ...]:
     """Normalize supported DDL while preserving case-sensitive literals."""
     pattern = (
-        r"\s+|`[^`]+`|'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"|[A-Za-z_][A-Za-z_0-9]*|\d+|=>|[(),;=<>\[\]]"
+        r"\s+|`[^`]+`|'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\""
+        r"|[A-Za-z_][A-Za-z_0-9]*|\d+|=>|[(),;=<>\[\]]"
     )
     parts = re.findall(pattern, sql)
     if "".join(parts) != sql:

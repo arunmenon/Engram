@@ -36,9 +36,7 @@ def record_answers(record: dict[str, Any], incoming: dict[str, Any]) -> None:
         for d in previous:
             key = d["id"]
             if key in active and active[key] != old["decisions"].get(key):
-                raise ValueError(
-                    "Inputs changed. Update the proposal before answering."
-                )
+                raise ValueError("Inputs changed. Update the proposal before answering.")
     elif previous:
         record["question_basis"] = basis
         for decision in previous:

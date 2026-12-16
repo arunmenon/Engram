@@ -144,10 +144,12 @@ def _build_messages(body: SimulateTurnRequest) -> list[dict[str, str]]:
 
     # Add session context as a system message on first turn
     if body.session_context and not body.conversation_history:
-        messages.append({
-            "role": "system",
-            "content": f"Topic: {body.session_context}. Begin the conversation naturally.",
-        })
+        messages.append(
+            {
+                "role": "system",
+                "content": f"Topic: {body.session_context}. Begin the conversation naturally.",
+            }
+        )
 
     # Add conversation history
     for msg in body.conversation_history:
@@ -193,9 +195,7 @@ async def _stream_response(
                 full_content += content
                 yield {
                     "event": "token",
-                    "data": orjson.dumps(
-                        {"content": content, "index": token_index}
-                    ).decode(),
+                    "data": orjson.dumps({"content": content, "index": token_index}).decode(),
                 }
                 token_index += 1
 
@@ -209,12 +209,14 @@ async def _stream_response(
 
         yield {
             "event": "done",
-            "data": orjson.dumps({
-                "content": full_content,
-                "turn_id": turn_id,
-                "model_id": model_id,
-                "tokens_used": tokens_used,
-            }).decode(),
+            "data": orjson.dumps(
+                {
+                    "content": full_content,
+                    "turn_id": turn_id,
+                    "model_id": model_id,
+                    "tokens_used": tokens_used,
+                }
+            ).decode(),
         }
 
         logger.info(

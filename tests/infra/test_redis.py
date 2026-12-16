@@ -10,6 +10,7 @@ Requires:
 """
 
 import asyncio
+import contextlib
 import json
 import re
 import time
@@ -200,10 +201,8 @@ async def test_02_consumer_group_readgroup_ack(redis_client: aioredis.Redis):
 
         print("  Consumer group PEL tracking verified: 3 -> 1 -> 0 pending")
     finally:
-        try:
+        with contextlib.suppress(Exception):
             await redis_client.xgroup_destroy(stream_key, group_name)
-        except Exception:
-            pass
         await redis_client.delete(stream_key)
 
 
@@ -279,10 +278,8 @@ async def test_03_multiple_consumer_groups(redis_client: aioredis.Redis):
         print("  4 consumer groups verified: independent delivery and PEL tracking")
     finally:
         for group_name in group_names:
-            try:
+            with contextlib.suppress(Exception):
                 await redis_client.xgroup_destroy(stream_key, group_name)
-            except Exception:
-                pass
         await redis_client.delete(stream_key)
 
 
@@ -451,10 +448,8 @@ async def test_05_redisearch_create_search(redis_client: aioredis.Redis):
 
         print("  RediSearch: index created, queried by session, agent, time, composite")
     finally:
-        try:
+        with contextlib.suppress(Exception):
             await redis_client.ft(index_name).dropindex(delete_documents=False)
-        except Exception:
-            pass
         for key in doc_keys:
             await redis_client.delete(key)
 
@@ -544,10 +539,8 @@ async def test_06_redisearch_sortby_numeric(redis_client: aioredis.Redis):
 
         print(f"  RediSearch SORTBY ASC verified: {returned_timestamps}")
     finally:
-        try:
+        with contextlib.suppress(Exception):
             await redis_client.ft(index_name).dropindex(delete_documents=False)
-        except Exception:
-            pass
         for key in doc_keys:
             await redis_client.delete(key)
 
@@ -890,10 +883,8 @@ async def test_10_stream_json_independence(redis_client: aioredis.Redis):
             f"all 5 JSON docs still searchable and sorted"
         )
     finally:
-        try:
+        with contextlib.suppress(Exception):
             await redis_client.ft(index_name).dropindex(delete_documents=False)
-        except Exception:
-            pass
         await redis_client.delete(stream_key)
         for key in doc_keys:
             await redis_client.delete(key)
