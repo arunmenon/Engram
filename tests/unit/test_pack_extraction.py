@@ -495,4 +495,5 @@ async def test_extraction_trace_separates_skip_invalid_and_applied_without_conte
         ("pdlc", "error"),
         ("pdlc", "generated"),
     ]
+    assert traces[-1].reason == "no_proposals"
     assert "private-marker" not in repr(logs)

@@ -228,7 +228,7 @@ async def test_unbound_prompt_pin_cannot_bypass_tenant_checks(monkeypatch, entry
     [
         (composed, scenario)
         for composed in (False, True)
-        for scenario in (None, "before", "after", "commit", "wrong_event")
+        for scenario in (None, "empty", "before", "after", "commit", "wrong_event")
     ]
     + [(True, "no_response"), (True, "rejected")],
 )
@@ -277,6 +277,8 @@ async def test_bound_pack_worker_reconstructs_correct_guidance_after_restart(
                 }
             )
         )
+        if scenario == "empty" and "-pdlc" in prompt:
+            content = '{"nodes":[],"links":[]}'
         if completion.await_count == 2:
             if scenario == "no_response":
                 content = None
@@ -417,8 +419,15 @@ extraction:
                     "FULFILLS_REQUEST",
                     (request.label, request.key),
                 ) in stores.graph.edges
-            assert ("Decision", DECISION) in stores.graph.nodes
-            assert (("Decision", DECISION), "DERIVED_FROM", ("Event", eid)) in stores.graph.edges
+            if scenario == "empty":
+                assert ("Decision", DECISION) not in stores.graph.nodes
+            else:
+                assert ("Decision", DECISION) in stores.graph.nodes
+                assert (
+                    ("Decision", DECISION),
+                    "DERIVED_FROM",
+                    ("Event", eid),
+                ) in stores.graph.edges
             attempts = [row for row in logged if row["event"] == "prompt_dispatch"]
             assert sorted(item["pack"] for item in attempts) == sorted(packs)
             assert [item.pack for item in trace] == [item["pack"] for item in attempts]
@@ -433,6 +442,9 @@ extraction:
                     == bound.prompt_manifest_digest
                 )
                 assert outcome.outcome == "generated"
+                assert outcome.reason == (
+                    "no_proposals" if scenario == "empty" and outcome.pack == "pdlc" else "applied"
+                )
                 prompt = call.kwargs["messages"][0]["content"]
                 if outcome.pack == "procurement_ops":
                     assert order.key in prompt and request.key in prompt

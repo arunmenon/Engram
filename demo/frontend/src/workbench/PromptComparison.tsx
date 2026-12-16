@@ -225,6 +225,10 @@ function Results({ arm, mode }: { arm: Arm; mode: string }) {
                 ? label + " response"
                 : "call unverified"
               : row.outcome + " · " + row.reason.replace(/_/g, " ")}
+          {row.step === "extraction" &&
+            row.outcome === "generated" &&
+            row.reason === "no_proposals" &&
+            " · Extraction returned no proposals. Check whether the source states the expected facts."}
         </p>
       ))}
       <details>

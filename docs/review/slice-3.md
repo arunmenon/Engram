@@ -41,6 +41,10 @@ For authorized #197 verification, first verify the approved package and explicit
 
 An unpinned default can also emit a digest. A record alone cannot prove a pin, readiness, dispatch, template source equality or deployment identity. Absent records are inconclusive. Preserve separate dispatch and outcome evidence. Local tests use memory stores and stop before consuming events. Staging remains unverified.
 
+Before changing telemetry, verify a valid empty extraction reports generated with no_proposals. Test both ordinary and atomic paths. In a mixed batch, link-only Procurement must still report applied, empty PDLC must report no_proposals and rejected content must stay an error.
+
+All three empty-result probes initially reported applied. The worker now distinguishes a generated empty proposal list from applied nodes or links, preserving rejection and commit checks. 81 tests passed across pack extraction, runtime tenant binding and worker fences. Ruff and mypy passed.
+
 ## Source acceptance criteria
 ### [#199](https://github.com/arunmenon/Engram/issues/199)
 
@@ -370,3 +374,15 @@ Before dedicated startup validation at fe4299e0, expect two matching startup rec
 [Dedicated startup evidence](slice-3-startup-fe4299e0.json) at fe4299e0 matched manifest, bundle and epoch for the API child and pack extraction worker on PDLC 216 and Procurement 217. Both entrypoints rejected wrong pins before emitting the event for each lease. The API child ran lifespan and tenant read authority. The worker ran run_worker through composition with the consumer loop replaced by a processing authority and digest check. The log observer forwarded to the normal logger. No listener, subscription, model request, activation or staging deployment. The slot returned ready after each lease.
 
 [Runtime CI 49752540378](https://github.com/arunmenon/Engram/actions/runs/49752540378) passed lint, integration and unit jobs at 493cc152. The combined Workbench unit run at fe4299e0 passed 3,716 tests with 239 warnings and 15 skips (13 emulator, two local Neo4j). #235 remains outside the workflow base filter. This branch run excludes curated tasks added upstream, so its count differs from the integration compatibility run.
+
+### Separate synthetic guidance experiment at d975e637
+
+Before execution, preserve the failed unmodified Delivery comparison and the exact v1 suite. Test a distinct configured revision asking for verbatim decision wording and explicitly stated relationships, with a candidate adding a general direct-evidence instruction. No examples, expected identifiers, answers or fixture-specific terms in either revision. Expect two identical extraction requests followed by one changed request. Require strict graph, link and ranking checks for all three arms, verified cleanup on distinct leases, nine matching OpenAI receipts maximum and no retry. Record any failure without retuning. First run scripted Delivery and unchanged Procurement controls. This diagnostic cannot establish default behavior, authorize a handoff or prove staging.
+
+[Guidance trial](slice-3-guidance-d975e637.json) epochs 218–223 passed all scripted controls. Epochs 224–226 each retrieved the expected event but missed Decision and DERIVED_FROM with no unexpected facts. All nine SDK receipts were unique and matched requests. Graphs agreed. HyDE varied without embedding coverage. Cleanup verified and slot ready. No approval. The earlier “applied” reason is ambiguous about empty results. Do not infer raw output from token counts. No further paid attempts.
+
+For reproduction use the same model and suite as 036e88c0. Configure PDLC extraction verbatim-v1 with “Copy each decision statement verbatim from the source, preserving wording and punctuation. Do not add punctuation. Propose relationships only when explicitly stated in the source text. Document location alone does not establish a relationship.” Append “ Use a direct quotation from the source as evidence for each decision.” for verbatim-v2. Do not treat either as an approved configuration.
+
+Before UI work simulate a generated no_proposals outcome in the candidate. Show an explicit empty result and preserve the graph failure. Procurement no_profile should stay a skip.
+
+Chrome initially missed the no_proposals explanation. Build BTcD2WZ6 passed and Chrome verified the injected reason in the Delivery candidate and its absence on Procurement. Raw failed comparisons remain unchanged.

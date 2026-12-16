@@ -27,6 +27,12 @@ async function check(page, tenant, pack) {
     (r) => r.pack === pack && r.report.mode === "openai",
   );
   if (pack === "pdlc") {
+    // Simulate the new reason on the separate guidance trial's empty graph result.
+    const trial = require("../../../docs/review/slice-3-guidance-d975e637.json");
+    const candidate = trial.records.find((r) => r.report.mode === "openai")
+      .report.arms[2];
+    candidate.outcomes[0].reason = "no_proposals";
+    report.arms[2] = candidate;
     // A changed ID alone can make an expected relationship appear unexpected.
     const repeat = report.arms[1];
     const oldId = repeat.missing.find((id) => !id.includes(" "));
@@ -55,13 +61,11 @@ async function check(page, tenant, pack) {
       repeat: "Repeat control",
       candidate: "Draft",
     }[arm.name];
-    const card = page
-      .locator("article")
-      .filter({
-        has: page
-          .locator("h4")
-          .filter({ hasText: new RegExp("^" + title + "$") }),
-      });
+    const card = page.locator("article").filter({
+      has: page
+        .locator("h4")
+        .filter({ hasText: new RegExp("^" + title + "$") }),
+    });
     assert.equal(await card.count(), 1);
     for (const [label, ids] of [
       ["Missing", arm.missing],
@@ -77,23 +81,31 @@ async function check(page, tenant, pack) {
   const warning = page.getByText(/Decision IDs depend on the exact statement/);
   if (pack === "pdlc") {
     await warning.first().waitFor({ timeout: 3000 });
-    assert.equal(await warning.count(), 3);
+    assert.equal(await warning.count(), 2);
+    assert.equal(
+      await page.getByText(/Extraction returned no proposals/).count(),
+      1,
+    );
     assert.equal(
       await page
         .getByText(/The sample did not expect this APPLIES_TO link/)
         .count(),
-      2,
+      1,
     );
     assert.equal(
       await page.getByText(/Unexpected · Decision:.* APPLIES_TO /).count(),
-      3,
+      2,
     );
     assert.equal(
       await page.getByText(/Retrieval matched the expected events/).count(),
-      3,
+      2,
     );
   } else {
     assert.equal(await warning.count(), 0);
+    assert.equal(
+      await page.getByText(/Extraction returned no proposals/).count(),
+      0,
+    );
     assert.equal(
       await page
         .getByText(
