@@ -16,13 +16,15 @@ import orjson
 import structlog
 
 from context_graph.domain.intent import classify_intent
-from context_graph.domain.intent_prompt import TEMPLATE as _FEW_SHOT_PROMPT_TEMPLATE
+from context_graph.domain.intent_prompt import build_intent_prompt
 from context_graph.domain.models import IntentType
 from context_graph.ports.errors import RuntimeFencedError
 from context_graph.prompt_audit import PromptDispatch, PromptOutcome
 from context_graph.tenancy import TenantAuthorizationError
 
 if TYPE_CHECKING:
+    from collections.abc import Awaitable, Callable
+
     from context_graph.domain.prompt_revision import PromptRevision
 
 logger = structlog.get_logger(__name__)
@@ -55,7 +57,9 @@ class LLMIntentClassifier:
         *,
         prompt_revision: PromptRevision | None = None,
         prompt_digest: str | None = None,
+        sandbox_completion: Callable[..., Awaitable[str]] | None = None,
     ) -> None:
+        self._sandbox_completion = sandbox_completion
         self._prompt_revision = prompt_revision
         self._prompt_digest = prompt_digest
         self._model_id = model_id
@@ -100,24 +104,11 @@ class LLMIntentClassifier:
 
     async def _classify_with_llm(self, query: str) -> dict[str, float]:
         """Call the LLM and parse the intent classification response."""
-        import litellm
-
-        prompt = _FEW_SHOT_PROMPT_TEMPLATE + f"<user_query>{query}</user_query>\nOutput:"
+        prompt = build_intent_prompt(query)
 
         if self._prompt_revision is not None:
             prompt = self._prompt_revision.render("intent", prompt)
-        PromptDispatch("intent", self._prompt_digest).emit()
-        response = await litellm.acompletion(
-            model=self._model_id,
-            messages=[{"role": "user", "content": prompt}],
-            response_format={"type": "json_object"},
-            temperature=0.0,
-            max_tokens=256,
-            timeout=self._timeout_seconds,
-            num_retries=0,
-        )
-
-        raw_text = response.choices[0].message.content
+        raw_text = await self._complete(prompt)
         if not raw_text:
             PromptOutcome("intent", "fallback", "empty_response", self._prompt_digest).emit()
             if self._report_failure:
@@ -125,6 +116,26 @@ class LLMIntentClassifier:
             return classify_intent(query)
 
         return self._parse_response(raw_text, query)
+
+    async def _complete(self, prompt: str) -> str | None:
+
+        PromptDispatch("intent", self._prompt_digest).emit(prompt)
+        options: dict[str, Any] = dict(
+            model=self._model_id,
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
+            temperature=0.0,
+            max_tokens=256,
+            timeout=self._timeout_seconds,
+        )
+        if self._sandbox_completion is not None:
+            return await self._sandbox_completion(**options)
+        import litellm
+
+        response = await litellm.acompletion(num_retries=0, **options)
+
+        text = response.choices[0].message.content
+        return text if isinstance(text, str) else None
 
     def _parse_response(self, raw_text: str, query: str) -> dict[str, float]:
         """Parse and validate the LLM JSON response."""

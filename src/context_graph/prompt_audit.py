@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass
@@ -59,8 +60,34 @@ class PromptDispatch:
     manifest_digest: str | None
     pack: str | None = None
 
-    def emit(self) -> None:
-        log.info("prompt_dispatch", **asdict(self))
+    def emit(self, prompt: str, *, scripted: bool = False) -> None:
+        transport = "scripted" if scripted else "sdk"
+        log.info("prompt_dispatch", transport=transport, **asdict(self))
+        captured = _attempts.get()
+        if captured is not None:
+            captured.append(
+                {
+                    **asdict(self),
+                    "transport": transport,
+                    "request_digest": "sha256:" + hashlib.sha256(prompt.encode()).hexdigest(),
+                }
+            )
+
+
+_attempts: ContextVar[list[dict[str, str | None]] | None] = ContextVar(
+    "prompt_attempts", default=None
+)
+
+
+@contextmanager
+def capture_prompt_dispatches() -> Iterator[list[dict[str, str | None]]]:
+    """Request fingerprints stay inside the evaluation and out of service logs."""
+    attempts: list[dict[str, str | None]] = []
+    token = _attempts.set(attempts)
+    try:
+        yield attempts
+    finally:
+        _attempts.reset(token)
 
 
 _pending: ContextVar[PromptDispatch | None] = ContextVar("pending_dispatch", default=None)
@@ -76,10 +103,10 @@ def dispatch_scope(dispatch: PromptDispatch) -> Iterator[None]:
         _pending.reset(token)
 
 
-def record_text_dispatch() -> None:
+def record_text_dispatch(prompt: str, *, scripted: bool = False) -> None:
     dispatch = _pending.get()
     if dispatch is not None:
-        dispatch.emit()
+        dispatch.emit(prompt, scripted=scripted)
 
 
 @dataclass(frozen=True)

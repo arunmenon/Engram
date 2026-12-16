@@ -85,7 +85,10 @@ from context_graph.workbench.store import ConflictError, Store
 from context_graph.workbench.story_inspection import inspect_story, result_stale
 
 if TYPE_CHECKING:
+    from context_graph.tenancy import TenantBinding, TenantCatalog
     from context_graph.workbench.execution import SpannerExecution
+    from context_graph.workbench.prompt_comparison import PromptSuite
+    from context_graph.workbench.prompt_openai import OpenAISandbox
 
 Author = Callable[[Content], Awaitable[Proposal]]
 
@@ -226,6 +229,10 @@ def create_app(
     execution: SpannerExecution | None = None,
     explainer: Explainer | None = None,
     explain_timeout: float = 30,
+    prompt_grants: dict[str, list[TenantBinding]] | None = None,
+    prompt_suites: dict[str, PromptSuite] | None = None,
+    prompt_approvers: Callable[[], TenantCatalog] | None = None,
+    prompt_providers: dict[tuple[str, str], Callable[[], OpenAISandbox]] | None = None,
 ) -> FastAPI:
     if operators is None:
         key = os.environ.get("ENGRAM_WORKBENCH_TOKEN", "")
@@ -257,6 +264,7 @@ def create_app(
             except BlockingIOError as exc:
                 raise RuntimeError("Workbench store is already served by another process") from exc
             store.recover_jobs()
+            prompt_runs.interrupt_orphans()
 
             async def recover_pool() -> None:
                 while execution is not None:
@@ -294,6 +302,19 @@ def create_app(
             ):
                 return owner
         raise HTTPException(401, "An operator credential is required")
+
+    from context_graph.workbench.prompts import register_prompts
+
+    prompt_runs = register_prompts(
+        app,
+        store,
+        authenticate,
+        prompt_grants if prompt_grants is not None else {},
+        prompt_suites if prompt_suites is not None else {},
+        prompt_providers if prompt_providers is not None else {},
+        execution,
+        prompt_approvers,
+    )
 
     @app.exception_handler(ConflictError)
     async def conflict(_request: Any, exc: ConflictError) -> JSONResponse:
@@ -357,6 +378,7 @@ def create_app(
         catalog = entries()
         return {
             "operator": owner,
+            "prompt_tenants": sorted(b.tenant_id for b in (prompt_grants or {}).get(owner, [])),
             "authoring": author is not None,
             "explaining": explainer is not None,
             "model": model,

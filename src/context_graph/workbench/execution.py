@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 from contextlib import asynccontextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
@@ -85,6 +86,19 @@ async def _settle(task: asyncio.Task[Any]) -> tuple[Any, bool]:
     return task.result(), cancelled
 
 
+def _source_fingerprint(target: TenantBinding) -> str:
+    # The logical owner is independent of the physically leased sandbox identity.
+    identity = [
+        target.tenant_id,
+        target.binding_id,
+        target.database_resource,
+        target.epoch,
+        target.bundle_digest,
+        target.prompt_manifest_digest,
+    ]
+    return hashlib.sha256(json.dumps(identity, separators=(",", ":")).encode()).hexdigest()
+
+
 class SpannerExecution:
     def __init__(self, pool: SandboxPool, settings: Settings, *, owns_handles: bool = False):
         self.owns_handles = owns_handles
@@ -123,9 +137,21 @@ class SpannerExecution:
                 raise ExceptionGroup("Sandbox handle cleanup failed", errors)
 
     def _claim(
-        self, bundle: ActiveBundle, trusted_ids: list[str], run_id: str
+        self,
+        bundle: ActiveBundle,
+        trusted_ids: list[str],
+        run_id: str,
+        prompt_target: TenantBinding | None = None,
     ) -> tuple[DedicatedSlot, Lease, TenantBinding]:
         revision = engine_revision()
+        if prompt_target and (
+            prompt_target.bundle is not bundle
+            or prompt_target.engine_revision != revision
+            or not prompt_target.prompt_manifest_digest
+            or not run_id.endswith("-" + _source_fingerprint(prompt_target))
+            or any(slot.resource == prompt_target.database_resource for slot in self.pool.slots)
+        ):
+            raise ValueError("Incompatible sandbox prompt target")
         for slot in self.pool.slots:
             settings = self.settings.model_copy(deep=True)
             _, project, _, instance, _, database = slot.resource.split("/")
@@ -150,9 +176,37 @@ class SpannerExecution:
                 {sandbox_source_id(producer) for producer in trusted_ids}
             )
             settings.ontology.trusted_sources = []
+            if prompt_target:
+                source = prompt_target.settings()
+                # Only transfer fields covered by the prompt manifest.
+                for key in (
+                    "model_id",
+                    "temperature",
+                    "max_tokens",
+                    "timeout_seconds",
+                    "max_retries",
+                ):
+                    setattr(settings.llm, key, getattr(source.llm, key))
+                settings.embedding.dimensions = source.embedding.dimensions
+                settings.llm.prompt_manifest_digest = None
+                settings.hyde = source.hyde
+                settings.intent = source.intent
+                for key, value in source.ontology.model_dump().items():
+                    if key.startswith("extraction_"):
+                        setattr(settings.ontology, key, value)
             candidate = TenantBinding(
                 "wb-" + slot.pool_id, run_id, 1, revision, settings.model_dump_json(), bundle
             )
+            if prompt_target:
+                guidance = prompt_target.prompt_revision
+                if guidance:
+                    guidance = guidance.model_copy(update={"tenant_id": candidate.tenant_id})
+                candidate = candidate.with_prompt_revision(guidance)
+                if (
+                    candidate.with_prompt_revision(None).prompt_manifest_digest
+                    != prompt_target.with_prompt_revision(None).prompt_manifest_digest
+                ):
+                    raise ValueError("Sandbox prompt target settings mismatch")
             try:
                 lease = slot.claim(
                     run_id=run_id, bundle_digest=candidate.bundle_digest, lease_seconds=600
@@ -161,15 +215,14 @@ class SpannerExecution:
                 # An unavailable/unowned sibling cannot prevent a healthy slot
                 # from serving. No claim is returned from the failed transaction.
                 continue
-            binding = TenantBinding(
-                candidate.tenant_id,
-                run_id,
-                lease.fence.epoch,
-                revision,
-                settings.model_dump_json(),
-                bundle,
-            )
-            if binding.bundle_digest != lease.fence.bundle_digest:
+            binding = replace(candidate, epoch=lease.fence.epoch)
+            if (
+                binding.bundle_digest != lease.fence.bundle_digest
+                or binding.tenant_id != lease.fence.tenant_id
+                or binding.database_resource != lease.fence.database_resource
+                or binding.binding_id != lease.fence.binding_id
+                or lease.pool_id != slot.pool_id
+            ):
                 slot.quarantine(lease, "run_interrupted")
                 raise RuntimeError("Sandbox binding changed during allocation")
             return slot, lease, binding
@@ -181,8 +234,12 @@ class SpannerExecution:
         bundle: ActiveBundle,
         trusted_ids: list[str],
         progress: Callable[[dict[str, Any]], None] | None = None,
+        *,
+        prompt_target: TenantBinding | None = None,
     ) -> AsyncIterator[RunEnvironment]:
         run_id = "wb-" + str(uuid4())
+        if prompt_target:
+            run_id += "-" + _source_fingerprint(prompt_target)
         evidence: dict[str, Any] = {"backend": "spanner", "run_id": run_id, "phase": "allocating"}
 
         def report(phase: str) -> None:
@@ -196,13 +253,22 @@ class SpannerExecution:
                     evidence["progress_reporting"] = "unavailable"
 
         report("allocating")
-        pending = asyncio.create_task(asyncio.to_thread(self._claim, bundle, trusted_ids, run_id))
+        pending = asyncio.create_task(
+            asyncio.to_thread(self._claim, bundle, trusted_ids, run_id, prompt_target)
+        )
         claimed = None
         stores = None
         cancelled = False
         try:
             claimed, cancelled = await _settle(pending)
             slot, lease, binding = claimed
+            if prompt_target:
+                evidence.update(
+                    source_manifest=prompt_target.prompt_manifest_digest,
+                    source_fingerprint=_source_fingerprint(prompt_target),
+                    slot_manifest=binding.prompt_manifest_digest,
+                    slot_bundle=binding.bundle_digest,
+                )
             evidence.update(
                 resource=slot.resource,
                 epoch=lease.fence.epoch,
@@ -263,9 +329,12 @@ async def open_environment(
     trusted_ids: list[str],
     execution: SpannerExecution | None = None,
     progress: Callable[[dict[str, Any]], None] | None = None,
+    *,
+    prompt_target: TenantBinding | None = None,
 ) -> AsyncIterator[RunEnvironment]:
     if execution is not None:
-        async with execution.open(bundle, trusted_ids, progress) as runtime:
+        options = {"prompt_target": prompt_target} if prompt_target is not None else {}
+        async with execution.open(bundle, trusted_ids, progress, **options) as runtime:
             yield runtime
         return
     settings = Settings(
