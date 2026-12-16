@@ -16,7 +16,7 @@ from context_graph.adapters.llm.client import LLMExtractionClient
 from context_graph.adapters.llm.intent_classifier import LLMIntentClassifier
 from context_graph.domain.models import SubgraphQuery
 from context_graph.domain.pack_admission import compile_admission_policy
-from context_graph.domain.pack_extraction import extraction_profiles
+from context_graph.domain.pack_extraction import ExtractionAnswerError, extraction_profiles
 from context_graph.domain.pack_intents import RegistryIntents
 from context_graph.domain.pack_projection import PackProjector
 from context_graph.domain.source_trust import SourceTrustPolicy
@@ -32,7 +32,7 @@ from context_graph.workbench.execution import open_environment
 from context_graph.workbench.prompt_openai import MODEL, OpenAISandbox
 from context_graph.workbench.sandbox_retrieval import SandboxRetrieval
 from context_graph.workbench.storage_views import observed_dead_letters, observed_graph
-from context_graph.worker.pack_extraction import PackExtractionConsumer
+from context_graph.worker.pack_extraction import ModelUnavailableError, PackExtractionConsumer
 from context_graph.worker.projection import ProjectionConsumer
 
 if TYPE_CHECKING:
@@ -190,6 +190,8 @@ async def _exercise(
     sandbox: RunEnvironment,
     progress: Callable[[int, str], None],
     provider: OpenAISandbox | None,
+    *,
+    candidate_arm: bool,
 ) -> dict[str, Any]:
     stores = sandbox.stores
     settings = binding.settings()
@@ -242,6 +244,7 @@ async def _exercise(
         prompt_authority=authority,
         **common,
     )
+    extraction_failed = False
     for index, sample in enumerate(json.loads(suite.samples_json)):
         if not policy.decide(sample["event_type"], sample["payload"]).allowed:
             raise ValueError("Sample admission rejected")
@@ -255,7 +258,16 @@ async def _exercise(
         if await subscription.delivery_counts(1) or await observed_dead_letters(subscription):
             raise ValueError("Projection incomplete")
         progress(index, "projected")
-        await extraction.process_message(delivery.position, delivery.fields)
+        try:
+            await extraction.process_message(delivery.position, delivery.fields)
+        except (ExtractionAnswerError, ModelUnavailableError) as exc:
+            # Preserve completed controls. A provider outage before a candidate
+            # still interrupts the run rather than spending the remaining budget.
+            if isinstance(exc, ModelUnavailableError) and not candidate_arm:
+                raise
+            await check()
+            extraction_failed = True
+            break
         progress(index, "processed")
     snapshot = await observed_graph(stores.graph)
     entities = sorted(
@@ -309,7 +321,7 @@ async def _exercise(
         **common,
     )
     questions = []
-    for question in suite.questions:
+    for question in () if extraction_failed else suite.questions:
         result = await retrieval.get_subgraph(
             SubgraphQuery(
                 query=question.text,
@@ -364,7 +376,11 @@ def exercised_changes(
 
     before, after = scopes(binding), scopes(candidate)
     changed = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
-    return bool(changed) and changed <= {(d["step"], d["pack"]) for d in dispatches}
+    # The comparison harness has no indexed embedding channel. A HyDE
+    # completion alone provides no evidence of its effect on retrieval.
+    return bool(changed) and changed <= {
+        (d["step"], d["pack"]) for d in dispatches if d["step"] != "hyde"
+    }
 
 
 def call_budget(binding: TenantBinding, suite: PromptSuite) -> int:
@@ -409,7 +425,9 @@ async def compare(
                         if progress:
                             progress(arm, index, phase)
 
-                    facts = await _exercise(target, suite, runtime, record, provider)
+                    facts = await _exercise(
+                        target, suite, runtime, record, provider, candidate_arm=label == "candidate"
+                    )
         if execution is not None and (
             runtime.binding is None
             or runtime.evidence.get("cleanup") != "verified"

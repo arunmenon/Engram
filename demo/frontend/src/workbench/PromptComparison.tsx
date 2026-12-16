@@ -130,6 +130,12 @@ function Results({ arm, mode }: { arm: Arm; mode: string }) {
         {arm.links.length === 1 ? "link" : "links"}
       </p>
       <Differences value={arm} />
+      {!arm.questions.length && (
+        <p role="status">
+          Retrieval did not run. Review extraction errors before comparing
+          ranked results.
+        </p>
+      )}
       {arm.questions.map((q, i) => (
         <div key={i}>
           <strong>{q.text}</strong>
@@ -174,11 +180,13 @@ function Results({ arm, mode }: { arm: Arm; mode: string }) {
         <p key={i}>
           {row.step}
           {row.pack && " · " + row.pack} ·{" "}
-          {row.outcome === "generated"
-            ? row.dispatched
-              ? label + " response"
-              : "call unverified"
-            : row.outcome + " · " + row.reason.replace(/_/g, " ")}
+          {row.reason === "not_applied_no_embedding"
+            ? "Passage generated but not used for retrieval. No embedding was available."
+            : row.outcome === "generated"
+              ? row.dispatched
+                ? label + " response"
+                : "call unverified"
+              : row.outcome + " · " + row.reason.replace(/_/g, " ")}
         </p>
       ))}
       <details>

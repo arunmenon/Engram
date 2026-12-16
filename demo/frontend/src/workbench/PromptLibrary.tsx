@@ -210,7 +210,10 @@ function Editor({
       setError("Tab recovery is unavailable. Save your draft before closing.");
     }
   }, [steps, record, text, query, conflict]);
-  const scope = record?.scopes[selected];
+  const scope = record?.scopes[selected] ?? record?.scopes[0];
+  const unavailable = steps.filter(
+    (step) => !record?.scopes.some((s) => keyOf(s) === keyOf(step)),
+  );
   const item = scope && steps.find((s) => keyOf(s) === keyOf(scope));
   const rendered = preview?.find((s) => scope && keyOf(s) === keyOf(scope));
   const targets =
@@ -450,6 +453,32 @@ function Editor({
               baseline before saving again.
             </p>
           )}
+          {unavailable.length > 0 && (
+            <section aria-label="Unavailable prompt steps">
+              <p role="alert">
+                These steps are no longer available. Remove them from this draft
+                before previewing or saving. Saved history stays intact.
+              </p>
+              {unavailable.map((step) => (
+                <details key={keyOf(step)} open>
+                  <summary>
+                    {names[step.step]} · {step.pack}
+                  </summary>
+                  <pre>{JSON.stringify(step, null, 2)}</pre>
+                  <button
+                    disabled={busy || conflict}
+                    onClick={() => {
+                      invalidate();
+                      setSteps(steps.filter((s) => keyOf(s) !== keyOf(step)));
+                      select(0);
+                    }}
+                  >
+                    Remove {names[step.step]} · {step.pack}
+                  </button>
+                </details>
+              ))}
+            </section>
+          )}
           <fieldset disabled={busy || conflict} className="pl-grid">
             <nav aria-label="Prompt steps">
               {record.scopes.map((s, i) => (
@@ -482,6 +511,13 @@ function Editor({
                   Search questions stay inside Engram. These settings apply only
                   to synthetic sandbox comparisons. They cannot enable external
                   calls for API searches.
+                </p>
+              )}
+              {scope.step === "hyde" && (
+                <p>
+                  This sandbox has no embedding service. You can inspect the
+                  request, but a changed expansion prompt cannot qualify for
+                  approval.
                 </p>
               )}
               {!scope.enabled && (
@@ -640,12 +676,13 @@ function Editor({
               <div className="pl-line">
                 <button
                   className="wb-secondary"
+                  disabled={!!unavailable.length}
                   onClick={() => perform("preview")}
                 >
                   Preview prompts
                 </button>
                 <button
-                  disabled={!dirty && !record.stale}
+                  disabled={!!unavailable.length || (!dirty && !record.stale)}
                   onClick={() => perform("draft")}
                 >
                   {busy ? "Working…" : "Save draft"}
@@ -712,7 +749,9 @@ function Editor({
                   ].map(([title, body]) => (
                     <article key={title}>
                       <strong>{title}</strong>
-                      <pre tabIndex={0}>{body}</pre>
+                      <pre tabIndex={0} aria-label={title + " rendered prompt"}>
+                        {body}
+                      </pre>
                     </article>
                   ))}
                 </div>
@@ -739,6 +778,12 @@ function Editor({
               <h3>
                 Review saved draft {record.revision} by {record.author}
               </h3>
+              <p>
+                Intent and search expansion are sandbox-only. Custom extraction
+                guidance makes the event write atomic. If a proposal fails
+                validation, the worker writes none of that event’s extracted
+                facts.
+              </p>
               {record.approval ? (
                 <p role="status" tabIndex={-1} ref={approvalStatus}>
                   Approved by {record.approval.approved_by} at{" "}

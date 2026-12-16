@@ -50,6 +50,7 @@ class SandboxRetrieval(RetrievalEngine):
         # HyDE query expansion (L6) — with configurable timeout
         hot_path_timeout = self._hyde_hot_path_timeout
         query_text_for_embedding = query.query
+        generated_passage = False
         if query.use_hyde and self._llm_client is not None:
             try:
                 hyde_prompt = build_hyde_prompt(query.query)
@@ -67,7 +68,7 @@ class SandboxRetrieval(RetrievalEngine):
                     await self._prompt_authority.require(dispatch)
                 if hyde_response and hyde_response.strip():
                     query_text_for_embedding = expand_query(query.query, hyde_response)
-                    PromptOutcome("hyde", "generated", "expanded", self._prompt_digest).emit()
+                    generated_passage = True
                 else:
                     PromptOutcome("hyde", "fallback", "no_response", self._prompt_digest).emit()
             except (TenantAuthorizationError, RuntimeFencedError):
@@ -82,6 +83,10 @@ class SandboxRetrieval(RetrievalEngine):
 
         # Embed query text for relevance scoring
         query_embedding = await self._embed_query(query_text_for_embedding)
+
+        if generated_passage:
+            reason = "expanded" if query_embedding else "not_applied_no_embedding"
+            PromptOutcome("hyde", "generated", reason, self._prompt_digest).emit()
 
         # Classify intent from the query text — with configurable timeout
         if self._intent_classifier is not None:

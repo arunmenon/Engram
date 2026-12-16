@@ -271,3 +271,109 @@ async def test_provider_rejects_modified_questions_before_dispatch(pack):
             await compare(binding, edited(binding), changed, provider=provider)
         assert provider.attempts == 0
     assert not calls
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+async def test_hyde_without_embeddings_is_not_coverage(pack):
+    from context_graph.domain.prompt_revision import PromptRevision, StepGuidance
+    from context_graph.workbench.prompt_comparison import exercised_changes
+
+    settings = target("a", pack, MODEL).settings()
+    settings.hyde.enabled = True
+    source = bind("a", settings)
+    candidate = source.with_prompt_revision(
+        PromptRevision(
+            tenant_id="a",
+            revision="h1",
+            steps=(StepGuidance(step="hyde", guidance="Describe the example."),),
+        )
+    )
+    result = await compare(source, candidate, fixture_suite(pack))
+    arm = result["arms"][-1]
+    hyde = next(o for o in arm["outcomes"] if o["step"] == "hyde")
+    assert hyde["reason"] == "not_applied_no_embedding" and hyde["dispatched"]
+    assert not exercised_changes(source, candidate, arm["dispatches"])
+    assert not result["approval_eligible"]
+
+
+@pytest.mark.parametrize("failure", ["invalid_response", "rejected_proposals", "no_response"])
+async def test_candidate_failure_preserves_comparison(failure):
+    from context_graph.domain.prompt_revision import PromptRevision, StepGuidance
+
+    source = target("a", "pdlc", MODEL)
+    suite = fixture_suite("pdlc")
+    candidate = source.with_prompt_revision(
+        PromptRevision(
+            tenant_id="a",
+            revision="x1",
+            steps=(StepGuidance(step="extraction", pack="pdlc", guidance="Only named facts."),),
+        )
+    )
+    bad = json.loads(suite.extraction_answer)
+    bad["links"] = [
+        {"type": "APPLIES_TO", "from": "n1", "to": "Component:invented", "confidence": 0.9}
+    ]
+    answers = [suite.extraction_answer, suite.intent_answer] * 2 + [
+        "private-malformed" if failure == "invalid_response" else json.dumps(bad)
+    ]
+    seen = []
+
+    def respond(request):
+        index = len(seen)
+        seen.append(index)
+        if index == 4 and failure == "no_response":
+            return httpx.Response(503, json={"error": {"message": "private-error"}})
+        return httpx.Response(
+            200,
+            json=dict(
+                id=f"chatcmpl-{index}",
+                model=MODEL,
+                choices=[dict(finish_reason="stop", message=dict(content=answers[index]))],
+                usage=dict(prompt_tokens=10, completion_tokens=4),
+            ),
+        )
+
+    async with OpenAISandbox("test-only", transport=httpx.MockTransport(respond)) as provider:
+        report = await compare(source, candidate, suite, provider=provider)
+    first, repeat, arm = report["arms"]
+    assert first["checks_passed"] and repeat["checks_passed"]
+    assert not arm["checks_passed"] and not report["approval_eligible"]
+    assert arm["attempted"] == 1 and arm["verified"] == int(failure != "no_response")
+    assert arm["outcomes"][0]["reason"] == failure
+    assert arm["questions"] == [] and len(seen) == 5
+    assert "private-" not in str(report)
+
+
+@pytest.mark.parametrize("pack", ["pdlc", "procurement_ops"])
+async def test_sandbox_passage_reaches_embedding_input_when_available(pack):
+    from unittest.mock import AsyncMock
+
+    from context_graph.domain.models import SubgraphQuery
+    from context_graph.domain.query_expansion import expand_query
+    from context_graph.prompt_audit import PromptAuthority
+    from context_graph.workbench.sandbox_retrieval import SandboxRetrieval
+
+    source = target("a", pack, MODEL)
+    embeddings = AsyncMock()
+    embeddings.embed_text.return_value = [0.5]
+    model = AsyncMock()
+    model.generate_text.side_effect = ["First answer", "Second answer"]
+    sandbox = SandboxRetrieval(
+        AsyncMock(),
+        decay=source.settings().decay,
+        embedding_service=embeddings,
+        llm_client=model,
+        intent_classifier=None,
+        prompt_revision=None,
+        prompt_digest=source.prompt_manifest_digest,
+        prompt_authority=PromptAuthority(AsyncMock()),
+        hyde_hot_path_timeout=2.0,
+    )
+    text = fixture_suite(pack).questions[0].text
+    query = SubgraphQuery(query=text, session_id="s", agent_id="a", use_hyde=True)
+    for _ in range(2):
+        await sandbox._prepare_query(query)
+    assert [call.args[0] for call in embeddings.embed_text.await_args_list] == [
+        expand_query(text, "First answer"),
+        expand_query(text, "Second answer"),
+    ]
