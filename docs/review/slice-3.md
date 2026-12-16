@@ -1,6 +1,8 @@
 # Engram onboarding Slice 3 | Tenant prompt lifecycle
 
-Base 1bed7f28a533c8afd958e991b671d558a9d02c4a. Runtime implementation and verification are underway. Checkpoint evidence follows the design decisions.
+Current integration base be250e49. Results before the integration refresh refer to 1bed7f28. Search remains local. Provider-backed intent and HyDE trials are confined to synthetic sandbox comparisons.
+
+[Runtime draft PR #234](https://github.com/arunmenon/Engram/pull/234) targets integration/engram-ontology-v2. [Integration review](Fable-v2-runtime.md) identified an ambient prompt pin on legacy snapshots. Fixed in f93e0e1a, 107 tests passed including PDLC and Procurement. [Focused recheck](Fable-v2-pin-recheck.md) cleared the finding. [Workbench draft PR #235](https://github.com/arunmenon/Engram/pull/235) stacks on #234. Both issues remain open pending combined and live evidence.
 
 Implement and track Engram onboarding Slice 3, #199 runtime then #198 prompt lifecycle, in arunmenon/Engram. Use latest integration/engram-ontology-v2, preserve dirty checkout, isolated worktrees and focused draft PRs. Read both issues and comments. No merge, deployment or production access.
 1. Design and test immutable validated tenant prompt manifests for pack extraction, optional intent and HyDE. Pin pack composition, template and guidance versions across API and workers via authenticated tenant binding. Preserve defaults, engine guardrails and disabled paths. Define multi-pack precedence, reject invalid pins, isolate caches across restart. Trace revision, actual calls, skips and fallbacks safely.
