@@ -332,3 +332,5 @@ At 7a911081 PDLC epochs 212–213 and Procurement 214–215 used two synthetic s
 Before the next edit, inject a blank example in the retained intent step. After removal, saving must move focus to the example validation error. Correct the example and verify a successful save.
 
 [Focus review](Fable-focus-7a911081.md) identified stale removal feedback taking priority over validation. Chrome reproduced this failure, then passed focus on removal and failed save, correction, save and reload in PDLC and Procurement at 640 CSS pixels. Build D8Ma7ECU passed.
+
+[Focus recheck](Fable-focus-b56488f0.md) cleared the finding. Screen reader behavior remains unverified. Full unit suite at 3eb5f4e8 passed 3709 with 15 skipped and 239 warnings in 290.67s. Changes since then through b56488f0 affect only frontend and review records. Delivery exact graph failures and #197 staging remain open.
