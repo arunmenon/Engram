@@ -31,6 +31,16 @@ Use server-derived tenant identity. Resolve one manifest atomically per run. Pac
 - Baseline and candidate must start clean. Reject comparison reuse after edits, upgrades or changed model settings. Disabled features make zero calls. Artifact-only retrieval cannot prove HyDE ran.
 - Track memory backend and real sandbox Spanner separately. Include other available packs in regression and Finance where fixtures support it.
 
+### Startup evidence for #199
+
+Before editing, expect the API child and pack worker to record the same bound manifest, bundle digest and epoch after successful initialization on both PDLC and Procurement. Reject a mismatched pin before startup without a success record. Limit the event to those values plus role and worker kind. Do not log tenant names, raw guidance, credentials or resources. Local composition is separate from the #197 staging gate.
+
+At 4f87702d both composition probes failed before the change and passed afterwards. The broader runtime selection passed 143 tests across tenant binding, catalog, deployment, worker fencing and extraction. Ruff, formatting and mypy passed. [Independent startup review](Fable-startup-4f87702d.md) found no blocker. The combined branch carries the same change at fe4299e0.
+
+For authorized #197 verification, first verify the approved package and explicit pin against the deployment configuration and build revision. Correlate the deployment and tenant using restricted release metadata. At INFO level find prompt_manifest_loaded for the API and the pack_extraction worker after composition and before request or event processing. Compare both manifest_digest values to the approved manifest, bundle_digest to the approved bundle and epoch to the target deployment epoch. Require a controlled wrong-pin rejection before serving. Record the approved package digest, build SHA, both matching records and the rejection separately. Do not include prompt text or credentials.
+
+An unpinned default can also emit a digest. A record alone cannot prove a pin, readiness, dispatch, template source equality or deployment identity. Absent records are inconclusive. Preserve separate dispatch and outcome evidence. Local tests use memory stores and stop before consuming events. Staging remains unverified.
+
 ## Source acceptance criteria
 ### [#199](https://github.com/arunmenon/Engram/issues/199)
 
