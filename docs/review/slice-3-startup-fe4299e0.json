@@ -1,0 +1,48 @@
+{
+  "commit": "fe4299e0",
+  "backend": "dedicated sandbox Spanner",
+  "consumer_loop": false,
+  "staging": false,
+  "results": [
+    {
+      "pack": "pdlc",
+      "records": [
+        {
+          "role": "api",
+          "consumer": null,
+          "manifest_digest": "sha256:5d73e74a9a8509c0dae7c02c8480efe2bf951bb3efc6725f6a15b571e6988ed0",
+          "bundle_digest": "sha256:cf1478a2bb7c681364fbc797387a99f0d8b5dbedb9f2b79a88a3f3d278c98f6b",
+          "epoch": 216
+        },
+        {
+          "role": "worker",
+          "consumer": "pack_extraction",
+          "manifest_digest": "sha256:5d73e74a9a8509c0dae7c02c8480efe2bf951bb3efc6725f6a15b571e6988ed0",
+          "bundle_digest": "sha256:cf1478a2bb7c681364fbc797387a99f0d8b5dbedb9f2b79a88a3f3d278c98f6b",
+          "epoch": 216
+        }
+      ],
+      "mismatches_rejected": 2
+    },
+    {
+      "pack": "procurement_ops",
+      "records": [
+        {
+          "role": "api",
+          "consumer": null,
+          "manifest_digest": "sha256:29cd8a38053c5188e4090a26b492b515cbd98418607a2129451c47f2e18fe0c0",
+          "bundle_digest": "sha256:024c8f68612dfcf121cc39e00756b19f3823ac802a168e1d653eaa695df8e9fa",
+          "epoch": 217
+        },
+        {
+          "role": "worker",
+          "consumer": "pack_extraction",
+          "manifest_digest": "sha256:29cd8a38053c5188e4090a26b492b515cbd98418607a2129451c47f2e18fe0c0",
+          "bundle_digest": "sha256:024c8f68612dfcf121cc39e00756b19f3823ac802a168e1d653eaa695df8e9fa",
+          "epoch": 217
+        }
+      ],
+      "mismatches_rejected": 2
+    }
+  ]
+}
