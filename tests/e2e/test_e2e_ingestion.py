@@ -22,6 +22,7 @@ Usage:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import uuid
 from datetime import UTC, datetime, timedelta
 
@@ -126,14 +127,10 @@ async def poll_neo4j_follows(
 async def cleanup_event(redis_client: Redis, neo4j_driver, event_id: str, session_id: str):
     """Best-effort cleanup of test data from Redis and Neo4j."""
     # Redis cleanup
-    try:
+    with contextlib.suppress(Exception):
         await redis_client.execute_command("JSON.DEL", f"evt:{event_id}")
-    except Exception:
-        pass
-    try:
+    with contextlib.suppress(Exception):
         await redis_client.zrem("dedup:events", event_id)
-    except Exception:
-        pass
 
     # Neo4j cleanup
     try:
@@ -426,10 +423,8 @@ async def test_session_stream_populated(http_client, redis_client, neo4j_driver)
             assert eid in stored_ids, f"Event {eid} not found in session stream"
     finally:
         # Clean up session stream
-        try:
+        with contextlib.suppress(Exception):
             await redis_client.delete(f"events:session:{session_id}")
-        except Exception:
-            pass
         for eid in event_ids:
             await cleanup_event(redis_client, neo4j_driver, eid, session_id)
 

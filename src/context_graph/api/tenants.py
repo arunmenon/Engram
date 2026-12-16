@@ -31,9 +31,9 @@ class TenantServiceNotReadyError(RuntimeError):
 def create_tenant_app(catalog: TenantCatalog) -> _TenantDispatcher:
     """Create the shared ASGI app; lifespan verifies every tenant before serving.
 
-Each bound child opens stores through the durable ownership/schema handshake.
-This factory does not bootstrap ownership, activate packs or start workers.
-"""
+    Each bound child opens stores through the durable ownership/schema handshake.
+    This factory does not bootstrap ownership, activate packs or start workers.
+    """
     return _TenantDispatcher(catalog, _create_bound_child, verify_runtime=True)
 
 
@@ -58,8 +58,11 @@ class _TenantDispatcher:
     """Internal conformance substrate; child factory must use the pinned bundle."""
 
     def __init__(
-        self, catalog: TenantCatalog, child_factory: Callable[[TenantBinding], FastAPI],
-        *, verify_runtime: bool = False,
+        self,
+        catalog: TenantCatalog,
+        child_factory: Callable[[TenantBinding], FastAPI],
+        *,
+        verify_runtime: bool = False,
     ) -> None:
         self._catalog = catalog
         self._factory = child_factory
@@ -123,7 +126,7 @@ class _TenantDispatcher:
                 await send(
                     {"type": "lifespan.shutdown.failed", "message": "Tenant shutdown failed"}
                 )
-                return
+                return  # noqa: B012 - an error from receive() is dropped here
         await send({"type": "lifespan.shutdown.complete"})
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:

@@ -123,6 +123,7 @@ async def test_authentication_routing_roles_rotation_and_rejected_requests_do_no
     events, calls = [], []
     factory = children(events, calls)
     if public:
+
         def bound_child(binding):
             child = factory(binding)
             child.state.stores = SimpleNamespace(tenant_read_check=AsyncMock())

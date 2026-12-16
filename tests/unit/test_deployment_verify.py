@@ -99,9 +99,9 @@ def test_bad_origin_cannot_contact_service(origin, tmp_path):
 @pytest.mark.parametrize("stored_position", ["42", "wrong-position"])
 @pytest.mark.asyncio
 async def test_storage_proof_ties_receipt_to_ledger_and_closes(
-    prepared,
+    prepared,  # noqa: F811
     monkeypatch,
-    stored_position,  # noqa: F811
+    stored_position,
 ):
     from unittest.mock import AsyncMock
 

@@ -480,7 +480,7 @@ class ArtifactRetriever:
                 key=lambda key: (-self._event_time(result.nodes[key]), key),
             )
             # Reserve a slot for the newest eligible answer of each requested type.
-            newest_by_type = {}
+            newest_by_type: dict[str, str] = {}
             for key in candidates:
                 newest_by_type.setdefault(result.nodes[key].ref.label, key)
             first = set(newest_by_type.values())
@@ -847,10 +847,10 @@ class ArtifactRetriever:
                 if predicates and self._spend(result):
                     for rows in await self._graph.find_nodes_matching(label, predicates, 1):
                         for props in rows:
-                            ref = self._ref(label, props)
-                            if ref and ref not in scoped:
-                                found[ref] = _Found(ref, props, 2.5, 0, origin="key")
-                                scoped.append(ref)
+                            match = self._ref(label, props)
+                            if match and match not in scoped:
+                                found[match] = _Found(match, props, 2.5, 0, origin="key")
+                                scoped.append(match)
             if scoped:
                 for ref in refs:
                     if ref not in scoped:

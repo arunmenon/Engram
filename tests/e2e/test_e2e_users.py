@@ -712,7 +712,7 @@ async def test_gdpr_deletion_anonymizes_entity(neo4j_driver, http_client):
 async def test_gdpr_deletion_removes_profile_node(neo4j_driver, http_client):
     """After GDPR delete, UserProfile node should be fully removed from Neo4j."""
     user_id = f"{PREFIX}profgone-{uuid.uuid4().hex[:8]}"
-    ids = await create_full_user_graph(neo4j_driver, user_id)
+    await create_full_user_graph(neo4j_driver, user_id)
 
     await http_client.delete(f"/v1/users/{user_id}")
 
