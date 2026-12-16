@@ -72,6 +72,8 @@ def get_retrieval(request: Request) -> Retrieval:
     to the same engine, when no engine was attached (for example in apps
     assembled by tests).
     """
+    if getattr(request.app.state, "tenant_binding", None) is not None:
+        _require_tenant_role(request, "api")
     retrieval = getattr(request.app.state, "retrieval", None)
     if retrieval is None:
         if getattr(request.app.state, "tenant_binding", None) is not None:

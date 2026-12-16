@@ -72,39 +72,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         embedding_service = SentenceTransformerEmbedder(
             model_name=settings.embedding.model_name,
             device=settings.embedding.device,
+            local_files_only=True,
         )
+        await embedding_service.prepare()
         logger.info(
             "embedding_service_initialized",
             model=settings.embedding.model_name,
         )
-    except ImportError:
-        logger.info("embedding_service_unavailable", hint="relevance_score will default to 0.5")
-
-    # Optional: LLM intent classifier
-    intent_classifier = None
-    if settings.intent.use_llm:
-        from context_graph.adapters.llm.intent_classifier import LLMIntentClassifier
-
-        intent_classifier = LLMIntentClassifier(
-            model_id=settings.llm.model_id,
-            timeout_seconds=settings.intent.timeout_seconds,
-            fallback_on_error=settings.intent.fallback_on_error,
-        )
-        logger.info("llm_intent_classifier_initialized")
-
-    # Optional: LLM client for HyDE and other expansions
-    llm_client = None
-    try:
-        from context_graph.adapters.llm.client import LLMExtractionClient
-
-        llm_client = LLMExtractionClient(
-            model_id=settings.llm.model_id,
-            temperature=settings.hyde.temperature,
-            max_tokens=settings.hyde.max_tokens,
-        )
-        logger.info("llm_client_initialized")
-    except ImportError:
-        logger.info("llm_client_unavailable")
+    except (ImportError, OSError, TypeError) as exc:
+        embedding_service = None
+        logger.warning("embedding_service_unavailable", error_type=type(exc).__name__)
 
     # -- Startup: open the configured stores (ADR-0019) -------------------
     store_options: dict[str, Any] = {"bundle": bundle}
@@ -125,8 +102,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             keyword_index=stores.keyword_index,
             vector_index=stores.vector_index,
             embedding_service=embedding_service,
-            intent_classifier=intent_classifier,
-            llm_client=llm_client,
+            provider_policy=settings.query.provider_policy,
+            provider_tenant=tenant_binding.tenant_id if tenant_binding else None,
             ppr_settings=settings.ppr,
             query_timeout_s=settings.query.default_timeout_ms / 1000.0,
             neighbor_limit=settings.query.default_neighbor_limit,
