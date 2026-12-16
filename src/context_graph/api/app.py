@@ -60,6 +60,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     tenant_binding = getattr(app.state, "tenant_binding", None)
     if tenant_binding is not None:
         settings, bundle = tenant_binding.runtime_configuration(settings, bundle)
+    elif settings.llm.prompt_manifest_digest is not None:
+        from context_graph.tenancy import TenantConfigurationError
+
+        raise TenantConfigurationError("Explicit prompt pin requires a tenant binding")
     if bundle is None:
         bundle = configured_bundle(settings.ontology)
     ontology = bundle.registry
@@ -102,6 +106,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             keyword_index=stores.keyword_index,
             vector_index=stores.vector_index,
             embedding_service=embedding_service,
+            prompt_digest=tenant_binding.prompt_manifest_digest if tenant_binding else None,
             provider_policy=settings.query.provider_policy,
             provider_tenant=tenant_binding.tenant_id if tenant_binding else None,
             ppr_settings=settings.ppr,

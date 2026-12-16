@@ -30,6 +30,15 @@ Direction = Literal["out", "in", "both"]
 
 
 @runtime_checkable
+class AtomicExtraction(Protocol):
+    """Create one event's proposals and provenance together or leave no changes."""
+
+    async def apply_extraction(
+        self, nodes: list[NodeWrite], edges: list[EdgeWrite]
+    ) -> dict[str, int]: ...
+
+
+@runtime_checkable
 class GroupedLabelSearch(Protocol):
     """Optional backend operation equivalent to calling search_nodes once per label."""
 

@@ -27,6 +27,7 @@ from context_graph.domain.extraction import (
     validate_source_quote,
 )
 from context_graph.ports.errors import RuntimeFencedError
+from context_graph.prompt_audit import record_text_dispatch
 from context_graph.tenancy import TenantAuthorizationError
 
 if TYPE_CHECKING:
@@ -500,6 +501,7 @@ class LLMExtractionClient:
         try:
             import litellm
 
+            record_text_dispatch()
             response = await litellm.acompletion(
                 model=self._model_id,
                 messages=[{"role": "user", "content": prompt}],
@@ -509,7 +511,7 @@ class LLMExtractionClient:
                 num_retries=self._max_retries,
             )
             content = response.choices[0].message.content
-            return str(content) if content else None
+            return content if isinstance(content, str) and content else None
         except (TenantAuthorizationError, RuntimeFencedError):
             raise
         except Exception:

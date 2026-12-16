@@ -10,13 +10,16 @@ import hashlib
 import hmac
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+import rfc8785
 from pydantic import SecretStr
 
+from context_graph.domain import intent_prompt, pack_extraction, query_expansion
 from context_graph.domain.pack_bundle import ActiveBundle, resolve_bundle
+from context_graph.domain.prompt_revision import PromptRevision
 from context_graph.ontology.loader import load_registry
 from context_graph.settings import Settings
 
@@ -81,8 +84,10 @@ class TenantBinding:
     engine_revision: str
     _settings_json: str = field(repr=False)
     bundle: ActiveBundle = field(repr=False)
+    prompt_revision: PromptRevision | None = field(default=None, repr=False)
     database_resource: str = field(init=False)
     bundle_digest: str = field(init=False)
+    prompt_manifest_digest: str | None = field(init=False)
     archive_namespace: tuple[str, ...] | None = field(init=False)
 
     def __post_init__(self) -> None:
@@ -107,6 +112,77 @@ class TenantBinding:
         # Enabling a provider changes the binding just like other runtime policy.
         if not settings.query.provider_policy.operations:
             policy.get("query", {}).pop("provider_policy", None)
+        # Keep legacy binding digests stable for tenants without a pin.
+        pin = policy["llm"].pop("prompt_manifest_digest", None)
+        manifest = {
+            "schema": 1,
+            "engine_revision": self.engine_revision,
+            "templates": {
+                "pack_extraction": pack_extraction.PROMPT_VERSION,
+                "intent": intent_prompt.PROMPT_VERSION,
+                "hyde": query_expansion.PROMPT_VERSION,
+            },
+            "extraction": {
+                k: v for k, v in policy["ontology"].items() if k.startswith("extraction_")
+            },
+            "packs": [
+                {
+                    "name": pack.name,
+                    "version": pack.version,
+                    "sha256": hashlib.sha256(pack.canonical_json().encode()).hexdigest(),
+                }
+                for pack in self.bundle.registry.packs
+            ],
+            "llm": {
+                k: policy["llm"][k]
+                for k in ("model_id", "temperature", "max_tokens", "timeout_seconds", "max_retries")
+            },
+            "intent": policy["intent"],
+            "hyde": policy["hyde"],
+        }
+        try:
+            effective = "sha256:" + hashlib.sha256(rfc8785.dumps(manifest)).hexdigest()
+        except rfc8785.CanonicalizationError:
+            # Old unpinned configurations may exceed the canonical JSON number range.
+            effective = None
+        if self.prompt_revision is not None:
+            try:
+                revision = PromptRevision.model_validate(self.prompt_revision)
+            except ValueError:
+                raise TenantConfigurationError("Invalid prompt revision") from None
+            ontology = settings.ontology
+            profiles = pack_extraction.extraction_profiles(
+                self.bundle.registry,
+                max_nodes=ontology.extraction_max_nodes,
+                max_links=ontology.extraction_max_links,
+                max_text_chars=ontology.extraction_max_text_chars,
+                max_value_chars=ontology.extraction_max_value_chars,
+            )
+            eligible = {p.pack_name: p for p in profiles if p.nodes or p.edges}
+            owners = {pack.name: pack.types for pack in self.bundle.registry.packs}
+            if (
+                revision.tenant_id != self.tenant_id
+                or not pin
+                or effective is None
+                or any(item.pack and item.pack not in eligible for item in revision.steps)
+            ):
+                raise TenantConfigurationError("Incompatible tenant prompt revision")
+            for item in revision.steps:
+                for entry in item.terminology:
+                    owner = owners.get(entry.pack)
+                    if owner is None or (item.pack and item.pack != entry.pack):
+                        raise TenantConfigurationError("Invalid prompt term owner")
+                    scope = eligible[item.pack] if item.pack else owner
+                    targets = scope.nodes if entry.kind == "node" else scope.edges
+                    if entry.target not in targets:
+                        raise TenantConfigurationError("Invalid prompt term target")
+            object.__setattr__(self, "prompt_revision", revision)
+            effective = revision.digest(effective)
+        if pin is not None:
+            if pin != effective:
+                raise TenantConfigurationError("Unresolved tenant prompt manifest")
+            policy["llm"]["prompt_manifest_digest"] = pin
+        object.__setattr__(self, "prompt_manifest_digest", effective)
         for backend in ("redis", "neo4j"):
             for credential in ("username", "password"):
                 policy[backend].pop(credential, None)
@@ -137,6 +213,7 @@ class TenantBinding:
         settings: Settings,
         *,
         engine_revision: str,
+        prompt_revision: PromptRevision | None = None,
     ) -> TenantBinding:
         snapshot = settings.model_copy(deep=True)
         if snapshot.archive.enabled and snapshot.storage.archive == "fs":
@@ -158,6 +235,7 @@ class TenantBinding:
             engine_revision,
             json.dumps(_secret_json(snapshot.model_dump(mode="python")), sort_keys=True),
             bundle,
+            prompt_revision=prompt_revision,
         )
 
     def settings(self) -> Settings:
@@ -167,6 +245,22 @@ class TenantBinding:
         # the missing field before BaseSettings can consult ambient configuration.
         snapshot.setdefault("query", {}).setdefault("provider_policy", {"operations": []})
         return Settings.model_validate(snapshot)
+
+    def with_prompt_revision(self, revision: PromptRevision | None) -> TenantBinding:
+        """Validate a review candidate against the same frozen pack and model inputs."""
+        policy = json.loads(self._settings_json)
+        policy["llm"]["prompt_manifest_digest"] = None
+        baseline = replace(self, _settings_json=json.dumps(policy), prompt_revision=None)
+        digest = baseline.prompt_manifest_digest
+        if digest is None:
+            raise TenantConfigurationError("Cannot pin this prompt configuration")
+        if revision is not None:
+            revision = PromptRevision.model_validate(revision)
+            digest = revision.digest(digest)
+        policy["llm"]["prompt_manifest_digest"] = digest
+        return replace(
+            self, _settings_json=json.dumps(policy, sort_keys=True), prompt_revision=revision
+        )
 
     def runtime_configuration(
         self, settings: Settings | None = None, bundle: ActiveBundle | None = None

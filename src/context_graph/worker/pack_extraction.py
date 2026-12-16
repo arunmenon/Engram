@@ -40,12 +40,20 @@ from context_graph.domain.pack_extraction import (
 )
 from context_graph.ports.errors import RuntimeFencedError
 from context_graph.ports.event_log import AcceptedRecordReader
+from context_graph.ports.pack_graph import AtomicExtraction
+from context_graph.prompt_audit import (
+    PromptAuthority,
+    PromptDispatch,
+    PromptOutcome,
+    dispatch_scope,
+)
 from context_graph.worker.consumer import BaseConsumer
 from context_graph.worker.pack_projection import apply_plan
 
 if TYPE_CHECKING:
-    from context_graph.domain.pack_extraction import ExtractionProfile
+    from context_graph.domain.pack_extraction import ExtractionProfile, ExtractionResult
     from context_graph.domain.pack_projection import PackProjector
+    from context_graph.domain.prompt_revision import PromptRevision
     from context_graph.domain.source_trust import VerifiedSourceProvenance
     from context_graph.ports.event_log import EventLog
     from context_graph.ports.extraction import TextGenerator
@@ -88,6 +96,10 @@ class PackExtractionConsumer(BaseConsumer):
         projector: PackProjector,
         model: TextGenerator,
         settings: Settings,
+        *,
+        prompt_revision: PromptRevision | None = None,
+        prompt_digest: str | None = None,
+        prompt_authority: PromptAuthority | None = None,
     ) -> None:
         super().__init__(
             subscription,
@@ -99,6 +111,16 @@ class PackExtractionConsumer(BaseConsumer):
         self._profiles = profiles
         self._projector = projector
         self._model = model
+        self._prompt_revision = prompt_revision
+        self._prompt_digest = prompt_digest
+        self._prompt_authority = prompt_authority
+        self._atomic = (
+            prompt_authority is not None
+            and prompt_revision is not None
+            and any(step.step == "extraction" for step in prompt_revision.steps)
+        )
+        if self._atomic and not isinstance(graph, AtomicExtraction):
+            raise RuntimeFencedError("Bound extraction requires atomic graph writes")
         if (
             getattr(event_log, "requires_source_provenance", False) is True
             and projector.requires_provenance is not True
@@ -121,8 +143,12 @@ class PackExtractionConsumer(BaseConsumer):
         document: dict[str, Any] | None
         if self._projector.requires_provenance is True:
             assert isinstance(self._event_log, AcceptedRecordReader)
-            (record,) = await self._event_log.get_accepted_records([event_id])
-            document, provenance = record.document, record.provenance
+            records = await self._event_log.get_accepted_records([event_id])
+            if len(records) != 1 or records[0].document is None:
+                raise RuntimeFencedError("Expected one accepted extraction record")
+            document, provenance = records[0].document, records[0].provenance
+            if str(document.get("event_id")) != event_id:
+                raise RuntimeFencedError("Extraction record does not match delivery")
         else:
             (document,) = await self._event_log.get_documents([event_id])
         if document is None:
@@ -130,9 +156,43 @@ class PackExtractionConsumer(BaseConsumer):
             return
         event = Event.model_validate(document, strict=False)
         self._projector.source_trusted(event, document, provenance)
-        for profile in self._profiles:
-            if profile.handles(event.event_type):
+        applicable = [profile for profile in self._profiles if profile.handles(event.event_type)]
+        if not applicable:
+            PromptOutcome("extraction", "skipped", "no_profile", self._prompt_digest).emit()
+        if not self._atomic:
+            for profile in applicable:
                 await self._extract(profile, event, document, provenance)
+            return
+        assert isinstance(self._graph, AtomicExtraction) and self._prompt_authority is not None
+        pending: list[tuple[str, ExtractionResult]] = []
+        try:
+            for profile in applicable:
+                result = await self._extract(profile, event, document, provenance)
+                if result is not None:
+                    pending.append((profile.pack_name, result))
+            if not pending:
+                return
+            await self._prompt_authority.require(PromptDispatch("extraction", self._prompt_digest))
+        except Exception:
+            for pack, _ in pending:
+                PromptOutcome(
+                    "extraction", "error", "batch_aborted", self._prompt_digest, pack
+                ).emit()
+            raise
+        try:
+            counts = await self._graph.apply_extraction(
+                [node for _, result in pending for node in result.plan.nodes],
+                [edge for _, result in pending for edge in result.plan.edges],
+            )
+        except Exception:
+            for pack, _ in pending:
+                PromptOutcome(
+                    "extraction", "error", "write_failed", self._prompt_digest, pack
+                ).emit()
+            raise
+        for pack, _ in pending:
+            PromptOutcome("extraction", "generated", "applied", self._prompt_digest, pack).emit()
+        log.info("pack_extraction_committed", event_id=event_id, **counts)
 
     async def _extract(
         self,
@@ -140,31 +200,82 @@ class PackExtractionConsumer(BaseConsumer):
         event: Event,
         document: dict[str, Any],
         provenance: VerifiedSourceProvenance | None = None,
-    ) -> None:
+    ) -> ExtractionResult | None:
         text = event_text(document, profile.max_text_chars)
         if not text:
-            return
+            PromptOutcome(
+                "extraction", "skipped", "no_text", self._prompt_digest, profile.pack_name
+            ).emit()
+            return None
         known = await self._known_items(profile, event, document, text, provenance)
-        answer = await self._model.generate_text(profile.prompt(text, known))
+        prompt = profile.prompt(text, known)
+        if self._prompt_revision is not None:
+            prompt = self._prompt_revision.render("extraction", prompt, pack=profile.pack_name)
+        dispatch = PromptDispatch("extraction", self._prompt_digest, profile.pack_name)
+        if self._prompt_authority:
+            await self._prompt_authority.require(dispatch)
+        try:
+            with dispatch_scope(dispatch):
+                answer = await self._model.generate_text(prompt)
+        except Exception:
+            PromptOutcome(
+                "extraction", "error", "request_failed", self._prompt_digest, profile.pack_name
+            ).emit()
+            raise
+        if self._prompt_authority:
+            await self._prompt_authority.require(dispatch)
         if answer is None:
+            PromptOutcome(
+                "extraction", "error", "no_response", self._prompt_digest, profile.pack_name
+            ).emit()
             raise ModelUnavailableError(f"no answer for event {event.event_id}")
         try:
             raw = parse_answer(answer)
-        except ExtractionAnswerError as exc:
+        except ExtractionAnswerError:
+            PromptOutcome(
+                "extraction", "error", "invalid_response", self._prompt_digest, profile.pack_name
+            ).emit()
             log.warning(
                 "pack_extraction_answer_invalid",
                 event_id=str(event.event_id),
                 pack=profile.pack_name,
-                error=str(exc),
             )
-            return
+            if self._atomic:
+                raise ExtractionAnswerError("Invalid extraction response") from None
+            return None
         result = profile.plan(
             raw,
             event,
             trusted=self._projector.source_trusted(event, document, provenance),
             known=known,
         )
-        written = await apply_plan(self._graph, result.plan, self._lookup_limit)
+        if self._atomic:
+            if result.rejected or result.plan.states or result.plan.lookups:
+                PromptOutcome(
+                    "extraction",
+                    "error",
+                    "rejected_proposals",
+                    self._prompt_digest,
+                    profile.pack_name,
+                ).emit()
+                raise ExtractionAnswerError("Extraction proposal rejected")
+            return result
+        if self._prompt_authority:
+            await self._prompt_authority.require(dispatch)
+        try:
+            written = await apply_plan(self._graph, result.plan, self._lookup_limit)
+        except Exception:
+            PromptOutcome(
+                "extraction", "error", "write_failed", self._prompt_digest, profile.pack_name
+            ).emit()
+            raise
+        PromptOutcome(
+            "extraction",
+            "error" if result.rejected else "generated",
+            "rejected_proposals" if result.rejected else "applied",
+            self._prompt_digest,
+            profile.pack_name,
+        ).emit()
         log.info(
             "pack_extraction_applied",
             event_id=str(event.event_id),
@@ -172,8 +283,9 @@ class PackExtractionConsumer(BaseConsumer):
             nodes=result.accepted_nodes,
             links=result.accepted_links,
             edges_written=written,
-            rejected=result.rejected[:20],
+            rejected_count=len(result.rejected),
         )
+        return None
 
     async def _known_items(
         self,
@@ -193,9 +305,21 @@ class PackExtractionConsumer(BaseConsumer):
                 ref.key, KnownItem(ref.key, ref.label, _label(node, self._label_chars))
             )
         terms = search_terms(text, self._search_terms)
-        targets = sorted(set().union(*profile.link_targets().values())) if profile.edges else []
+        targets = set().union(*profile.link_targets().values()) if profile.edges else set()
         registry = self._projector.registry
-        for label in targets:
+        # A link-only override can require both endpoints from the graph.
+        # Keep inherited prompts on the original target-only search.
+        if self._prompt_revision and any(
+            step.step == "extraction" and step.pack == profile.pack_name
+            for step in self._prompt_revision.steps
+        ):
+            for edge, ends in profile.link_targets().items():
+                targets.update(
+                    label
+                    for label in registry.node_types
+                    if any(registry.allows(edge, label, end) for end in ends)
+                )
+        for label in sorted(targets):
             if len(known) >= self._known_limit or not terms:
                 break
             node_type = registry.node_types[label]

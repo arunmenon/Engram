@@ -46,6 +46,7 @@ from context_graph.domain.reranking import reciprocal_rank_fusion
 from context_graph.domain.scoring import score_entity_node, score_node
 from context_graph.metrics import GRAPH_QUERY_DURATION
 from context_graph.ports.errors import RuntimeFencedError
+from context_graph.prompt_audit import PromptOutcome
 from context_graph.retrieval.atlas import build_adjacency, build_atlas_node
 from context_graph.settings import INTENT_WEIGHTS, RetrievalProviderPolicy
 from context_graph.tenancy import TenantAuthorizationError
@@ -106,12 +107,14 @@ class RetrievalEngine:
         hyde_hot_path_timeout: float = 2.0,
         provider_policy: RetrievalProviderPolicy | None = None,
         provider_tenant: str | None = None,
+        prompt_digest: str | None = None,
         provenance_source: str = "redis",
         intents: RegistryIntents | None = None,
         pending_packs: Callable[[], Awaitable[frozenset[str]]] | None = None,
         bundle: ActiveBundle | None = None,
         pack_graph: PackGraph | None = None,
     ) -> None:
+        self._prompt_digest = prompt_digest
         self._graph = graph
         self._keyword_index = keyword_index
         self._vector_index = vector_index
@@ -131,6 +134,24 @@ class RetrievalEngine:
         self._bundle = bundle
         self._pack_graph = pack_graph
         self._registry = bundle.registry if bundle is not None else None
+
+    async def _prepare_query(
+        self, query: SubgraphQuery
+    ) -> tuple[dict[str, float], list[float] | None, dict[str, str]]:
+        """Search questions stay local regardless of legacy provider settings."""
+        if self._prompt_digest:
+            PromptOutcome("hyde", "skipped", "local_only", self._prompt_digest).emit()
+            PromptOutcome("intent", "skipped", "local_only", self._prompt_digest).emit()
+        provider_status = {}
+        if query.use_hyde:
+            provider_status["hyde"] = "disabled"
+        if self._external_intent_requested:
+            provider_status["intent"] = "disabled"
+
+        inferred_intents = self._classify(query.query)
+        query_embedding = await self._embed_query(query.query)
+
+        return inferred_intents, query_embedding, provider_status
 
     def _classify(self, query: str) -> dict[str, float]:
         if self._intents is not None:
@@ -159,14 +180,7 @@ class RetrievalEngine:
             raise EligibilityUnavailableError("Pack evaluation status is unavailable") from exc
         start_ms = time.monotonic_ns()
 
-        provider_status = {}
-        if query.use_hyde:
-            provider_status["hyde"] = "disabled"
-        if self._external_intent_requested:
-            provider_status["intent"] = "disabled"
-
-        inferred_intents = self._classify(query.query)
-        query_embedding = await self._embed_query(query.query)
+        inferred_intents, query_embedding, provider_status = await self._prepare_query(query)
 
         # If explicit intent override, use that
         if query.intent is not None:

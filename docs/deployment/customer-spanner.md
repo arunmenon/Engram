@@ -70,6 +70,35 @@ Changes to source, packs or frozen settings are refused. Repreparing a new file
 **does not authorize replacing an existing database owner**. This initial-deploy
 CLI does not implement epoch transitions, adoption, migration or upgrades.
 
+### Retain and check pinned prompts
+
+For an explicit prompt pin, preparation also writes a private snapshot in
+`.engram-prompts/` beside the resolved configuration. Preserve the directory
+(mode 0700) and its files (0600) with the configuration on each API and worker
+host. A missing or changed current snapshot disables the affected tenant. Check
+`archive_unavailable` in `inspect`. Other tenants remain available. Unpinned
+configurations have no such dependency. Keep previous snapshots and their
+matching runtime packages indefinitely while replay and rollback windows
+are unknown. Snapshots include private guidance and canonical pack definitions.
+Keep them outside the repository and restrict backups to authorized operators.
+
+Record the `prompt_archive_digest` from `inspect` for each prepared version.
+To check an earlier candidate against the current configuration, use its
+previously recorded archive digest. The earlier snapshot must be present
+in the same private directory.
+
+```sh
+python -m context_graph.deployment check-prompt-restore \
+  --config /private/customer.engram-resolved.json --tenant customer-a \
+  --archive-digest "$PREVIOUS_PROMPT_ARCHIVE_DIGEST"
+```
+
+This local check verifies identity, pack contents, runtime and configuration.
+It reports whether extraction changed. A mismatch requires fresh validation.
+The command leaves the running configuration and graph unchanged. A compatible
+candidate still needs comparison, approval and controlled promotion. Review
+historical writes before deciding which events require replay.
+
 ## 2. Install schema and establish ownership
 
 Print DDL for the exact selected embedding dimensions and tenant-control table:

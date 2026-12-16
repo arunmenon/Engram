@@ -90,6 +90,7 @@ class Stores:
     _closers: list[Callable[[], Awaitable[None]]] = field(default_factory=list)
     pack_reads: PackGraph | None = None
     tenant_read_check: Callable[[], Awaitable[None]] | None = None
+    tenant_processing_check: Callable[[], Awaitable[None]] | None = None
 
     def subscription(self, group_name: str, consumer_name: str) -> Subscription:
         """Open a subscription for one consumer of a group."""
@@ -255,16 +256,23 @@ async def open_stores(
         # -- Archive -----------------------------------------------------------
         archive = _open_archive(settings, closers) if with_archive else None
 
+        tenant_processing_check = None
         tenant_read_check = None
         if tenant_fence is not None:
 
-            async def tenant_read_check() -> None:
+            async def check_authority(operation: Literal["read", "processing"]) -> None:
                 def check_active() -> None:
                     tenant_fence.check_database(spanner_database)
                     with spanner_database.snapshot() as snapshot:
-                        tenant_fence.check(snapshot, operation="read")
+                        tenant_fence.check(snapshot, operation=operation)
 
                 await asyncio.to_thread(check_active)
+
+            async def tenant_read_check() -> None:
+                await check_authority("read")
+
+            async def tenant_processing_check() -> None:
+                await check_authority("processing")
 
         return Stores(
             event_log=event_log,
@@ -285,6 +293,9 @@ async def open_stores(
             _subscription_opener=open_subscription,
             _closers=closers,
             tenant_read_check=tenant_read_check,
+            tenant_processing_check=tenant_processing_check
+            if tenant_read_operation == "processing"
+            else None,
         )
     except BaseException:
         for closer in closers:

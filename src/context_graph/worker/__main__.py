@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 import structlog
 
 from context_graph.adapters.registry import open_stores
+from context_graph.prompt_audit import PromptAuthority
 from context_graph.settings import Settings
 
 if TYPE_CHECKING:
@@ -80,6 +81,10 @@ async def _build_consumer(
 
     if tenant_binding is not None:
         settings, bundle = tenant_binding.runtime_configuration(settings, bundle)
+    elif settings.llm.prompt_manifest_digest is not None:
+        from context_graph.tenancy import TenantConfigurationError
+
+        raise TenantConfigurationError("Explicit prompt pin requires a tenant binding")
     if bundle is None:
         bundle = configured_bundle(settings.ontology)
     store_options: dict[str, Any] = {"bundle": bundle}
@@ -163,6 +168,11 @@ async def _build_consumer(
                 event_log=stores.event_log,
                 graph=stores.graph,
                 profiles=profiles,
+                prompt_revision=tenant_binding.prompt_revision if tenant_binding else None,
+                prompt_authority=PromptAuthority(stores.tenant_processing_check)
+                if tenant_binding
+                else None,
+                prompt_digest=tenant_binding.prompt_manifest_digest if tenant_binding else None,
                 projector=projector,
                 model=LLMExtractionClient(
                     model_id=settings.llm.model_id,
