@@ -32,6 +32,8 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -e ".[dev,spanner]"
+      - name: Create the lock directory the Spanner scripts use on macOS
+        run: sudo mkdir -p -m 1777 /private/tmp
       - name: Run unit tests
         run: pytest tests/unit -v --tb=short --junitxml=junit.xml
       - name: Upload test results
