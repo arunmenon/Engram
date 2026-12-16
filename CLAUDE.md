@@ -123,6 +123,7 @@ src/context_graph/
         runtime.py            # configured_registry / configured_projector from CG_ONTOLOGY_*
         versioning.py         # Graph's recorded ontology (OntologyState); reconcile at projection start
         evaluation.py         # <pack>.eval.yaml sets: the gate for retrieval weights
+        task_bindings.py      # Curated task bindings -> a pack's retrieval.tasks section (#191)
         rebuild.py            # Blue/green: ledger -> fresh graph via LedgerReplay, gate, record
         __main__.py           # python -m context_graph.ontology status|evaluate|rebuild --target CG_KEY=VALUE
         packs/                # core, memory, user (today's schema) and pdlc .pack.yaml
