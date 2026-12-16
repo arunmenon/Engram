@@ -41,6 +41,10 @@ For authorized #197 verification, first verify the approved package and explicit
 
 An unpinned default can also emit a digest. A record alone cannot prove a pin, readiness, dispatch, template source equality or deployment identity. Absent records are inconclusive. Preserve separate dispatch and outcome evidence. Local tests use memory stores and stop before consuming events. Staging remains unverified.
 
+Before changing telemetry, verify a valid empty extraction reports generated with no_proposals. Test both ordinary and atomic paths. In a mixed batch, link-only Procurement must still report applied, empty PDLC must report no_proposals and rejected content must stay an error.
+
+All three empty-result probes initially reported applied. The worker now distinguishes a generated empty proposal list from applied nodes or links, preserving rejection and commit checks. 81 tests passed across pack extraction, runtime tenant binding and worker fences. Ruff and mypy passed.
+
 ## Source acceptance criteria
 ### [#199](https://github.com/arunmenon/Engram/issues/199)
 

@@ -86,6 +86,12 @@ def _label(node: dict[str, Any], length: int) -> str:
     return ""
 
 
+def _proposal_reason(result: ExtractionResult) -> str:
+    if result.rejected:
+        return "rejected_proposals"
+    return "applied" if result.accepted_nodes or result.accepted_links else "no_proposals"
+
+
 class PackExtractionConsumer(BaseConsumer):
     def __init__(
         self,
@@ -190,8 +196,10 @@ class PackExtractionConsumer(BaseConsumer):
                     "extraction", "error", "write_failed", self._prompt_digest, pack
                 ).emit()
             raise
-        for pack, _ in pending:
-            PromptOutcome("extraction", "generated", "applied", self._prompt_digest, pack).emit()
+        for pack, result in pending:
+            PromptOutcome(
+                "extraction", "generated", _proposal_reason(result), self._prompt_digest, pack
+            ).emit()
         log.info("pack_extraction_committed", event_id=event_id, **counts)
 
     async def _extract(
@@ -272,7 +280,7 @@ class PackExtractionConsumer(BaseConsumer):
         PromptOutcome(
             "extraction",
             "error" if result.rejected else "generated",
-            "rejected_proposals" if result.rejected else "applied",
+            _proposal_reason(result),
             self._prompt_digest,
             profile.pack_name,
         ).emit()
