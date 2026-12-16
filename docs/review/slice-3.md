@@ -334,3 +334,11 @@ Before the next edit, inject a blank example in the retained intent step. After 
 [Focus review](Fable-focus-7a911081.md) identified stale removal feedback taking priority over validation. Chrome reproduced this failure, then passed focus on removal and failed save, correction, save and reload in PDLC and Procurement at 640 CSS pixels. Build D8Ma7ECU passed.
 
 [Focus recheck](Fable-focus-b56488f0.md) cleared the finding. Screen reader behavior remains unverified. Full unit suite at 3eb5f4e8 passed 3709 with 15 skipped and 239 warnings in 290.67s. Changes since then through b56488f0 affect only frontend and review records. Delivery exact graph failures and #197 staging remain open.
+
+Before offline replay, preserve Delivery v1. Expect the original statement alone to pass, an added scope link alone to add one unexpected link, a final period alone to change the decision and provenance IDs, and the two wording variants with scope links to reproduce the exact recorded Spanner graph differences. Require successful event retrieval throughout. No paid calls, new fixture allowlisting or change to approval rules.
+
+15 comparison tests passed. Both observed IDs reproduce exactly via SHA-256 of the synthetic statement. Baseline 405d42a5 corresponds to replacing “with” by “using” and appending a period. Repeat and candidate 7deb27a7 correspond to appending only a period. Identity changed the provenance endpoint. APPLIES_TO independently failed the exact check. All three extraction request digests were identical. These are matching synthetic reconstructions, not captured raw provider text.
+
+Before UI changes replay the sanitized Spanner reports in Chrome as simulations. For Delivery expect a specific explanation of differing decision IDs, extra scope link and matched retrieval. For Procurement expect no such warning. Preserve every original difference and the failed gate.
+
+Chrome initially failed on the missing explanation. Build Dqx-K4B1 and Chrome replay passed. All three Delivery arms displayed ID guidance, extra scope guidance, the unexpected raw link and successful retrieval. Procurement showed no decision warning. This is a simulated display check using saved results. The original failed provider trial remains failed.

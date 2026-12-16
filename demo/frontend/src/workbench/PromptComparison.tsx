@@ -105,6 +105,24 @@ function requestChanges(configured: Arm, draft: Arm) {
 }
 
 function Results({ arm, mode }: { arm: Arm; mode: string }) {
+  const delivery = arm.dispatches.some(
+    (d) => d.step === "extraction" && d.pack === "pdlc",
+  );
+  const decision = /^Decision:[a-f0-9]{64}$/;
+  const identityMismatch =
+    delivery &&
+    arm.missing.some((id) => decision.test(id)) &&
+    arm.unexpected.some((id) => decision.test(id));
+  const extraScope =
+    delivery &&
+    arm.unexpected.some((id) =>
+      /^Decision:[a-f0-9]{64} APPLIES_TO DesignElement:/.test(id),
+    );
+  const retrievalMatched =
+    arm.questions.length > 0 &&
+    arm.questions.every(
+      (q) => !q.truncated && !q.missing.length && !q.unexpected.length,
+    );
   const label =
     mode === "openai"
       ? "OpenAI"
@@ -129,6 +147,22 @@ function Results({ arm, mode }: { arm: Arm; mode: string }) {
         {arm.entities.length === 1 ? "entity" : "entities"} · {arm.links.length}{" "}
         {arm.links.length === 1 ? "link" : "links"}
       </p>
+      {identityMismatch && (
+        <p>
+          Decision IDs depend on the exact statement. Check wording and
+          punctuation against the source. A different ID also changes the links
+          that refer to it.
+        </p>
+      )}
+      {extraScope && (
+        <p>
+          The sample did not expect this APPLIES_TO link. Check whether the
+          source supports the proposed design scope.
+        </p>
+      )}
+      {(identityMismatch || extraScope) && retrievalMatched && (
+        <p>Retrieval matched the expected events. The graph still differs.</p>
+      )}
       <Differences value={arm} />
       {!arm.questions.length && (
         <p role="status">

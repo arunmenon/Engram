@@ -230,3 +230,59 @@ async def test_explicit_scope_diagnostic(mutation):
         if mutation == "punctuation":
             assert arm["missing"] and arm["unexpected"]
     assert not report["approval_eligible"]
+
+
+@pytest.mark.parametrize(
+    ("suffix", "link", "observed_id"),
+    [
+        ("with idempotency keys", False, None),
+        ("with idempotency keys", True, None),
+        (
+            "with idempotency keys.",
+            False,
+            "7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb",
+        ),
+        (
+            "with idempotency keys.",
+            True,
+            "7deb27a70eb9bb1966a76aa06ced50ab6bd351e6b5b7603b2eedcb776df464bb",
+        ),
+        (
+            "using idempotency keys.",
+            True,
+            "405d42a57a0788fc431e0c4c9a6f1ef5026356a0a9c2582203c7e985660791fc",
+        ),
+    ],
+)
+async def test_delivery_identity_and_scope_fail_independently(suffix, link, observed_id):
+    """Replay the two Spanner decision IDs with synthetic answers and exact v1 checks."""
+    import json
+
+    binding = target("a", "pdlc")
+    suite = fixture_suite("pdlc")
+    answer = json.loads(suite.extraction_answer)
+    answer["nodes"][0]["statement"] = "Retry failed refunds " + suffix
+    section = "DesignElement:refunds|retry|1"
+    if link:
+        answer["links"] = [{"type": "APPLIES_TO", "from": "n1", "to": section, "confidence": 0.9}]
+    report = await compare(
+        binding, edited(binding), replace(suite, extraction_answer=json.dumps(answer))
+    )
+    expected = next(
+        item for item in suite.expected if item.startswith("Decision:") and " " not in item
+    )
+    actual = "Decision:" + observed_id if observed_id else expected
+    provenance = next(
+        item for item in suite.expected if item.startswith(expected + " DERIVED_FROM ")
+    )
+    for arm in report["arms"]:
+        assert not arm["issues"]
+        assert arm["checks_passed"] is (not observed_id and not link)
+        assert arm["missing"] == (sorted([expected, provenance]) if observed_id else [])
+        extra = [actual, provenance.replace(expected, actual)] if observed_id else []
+        if link:
+            extra.append(f"{actual} APPLIES_TO {section}")
+        assert arm["unexpected"] == sorted(extra)
+        (question,) = arm["questions"]
+        assert not question["missing"] and not question["unexpected"] and not question["truncated"]
+    assert not report["approval_eligible"]
