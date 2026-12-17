@@ -206,6 +206,10 @@ WITH DISTINCT e
 OPTIONAL MATCH (e)-[:EXHIBITS_PATTERN]->(bp:BehavioralPattern)
 DETACH DELETE bp
 WITH DISTINCT e
+OPTIONAL MATCH (e)-[:HAS_SKILL]->(own:Skill)
+WHERE NOT EXISTS { MATCH (own)<-[:HAS_SKILL]-(other:Entity) WHERE other <> e }
+DETACH DELETE own
+WITH DISTINCT e
 OPTIONAL MATCH (e)-[r_skill:HAS_SKILL]->(:Skill)
 DELETE r_skill
 WITH DISTINCT e
@@ -474,7 +478,9 @@ async def write_preference_with_edges(
                         "model_id": derivation_info.get("model_id"),
                         "prompt_version": derivation_info.get("prompt_version"),
                         "evidence_quote": derivation_info.get("evidence_quote"),
-                        "source_turn_index": derivation_info.get("source_turn_index"),
+                        "source_turn_index": (derivation_info.get("turn_index_by_event") or {}).get(
+                            event_id, derivation_info.get("source_turn_index")
+                        ),
                     },
                 )
 
@@ -552,7 +558,9 @@ async def write_skill_with_edges(
                         "model_id": derivation_info.get("model_id"),
                         "prompt_version": derivation_info.get("prompt_version"),
                         "evidence_quote": derivation_info.get("evidence_quote"),
-                        "source_turn_index": derivation_info.get("source_turn_index"),
+                        "source_turn_index": (derivation_info.get("turn_index_by_event") or {}).get(
+                            event_id, derivation_info.get("source_turn_index")
+                        ),
                     },
                 )
 
@@ -663,7 +671,8 @@ async def delete_user_data(
 ) -> int:
     """GDPR cascade delete: remove all user-specific nodes and anonymize Entity.
 
-    Deletes UserProfile, Preference, BehavioralPattern nodes and their edges.
+    Deletes UserProfile, Preference, BehavioralPattern nodes and their edges,
+    and Skill nodes no other user has (their evidence links quote the user).
     Removes HAS_SKILL and INTERESTED_IN edges. Anonymizes the Entity node
     (sets name to 'REDACTED').
 

@@ -1486,10 +1486,17 @@ class GraphOperations:
             "model_id": derivation_info.get("model_id"),
             "prompt_version": derivation_info.get("prompt_version"),
             "evidence_quote": derivation_info.get("evidence_quote"),
-            "source_turn_index": derivation_info.get("source_turn_index"),
         }
+        turn_indexes = derivation_info.get("turn_index_by_event") or {}
+        default_index = derivation_info.get("source_turn_index")
         await self._upsert_edges(
-            [((source, "DERIVED_FROM", ("Event", event_id)), dict(props)) for event_id in event_ids]
+            [
+                (
+                    (source, "DERIVED_FROM", ("Event", event_id)),
+                    {**props, "source_turn_index": turn_indexes.get(event_id, default_index)},
+                )
+                for event_id in event_ids
+            ]
         )
 
     async def write_preference_with_edges(
@@ -1623,6 +1630,12 @@ class GraphOperations:
             owned.extend(
                 key[2] for key, _props in await self._edges(sources=[user], edge_type=edge_type)
             )
+        # A skill's evidence links quote the user: delete skills nobody else has
+        skills = [key[2] for key, _p in await self._edges(sources=[user], edge_type="HAS_SKILL")]
+        if skills:
+            holders = await self._edges(targets=skills, edge_type="HAS_SKILL")
+            shared = {key[2] for key, _props in holders if key[0] != user}
+            owned.extend(skill for skill in skills if skill not in shared)
         if owned:
             await self._delete_nodes(owned)
         dropped: list[EdgeKey] = []

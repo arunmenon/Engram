@@ -84,15 +84,15 @@ async def test_consumer_drops_unsolicited_user_results_but_writes_core_entities(
             "interests": [{"entity_name": "unwanted"}],
         },
         ["event"],
+        ["We use Python"],
     )
     graph.merge_entity_node_raw.assert_awaited_once()
     entity = graph.merge_entity_node_raw.call_args.kwargs
     assert entity["entity_id"] == "entity:Python" and entity["name"] == "Python"
-    graph.merge_typed_edge.assert_awaited_once_with(
-        source_id="event",
-        target_id="entity:Python",
-        edge_type="REFERENCES",
-    )
+    (links,) = graph.create_edges_batch.await_args.args
+    assert [(link.source, link.target, link.edge_type) for link in links] == [
+        ("event", "entity:Python", "REFERENCES")
+    ]
     assert user.mock_calls == []
 
 

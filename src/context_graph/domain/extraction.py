@@ -10,10 +10,14 @@ Pure Python + Pydantic v2 — ZERO framework imports.
 
 from __future__ import annotations
 
+import re
 from difflib import SequenceMatcher
-from typing import Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 # ---------------------------------------------------------------------------
 # Confidence ceiling by source type (ADR-0013 section 7)
@@ -86,6 +90,65 @@ def validate_source_quote(quote: str, conversation_text: str) -> bool:
         best_ratio = max(best_ratio, ratio)
 
     return best_ratio >= 0.6
+
+
+# Tool input and output are cut to this length in the prompt and in evidence search
+TOOL_TEXT_LIMIT = 500
+
+
+def payload_fields(payload: Any) -> list[tuple[str, str]]:
+    """The parts of an event payload the model is shown, as (name, text)."""
+    if not isinstance(payload, dict):
+        return []
+    fields = []
+    if payload.get("content"):
+        fields.append(("content", str(payload["content"])))
+    for name in ("input", "output"):
+        if payload.get(name):
+            text = str(payload[name])
+            if len(text) > TOOL_TEXT_LIMIT:
+                text = text[:TOOL_TEXT_LIMIT] + "..."
+            fields.append((name, text))
+    return fields
+
+
+# Short names such as "Go" are ordinary words in lower case: match their case
+CASE_SENSITIVE_NAME_LENGTH = 3
+
+
+def _turns_holding(phrase: str, turns: Sequence[str], *, ignore_case: bool) -> list[int]:
+    """Indexes of the turns that contain ``phrase`` as whole words."""
+    words = phrase.split()
+    if not words:
+        return []
+    pattern = re.compile(
+        r"(?<!\w)" + r"\s+".join(re.escape(word) for word in words) + r"(?!\w)",
+        re.IGNORECASE if ignore_case else 0,
+    )
+    return [index for index, turn in enumerate(turns) if pattern.search(turn)]
+
+
+def locate_evidence(quote: str, turns: Sequence[str]) -> list[int]:
+    """Indexes of the turns that support ``quote``; empty when none does.
+
+    Every turn holding the exact quote counts. Models often reword a quote, so
+    otherwise the turn sharing most of its significant words is used, with the
+    same 60% bar as ``validate_source_quote``.
+    """
+    exact = _turns_holding(quote, turns, ignore_case=True)
+    if exact:
+        return exact
+    words = {word for word in re.findall(r"\w+", quote.lower()) if len(word) > 3}
+    if not words:
+        return []
+    shared = [len(words & set(re.findall(r"\w+", turn.lower()))) / len(words) for turn in turns]
+    best = max(shared, default=0.0)
+    return [shared.index(best)] if best >= 0.6 else []
+
+
+def turns_naming(name: str, turns: Sequence[str]) -> list[int]:
+    """Indexes of the turns that contain ``name`` as whole words."""
+    return _turns_holding(name, turns, ignore_case=len(name) > CASE_SENSITIVE_NAME_LENGTH)
 
 
 _NEGATION_MARKERS = frozenset(
