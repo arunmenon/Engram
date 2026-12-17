@@ -55,6 +55,7 @@ src/context_graph/
         forgetting.py         # Retention tier enforcement
         extraction.py         # Extraction target models
         entity_resolution.py  # Three-tier entity resolution
+        user_memory.py        # Identity and merging of preferences and skills: one record per statement
         keyword_search.py     # search_text built from payload at ingest; any-term query terms (keyword channel)
         ontology.py           # Ontology pack format + OntologyRegistry: compose, validate, version hash (ADR-0018)
         pack_expressions.py   # Projection-rule value language ($.x, $event.x, regex, map, sha256, ...)

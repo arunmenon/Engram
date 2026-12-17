@@ -963,3 +963,28 @@ Implementation: `domain/contradiction.py::detect_belief_contradiction()`, `resol
 ### Integration Point
 
 Contradiction detection runs in Consumer 2 (Session Extraction) after preference extraction, providing real-time conflict resolution. This supplements Consumer 4's periodic cross-session consolidation.
+
+## Amendment: Identity and Ownership of Preferences and Skills (2026-12-17)
+
+### Who owns a memory
+
+The owner is the agent: `user:{agent_id}`. Events carry no user field, so one agent is treated as one user. People who share an agent share its preferences. A separate user identity would change the event contract and needs its own decision; ids below include the owner, so changing it means extracting memory again.
+
+### One record per statement
+
+`preference_id` and `skill_id` are derived, not generated (`domain/user_memory.py`):
+
+- Preference: owner, category, key, context, scope, scope id, the entity it is about, and polarity.
+- Skill: owner, category and name.
+
+Case, spaces, hyphens and underscores do not matter. Different wording of the same topic ("dark mode", "editor theme") still gives separate records.
+
+### Observing it again
+
+- `observation_count` (and `assessment_count` for skills) rises once for each supporting event not linked before. Processing a session again adds nothing.
+- `first_observed_at` and `last_confirmed_at` are the times of the supporting events, not of processing. An older statement adds its evidence but does not replace newer details.
+- The record, its links and its counts are written as one step.
+
+### Conflicts
+
+This replaces "same key" in the 2026-03-04 amendment. Preferences conflict when everything in their identity except polarity is equal. All active preferences on the topic are compared; the latest statement stays active and the others get `superseded_by`. A superseded preference becomes active again only when it is stated after its last confirmation and no newer opposite statement exists.

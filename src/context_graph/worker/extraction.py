@@ -15,10 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 import structlog
 
-from context_graph.domain.contradiction import (
-    detect_preference_contradictions,
-    resolve_contradiction,
-)
+from context_graph.domain.contradiction import detect_preference_contradictions
 from context_graph.domain.entity_resolution import (
     EntityResolutionAction,
     SemanticCandidate,
@@ -71,8 +68,14 @@ class _Evidence:
     """
 
     def __init__(
-        self, session_id: str, event_ids: list[str], turns: list[str], result: dict[str, Any]
+        self,
+        session_id: str,
+        event_ids: list[str],
+        turns: list[str],
+        times: list[datetime],
+        result: dict[str, Any],
     ) -> None:
+        self._times = [t if t.tzinfo else t.replace(tzinfo=UTC) for t in times]
         self._session_id = session_id
         self._event_ids = event_ids
         self._turns = turns
@@ -100,6 +103,11 @@ class _Evidence:
             "prompt_version": self._prompt_version,
             "evidence_quote": item.get("source_quote"),
             "turn_index_by_event": {self._event_ids[index]: index for index in indexes},
+            # When it was said, not when it is processed: an old session processed
+            # late must not override a newer statement
+            "observed_at": max(self._times[index] for index in indexes or range(len(self._times)))
+            .astimezone(UTC)
+            .isoformat(),
         }
 
 
@@ -188,6 +196,7 @@ class ExtractionConsumer(BaseConsumer):
                         result,
                         source_event_ids,
                         _turn_texts(events, raw_docs),
+                        [event.occurred_at for event in events],
                     )
                 return
 
@@ -226,7 +235,12 @@ class ExtractionConsumer(BaseConsumer):
         )
 
         await self._write_extraction_results(
-            session_id, agent_id, result, source_event_ids, _turn_texts(events, raw_docs)
+            session_id,
+            agent_id,
+            result,
+            source_event_ids,
+            _turn_texts(events, raw_docs),
+            [event.occurred_at for event in events],
         )
 
         log.info(
@@ -304,13 +318,15 @@ class ExtractionConsumer(BaseConsumer):
         result: dict[str, Any],
         source_event_ids: list[str],
         turns: list[str],
+        times: list[datetime],
     ) -> None:
         """Write extraction results, each linked to the events that support it.
 
-        ``turns`` holds the text of each event in ``source_event_ids``.
+        ``turns`` and ``times`` hold the text and time of each event in
+        ``source_event_ids``.
         """
         us = self._user_store
-        evidence = _Evidence(session_id, source_event_ids, turns, result)
+        evidence = _Evidence(session_id, source_event_ids, turns, times, result)
         user_entity_id = f"user:{agent_id}"
         now = datetime.now(UTC).isoformat()
 
@@ -613,32 +629,28 @@ class ExtractionConsumer(BaseConsumer):
     ) -> None:
         """Check newly extracted preferences against existing ones for contradictions.
 
-        If a new preference has the same (category, key) but opposite polarity to
-        an existing one, mark the older preference with superseded_by.
+        Preferences on one topic with different polarity cannot all hold: the
+        latest statement stays active and the others point to it.
         """
         us = self._user_store
         if us is None or not new_preferences:
             return
 
-        existing_preferences = await us.get_user_preferences(user_entity_id)
+        # Read after the writes, so this session's preferences are included
+        active = await us.get_user_preferences(user_entity_id)
+        active.sort(key=lambda p: (str(p.get("last_confirmed_at", "")), str(p["preference_id"])))
+        superseded: dict[str, dict[str, Any]] = {}
+        for earlier, later in detect_preference_contradictions(active):
+            superseded[earlier["preference_id"]] = later
 
-        all_preferences = existing_preferences + new_preferences
-        conflicts = detect_preference_contradictions(all_preferences)
-
-        for pref_a, pref_b in conflicts:
-            winner, loser = resolve_contradiction(pref_a, pref_b)
-            loser_id = loser.get("preference_id", "")
-            winner_id = winner.get("preference_id", winner.get("id", ""))
-            if loser_id and winner_id:
-                await us.set_preference_superseded(
-                    preference_id=loser_id,
-                    superseded_by=winner_id,
-                )
-                log.info(
-                    "preference_contradiction_resolved",
-                    session_id=session_id,
-                    loser_id=loser_id,
-                    winner_id=winner_id,
-                    category=loser.get("category"),
-                    key=loser.get("key"),
-                )
+        for preference_id, later in superseded.items():
+            await us.set_preference_superseded(
+                preference_id=preference_id, superseded_by=later["preference_id"]
+            )
+            log.info(
+                "preference_contradiction_resolved",
+                session_id=session_id,
+                loser_id=preference_id,
+                winner_id=later["preference_id"],
+                category=later.get("category"),
+            )

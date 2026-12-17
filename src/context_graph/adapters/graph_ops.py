@@ -20,8 +20,9 @@ Neo4j adapter's Cypher, which the suites pin:
 - setting a property to None removes it;
 - vector scores are ``(1 + cosine) / 2`` in [0, 1], as Neo4j's index.
 
-Multi-step writes (a preference with its edges) are not atomic across
-primitives; a backend that needs atomicity overrides the method.
+Multi-step writes are not atomic across primitives, except through
+``_change_graph(nodes, edges, ends, change)``: a read-then-write step that
+backends with concurrent writers run as one transaction.
 
 Source: ADR-0009, ADR-0011, ADR-0012, ADR-0014, ADR-0018, ADR-0019
 """
@@ -32,17 +33,24 @@ import math
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any, Literal
-from uuid import uuid4
 
 import orjson
 import structlog
 
 from context_graph.domain.pack_removals import validate_edge_removals, validate_node_removals
+from context_graph.domain.user_memory import (
+    Observation,
+    merged_preference,
+    merged_skill_assessment,
+    new_observations,
+    preference_identity,
+    skill_identity,
+)
 from context_graph.ports.errors import InvalidRequestError
 from context_graph.ports.graph_reads import NEIGHBOR_ROW_KEYS
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from context_graph.domain.models import (
         AtlasResponse,
@@ -150,6 +158,13 @@ LINEAGE_MAX_HOPS = 10
 NodeKey = tuple[str, str]  # (label, id)
 EdgeKey = tuple[NodeKey, str, NodeKey]  # (source, type, target)
 EdgeRow = tuple[EdgeKey, dict[str, Any]]
+NodeProps = dict[NodeKey, dict[str, Any]]
+EdgeProps = dict[EdgeKey, dict[str, Any]]
+# One read-then-write step: stored nodes, stored edges and existing link ends -> updates
+type GraphChange = Callable[[NodeProps, EdgeProps, set[NodeKey]], tuple[NodeProps, EdgeProps]]
+
+# Evidence links written together with their memory; the rest of a longer list follows
+EVIDENCE_LINKS_PER_STEP = 1000
 # One page request: edges of one type at one node, after an other-endpoint key (None: start)
 NeighborRange = tuple[NodeKey, str, NodeKey | None]
 # (the chosen link and the neighbour's properties, or None; every link was looked at).
@@ -456,6 +471,32 @@ class GraphOperations:
     async def _upsert_edges(self, items: list[tuple[EdgeKey, dict[str, Any]]]) -> int:
         """MERGE each edge whose endpoints both exist, then apply the updates."""
         raise NotImplementedError
+
+    async def _change_graph(
+        self,
+        nodes: list[NodeKey],
+        edges: list[EdgeKey],
+        ends: list[NodeKey],
+        change: GraphChange,
+    ) -> None:
+        """Read these rows, then write what ``change`` returns for them, as one step.
+
+        ``change`` gets the rows that exist, and which of ``ends`` exist (their
+        contents are not read), and returns the values to set. It may run again
+        after a conflict, so it must not have side effects. Links whose ends do
+        not exist are skipped. Backends with concurrent writers override this
+        with one transaction.
+        """
+        wanted = set(edges)
+        stored = [
+            row
+            for row in await self._edges(sources=sorted({key[0] for key in wanted}))
+            if row[0] in wanted
+        ]
+        present = set(await self._get_nodes(ends))
+        node_updates, edge_updates = change(await self._get_nodes(nodes), dict(stored), present)
+        await self._upsert_nodes(list(node_updates.items()))
+        await self._upsert_edges(list(edge_updates.items()))
 
     async def _delete_edges(self, keys: list[EdgeKey]) -> None:
         raise NotImplementedError
@@ -1470,34 +1511,21 @@ class GraphOperations:
         )
         await self._merge_edge(("Entity", user_id), "HAS_PROFILE", ("UserProfile", profile_id), {})
 
-    async def _derived_from(
-        self,
-        source: NodeKey,
-        event_ids: list[str],
-        derivation_info: dict[str, Any],
-        now: str,
-    ) -> None:
-        if not event_ids:
-            return
-        props = {
+    @staticmethod
+    def _derivation(event_id: str, derivation_info: dict[str, Any], now: str) -> dict[str, Any]:
+        """Properties of the DERIVED_FROM link to one event."""
+        turn_indexes = derivation_info.get("turn_index_by_event") or {}
+        return {
             "method": derivation_info.get("method", "llm_extraction"),
             "session_id": derivation_info.get("session_id", ""),
             "extracted_at": now,
             "model_id": derivation_info.get("model_id"),
             "prompt_version": derivation_info.get("prompt_version"),
             "evidence_quote": derivation_info.get("evidence_quote"),
+            "source_turn_index": turn_indexes.get(
+                event_id, derivation_info.get("source_turn_index")
+            ),
         }
-        turn_indexes = derivation_info.get("turn_index_by_event") or {}
-        default_index = derivation_info.get("source_turn_index")
-        await self._upsert_edges(
-            [
-                (
-                    (source, "DERIVED_FROM", ("Event", event_id)),
-                    {**props, "source_turn_index": turn_indexes.get(event_id, default_index)},
-                )
-                for event_id in event_ids
-            ]
-        )
 
     async def write_preference_with_edges(
         self,
@@ -1506,37 +1534,25 @@ class GraphOperations:
         source_event_ids: list[str],
         derivation_info: dict[str, Any],
     ) -> None:
-        now = iso_now()
-        preference_id = preference_data.get("preference_id", f"pref:{uuid4().hex[:12]}")
-        await self._ensure_user_entity(user_entity_id, now)
-        existing = await self._node(("Preference", preference_id)) or {}
-        await self._merge_node(
-            "Preference",
-            preference_id,
-            {
-                "category": preference_data.get("category", "domain"),
-                "key": preference_data.get("key", ""),
-                "polarity": preference_data.get("polarity", "neutral"),
-                "strength": preference_data.get("strength", 0.5),
-                "confidence": preference_data.get("confidence", 0.5),
-                "source": preference_data.get("source", "inferred"),
-                "context": preference_data.get("context"),
-                "scope": preference_data.get("scope") or "global",
-                "scope_id": preference_data.get("scope_id"),
-                "observation_count": int(existing.get("observation_count") or 0) + 1,
-                "first_observed_at": existing.get("first_observed_at", now),
-                "last_confirmed_at": now,
-                "superseded_by": preference_data.get("superseded_by"),
-            },
+        preference_id = preference_data.get("preference_id") or preference_identity(
+            user_entity_id, preference_data
         )
         preference = ("Preference", preference_id)
-        await self._merge_edge(("Entity", user_entity_id), "HAS_PREFERENCE", preference, {})
-        about_entity = preference_data.get("about_entity")
-        if about_entity:
-            target_id = f"entity:{about_entity}"
-            await self._merge_target_entity(target_id, about_entity, "concept", now)
-            await self._merge_edge(preference, "ABOUT", ("Entity", target_id), {})
-        await self._derived_from(preference, source_event_ids, derivation_info, now)
+        links: list[EdgeKey] = [(("Entity", user_entity_id), "HAS_PREFERENCE", preference)]
+        if about := preference_data.get("about_entity"):
+            links.append((preference, "ABOUT", ("Entity", f"entity:{about}")))
+
+        def merge(
+            stored: dict[str, Any], _links: EdgeProps, seen: Observation
+        ) -> tuple[dict[str, Any], EdgeProps]:
+            properties = merged_preference(
+                stored, preference_data, observed_at=seen.at, added=seen.added
+            )
+            return properties, {key: {} for key in links}
+
+        await self._write_memory(
+            user_entity_id, preference, links, source_event_ids, derivation_info, merge, about
+        )
 
     async def write_skill_with_edges(
         self,
@@ -1545,38 +1561,106 @@ class GraphOperations:
         source_event_ids: list[str],
         derivation_info: dict[str, Any],
     ) -> None:
-        now = iso_now()
-        skill_id = skill_data.get("skill_id", f"skill:{uuid4().hex[:12]}")
-        await self._ensure_user_entity(user_entity_id, now)
-        existing = await self._node(("Skill", skill_id)) or {}
-        await self._merge_node(
-            "Skill",
-            skill_id,
-            {
+        skill_id = skill_data.get("skill_id") or skill_identity(user_entity_id, skill_data)
+        skill = ("Skill", skill_id)
+        held: EdgeKey = (("Entity", user_entity_id), "HAS_SKILL", skill)
+
+        def merge(
+            stored: dict[str, Any], links: EdgeProps, seen: Observation
+        ) -> tuple[dict[str, Any], EdgeProps]:
+            properties = {
                 "name": skill_data.get("name", ""),
                 "category": skill_data.get("category", "domain_knowledge"),
                 "description": skill_data.get("description"),
-                "created_at": existing.get("created_at", now),
-            },
+                "created_at": stored.get("created_at", seen.now),
+            }
+            assessment = merged_skill_assessment(
+                links.get(held, {}), skill_data, observed_at=seen.at, now=seen.now, added=seen.added
+            )
+            return properties, {held: assessment}
+
+        await self._write_memory(
+            user_entity_id, skill, [held], source_event_ids, derivation_info, merge
         )
-        skill = ("Skill", skill_id)
-        user = ("Entity", user_entity_id)
-        current = await self._edges(sources=[user], targets=[skill], edge_type="HAS_SKILL")
-        assessments = int(current[0][1].get("assessment_count") or 0) if current else 0
-        await self._merge_edge(
-            user,
-            "HAS_SKILL",
-            skill,
-            {
-                "proficiency": skill_data.get("proficiency", 0.5),
-                "confidence": skill_data.get("confidence", 0.5),
-                "source": skill_data.get("source", "inferred"),
-                "updated_at": now,
-                "last_assessed_at": now,
-                "assessment_count": assessments + 1,
-            },
+
+    async def _write_memory(
+        self,
+        owner: str,
+        memory: NodeKey,
+        links: list[EdgeKey],
+        source_event_ids: list[str],
+        derivation_info: dict[str, Any],
+        merge: Callable[
+            [dict[str, Any], EdgeProps, Observation],
+            tuple[dict[str, Any], EdgeProps],
+        ],
+        about: str | None = None,
+    ) -> None:
+        """Write one memory, its owner, links and evidence as one step.
+
+        Counting and linking together means a retry never counts evidence twice.
+        """
+        now = iso_now()
+        user, target = ("Entity", owner), ("Entity", f"entity:{about}")
+        event_ids = list(dict.fromkeys(source_event_ids))
+        together, later = (
+            event_ids[:EVIDENCE_LINKS_PER_STEP],
+            event_ids[EVIDENCE_LINKS_PER_STEP:],
         )
-        await self._derived_from(skill, source_event_ids, derivation_info, now)
+        evidence: dict[EdgeKey, str] = {
+            (memory, "DERIVED_FROM", ("Event", event_id)): event_id for event_id in together
+        }
+
+        def new_entity(name: str, entity_type: str) -> dict[str, Any]:
+            return {
+                "name": name,
+                "entity_type": entity_type,
+                "first_seen": now,
+                "last_seen": now,
+                "mention_count": 1,
+            }
+
+        def change(
+            nodes: NodeProps, edges: EdgeProps, present: set[NodeKey]
+        ) -> tuple[NodeProps, EdgeProps]:
+            seen = Observation(
+                at=derivation_info.get("observed_at") or now,
+                now=now,
+                added=new_observations(
+                    together,
+                    linked={event_id for key, event_id in evidence.items() if key in edges},
+                    present={event_id for _label, event_id in present},
+                    derivation=derivation_info,
+                ),
+            )
+            properties, link_updates = merge(nodes.get(memory, {}), edges, seen)
+            node_updates = {memory: properties}
+            if user not in nodes:
+                node_updates[user] = new_entity(owner, "user")
+            if about:
+                node_updates[target] = (
+                    {"last_seen": now} if target in nodes else new_entity(about, "concept")
+                )
+            for key, event_id in evidence.items():
+                link_updates[key] = self._derivation(event_id, derivation_info, now)
+            return node_updates, link_updates
+
+        await self._change_graph(
+            [user, memory, *([target] if about else [])],
+            [*links, *evidence],
+            [("Event", event_id) for event_id in together],
+            change,
+        )
+        if later:
+            await self._upsert_edges(
+                [
+                    (
+                        (memory, "DERIVED_FROM", ("Event", event_id)),
+                        self._derivation(event_id, derivation_info, now),
+                    )
+                    for event_id in later
+                ]
+            )
 
     async def write_interest_edge(
         self,
@@ -1611,11 +1695,11 @@ class GraphOperations:
                 f"Allowed: {sorted(DERIVED_FROM_SOURCES)}"
             )
             raise ValueError(msg)
-        await self._derived_from(
+        await self._merge_edge(
             (DERIVED_FROM_SOURCES[source_id_field], source_node_id),
-            [event_id],
-            {"method": method, "session_id": session_id},
-            iso_now(),
+            "DERIVED_FROM",
+            ("Event", event_id),
+            self._derivation(event_id, {"method": method, "session_id": session_id}, iso_now()),
         )
 
     async def set_preference_superseded(self, preference_id: str, superseded_by: str) -> None:
