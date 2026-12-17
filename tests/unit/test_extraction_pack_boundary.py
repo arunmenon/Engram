@@ -2,6 +2,7 @@
 
 import json
 import sys
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -85,6 +86,7 @@ async def test_consumer_drops_unsolicited_user_results_but_writes_core_entities(
         },
         ["event"],
         ["We use Python"],
+        [datetime(2026, 12, 17, tzinfo=UTC)],
     )
     graph.merge_entity_node_raw.assert_awaited_once()
     entity = graph.merge_entity_node_raw.call_args.kwargs

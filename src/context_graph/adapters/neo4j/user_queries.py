@@ -11,9 +11,17 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
-from uuid import uuid4
 
 import structlog
+
+from context_graph.domain.user_memory import (
+    Observation,
+    merged_preference,
+    merged_skill_assessment,
+    new_observations,
+    preference_identity,
+    skill_identity,
+)
 
 if TYPE_CHECKING:
     from neo4j import AsyncDriver
@@ -84,20 +92,20 @@ SET p.user_id = $user_id,
 """.strip()
 
 _MERGE_PREFERENCE = """
-MERGE (p:Preference {preference_id: $preference_id})
-SET p.category = $category,
-    p.key = $key,
-    p.polarity = $polarity,
-    p.strength = $strength,
-    p.confidence = $confidence,
-    p.source = $source,
-    p.context = $context,
-    p.scope = coalesce($scope, 'global'),
-    p.scope_id = $scope_id,
-    p.observation_count = coalesce(p.observation_count, 0) + 1,
-    p.first_observed_at = coalesce(p.first_observed_at, $now),
-    p.last_confirmed_at = $now,
-    p.superseded_by = $superseded_by
+MERGE (p:Preference {preference_id: $source_id})
+SET p += $props
+""".strip()
+
+# What is stored for one memory, and which of its source events exist and are linked
+_MEMORY_STATE = """
+OPTIONAL MATCH (m:%(label)s {%(id_field)s: $source_id})
+OPTIONAL MATCH (:Entity {entity_id: $user_entity_id})-[held:HAS_SKILL]->(m)
+WITH m, held
+OPTIONAL MATCH (e:Event) WHERE e.event_id IN $event_ids
+RETURN properties(m) AS memory, properties(held) AS held,
+       collect(e.event_id) AS present,
+       collect(CASE WHEN m IS NOT NULL AND EXISTS { (m)-[:DERIVED_FROM]->(e) }
+                    THEN e.event_id END) AS linked
 """.strip()
 
 _MERGE_HAS_PREFERENCE_EDGE = """
@@ -168,12 +176,7 @@ _MERGE_HAS_SKILL_EDGE = """
 MATCH (e:Entity {entity_id: $user_entity_id})
 MATCH (s:Skill {skill_id: $skill_id})
 MERGE (e)-[r:HAS_SKILL]->(s)
-SET r.proficiency = $proficiency,
-    r.confidence = $confidence,
-    r.source = $source,
-    r.updated_at = $now,
-    r.last_assessed_at = $now,
-    r.assessment_count = coalesce(r.assessment_count, 0) + 1
+SET r += $props
 """.strip()
 
 _MERGE_INTERESTED_IN = """
@@ -396,6 +399,36 @@ async def write_user_profile(
     log.info("wrote_user_profile", user_id=user_id, profile_id=profile_id)
 
 
+async def _observe(
+    tx: Any,
+    source_id_field: str,
+    source_id: str,
+    user_entity_id: str,
+    source_event_ids: list[str],
+    derivation_info: dict[str, Any],
+    now: str,
+) -> tuple[dict[str, Any], dict[str, Any], Observation]:
+    """The stored memory, its HAS_SKILL properties, and what this write adds."""
+    label, id_field = _DERIVED_FROM_SOURCE_TYPES[source_id_field]
+    result = await tx.run(
+        _MEMORY_STATE % {"label": label, "id_field": id_field},
+        {
+            "source_id": source_id,
+            "user_entity_id": user_entity_id,
+            "event_ids": source_event_ids,
+        },
+    )
+    state = await result.single()
+    added = new_observations(
+        source_event_ids,
+        linked=set(state["linked"]),
+        present=set(state["present"]),
+        derivation=derivation_info,
+    )
+    seen = Observation(at=derivation_info.get("observed_at") or now, now=now, added=added)
+    return state["memory"] or {}, state["held"] or {}, seen
+
+
 async def write_preference_with_edges(
     driver: AsyncDriver,
     database: str,
@@ -406,22 +439,9 @@ async def write_preference_with_edges(
 ) -> None:
     """Write a Preference node with HAS_PREFERENCE, ABOUT, and DERIVED_FROM edges."""
     now = datetime.now(UTC).isoformat()
-    preference_id = preference_data.get("preference_id", f"pref:{uuid4().hex[:12]}")
-
-    pref_params = {
-        "preference_id": preference_id,
-        "category": preference_data.get("category", "domain"),
-        "key": preference_data.get("key", ""),
-        "polarity": preference_data.get("polarity", "neutral"),
-        "strength": preference_data.get("strength", 0.5),
-        "confidence": preference_data.get("confidence", 0.5),
-        "source": preference_data.get("source", "inferred"),
-        "context": preference_data.get("context"),
-        "scope": preference_data.get("scope", "global"),
-        "scope_id": preference_data.get("scope_id"),
-        "superseded_by": preference_data.get("superseded_by"),
-        "now": now,
-    }
+    preference_id = preference_data.get("preference_id") or preference_identity(
+        user_entity_id, preference_data
+    )
 
     has_pref_params = {
         "user_entity_id": user_entity_id,
@@ -445,7 +465,19 @@ async def write_preference_with_edges(
                 },
             )
             # Create preference node
-            await tx.run(_MERGE_PREFERENCE, pref_params)
+            stored, _held, seen = await _observe(
+                tx,
+                "preference_id",
+                preference_id,
+                user_entity_id,
+                source_event_ids,
+                derivation_info,
+                now,
+            )
+            props = merged_preference(
+                stored, preference_data, observed_at=seen.at, added=seen.added
+            )
+            await tx.run(_MERGE_PREFERENCE, {"source_id": preference_id, "props": props})
             # Create HAS_PREFERENCE edge
             await tx.run(_MERGE_HAS_PREFERENCE_EDGE, has_pref_params)
 
@@ -504,22 +536,13 @@ async def write_skill_with_edges(
 ) -> None:
     """Write a Skill node with HAS_SKILL and DERIVED_FROM edges."""
     now = datetime.now(UTC).isoformat()
-    skill_id = skill_data.get("skill_id", f"skill:{uuid4().hex[:12]}")
+    skill_id = skill_data.get("skill_id") or skill_identity(user_entity_id, skill_data)
 
     skill_params = {
         "skill_id": skill_id,
         "name": skill_data.get("name", ""),
         "category": skill_data.get("category", "domain_knowledge"),
         "description": skill_data.get("description"),
-        "now": now,
-    }
-
-    has_skill_params = {
-        "user_entity_id": user_entity_id,
-        "skill_id": skill_id,
-        "proficiency": skill_data.get("proficiency", 0.5),
-        "confidence": skill_data.get("confidence", 0.5),
-        "source": skill_data.get("source", "inferred"),
         "now": now,
     }
 
@@ -540,9 +563,24 @@ async def write_skill_with_edges(
                 },
             )
             # Create skill node
+            _stored, held, seen = await _observe(
+                tx,
+                "skill_id",
+                skill_id,
+                user_entity_id,
+                source_event_ids,
+                derivation_info,
+                now,
+            )
             await tx.run(_MERGE_SKILL, skill_params)
             # Create HAS_SKILL edge
-            await tx.run(_MERGE_HAS_SKILL_EDGE, has_skill_params)
+            assessment = merged_skill_assessment(
+                held, skill_data, observed_at=seen.at, now=now, added=seen.added
+            )
+            await tx.run(
+                _MERGE_HAS_SKILL_EDGE,
+                {"user_entity_id": user_entity_id, "skill_id": skill_id, "props": assessment},
+            )
 
             # Create DERIVED_FROM edges to source events
             for event_id in source_event_ids:

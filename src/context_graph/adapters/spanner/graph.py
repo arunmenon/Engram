@@ -37,6 +37,7 @@ from context_graph.adapters.graph_ops import (
     LINEAGE_MAX_HOPS,
     EdgeKey,
     EdgeRow,
+    GraphChange,
     GraphOperationReads,
     GraphOperations,
     NeighborRange,
@@ -1034,6 +1035,66 @@ class SpannerGraphStore(GraphOperations):
             write,
         )
         return sum(counts)
+
+    async def _change_graph(
+        self,
+        nodes: list[NodeKey],
+        edges: list[EdgeKey],
+        ends: list[NodeKey],
+        change: GraphChange,
+    ) -> None:
+        """One transaction: three keyed reads, then one commit."""
+        from google.cloud.spanner_v1 import KeySet
+
+        def rows_at(transaction: Any, table: str, columns: list[str], keys: Any) -> list[Any]:
+            if not keys:
+                return []
+            return list(transaction.read(table, columns, KeySet(keys=[list(k) for k in keys])))
+
+        def work(transaction: Any) -> None:
+            stored = rows_at(transaction, "GraphNodes", NODE_COLUMNS, sorted(set(nodes)))
+            current = {(row[0], row[1]): json_value(row[2]) or {} for row in stored}
+            embeddings = {(row[0], row[1]): row[3] for row in stored}
+            present = {
+                (label, node_id)
+                for label, node_id in rows_at(
+                    transaction, "GraphNodes", ["label", "node_id"], sorted(set(ends))
+                )
+            }
+            links = dict(
+                _edge_row(list(row))
+                for row in rows_at(
+                    transaction,
+                    "GraphEdges",
+                    EDGE_COLUMNS,
+                    sorted({(*source, kind, *target) for source, kind, target in edges}),
+                )
+            )
+            node_updates, edge_updates = change(current, links, present)
+            previous = {key: dict(props) for key, props in current.items()}
+            for (label, node_id), updates in node_updates.items():
+                props = current.setdefault((label, node_id), {key_property(label): node_id})
+                apply_set(props, updates)
+            exists = present | set(current)
+            written = {}
+            for key, updates in edge_updates.items():
+                if key[0] in exists and key[2] in exists:
+                    written[key] = links.get(key, {})
+                    apply_set(written[key], updates)
+            node_rows = self._node_rows(current, node_updates, False, previous, embeddings)
+            if node_rows:
+                transaction.insert_or_update("GraphNodes", NODE_COLUMNS, node_rows)
+            if written:
+                transaction.insert_or_update(
+                    "GraphEdges",
+                    EDGE_COLUMNS,
+                    [
+                        [*source, kind, *target, json_param(props)]
+                        for (source, kind, target), props in written.items()
+                    ],
+                )
+
+        await self._transact(work)
 
     async def _delete_edges(self, keys: list[EdgeKey]) -> None:
         if not keys:

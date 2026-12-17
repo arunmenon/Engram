@@ -16,26 +16,28 @@ from datetime import datetime
 from difflib import SequenceMatcher
 from typing import Any
 
+from context_graph.domain.user_memory import preference_topic
+
 
 def detect_preference_contradictions(
     preferences: list[dict[str, Any]],
 ) -> list[tuple[dict[str, Any], dict[str, Any]]]:
-    """Find same-key opposite-polarity preferences.
+    """Find preferences on one topic whose polarity differs.
 
-    Groups preferences by (category, key) and checks for polarity conflicts.
-    Returns a list of (existing, conflicting) pairs.
+    Every pair is compared, so each earlier statement is found, and the topic
+    includes the context, so "tabs at work" and "tabs at home" stay apart.
+    Returns a list of (existing, conflicting) pairs in the given order.
     """
+    by_topic: dict[tuple[str, ...], list[dict[str, Any]]] = {}
     conflicts: list[tuple[dict[str, Any], dict[str, Any]]] = []
-    by_key: dict[tuple[str, str], dict[str, Any]] = {}
-
-    for pref in preferences:
-        key = (pref.get("category", ""), pref.get("key", ""))
-        if key in by_key:
-            existing = by_key[key]
-            if existing.get("polarity") != pref.get("polarity"):
-                conflicts.append((existing, pref))
-        by_key[key] = pref
-
+    for preference in preferences:
+        earlier = by_topic.setdefault(preference_topic(preference), [])
+        conflicts.extend(
+            (existing, preference)
+            for existing in earlier
+            if existing.get("polarity") != preference.get("polarity")
+        )
+        earlier.append(preference)
     return conflicts
 
 

@@ -72,6 +72,45 @@ class TestPreferences:
         assert preference["observation_count"] == 2
         assert preference["scope"] == "global"
 
+    async def test_only_new_evidence_raises_the_count(self, graph: GraphBackend) -> None:
+        await _seed_events(graph)
+        said = {"category": "tool", "key": "editor", "polarity": "positive"}
+        skill = {"category": "programming_language", "name": "python"}
+        early = {**DERIVATION, "observed_at": "2026-12-01T00:00:00+00:00"}
+        late = {**DERIVATION, "observed_at": "2026-12-05T00:00:00+00:00"}
+        for events, derivation in ((["evt-2"], late), (["evt-2"], late), (["evt-1"], early)):
+            await graph.write_preference_with_edges(
+                USER, {**said, "strength": len(events[0]) / 10}, events, derivation
+            )
+            await graph.write_skill_with_edges(USER, skill, events, derivation)
+
+        (preference,) = await graph.get_user_preferences(USER)
+        assert preference["observation_count"] == 2
+        assert preference["first_observed_at"] == early["observed_at"]
+        assert preference["last_confirmed_at"] == late["observed_at"]
+        ref = NodeRef("Preference", preference["preference_id"], "preference_id")
+        assert len(await graph.neighbors([ref], ["DERIVED_FROM"], "out", 10)) == 2
+        (held,) = await graph.get_user_skills(USER)
+        (link,) = await graph.neighbors(
+            [NodeRef("Skill", held["skill_id"], "skill_id")], ["HAS_SKILL"], "in", 10
+        )
+        assert link["properties"]["assessment_count"] == 2
+
+    async def test_superseded_preference_returns_only_when_stated_again(
+        self, graph: GraphBackend
+    ) -> None:
+        await _seed_events(graph)
+        said = {"preference_id": "pref-1", "key": "editor"}
+        times = [f"2026-12-0{day}T00:00:00+00:00" for day in (1, 2)]
+        first = {**DERIVATION, "observed_at": times[0]}
+        await graph.write_preference_with_edges(USER, said, ["evt-1"], first)
+        await graph.set_preference_superseded("pref-1", "pref-2")
+        await graph.write_preference_with_edges(USER, said, ["evt-1"], first)
+        assert await graph.get_user_preferences(USER) == []
+        again = {**DERIVATION, "observed_at": times[1]}
+        await graph.write_preference_with_edges(USER, said, ["evt-2"], again)
+        assert len(await graph.get_user_preferences(USER)) == 1
+
 
 class TestSkillsAndInterests:
     async def test_skills_sorted_by_name(self, graph: GraphBackend) -> None:
