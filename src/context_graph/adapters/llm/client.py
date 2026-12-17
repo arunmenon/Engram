@@ -24,6 +24,7 @@ from context_graph.domain.extraction import (
     ExtractedSkill,
     SessionExtractionResult,
     apply_confidence_prior,
+    payload_fields,
     validate_source_quote,
 )
 from context_graph.ports.errors import RuntimeFencedError
@@ -230,6 +231,12 @@ def build_extraction_prompt(
     return "\n\n".join(prompt_parts)
 
 
+def event_payload(event: Event, document: dict[str, Any] | None) -> Any:
+    """The event's payload; legacy events carry it as inline JSON in payload_ref."""
+    payload = (document or {}).get("payload")
+    return _try_parse_inline_payload(event.payload_ref) if payload is None else payload
+
+
 def build_conversation_text(
     events: list[Event],
     event_payloads: list[dict[str, Any]] | None = None,
@@ -264,29 +271,8 @@ def build_conversation_text(
             lines.append(f"  status: {event.status}")
 
         # Include actual message content from payload
-        event_id_str = str(event.event_id)
-        doc = payload_lookup.get(event_id_str, {})
-        payload = doc.get("payload")
-        # Fallback: try parsing payload_ref as inline JSON for legacy events
-        if payload is None:
-            payload = _try_parse_inline_payload(event.payload_ref)
-        if isinstance(payload, dict):
-            content = payload.get("content")
-            if content:
-                lines.append(f"  content: {content}")
-            # Also include tool input/output if present
-            tool_input = payload.get("input")
-            if tool_input:
-                input_str = str(tool_input)
-                if len(input_str) > 500:
-                    input_str = input_str[:500] + "..."
-                lines.append(f"  input: {input_str}")
-            tool_output = payload.get("output")
-            if tool_output:
-                output_str = str(tool_output)
-                if len(output_str) > 500:
-                    output_str = output_str[:500] + "..."
-                lines.append(f"  output: {output_str}")
+        payload = event_payload(event, payload_lookup.get(str(event.event_id)))
+        lines.extend(f"  {name}: {text}" for name, text in payload_fields(payload))
 
         lines.append("")
 

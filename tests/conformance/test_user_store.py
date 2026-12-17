@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from context_graph.ports.pack_graph import NodeRef
 from tests.conformance.graph_fixtures import event_node
 
 if TYPE_CHECKING:
@@ -117,6 +118,29 @@ class TestGdpr:
             (c["source_type"], c["source_id"], c["event_id"]) for c in export["provenance_chains"]
         }
         assert chains == {("Preference", "pref-1", "evt-1"), ("Skill", "skill-1", "evt-2")}
+
+    async def test_delete_user_data_removes_quoted_evidence(self, graph: GraphBackend) -> None:
+        await _seed_events(graph)
+        quoted = {
+            **DERIVATION,
+            "evidence_quote": "I know Rust",
+            "turn_index_by_event": {"evt-1": 4},
+        }
+        for skill_id in ("skill-own", "skill-shared"):
+            await graph.write_skill_with_edges(
+                USER, {"skill_id": skill_id, "name": skill_id}, ["evt-1"], quoted
+            )
+        await graph.write_skill_with_edges(
+            "user:bob", {"skill_id": "skill-shared", "name": "skill-shared"}, ["evt-2"], DERIVATION
+        )
+        own, shared = (NodeRef("Skill", key, "skill_id") for key in ("skill-own", "skill-shared"))
+        (link,) = await graph.neighbors([own], ["DERIVED_FROM"], "out", 10)
+        assert link["properties"]["evidence_quote"] == "I know Rust"
+        assert link["properties"]["source_turn_index"] == 4
+
+        assert await graph.delete_user_data(USER) == 1
+        assert set(await graph.get_nodes([own, shared])) == {shared}
+        assert [s["skill_id"] for s in await graph.get_user_skills("user:bob")] == ["skill-shared"]
 
     async def test_delete_user_data(self, graph: GraphBackend) -> None:
         await _seed_events(graph)

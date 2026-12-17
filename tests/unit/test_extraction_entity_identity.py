@@ -30,9 +30,7 @@ class Provider:
 
 @pytest.mark.parametrize("user", [False, True])
 @pytest.mark.parametrize("first,second", [("ResetToken", "ResetToken"), ("JavaScript", "JS")])
-async def test_repeated_entity_resolution_retains_id_and_all_session_references(
-    user, first, second
-):
+async def test_repeated_entity_resolution_retains_id_and_every_mention(user, first, second):
     graph, ledger = MemoryGraphStore(), MemoryEventLog()
     settings = Settings(ontology=OntologySettings(builtin_packs=["user"] if user else []))
     subscription = MemorySubscription(ledger.stream, "extraction", "identity-test")
@@ -68,7 +66,8 @@ async def test_repeated_entity_resolution_retains_id_and_all_session_references(
     entity = NodeRef("Entity", "entity:" + first, "entity_id")
     assert entity in await graph.get_nodes([entity])
     links = await graph.neighbors([entity], ["REFERENCES"], "in", 20)
-    assert {row["source_key"] for row in links} == set(ids)
+    # Both events that name the entity; the session_end events do not mention it
+    assert {row["source_key"] for row in links} == {ids[0], ids[2]}
     entities = await graph.get_entities()
     assert {e["entity_id"] for e in entities if e["entity_type"] == "tool"} == {entity.key}
 

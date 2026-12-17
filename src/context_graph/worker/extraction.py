@@ -27,7 +27,8 @@ from context_graph.domain.entity_resolution import (
     resolve_exact_match,
     resolve_semantic_match,
 )
-from context_graph.domain.models import Event
+from context_graph.domain.extraction import locate_evidence, payload_fields, turns_naming
+from context_graph.domain.models import Edge, EdgeType, Event
 from context_graph.ports.errors import RuntimeFencedError
 from context_graph.worker.consumer import BaseConsumer
 
@@ -42,6 +43,64 @@ if TYPE_CHECKING:
     from context_graph.settings import Settings
 
 log = structlog.get_logger(__name__)
+
+
+def _turn_texts(events: list[Event], documents: list[dict[str, Any]]) -> list[str]:
+    """What each event says, as the model was shown it, in event order."""
+    from context_graph.adapters.llm.client import event_payload
+
+    by_id = {str(document.get("event_id", "")): document for document in documents}
+    return [
+        "\n".join(
+            text
+            for _name, text in payload_fields(event_payload(event, by_id.get(str(event.event_id))))
+        )
+        for event in events
+    ]
+
+
+def _reference(event_id: str, entity_id: str) -> Edge:
+    return Edge(source=event_id, target=entity_id, edge_type=EdgeType.REFERENCES)
+
+
+class _Evidence:
+    """Finds the events of one session that support each extracted item.
+
+    An item whose quote matches no single event (one spanning two turns, for
+    example) keeps the whole session as its source, with no turn index.
+    """
+
+    def __init__(
+        self, session_id: str, event_ids: list[str], turns: list[str], result: dict[str, Any]
+    ) -> None:
+        self._session_id = session_id
+        self._event_ids = event_ids
+        self._turns = turns
+        self._model_id = result.get("model_id")
+        self._prompt_version = result.get("prompt_version")
+
+    def _events(self, indexes: list[int]) -> list[str]:
+        if indexes:
+            return [self._event_ids[index] for index in indexes]
+        log.warning("extraction_evidence_not_located", session_id=self._session_id)
+        return self._event_ids
+
+    def mentions(self, item: dict[str, Any], name: str) -> list[str]:
+        """Events that hold the item's quote or name it."""
+        quoted = locate_evidence(item.get("source_quote", ""), self._turns)
+        return self._events(sorted({*quoted, *turns_naming(name, self._turns)}))
+
+    def derivation(self, item: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
+        """Events that hold the item's quote, and what its links should record."""
+        indexes = locate_evidence(item.get("source_quote", ""), self._turns)
+        return self._events(indexes), {
+            "method": "llm_extraction",
+            "session_id": self._session_id,
+            "model_id": self._model_id,
+            "prompt_version": self._prompt_version,
+            "evidence_quote": item.get("source_quote"),
+            "turn_index_by_event": {self._event_ids[index]: index for index in indexes},
+        }
 
 
 class ExtractionConsumer(BaseConsumer):
@@ -124,7 +183,11 @@ class ExtractionConsumer(BaseConsumer):
                         event_payloads=raw_docs,
                     )
                     await self._write_extraction_results(
-                        session_id, agent_id, result, source_event_ids
+                        session_id,
+                        agent_id,
+                        result,
+                        source_event_ids,
+                        _turn_texts(events, raw_docs),
                     )
                 return
 
@@ -162,7 +225,9 @@ class ExtractionConsumer(BaseConsumer):
             event_payloads=raw_docs,
         )
 
-        await self._write_extraction_results(session_id, agent_id, result, source_event_ids)
+        await self._write_extraction_results(
+            session_id, agent_id, result, source_event_ids, _turn_texts(events, raw_docs)
+        )
 
         log.info(
             "extraction_completed",
@@ -238,9 +303,14 @@ class ExtractionConsumer(BaseConsumer):
         agent_id: str,
         result: dict[str, Any],
         source_event_ids: list[str],
+        turns: list[str],
     ) -> None:
-        """Write extraction results to Neo4j via UserStore protocol."""
+        """Write extraction results, each linked to the events that support it.
+
+        ``turns`` holds the text of each event in ``source_event_ids``.
+        """
         us = self._user_store
+        evidence = _Evidence(session_id, source_event_ids, turns, result)
         user_entity_id = f"user:{agent_id}"
         now = datetime.now(UTC).isoformat()
 
@@ -270,6 +340,7 @@ class ExtractionConsumer(BaseConsumer):
         # --- Write extracted entities + REFERENCES edges ---
         existing_entities = await self._fetch_existing_entities()
         same_as_edges: list[tuple[str, str]] = []
+        references: dict[tuple[str, str], Edge] = {}
         mention_counts: dict[str, int] = {
             e["entity_id"]: 1 for e in existing_entities if "entity_id" in e
         }
@@ -356,11 +427,12 @@ class ExtractionConsumer(BaseConsumer):
                 mention_counts[entity_id] = mention_counts.get(entity_id, 0) + 1
                 log.debug("entity_created", name=entity_name, entity_id=entity_id)
 
-            for event_id in source_event_ids:
-                await self._merge_references_edge(
-                    event_id=event_id,
-                    entity_id=entity_id,
-                )
+            for event_id in evidence.mentions(entity_data, entity_name):
+                references[(event_id, entity_id)] = _reference(event_id, entity_id)
+
+        # One batch for the session, before clusters move their links
+        if references and self._graph_store is not None:
+            await self._graph_store.create_edges_batch(list(references.values()))
 
         # --- Transitive closure: consolidate SAME_AS clusters ---
         if same_as_edges and self._graph_store is not None:
@@ -380,16 +452,12 @@ class ExtractionConsumer(BaseConsumer):
         # --- Write preferences ---
         if us is not None:
             for pref_data in result.get("preferences", []):
-                source_quote = pref_data.get("source_quote", "")
+                supporting, derivation = evidence.derivation(pref_data)
                 await us.write_preference_with_edges(
                     user_entity_id=user_entity_id,
                     preference_data=pref_data,
-                    source_event_ids=source_event_ids,
-                    derivation_info={
-                        "method": "llm_extraction",
-                        "session_id": session_id,
-                        "source_quote": source_quote,
-                    },
+                    source_event_ids=supporting,
+                    derivation_info=derivation,
                 )
 
             # --- Detect and resolve preference contradictions ---
@@ -402,20 +470,17 @@ class ExtractionConsumer(BaseConsumer):
         # --- Write skills ---
         if us is not None:
             for skill_data in result.get("skills", []):
-                source_quote = skill_data.get("source_quote", "")
+                supporting, derivation = evidence.derivation(skill_data)
                 await us.write_skill_with_edges(
                     user_entity_id=user_entity_id,
                     skill_data=skill_data,
-                    source_event_ids=source_event_ids,
-                    derivation_info={
-                        "method": "llm_extraction",
-                        "session_id": session_id,
-                        "source_quote": source_quote,
-                    },
+                    source_event_ids=supporting,
+                    derivation_info=derivation,
                 )
 
         # --- Write interests ---
         if us is not None:
+            interest_references: dict[tuple[str, str], Edge] = {}
             for interest_data in result.get("interests", []):
                 await us.write_interest_edge(
                     user_entity_id=user_entity_id,
@@ -424,15 +489,14 @@ class ExtractionConsumer(BaseConsumer):
                     weight=interest_data.get("weight", 0.5),
                     source=interest_data.get("source", "inferred"),
                 )
-                interest_entity_id = f"entity:{interest_data.get('entity_name', '')}"
-                for event_id in source_event_ids:
-                    await us.write_derived_from_edge(
-                        source_node_id=interest_entity_id,
-                        source_id_field="entity_id",
-                        event_id=event_id,
-                        method="llm_extraction",
-                        session_id=session_id,
-                    )
+                interest_name = interest_data.get("entity_name", "")
+                for event_id in evidence.mentions(interest_data, interest_name):
+                    link = _reference(event_id, f"entity:{interest_name}")
+                    interest_references[(link.source, link.target)] = link
+            # An interest's target is an Entity, which events reference; the
+            # ontology has no DERIVED_FROM link from an Entity
+            if interest_references and self._graph_store is not None:
+                await self._graph_store.create_edges_batch(list(interest_references.values()))
 
         log.info(
             "extraction_results_written",
@@ -516,20 +580,6 @@ class ExtractionConsumer(BaseConsumer):
             last_seen=now,
             mention_count=1,
             embedding=embedding,
-        )
-
-    async def _merge_references_edge(
-        self,
-        event_id: str,
-        entity_id: str,
-    ) -> None:
-        """MERGE a REFERENCES edge from Event to Entity."""
-        if self._graph_store is None:
-            return
-        await self._graph_store.merge_typed_edge(
-            source_id=event_id,
-            target_id=entity_id,
-            edge_type="REFERENCES",
         )
 
     async def _merge_resolution_edge(
