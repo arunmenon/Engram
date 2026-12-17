@@ -21,7 +21,7 @@ from context_graph.domain import intent_prompt, pack_extraction, query_expansion
 from context_graph.domain.pack_bundle import ActiveBundle, resolve_bundle
 from context_graph.domain.prompt_revision import PromptRevision
 from context_graph.ontology.loader import load_registry
-from context_graph.settings import Settings
+from context_graph.settings import QuerySettings, Settings
 
 if TYPE_CHECKING:
     from context_graph.domain.event_acceptance import AdmissionContext
@@ -76,6 +76,10 @@ def _archive(settings: Settings) -> tuple[str, ...] | None:
     raise TenantConfigurationError("Unsupported tenant archive backend")
 
 
+# Query settings added after bindings were first pinned
+ACCESS_SETTINGS = ("record_access", "access_flush_interval_s", "access_max_pending_events")
+
+
 @dataclass(frozen=True)
 class TenantBinding:
     tenant_id: str
@@ -112,6 +116,10 @@ class TenantBinding:
         # Enabling a provider changes the binding just like other runtime policy.
         if not settings.query.provider_policy.operations:
             policy.get("query", {}).pop("provider_policy", None)
+        # Likewise for read counting: only a changed value changes the binding.
+        for name in ACCESS_SETTINGS:
+            if getattr(settings.query, name) == QuerySettings.model_fields[name].default:
+                policy.get("query", {}).pop(name, None)
         # Keep legacy binding digests stable for tenants without a pin.
         pin = policy["llm"].pop("prompt_manifest_digest", None)
         manifest = {
@@ -244,6 +252,8 @@ class TenantBinding:
         # A binding pinned before provider policy existed is local-only. Populate
         # the missing field before BaseSettings can consult ambient configuration.
         snapshot.setdefault("query", {}).setdefault("provider_policy", {"operations": []})
+        for name in ACCESS_SETTINGS:
+            snapshot["query"].setdefault(name, QuerySettings.model_fields[name].default)
         # Legacy snapshots have no explicit pin. Never inherit one from the process.
         snapshot.setdefault("llm", {}).setdefault("prompt_manifest_digest", None)
         return Settings.model_validate(snapshot)

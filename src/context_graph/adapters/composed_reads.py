@@ -329,7 +329,6 @@ class ComposedGraphReads:
         return getattr(self._view.reads, name)
 
     async def record_access(self, event_ids: list[str], accessed_at: str) -> None:
-        nodes = await self._view._get_nodes([("Event", eid) for eid in event_ids])
-        valid = [eid for eid in event_ids if ("Event", eid) in nodes]
-        if valid:
-            await self._view._graph.record_event_access(valid, accessed_at)
+        # Counting never creates a node, so the ids need no check read first
+        if event_ids and "Event" in self._view.scope.node_types:
+            await self._view._graph.record_event_access(event_ids, accessed_at)

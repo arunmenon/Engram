@@ -1,5 +1,6 @@
 """Pure catalog tests; no database ownership or tenant traffic is enabled."""
 
+import json
 from dataclasses import FrozenInstanceError, replace
 
 import pytest
@@ -255,6 +256,21 @@ def test_legacy_runtime_without_canonical_prompt_digest_remains_unpinned():
     settings.llm.prompt_manifest_digest = "sha256:" + "f" * 64
     with pytest.raises(TenantConfigurationError, match="prompt manifest"):
         bind(settings=settings)
+
+
+def test_read_count_settings_keep_existing_bindings_and_ignore_the_environment(monkeypatch):
+    original = bind()
+    saved = json.loads(original._settings_json)
+    for name in ("record_access", "access_flush_interval_s", "access_max_pending_events"):
+        del saved["query"][name]
+    monkeypatch.setenv("CG_QUERY_RECORD_ACCESS", "false")
+    pinned_earlier = replace(original, _settings_json=json.dumps(saved))
+    assert pinned_earlier.bundle_digest == original.bundle_digest
+    assert pinned_earlier.settings().query.record_access is True
+
+    settings = configuration("tenant-a")
+    settings.query.record_access = False
+    assert bind(settings=settings).bundle_digest != original.bundle_digest
 
 
 def test_composed_prompt_pin_tracks_extraction_limits_and_renderer(monkeypatch):

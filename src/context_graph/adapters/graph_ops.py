@@ -42,6 +42,8 @@ from context_graph.ports.errors import InvalidRequestError
 from context_graph.ports.graph_reads import NEIGHBOR_ROW_KEYS
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from context_graph.domain.models import (
         AtlasResponse,
         BeliefNode,
@@ -316,6 +318,25 @@ class GraphOperations:
     async def _upsert_nodes(self, items: list[tuple[NodeKey, dict[str, Any]]]) -> None:
         """MERGE each node by key, then apply ``apply_set`` with the updates."""
         raise NotImplementedError
+
+    async def _add_event_reads(self, counts: Mapping[str, int], accessed_at: str) -> None:
+        """Add to the read counts of the events that exist; never creates one.
+
+        Backends with concurrent writers override this with an atomic add.
+        """
+        nodes = await self._get_nodes([("Event", event_id) for event_id in counts])
+        updates = [
+            (
+                key,
+                {
+                    "access_count": int(props.get("access_count") or 0) + counts[key[1]],
+                    "last_accessed_at": accessed_at,
+                },
+            )
+            for key, props in nodes.items()
+        ]
+        if updates:
+            await self._upsert_nodes(updates)
 
     async def _delete_nodes(self, keys: list[NodeKey]) -> int:
         """Detach-delete nodes; return how many existed."""
@@ -1923,18 +1944,5 @@ class GraphOperationReads:
         ]
 
     async def record_access(self, event_ids: list[str], accessed_at: str) -> None:
-        ops = self._ops
-        counts = Counter(event_ids)
-        nodes = await ops._get_nodes([("Event", eid) for eid in counts])
-        updates = [
-            (
-                key,
-                {
-                    "access_count": int(props.get("access_count") or 0) + counts[key[1]],
-                    "last_accessed_at": accessed_at,
-                },
-            )
-            for key, props in nodes.items()
-        ]
-        if updates:
-            await ops._upsert_nodes(updates)
+        if event_ids:
+            await self._ops._add_event_reads(Counter(event_ids), accessed_at)

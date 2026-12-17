@@ -63,6 +63,7 @@ if TYPE_CHECKING:
     from context_graph.ports.llm import LLMClient
     from context_graph.ports.pack_graph import PackGraph
     from context_graph.ports.search import KeywordIndex, VectorIndex
+    from context_graph.retrieval.access import AccessRecorder
     from context_graph.settings import DecaySettings, PPRSettings
 
 logger = structlog.get_logger(__name__)
@@ -113,7 +114,11 @@ class RetrievalEngine:
         pending_packs: Callable[[], Awaitable[frozenset[str]]] | None = None,
         bundle: ActiveBundle | None = None,
         pack_graph: PackGraph | None = None,
+        record_access: bool = True,
+        access_recorder: AccessRecorder | None = None,
     ) -> None:
+        self._record_access = record_access
+        self._access_recorder = access_recorder
         self._prompt_digest = prompt_digest
         self._graph = graph
         self._keyword_index = keyword_index
@@ -323,7 +328,7 @@ class RetrievalEngine:
         nodes = {k: v for k, v in nodes.items() if k in keep_set}
 
         # Bump access counts for event nodes only
-        event_ids = [nid for nid in nodes if nid.startswith("evt")]
+        event_ids = [nid for nid, node in nodes.items() if node.node_type == "Event"]
         await self._bump_access_counts(event_ids)
 
         # Build next cursor (offset-based)
@@ -700,8 +705,11 @@ class RetrievalEngine:
             return None
 
     async def _bump_access_counts(self, event_ids: list[str]) -> None:
-        """Increment access_count for a batch of event nodes."""
-        if not event_ids:
+        """Count these events as read: through the recorder, or directly without one."""
+        if not event_ids or not self._record_access:
+            return
+        if self._access_recorder is not None:
+            self._access_recorder.note(event_ids)
             return
         await self._graph.record_access(event_ids, datetime.now(UTC).isoformat())
 

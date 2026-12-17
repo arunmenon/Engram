@@ -271,8 +271,9 @@ async def compare_retrieval(
     """
     report = ComparisonReport()
     decay = decay or DecaySettings()
-    left_engine = RetrievalEngine(source.reads, decay=decay)
-    right_engine = RetrievalEngine(target.reads, decay=decay)
+    # A comparison must not change the graphs it compares
+    left_engine = RetrievalEngine(source.reads, decay=decay, record_access=False)
+    right_engine = RetrievalEngine(target.reads, decay=decay, record_access=False)
     for session in await _sample_sessions(source, sample_sessions):
         _compare_answers(
             report,
