@@ -41,6 +41,59 @@ Each ontology also has a tree of what people do with it. The levels we route to 
 
 Every capability and task is tied to the record types a search should start from and the links it should follow. This tie is what lets a routing choice change a search.
 
+### How the taxonomy is tied to the ontology
+
+The taxonomy and the ontology are two separate things. The taxonomy is a tree of business work, written in business words. The ontology (the pack) is the list of record types and link types the graph can hold. A **binding** joins them: for one entry in the tree, it names the record type to start from and the link to follow.
+
+| Level | What it is | How many | Tied to the ontology by |
+| --- | --- | --- | --- |
+| L1 | Ontology, for example finance | 8 | It is the pack itself |
+| L2 | Area, for example Accounts Payable and Expenses | 36 | Nothing. It only groups capabilities. |
+| L3 | Capability | 138 | The record types and links of the tasks under it |
+| L4 | Task | 319 | One lookup: a start record type, a link, and a direction |
+
+A worked example, from finance:
+
+- **Task (L4):** "3-way match (PO / receipt / invoice)", under the capability for vendor bill matching, in the area Accounts Payable and Expenses.
+- **Its binding:** start at a `VendorInvoice` record and follow the `BILLED_AGAINST` link outwards. The lookup this answers is "Which order is this identified vendor bill linked to, and for what billed amount?"
+- **Its recorded gap:** the packs hold no receipts, quantities or tolerances, so the graph can answer only part of the business task. The binding says so in a `gap` field.
+- **Its capability (L3):** starts at `VendorInvoice` and at the procurement pack's `PurchaseOrder`, and follows `BILLED_AGAINST`. A capability can reach into another ontology this way.
+
+**Only bound entries can be routed to.** Each task was checked against the packs and marked supported, partial or unavailable. A task with no record type or link behind it is kept in the pack as a known gap and left out of what the decision model is shown.
+
+| | In the taxonomy | Bound, so the model can choose it |
+| --- | --- | --- |
+| Tasks (L4) | 319 | 71 (2 fully supported, 69 partly) |
+| Capabilities (L3) | 138 | 39 |
+
+| Ontology | Capabilities the model can choose | Tasks the model can choose |
+| --- | --- | --- |
+| finance | 2 | 5 |
+| hr | 3 | 4 |
+| incops | 4 | 12 |
+| pdlc | 10 | 15 |
+| procure | 2 | 4 |
+| sales | 7 | 11 |
+| security | 5 | 10 |
+| support | 6 | 10 |
+
+So most of the taxonomy has nothing in the graph behind it yet. A question about an unbound task can still be routed to its ontology, but not to a capability or task.
+
+**Intents are a second, smaller tie.** An intent is the kind of question being asked, not the business topic. There are two sorts:
+
+- **Shared intents** (why, who_is, when, what, related, how_does) belong to no ontology. They change how the event search weighs the general links between events, such as what followed what and what caused what.
+- **Pack intents** (12 of them, for example `invoice_order` in finance or `trace` in pdlc) belong to one pack. Each lists keywords and a weight per link type of that pack. `invoice_order` gives `BILLED_AGAINST` a weight of 5.
+
+The decision model scores both sorts. The retrieval arms in this experiment pass on only the shared intent, to the event search. The record search is steered by the capability or task.
+
+**What the decision model is asked, in order:**
+
+1. One request per question with the eight ontology descriptions and the intents. This picks L1 and the shared intent.
+2. One request per chosen ontology with that ontology's bound capabilities and tasks. A capability is worded as its area, the activities under it and the records it concerns. A task is worded as its activity plus the lookup that answers it.
+3. Engram's record search then starts at the chosen entry's record types and follows its links, one step.
+
+In the repository: the tree is `inputs/taxonomy/hierarchy.json`, the bindings are `inputs/taxonomy/ontology-bindings-v2.json`, `build_packs.py` writes them into each pack under `retrieval.tasks`, and `build_catalogue.py` turns the bound entries into the questions the models score (`out/catalogue.json`).
+
 ### What a decision model is
 
 A decision model does not write text. You send it one piece of text and a list of yes/no questions, and it returns a probability for each question. It is cheap and answers in a few hundred milliseconds, which is why it is a candidate for a step that runs on every event or every question.
