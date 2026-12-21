@@ -12,7 +12,7 @@ Decision models are good at naming the right ontology, but so far that has not m
 - **Ingestion result.** Routing reduced unexpected records (11 down to 2 in the first test) and extraction calls (32 down to 12). It did not add correct records.
 - **Retrieval result.** Across three datasets, no routed setup clearly beat plain Engram. The models picked the right ontology for about 9 in 10 questions, so the choice was mostly right and still did not help.
 - **Why.** First the graph had too few links to follow. Then a hard ontology filter removed needed records. Then the graph itself held wrong and missing records, so we stopped and rebuilt it twice.
-- **Where it stands.** The corrected graph is built on Spanner and matches the simulation’s ledger closely. A retrieval rerun on it started on 21 December and has no result yet.
+- **Where it stands.** The corrected graph is built on Spanner and matches the simulation’s ledger closely. A retrieval rerun on it finished on 21 December: the right record is found more often, and routing still does not help (chapter 7).
 
 The two early ingestion studies were checked by a second reviewing agent. No retrieval run has been independently reviewed, and all data is synthetic. Read every number here with that in mind.
 
@@ -233,7 +233,32 @@ The saved model answers made this cheap. Rule changes were tested by replaying 4
 
 ### Chapter 7. Back to retrieval (21 December)
 
-Retrieval and scoring are being rerun on the third graph with Jev and OpenAI Decisions. Re-ordering by model needs new paid calls and has not been started. Results will be added here when they exist.
+Retrieval and scoring were rerun on the third graph with the saved Jev and OpenAI Decisions routes, embeddings off, the same settings as the first-graph run. Re-ordering by model needs new paid calls and has not been started.
+
+| Held-out questions (162) | First graph | Third graph |
+| --- | --- | --- |
+| Questions whose answer is in the graph | 136 | 162 |
+| Right record in the top five, plain Engram | 0.284 | 0.401 |
+| Right record in the top five, Jev capability | 0.284 | 0.395 |
+| Right record in the top five, OpenAI capability | 0.272 | 0.407 |
+| Right record in the top five, answer key's capability | 0.259 | 0.370 |
+| nDCG@5 on required evidence, plain Engram | 0.053 | 0.038 |
+| nDCG@5 on required evidence, answer key's capability | 0.054 | 0.043 |
+
+| Right record in the top five, third graph | Single ontology (80) | Cross ontology (82) |
+| --- | --- | --- |
+| Plain Engram | 0.362 | 0.439 |
+| Jev capability | 0.400 | 0.390 |
+| OpenAI capability | 0.388 | 0.427 |
+| Answer key's capability | 0.375 | 0.366 |
+
+Three things to read from this:
+
+- **The better graph helped the record search.** Plain Engram now finds the right record for 40% of held-out questions, up from 28%.
+- **Routing still does not help.** No routed arm is clearly ahead of plain Engram, and the answer key's own capability is slightly behind it on finding the record. By the test set out in the hypothesis section, this counts against the retrieval hypothesis, on one run with embeddings off.
+- **The required evidence still rarely reaches the top five.** nDCG@5 stayed near zero and went down a little. The event search is unchanged by the graph (0.069 in both runs) and still finds nothing for cross-ontology questions.
+
+Why the evidence score fell while the record score rose has not been looked into.
 
 ## What we learned
 
@@ -247,7 +272,7 @@ Retrieval and scoring are being rerun on the third graph with Jev and OpenAI Dec
 
 ## Limits and open questions
 
-**The retrieval hypothesis is still open.** It has not been supported, and it has not had a fair test either: no retrieval run has been made on a graph known to be correct. The rerun in progress is the first.
+**The retrieval hypothesis is still open.** It has not been supported, and it has not had a fair test either: only one retrieval run has been made on a graph checked against the ledger (chapter 7), with embeddings off, and it did not support it.
 
 - **All data is synthetic.** One simulated company per dataset, written by language models. Realism was reviewed by models, not by domain experts.
 - **No confidence intervals, one run per setup.** Differences of a few hundredths mean nothing at these sample sizes.
@@ -268,7 +293,7 @@ Retrieval and scoring are being rerun on the third graph with Jev and OpenAI Dec
 | --- | --- |
 | Third graph on Spanner (database `engram-sim-company`) | Built and compared with the ledger |
 | Routing decisions, Jev and OpenAI Decisions, 216 questions | Saved; the question catalogue is unchanged, so they are reused |
-| Retrieval and scoring on the third graph | Running; no result yet |
+| Retrieval and scoring on the third graph | Done on 21 December, embeddings off (chapter 7) |
 | Re-ordering by model on the third graph | Not started; needs new paid calls (at most 432 short requests) |
 | Gemini Decision as a third provider | Code committed, never run; needs a `GEMINI_API_KEY` |
 | Microsoft-Decision-1 | Researched only |
