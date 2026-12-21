@@ -233,32 +233,105 @@ The saved model answers made this cheap. Rule changes were tested by replaying 4
 
 ### Chapter 7. Back to retrieval (21 December)
 
-Retrieval and scoring were rerun on the third graph with the saved Jev and OpenAI Decisions routes, embeddings off, the same settings as the first-graph run. Re-ordering by model needs new paid calls and has not been started.
+**What was run.** All 216 questions were asked again on the third graph, under every arm, on Spanner. The routing decisions are the saved ones from the first-graph run, because the questions and the catalogue did not change. Embeddings were off, as before, so the two runs differ only in the graph. No paid calls were made. Numbers below are for the 162 held-out questions unless stated.
 
-| Held-out questions (162) | First graph | Third graph |
+**How to read the scores.** Three measures are used, from loose to strict:
+
+- **Right record:** every record the key gives as the answer is among the first five records returned.
+- **Right session:** the evidence returned comes from the session the key names.
+- **Exact evidence:** the evidence returned is the exact event the key names. nDCG@5 is computed on this.
+
+A record becomes evidence through the one event it was extracted from. The same fact is often repeated in several events and sessions, so the right record can be found while its event is not the one the key names.
+
+#### The graph change helped the record search
+
+| Plain Engram, held-out | First graph | Third graph |
 | --- | --- | --- |
-| Questions whose answer is in the graph | 136 | 162 |
-| Right record in the top five, plain Engram | 0.284 | 0.401 |
-| Right record in the top five, Jev capability | 0.284 | 0.395 |
-| Right record in the top five, OpenAI capability | 0.272 | 0.407 |
-| Right record in the top five, answer key's capability | 0.259 | 0.370 |
-| nDCG@5 on required evidence, plain Engram | 0.053 | 0.038 |
-| nDCG@5 on required evidence, answer key's capability | 0.054 | 0.043 |
+| Questions whose answer records are in the graph | 136 of 162 | 162 of 162 |
+| Right record in the top five | 0.28 | 0.40 |
+| Right record at any rank | 0.30 | 0.43 |
+| Questions that got at least one record back | 144 | 150 |
+| Questions that got at least one link back | 40 | 66 |
+| Failed calls | 2 | 0 |
 
-| Right record in the top five, third graph | Single ontology (80) | Cross ontology (82) |
+The margin on the third-graph figure is about plus or minus 0.07, so the rise from 0.28 to 0.40 is larger than chance alone would explain. The development questions moved the same way (0.20 to 0.30). The gain shows in every kind of question:
+
+| Right record in the top five, plain Engram | First graph | Third graph |
 | --- | --- | --- |
-| Plain Engram | 0.362 | 0.439 |
-| Jev capability | 0.400 | 0.390 |
-| OpenAI capability | 0.388 | 0.427 |
-| Answer key's capability | 0.375 | 0.366 |
+| Single ontology (80) | 0.24 | 0.36 |
+| Cross ontology (82) | 0.33 | 0.44 |
+| Asked inside the session that holds the answer (54) | 0.35 | 0.52 |
+| Asked in a new session (108) | 0.25 | 0.34 |
+| Question names the record (49) | 0.39 | 0.41 |
+| Question describes the record (58) | 0.22 | 0.40 |
+| Question is vague (55) | 0.26 | 0.40 |
 
-Three things to read from this:
+Questions that name the record hardly moved. The gain came from questions that describe it or are vague, which is where the missing records and links of the first graph would matter most.
 
-- **The better graph helped the record search.** Plain Engram now finds the right record for 40% of held-out questions, up from 28%.
-- **Routing still does not help.** No routed arm is clearly ahead of plain Engram, and the answer key's own capability is slightly behind it on finding the record. By the test set out in the hypothesis section, this counts against the retrieval hypothesis, on one run with embeddings off.
-- **The required evidence still rarely reaches the top five.** nDCG@5 stayed near zero and went down a little. The event search is unchanged by the graph (0.069 in both runs) and still finds nothing for cross-ontology questions.
+#### Routing still does not beat plain Engram
 
-Why the evidence score fell while the record score rose has not been looked into.
+| Right record in the top five, third graph | All (162) | Single (80) | Cross (82) |
+| --- | --- | --- | --- |
+| Plain Engram | 0.40 | 0.36 | 0.44 |
+| Jev, ontology filter | 0.41 | 0.40 | 0.43 |
+| Jev, capability | 0.40 | 0.40 | 0.39 |
+| Jev, top capability only | 0.33 | 0.36 | 0.30 |
+| Jev, top task only | 0.37 | 0.38 | 0.37 |
+| OpenAI, ontology filter | 0.43 | 0.40 | 0.45 |
+| OpenAI, capability | 0.41 | 0.39 | 0.43 |
+| Answer key's capability | 0.37 | 0.38 | 0.37 |
+
+Every figure in the first column is within the margin (about 0.07) of plain Engram. What can be said:
+
+- **No arm is clearly better.** The best, OpenAI with the ontology filter, is 0.03 ahead, which is about five questions.
+- **The answer key's capability is not ahead.** It is 0.03 behind on the record in the top five, and level with plain Engram at any rank (0.43). So the capability mostly re-orders records that plain Engram also finds, and not for the better.
+- **Forcing one choice is worse.** Using only the model's single top capability gives 0.33. Using every capability it scored at 0.70 or more gives 0.40.
+- **Routing helps a little on single-ontology questions and costs a little on cross-ontology ones.** About three questions each way, so this is a pattern to check, not a finding.
+- **The ontology filter did not hurt here.** On the scenario dataset (chapter 4) it removed needed records. Here the models often select two or three ontologies per question (Jev chose more than one for 90 of 162), so less is filtered out.
+
+Three cautions on these arms:
+
+- **The task arm from the answer key tests nothing.** No held-out question has a key task that is bound to the graph (0 of 162), so that arm sends the same request as plain Engram and scores the same. Only the capability level can be compared with the key. 123 of 162 questions have a key capability; for the other 39 none fits.
+- **Routed arms answer fewer questions.** Plain Engram returned records for 150 questions, the Jev ontology arm for 122. The "right to answer or abstain" score falls with it, from 0.94 to about 0.82. A route that is slightly off returns nothing, where plain Engram returns something.
+- **The models select a capability even when none fits:** Jev for 37 of those 39 questions, OpenAI for 32.
+
+Routing accuracy itself is unchanged, since the decisions are the same: top ontology right for 156 of 162 (Jev) and 144 of 162 (OpenAI); exact set of ontologies right for 89 and 99; top capability is one the key names for 79 and 76 of 123.
+
+#### The exact evidence is still rarely returned
+
+| Held-out, records ranked first | First graph | Third graph |
+| --- | --- | --- |
+| nDCG@5, plain Engram | 0.053 | 0.038 |
+| nDCG@5, best routed arm | 0.057 | 0.047 |
+| nDCG@5, answer key's capability | 0.054 | 0.043 |
+| Exact evidence in the top five, plain Engram | 0.07 | 0.05 |
+| Right session in the top five, plain Engram | 0.21 | 0.18 |
+| Event search alone, nDCG@5 | 0.069 | 0.069 |
+
+- **These went down while the right-record score went up.** The margin on the exact-evidence share is about 0.03, so the fall is within chance, but there is clearly no gain. The right-session score fell as well, which says the records now found are more often tied to an event in a different session from the one the key names. This is consistent with a fuller graph in which a record is written from several sessions, but it has not been checked question by question.
+- **New-session questions get no exact evidence at all** on the third graph (0.00, from 0.02). In-session questions get 0.15.
+- **Cross-ontology questions get no exact evidence** under any arm, on either graph.
+- **The event search is identical in both runs** (0.069). It reads events, not records, and it only looks inside the asking session. It scores zero on every question asked in a new session.
+
+#### Intents
+
+- **Passing the model's intent to the event search made it slightly worse** (0.064 against 0.069 with no intent).
+- **One fixed intent, how_does, was the best event setting** (0.112 for events alone on both graphs, against 0.069 with no intent). The models almost never choose it: once each in 162 questions.
+- **The two models disagree on intent.** Jev says "what" for 129 questions and matches the key's intent label for 152 of 162. OpenAI says "when" for 77 and matches for 88.
+
+The fixed-intent result was seen on held-out questions, so it is a lead, not a setting to adopt.
+
+#### Speed
+
+Median time per question for plain Engram fell from about 2.2 seconds to 1.2 seconds. The two runs were a week apart on a shared free instance, so this is not a controlled comparison.
+
+#### What this run does and does not show
+
+- **It shows** that fixing the graph was worth it for the record search, and that on this graph a correct capability, taken from the key, does not find the answer record more often than the question text alone.
+- **It does not show** that routing cannot help. Embeddings were off, the event search cannot see other sessions, only 39 capabilities are bound to the graph, and a capability follows links one step only. Each of these limits what a right route can do.
+- **It is one run,** not reviewed by anyone else, on synthetic data.
+
+Re-ordering by model has not been run on the third graph. The candidate lists for it are saved, and it needs new paid calls.
 
 ## What we learned
 
