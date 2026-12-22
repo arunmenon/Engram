@@ -1,0 +1,1210 @@
+{
+ "cast": [
+  {
+   "name": "Maya Chen",
+   "title": "Engineering Director",
+   "manager": true,
+   "workload": "heavy",
+   "services": [
+    "gateway",
+    "billing"
+   ],
+   "cares_about": "Reliability during peak traffic and clear ownership of risky changes.",
+   "typing_style": "Writes in compact, polished sentences, usually with a specific decision or question up front.",
+   "example_message": "Please hold the gateway rollout until we have the billing retry metrics. Who owns the rollback call?",
+   "department": "engineering",
+   "id": "EMP-1001"
+  },
+  {
+   "name": "Luis Romero",
+   "title": "Engineering Manager, Commerce",
+   "manager": true,
+   "workload": "heavy",
+   "services": [
+    "carts",
+    "catalog"
+   ],
+   "cares_about": "Keeping teams unblocked without letting deadlines compromise quality.",
+   "typing_style": "Uses short paragraphs, informal shorthand, and occasional Spanish-influenced phrasing.",
+   "example_message": "Can you check if this cart change is safe to merge today? If catalog is still red, let's not pile on.",
+   "department": "engineering",
+   "id": "EMP-1002"
+  },
+  {
+   "name": "Priya Nair",
+   "title": "Staff Software Engineer",
+   "manager": false,
+   "workload": "heavy",
+   "services": [
+    "billing"
+   ],
+   "cares_about": "Idempotency, auditability, and avoiding subtle money-moving bugs.",
+   "typing_style": "Writes careful, structured messages with explicit assumptions and edge cases.",
+   "example_message": "Review the refund handler for duplicate delivery. Please trace the retry path too; a passing unit test isn't enough if the ledger write can happen twice.",
+   "department": "engineering",
+   "id": "EMP-1003"
+  },
+  {
+   "name": "Ethan Brooks",
+   "title": "Senior Software Engineer",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "carts"
+   ],
+   "cares_about": "Fast checkout flows and minimizing unnecessary service calls.",
+   "typing_style": "Types casually in lowercase and often leaves out punctuation.",
+   "example_message": "can you take a look at this cart cache change? mostly worried we invalidate it too often",
+   "department": "engineering",
+   "id": "EMP-1004"
+  },
+  {
+   "name": "Sofia Alvarez",
+   "title": "Software Engineer II",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "catalog",
+    "experiments"
+   ],
+   "cares_about": "Making product discovery experiments easy to measure and safe to roll back.",
+   "typing_style": "Writes conversationally, with parenthetical asides and occasional emoji.",
+   "example_message": "Can you review the flag cleanup in this PR? (I think the old catalog variant is finally unused 🎉) Please check the exposure metric before I ship.",
+   "department": "engineering",
+   "id": "EMP-1005"
+  },
+  {
+   "name": "Kenji Watanabe",
+   "title": "Senior Software Engineer",
+   "manager": false,
+   "workload": "light",
+   "services": [
+    "addresses"
+   ],
+   "cares_about": "Correct address normalization across countries and preserving user-entered details.",
+   "typing_style": "Uses concise, direct English and sometimes omits articles.",
+   "example_message": "Please review this parser change. Japan postal format is not same as US; do we preserve original input?",
+   "department": "engineering",
+   "id": "EMP-1006"
+  },
+  {
+   "name": "Amina Yusuf",
+   "title": "Software Engineer I",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "consent"
+   ],
+   "cares_about": "Making consent records understandable and honoring user choices consistently.",
+   "typing_style": "Writes earnestly in complete sentences and asks clarifying questions before proposing changes.",
+   "example_message": "I changed the default so we don't record consent unless the customer has actively chosen. Could you check whether the migration handles existing accounts?",
+   "department": "engineering",
+   "id": "EMP-1007"
+  },
+  {
+   "name": "Noah Patel",
+   "title": "Principal Engineer",
+   "manager": false,
+   "workload": "heavy",
+   "services": [
+    "gateway",
+    "audit"
+   ],
+   "cares_about": "Clear failure semantics, security boundaries, and designs that remain operable at scale.",
+   "typing_style": "Writes dense technical notes with exact terminology and little small talk.",
+   "example_message": "Trace the auth context through gateway -> audit enqueue. The request ID is not a principal; please verify we never use it as one.",
+   "department": "engineering",
+   "id": "EMP-1008"
+  },
+  {
+   "name": "Greta Fischer",
+   "title": "Software Engineer II",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "messaging"
+   ],
+   "cares_about": "Delivering messages reliably without surprising customers or creating noisy retries.",
+   "typing_style": "Uses clipped sentences, abbreviations, and occasional German spelling interference.",
+   "example_message": "retry cap changed to 4. pls check if dead-letter path still gets the original template id",
+   "department": "engineering",
+   "id": "EMP-1009"
+  },
+  {
+   "name": "Marcus Reed",
+   "title": "Senior Software Engineer",
+   "manager": false,
+   "workload": "heavy",
+   "services": [
+    "notifications"
+   ],
+   "cares_about": "Reducing duplicate notifications and making delivery status easy to debug.",
+   "typing_style": "Writes like a running incident log: fragments, timestamps, and terse follow-ups.",
+   "example_message": "notif fanout PR — reviewed retries, looks ok. Still seeing duplicate email on timeout? check 10:42 trace before merge",
+   "department": "engineering",
+   "id": "EMP-1010"
+  },
+  {
+   "name": "Jia Liu",
+   "title": "Software Engineer II",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "analytics"
+   ],
+   "cares_about": "Event definitions that stay consistent between product reporting and backend data.",
+   "typing_style": "Writes precise but slightly formal messages, often using numbered questions.",
+   "example_message": "Please review the event rename. 1) Does the warehouse still accept the old field? 2) Is there a dashboard owner we should notify?",
+   "department": "engineering",
+   "id": "EMP-1011"
+  },
+  {
+   "name": "Owen Clarke",
+   "title": "Software Engineer I",
+   "manager": false,
+   "workload": "light",
+   "services": [
+    "experiments"
+   ],
+   "cares_about": "Learning the experimentation system and keeping assignment behavior deterministic.",
+   "typing_style": "Types in short, tentative messages with frequent hedging.",
+   "example_message": "I might be missing something, but could you check this bucketing change? I'm not sure the hash input stays stable after the rename.",
+   "department": "engineering",
+   "id": "EMP-1012"
+  },
+  {
+   "name": "Fatima El-Sayed",
+   "title": "Senior Software Engineer",
+   "manager": false,
+   "workload": "heavy",
+   "services": [
+    "exports"
+   ],
+   "cares_about": "Private data handling, predictable export completion, and useful failure messages.",
+   "typing_style": "Writes thoughtful, fully punctuated requests and calls out customer impact explicitly.",
+   "example_message": "Before merging, please verify that a failed export cannot leave a partially accessible file behind. Customers rely on these downloads for their own audits.",
+   "department": "engineering",
+   "id": "EMP-1013"
+  },
+  {
+   "name": "Benji Park",
+   "title": "Software Engineer II",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "billing",
+    "exports"
+   ],
+   "cares_about": "Making invoices and data exports agree, especially around currency and rounding.",
+   "typing_style": "Uses casual shorthand, lots of parentheses, and occasional typo corrections.",
+   "example_message": "can you diff the export totals vs invoice totals here? rounding is prob the culprit (or timezone... again)",
+   "department": "engineering",
+   "id": "EMP-1014"
+  },
+  {
+   "name": "Clara Moreau",
+   "title": "Senior Software Engineer",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "addresses",
+    "consent"
+   ],
+   "cares_about": "Accessible forms, localization, and not losing user input during validation.",
+   "typing_style": "Writes in warm, complete sentences with careful wording and an occasional French phrase.",
+   "example_message": "Could you review the validation errors for screen-reader flow as well? Merci. I want to ensure the address remains intact after consent is updated.",
+   "department": "engineering",
+   "id": "EMP-1015"
+  },
+  {
+   "name": "Dev Shah",
+   "title": "Software Engineer I",
+   "manager": false,
+   "workload": "heavy",
+   "services": [
+    "gateway"
+   ],
+   "cares_about": "Learning production systems quickly and preventing latency regressions.",
+   "typing_style": "Sends rapid-fire fragments, sometimes with spelling mistakes and no punctuation.",
+   "example_message": "gateway p95 up 8ms after this change can you spot why? i checked pool config but maybe missed something",
+   "department": "engineering",
+   "id": "EMP-1016"
+  },
+  {
+   "name": "Rosa Kim",
+   "title": "Staff Software Engineer",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "audit",
+    "analytics"
+   ],
+   "cares_about": "Trustworthy event trails, clear schemas, and making investigations reproducible.",
+   "typing_style": "Writes calmly and methodically, often separating observations from asks.",
+   "example_message": "Observation: the new audit event omits the actor type for service accounts. Please check whether analytics consumers infer it elsewhere before we merge.",
+   "department": "engineering",
+   "id": "EMP-1017"
+  },
+  {
+   "name": "Tom Gallagher",
+   "title": "Senior Software Engineer",
+   "manager": false,
+   "workload": "light",
+   "services": [
+    "messaging",
+    "notifications"
+   ],
+   "cares_about": "Simple operational tooling and avoiding fixes that only work for one channel.",
+   "typing_style": "Writes dry, understated messages with very little context unless asked.",
+   "example_message": "This is probably fine. Please check SMS too; email is not the only transport.",
+   "department": "engineering",
+   "id": "EMP-1018"
+  },
+  {
+   "name": "Nadia Petrova",
+   "title": "Software Engineer II",
+   "manager": false,
+   "workload": "heavy",
+   "services": [
+    "catalog"
+   ],
+   "cares_about": "Keeping catalog updates correct when many merchants edit products at once.",
+   "typing_style": "Writes short messages with occasional missing articles and blunt follow-ups.",
+   "example_message": "race condition still possible when two imports update same SKU? pls inspect lock scope, not only test",
+   "department": "engineering",
+   "id": "EMP-1019"
+  },
+  {
+   "name": "Caleb Jones",
+   "title": "Software Engineer I",
+   "manager": false,
+   "workload": "normal",
+   "services": [
+    "carts",
+    "experiments"
+   ],
+   "cares_about": "Shipping small customer-facing improvements and understanding their impact.",
+   "typing_style": "Writes upbeat, informal messages with exclamation marks and clear asks.",
+   "example_message": "I wired the cart banner to the experiment flag! Can you check the off path too, so non-enrolled users get exactly the old behavior?",
+   "department": "engineering",
+   "id": "EMP-1020"
+  },
+  {
+   "name": "Maya Chen",
+   "title": "Staff Site Reliability Engineer",
+   "manager": false,
+   "workload": "heavy",
+   "services": [
+    "gateway",
+    "billing"
+   ],
+   "cares_about": "Keeping checkout latency and payment availability within SLOs; wants deployment risk called out before changes go live.",
+   "typing_style": "Writes in clipped lowercase fragments, uses service shorthand and timestamps, and skips greetings and punctuation when moving fast.",
+   "example_message": "gateway p95 is climbing since 14:07. open sev2, page oncall, compare latest deploy + rollback if error rate keeps rising",
+   "department": "site reliability",
+   "id": "EMP-1021"
+  },
+  {
+   "name": "Owen Patel",
+   "title": "Site Reliability Engineering Manager",
+   "manager": true,
+   "workload": "normal",
+   "services": [
+    "catalog",
+    "exports"
+   ],
+   "cares_about": "Safe, reviewable releases and clear incident ownership; expects approvals and customer impact to be documented.",
+   "typing_style": "Writes complete, careful sentences with explicit requests and a brief rationale, especially when approving changes.",
+   "example_message": "Please link the catalog incident to deployment cat-2025.04.18.2, then prepare the release notes. Do not publish until I approve the final summary.",
+   "department": "site reliability",
+   "id": "EMP-1022"
+  },
+  {
+   "name": "Lucía Romero",
+   "title": "Senior Site Reliability Engineer",
+   "manager": false,
+   "workload": "heavy",
+   "services": [
+    "notifications",
+    "messaging"
+   ],
+   "cares_about": "Reliable delivery and avoiding duplicate or delayed customer notifications; values quick timelines and concrete mitigations.",
+   "typing_style": "Writes concise English with occasional Spanish phrasing, missing articles, and pasted log snippets when under pressure.",
+   "example_message": "notifications retry queue stuck again. start incident, attach this deploy notif-882, and check if rollback stop dupes? log: retry_after=0 backlog=18k",
+   "department": "site reliability",
+   "id": "EMP-1023"
+  },
+  {
+   "name": "Eli Brooks",
+   "title": "Site Reliability Engineer II",
+   "manager": false,
+   "workload": "light",
+   "services": [
+    "consent",
+    "audit"
+   ],
+   "cares_about": "Correct audit trails and consent-state integrity; prefers small, reversible changes and verification before closing incidents.",
+   "typing_style": "Writes in short, orderly checklist-like lines, uses standard capitalization, and asks direct questions without much shorthand.",
+   "example_message": "Open an incident for consent writes returning 503. Check the audit trail, identify the last deployment, and link it to the incident. If the fix is verified, draft a release for my review.",
+   "department": "site reliability",
+   "id": "EMP-1024"
+  },
+  {
+   "name": "Nina Patel",
+   "title": "Accounts Payable Manager",
+   "manager": true,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Keeping payment runs on schedule while preventing duplicate invoices and catching exceptions before approval.",
+   "typing_style": "Writes in clipped lowercase fragments, drops punctuation, and uses finance shorthand such as PO, dup, and EOM.",
+   "example_message": "match inv 8841 to po 23109, flag dup if already in system. need it in friday run",
+   "department": "accounts payable",
+   "id": "EMP-1025"
+  },
+  {
+   "name": "Marcus Reed",
+   "title": "Senior Accounts Payable Specialist",
+   "manager": false,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "A clean audit trail and resolving mismatches with clear supporting documentation.",
+   "typing_style": "Writes complete, careful sentences with dates and invoice references, and usually includes a brief explanation of what he wants checked.",
+   "example_message": "Please record invoice INV-6048 dated 12 March and match it to PO-7713. The freight charge differs by $42; could you show me the line-item comparison before I proceed?",
+   "department": "accounts payable",
+   "id": "EMP-1026"
+  },
+  {
+   "name": "Elena García",
+   "title": "Accounts Payable Specialist",
+   "manager": false,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Getting invoices entered quickly and making sure supplier details and tax amounts are correct.",
+   "typing_style": "Writes short messages with occasional article or preposition errors, uses minimal punctuation, and sometimes repeats a word when typing quickly.",
+   "example_message": "please enter this invoice for Northstar, due 20th. tax amount look not same as PO, can you check check before settle",
+   "department": "accounts payable",
+   "id": "EMP-1027"
+  },
+  {
+   "name": "Devon Brooks",
+   "title": "Accounts Payable Associate",
+   "manager": false,
+   "workload": "light",
+   "services": [],
+   "cares_about": "Learning the process and avoiding mistakes on unfamiliar suppliers or unusual invoice terms.",
+   "typing_style": "Uses informal, conversational questions with capitalization and punctuation, and tends to paste short fragments from documents into the message.",
+   "example_message": "Can you record this one? pasted from PDF: “Net 45; remit to new address.” Should I leave it pending until someone verifies the supplier change?",
+   "department": "accounts payable",
+   "id": "EMP-1028"
+  },
+  {
+   "name": "Priya Nair",
+   "title": "Accounts Payable Team Lead",
+   "manager": true,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Maintaining approval controls, keeping the payment queue predictable, and surfacing urgent exceptions to the right approver.",
+   "typing_style": "Writes concise but structured instructions, often with numbered checks or semicolon-separated conditions, and avoids casual shorthand.",
+   "example_message": "Before settlement: 1) confirm the PO receipt is posted; 2) verify the bank details match the approved supplier record; 3) flag any variance over 2% for review.",
+   "department": "accounts payable",
+   "id": "EMP-1029"
+  },
+  {
+   "name": "Maya Chen",
+   "title": "Director of Procurement",
+   "manager": true,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Approval controls, supplier risk, and keeping large purchases within budget.",
+   "typing_style": "Writes in crisp, formal fragments with amounts and approval conditions; rarely uses greetings or filler.",
+   "example_message": "Raise PO for Northstar Hosting: $48,200 annual, renewal starts 1 Oct. Budget owner approved in Slack. Check vendor record + route to me for final approval.",
+   "department": "procurement",
+   "id": "EMP-1030"
+  },
+  {
+   "name": "Ravi Patel",
+   "title": "Procurement Specialist",
+   "manager": false,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Getting accurate quantities, delivery dates, and invoice details onto orders.",
+   "typing_style": "Uses short, practical messages with shorthand and occasional missing articles or punctuation, especially when busy.",
+   "example_message": "pls make PO for 25 barcode scanners from ScanPro, $184 each. ship to Austin office by Sep 12. use cost ctr 4312 — quote attached",
+   "department": "procurement",
+   "id": "EMP-1031"
+  },
+  {
+   "name": "Elena Markovic",
+   "title": "Procurement Coordinator",
+   "manager": false,
+   "workload": "light",
+   "services": [],
+   "cares_about": "Clear supplier documentation, correct legal entity details, and avoiding mismatches between quotes and POs.",
+   "typing_style": "Writes careful, complete sentences, often pastes notes from documents, and politely flags details she is unsure about.",
+   "example_message": "Please prepare a draft PO for Brightline Office Supply based on the attached quote. The total is $2,760 before tax, and delivery is listed as 15 business days. Could you confirm the bill-to entity is Acme Software, Inc. before submitting?",
+   "department": "procurement",
+   "id": "EMP-1032"
+  },
+  {
+   "name": "Maya Chen",
+   "title": "Director of People Operations",
+   "manager": true,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Accurate effective dates, clean audit trails, and making sure approvals happen before changes are applied.",
+   "typing_style": "Writes in clipped lowercase fragments, uses HR shorthand and slashes, and rarely adds punctuation unless clarifying a date.",
+   "example_message": "approve leaver for tom reyes—last day 6/28, access off end of day. pls make sure exit checklist is logged",
+   "department": "people operations",
+   "id": "EMP-1033"
+  },
+  {
+   "name": "Luis Ortega",
+   "title": "People Operations Specialist",
+   "manager": false,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Getting names and start dates right and avoiding delays for new hires; he often checks details with managers.",
+   "typing_style": "Writes in concise, slightly formal English with occasional missing articles and small grammar errors, especially when typing quickly.",
+   "example_message": "New joiner Ana Silva start 15 July, Customer Success. Please record her as full time and flag if manager field is missing.",
+   "department": "people operations",
+   "id": "EMP-1034"
+  },
+  {
+   "name": "Priya Nair",
+   "title": "People Operations Coordinator",
+   "manager": false,
+   "workload": "light",
+   "services": [],
+   "cares_about": "Keeping records consistent and helping people get clear answers without unnecessary back-and-forth.",
+   "typing_style": "Writes careful, complete sentences with standard punctuation, often pasting a short list of fields and asking for confirmation before changes.",
+   "example_message": "Could you update Jordan Lee's status to part-time effective August 1? Please keep the current department and manager, and let me know if you need the weekly hours.",
+   "department": "people operations",
+   "id": "EMP-1035"
+  },
+  {
+   "name": "Maya Chen",
+   "title": "Director of Security",
+   "manager": true,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Least privilege, audit trails, and making sure emergency access expires on time.",
+   "typing_style": "Writes short, decisive instructions with ticket numbers and explicit expiry times; skips greetings and uses standard security shorthand.",
+   "example_message": "SEC-4821: grant Priya read-only access to prod logs in AWS for 4h. Confirm expiry is set.",
+   "department": "IT and security",
+   "id": "EMP-1036"
+  },
+  {
+   "name": "Jonah Reed",
+   "title": "IT Support Specialist",
+   "manager": false,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Clearing the queue quickly and getting people the access they need without creating repeat tickets.",
+   "typing_style": "Types in rushed fragments, often omits punctuation, and uses casual shorthand; occasionally makes small spelling mistakes.",
+   "example_message": "pls remove slack + drive access for alex w. today, offboarding ticket IT-1937",
+   "department": "IT and security",
+   "id": "EMP-1037"
+  },
+  {
+   "name": "Lucía Fernández",
+   "title": "Identity and Access Management Engineer",
+   "manager": false,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Correct group membership, clean provisioning, and avoiding access that bypasses approved roles.",
+   "typing_style": "Writes careful, complete messages with context and polite phrasing, sometimes using slightly unusual English word order.",
+   "example_message": "Please add Diego Ramos to the Salesforce Support-ReadOnly group, not the Support-Admin group. The request is approved in IAM-772; could you verify the final membership?",
+   "department": "IT and security",
+   "id": "EMP-1038"
+  },
+  {
+   "name": "Omar Patel",
+   "title": "IT Operations Manager",
+   "manager": true,
+   "workload": "light",
+   "services": [],
+   "cares_about": "Keeping onboarding and offboarding consistent, with approvals recorded and no lingering accounts.",
+   "typing_style": "Uses compact checklist-like messages, pastes fragments from tickets, and tends to specify the person and action on separate lines.",
+   "example_message": "ONB-2604 / new starter: Nina Park\nGrant: Google Workspace + Jira, standard employee groups only\nStart date: Monday",
+   "department": "IT and security",
+   "id": "EMP-1039"
+  },
+  {
+   "name": "Maya Chen",
+   "title": "Customer Support Director",
+   "manager": true,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Fast, accurate incident escalation and clear ownership across shifts.",
+   "typing_style": "Writes in clipped, lowercase directives, often omitting punctuation and greetings.",
+   "example_message": "assistant pull the tickets tagged checkout outage from today, group dupes, escalate confirmed cases as one incident and leave the rest open",
+   "department": "customer support",
+   "id": "EMP-1040"
+  },
+  {
+   "name": "Darnell Brooks",
+   "title": "Support Team Lead, Enterprise",
+   "manager": true,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Keeping enterprise customers informed and making sure closures have a documented resolution.",
+   "typing_style": "Writes complete, measured sentences and usually asks for a brief summary before approving a change.",
+   "example_message": "Please show me the customer impact and the latest engineering update before you escalate this as an incident. Do not close the ticket yet.",
+   "department": "customer support",
+   "id": "EMP-1041"
+  },
+  {
+   "name": "Priya Nair",
+   "title": "Senior Support Specialist",
+   "manager": false,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Accurate payment timelines and not promising a fix before one is verified.",
+   "typing_style": "Uses compact shorthand, slashes, and occasional missing articles, with a practical tone.",
+   "example_message": "log: duplicate capture after retry / 3 merchants, same region. link tickets + escalate if confirmed; dont tell them refund is done yet",
+   "department": "customer support",
+   "id": "EMP-1042"
+  },
+  {
+   "name": "Luis Romero",
+   "title": "Customer Support Specialist II",
+   "manager": false,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Getting enough reproducible detail into tickets so technical teams can act quickly.",
+   "typing_style": "Writes short messages with informal abbreviations and occasional spelling errors, especially when busy.",
+   "example_message": "log this pls: cart hangs after applyng promo code, safari 17, happens every time. customer sent screen shot",
+   "department": "customer support",
+   "id": "EMP-1043"
+  },
+  {
+   "name": "Hana Sato",
+   "title": "Customer Support Specialist",
+   "manager": false,
+   "workload": "light",
+   "services": [],
+   "cares_about": "Polite, accurate replies and avoiding unnecessary escalations for issues customers can resolve themselves.",
+   "typing_style": "Writes carefully and formally in short sentences, sometimes using slightly unusual article or preposition choices.",
+   "example_message": "Please record that the customer can sign in again after resetting the password. I have asked them to confirm, so please keep the ticket open for now.",
+   "department": "customer support",
+   "id": "EMP-1044"
+  },
+  {
+   "name": "Owen Price",
+   "title": "Support Operations Analyst",
+   "manager": false,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Consistent tags, clean queues, and avoiding duplicate incident records.",
+   "typing_style": "Sends terse, data-like fragments with IDs and labels rather than conversational sentences.",
+   "example_message": "merge dupes: CS-4821 / 4827 / 4830. tag checkout, severity pending. link to INC-209 if same failure signature",
+   "department": "customer support",
+   "id": "EMP-1045"
+  },
+  {
+   "name": "Fatima El-Amin",
+   "title": "Senior Customer Support Specialist",
+   "manager": false,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Clear customer impact summaries and making sure regional patterns are not missed.",
+   "typing_style": "Writes in warm but direct paragraphs, with careful context and occasional punctuation slips.",
+   "example_message": "Please log this as affecting the EU storefront only so far. Two customers reported the same error after placing an order; can you check for related tickets before we escalate?",
+   "department": "customer support",
+   "id": "EMP-1046"
+  },
+  {
+   "name": "Ethan Cole",
+   "title": "Customer Support Associate",
+   "manager": false,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Clearing the queue quickly while making sure the customer gets a useful next step.",
+   "typing_style": "Types fast, uses lowercase and contractions, and often pastes fragments from customer messages without smoothing them out.",
+   "example_message": "close CS-4912 resolved customer says 'order showed up this morning' no further issue",
+   "department": "customer support",
+   "id": "EMP-1047"
+  },
+  {
+   "name": "Nora Williams",
+   "title": "Customer Support Specialist II",
+   "manager": false,
+   "workload": "light",
+   "services": [],
+   "cares_about": "Making billing records and ticket outcomes easy to audit later.",
+   "typing_style": "Uses tidy, explicit sentences with dates and requested actions, and avoids slang or shorthand.",
+   "example_message": "Please update ticket CS-4876 with the refund confirmation dated May 14 and close it as resolved. Keep the confirmation reference in the internal notes.",
+   "department": "customer support",
+   "id": "EMP-1048"
+  },
+  {
+   "name": "Maya Chen",
+   "title": "VP of Sales",
+   "manager": true,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Forecast accuracy, clean deal terms, and making sure engineering gets a usable handoff.",
+   "typing_style": "Writes clipped, lowercase instructions with abbreviations and almost no punctuation; often assumes the assistant knows the account context.",
+   "example_message": "approve 18% discount for northstar if 2yr term. update commit to 420k and flag eng re custom tax api after close",
+   "department": "sales",
+   "id": "EMP-1049"
+  },
+  {
+   "name": "Rafael Ortiz",
+   "title": "Senior Account Executive",
+   "manager": false,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Building trust with enterprise buyers and not letting customer promises get lost after the contract is signed.",
+   "typing_style": "Writes warm but brisk messages, uses fragments and occasional Spanish-influenced phrasing, and makes small spelling or grammar slips.",
+   "example_message": "Mina at Solara said yes for pilot, but needs SSO by June 10. pls put that commitment in CRM and send eng the handoff notes, gracias",
+   "department": "sales",
+   "id": "EMP-1050"
+  },
+  {
+   "name": "Priya Nair",
+   "title": "Director of Mid-Market Sales",
+   "manager": true,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Consistent qualification, realistic forecasts, and approving discounts without creating bad precedent.",
+   "typing_style": "Writes in careful, complete sentences with clear requests and concise context; tends to number or label details.",
+   "example_message": "Please review the discount request for LatticeWorks: 12% off annual pricing for a two-year agreement. If approved, record the approval and update the forecast to commit.",
+   "department": "sales",
+   "id": "EMP-1051"
+  },
+  {
+   "name": "Eli Brooks",
+   "title": "Account Executive",
+   "manager": false,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Moving deals quickly and keeping his calendar from becoming a mess.",
+   "typing_style": "Types fast in lowercase, drops punctuation, uses shorthand, and sometimes leaves typos in pasted notes.",
+   "example_message": "just got verbal from beacon 96k annual. they need sandbox access by fri + export to snowflake. log both pls and make eng handoff draft",
+   "department": "sales",
+   "id": "EMP-1052"
+  },
+  {
+   "name": "Sofia Lind",
+   "title": "Sales Development Representative",
+   "manager": false,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Fast follow-up, accurate lead context, and getting qualified prospects to the right account executive.",
+   "typing_style": "Writes short, conversational messages with emojis now and then, informal punctuation, and quick corrections appended as separate fragments.",
+   "example_message": "booked a call w/ GreenCart for Tue 2pm 🙂 they have 4 regions + asked about multi-currency. route to Rafael—actually Priya owns that patch now",
+   "department": "sales",
+   "id": "EMP-1053"
+  },
+  {
+   "name": "Marcus Reed",
+   "title": "Strategic Account Executive",
+   "manager": false,
+   "workload": "light",
+   "services": [],
+   "cares_about": "Protecting margin and making sure custom product commitments are explicitly scoped before he promises them.",
+   "typing_style": "Writes long, precise messages with full sentences and careful qualifiers, especially when documenting risks or customer commitments.",
+   "example_message": "Please record that Harbor & Pine is considering the premium package at $240,000 annually, contingent on a security review. They asked whether we can support SCIM provisioning in their staging environment by September; I have not committed to a date, so please mark this as an open product question rather than a delivery promise.",
+   "department": "sales",
+   "id": "EMP-1054"
+  },
+  {
+   "name": "Amina Yusuf",
+   "title": "Account Executive, EMEA",
+   "manager": false,
+   "workload": "heavy",
+   "services": [],
+   "cares_about": "Clear written follow-through across time zones and making sure regional compliance needs reach the right teams.",
+   "typing_style": "Uses direct, polite, non-native English with compact sentences and occasional article or preposition errors; avoids idioms.",
+   "example_message": "For Vela Retail customer confirmed 3 year order today. They need invoice in EUR and data region Ireland. Please record and prepare handover to engineering for their marketplace connector; no delivery date promised yet.",
+   "department": "sales",
+   "id": "EMP-1055"
+  },
+  {
+   "name": "Jonah Kim",
+   "title": "Sales Operations Analyst",
+   "manager": false,
+   "workload": "normal",
+   "services": [],
+   "cares_about": "Reliable CRM data, consistent definitions, and making sales reporting easy to audit.",
+   "typing_style": "Writes terse, structured requests with field names and pasted snippets, usually without greetings or conversational filler.",
+   "example_message": "fix opp: Atlas / stage=Negotiation / close date=Jun 28 / amount=175000 ARR. commitment: weekly inventory sync. flag as customer-requested, not approved scope",
+   "department": "sales",
+   "id": "EMP-1056"
+  }
+ ],
+ "storylines": [
+  {
+   "title": "Pacerune invoice dispute",
+   "summary": "Accounts payable finds that Pacerune's invoice does not match its purchase order, and procurement resolves the discrepancy before payment.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Elena García records Pacerune's invoice in the supplier invoice system."
+    },
+    {
+     "day": 2,
+     "what_happens": "Ravi Patel raises a purchase order with Pacerune for the agreed amount."
+    },
+    {
+     "day": 3,
+     "what_happens": "Marcus Reed matches the invoice against the Pacerune purchase order and records the discrepancy."
+    },
+    {
+     "day": 5,
+     "what_happens": "Elena García updates the invoice record to reflect the corrected amount and matches it to the purchase order."
+    },
+    {
+     "day": 6,
+     "what_happens": "Nina Patel settles the matched Pacerune invoice."
+    }
+   ]
+  },
+  {
+   "title": "Risky gateway deployment",
+   "summary": "A gateway change triggers a run of incidents. Site reliability links them to the deployment while engineering ships a corrective change.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Ethan Brooks writes a code change for gateway, and Priya Nair reviews it."
+    },
+    {
+     "day": 2,
+     "what_happens": "Luis Romero merges the gateway change, and Maya Chen deploys the service."
+    },
+    {
+     "day": 3,
+     "what_happens": "Lucía Romero runs an incident and links it to the gateway deployment."
+    },
+    {
+     "day": 4,
+     "what_happens": "Eli Brooks runs a second incident and links it to the same gateway deployment."
+    },
+    {
+     "day": 5,
+     "what_happens": "Sofia Alvarez writes a gateway corrective change, Kenji Watanabe reviews it, and Luis Romero merges it."
+    },
+    {
+     "day": 6,
+     "what_happens": "Maya Chen deploys the corrective gateway change, and Owen Patel closes the incidents after recovery."
+    }
+   ]
+  },
+  {
+   "title": "Mosslight enterprise deal and engineering commitment",
+   "summary": "A large deal with Mosslight Cabin Systems depends on a billing change and a recorded customer commitment.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Rafael Ortiz creates a deal for Mosslight Cabin Systems."
+    },
+    {
+     "day": 2,
+     "what_happens": "Rafael Ortiz records a commitment to deliver a billing change for Mosslight Cabin Systems."
+    },
+    {
+     "day": 3,
+     "what_happens": "Rafael Ortiz marks the Mosslight Cabin Systems deal won and hands it to engineering."
+    },
+    {
+     "day": 4,
+     "what_happens": "Priya Nair writes a billing code change for the handed-off deal, and Ethan Brooks reviews it."
+    },
+    {
+     "day": 5,
+     "what_happens": "Luis Romero merges the billing change."
+    },
+    {
+     "day": 7,
+     "what_happens": "Maya Chen deploys the billing change and publishes a release."
+    }
+   ]
+  },
+  {
+   "title": "Leaver access removal",
+   "summary": "People Operations records a departure, triggering IT and security to revoke access and engineering to remove the leaver from service access.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Luis Ortega records a leaver status change in the people system."
+    },
+    {
+     "day": 2,
+     "what_happens": "Lucía Fernández revokes the leaver's access to gateway and billing."
+    },
+    {
+     "day": 3,
+     "what_happens": "Jonah Reed revokes the leaver's remaining access to the company's systems."
+    },
+    {
+     "day": 4,
+     "what_happens": "Omar Patel records the leaver's access status as revoked."
+    }
+   ]
+  },
+  {
+   "title": "Quarter-end supplier invoice rush",
+   "summary": "Accounts payable records and matches a cluster of supplier invoices, while procurement creates the purchase orders needed to settle them.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Devon Brooks records an invoice from Fennick Lift & Dock."
+    },
+    {
+     "day": 2,
+     "what_happens": "Elena Markovic raises a purchase order with Fennick Lift & Dock, and Marcus Reed matches the invoice to it."
+    },
+    {
+     "day": 3,
+     "what_happens": "Nina Patel settles the matched Fennick Lift & Dock invoice."
+    },
+    {
+     "day": 4,
+     "what_happens": "Elena García records an invoice from Caskett Transit, and Ravi Patel raises a purchase order with Caskett Transit."
+    },
+    {
+     "day": 5,
+     "what_happens": "Priya Nair matches the Caskett Transit invoice to its purchase order, and Nina Patel settles it."
+    }
+   ]
+  },
+  {
+   "title": "Virelia customer escalation",
+   "summary": "Virelia Health Group escalates a customer ticket, leading support, site reliability, and engineering to address a service issue.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Hana Sato logs a customer ticket for Virelia Health Group about consent behavior."
+    },
+    {
+     "day": 2,
+     "what_happens": "Darnell Brooks escalates the Virelia Health Group ticket to an incident."
+    },
+    {
+     "day": 3,
+     "what_happens": "Owen Patel runs the incident and links it to the consent service."
+    },
+    {
+     "day": 4,
+     "what_happens": "Greta Fischer writes a consent code change, and Marcus Reed reviews it."
+    },
+    {
+     "day": 5,
+     "what_happens": "Luis Romero merges the consent change, and Lucía Romero deploys it."
+    },
+    {
+     "day": 6,
+     "what_happens": "Darnell Brooks closes the Virelia Health Group ticket, and Owen Patel closes the incident."
+    }
+   ]
+  },
+  {
+   "title": "Cobalt Fern data migration",
+   "summary": "Cobalt Fern Europe requests a migration-related change, which support escalates and engineering delivers through exports and analytics.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Priya Nair logs a customer ticket for Cobalt Fern Europe requesting an exports migration capability."
+    },
+    {
+     "day": 2,
+     "what_happens": "Maya Chen escalates the Cobalt Fern Europe ticket to an incident."
+    },
+    {
+     "day": 3,
+     "what_happens": "Noah Patel writes an exports code change for the migration, and Rosa Kim reviews it."
+    },
+    {
+     "day": 4,
+     "what_happens": "Luis Romero merges the exports change, and Eli Brooks deploys it."
+    },
+    {
+     "day": 6,
+     "what_happens": "Tom Gallagher writes an analytics code change to support the migration, and Clara Moreau reviews it."
+    },
+    {
+     "day": 7,
+     "what_happens": "Maya Chen merges and deploys the analytics change, publishes a release, and Hana Sato closes the customer ticket."
+    }
+   ]
+  },
+  {
+   "title": "Customer audit request",
+   "summary": "Northglass Assurance Cooperative opens a customer ticket requesting audit-related evidence; support routes the issue to the audit service team for a product change.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Nora Williams logs a customer ticket for Northglass Assurance Cooperative about audit records."
+    },
+    {
+     "day": 2,
+     "what_happens": "Darnell Brooks escalates the Northglass Assurance Cooperative ticket to an incident."
+    },
+    {
+     "day": 3,
+     "what_happens": "Fatima El-Sayed runs the incident and links it to the audit service."
+    },
+    {
+     "day": 4,
+     "what_happens": "Jia Liu writes an audit code change, and Noah Patel reviews it."
+    },
+    {
+     "day": 5,
+     "what_happens": "Luis Romero merges the audit change, and Maya Chen deploys it."
+    },
+    {
+     "day": 6,
+     "what_happens": "Owen Price closes the Northglass Assurance Cooperative ticket, and Fatima El-Sayed closes the incident."
+    }
+   ]
+  },
+  {
+   "title": "NEXAQ LLC purchase order and invoice",
+   "summary": "Procurement raises a NEXAQ LLC purchase order, after which accounts payable records, matches, and settles the supplier invoice.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Ravi Patel raises a purchase order with NEXAQ LLC."
+    },
+    {
+     "day": 2,
+     "what_happens": "Devon Brooks records a NEXAQ LLC invoice."
+    },
+    {
+     "day": 3,
+     "what_happens": "Marcus Reed matches the NEXAQ LLC invoice to the purchase order."
+    },
+    {
+     "day": 4,
+     "what_happens": "Nina Patel settles the matched NEXAQ LLC invoice."
+    }
+   ]
+  },
+  {
+   "title": "Asterfold Tours checkout defect",
+   "summary": "Asterfold Tours reports a carts problem that support escalates; engineering ships a fix and support closes the ticket.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Ethan Cole logs a customer ticket for Asterfold Tours about carts checkout failures."
+    },
+    {
+     "day": 2,
+     "what_happens": "Maya Chen escalates the Asterfold Tours ticket to an incident."
+    },
+    {
+     "day": 3,
+     "what_happens": "Owen Patel runs the incident and links it to the carts service."
+    },
+    {
+     "day": 4,
+     "what_happens": "Benji Park writes a carts code change, and Rosa Kim reviews it."
+    },
+    {
+     "day": 5,
+     "what_happens": "Luis Romero merges the carts change, and Eli Brooks deploys it."
+    },
+    {
+     "day": 6,
+     "what_happens": "Luis Romero closes the Asterfold Tours ticket, and Owen Patel closes the incident."
+    }
+   ]
+  },
+  {
+   "title": "MorrowMallow Foods deal for catalog capability",
+   "summary": "A MorrowMallow Foods deal is won with a recorded catalog commitment, then handed to engineering for delivery.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Eli Brooks creates a deal for MorrowMallow Foods."
+    },
+    {
+     "day": 2,
+     "what_happens": "Eli Brooks records a customer commitment for a catalog capability for MorrowMallow Foods."
+    },
+    {
+     "day": 3,
+     "what_happens": "Eli Brooks marks the MorrowMallow Foods deal won and hands it to engineering."
+    },
+    {
+     "day": 4,
+     "what_happens": "Amina Yusuf writes a catalog code change, and Kenji Watanabe reviews it."
+    },
+    {
+     "day": 5,
+     "what_happens": "Luis Romero merges the catalog change."
+    },
+    {
+     "day": 7,
+     "what_happens": "Maya Chen deploys the catalog change and publishes a release."
+    }
+   ]
+  },
+  {
+   "title": "Messaging release regression",
+   "summary": "A messaging release causes incidents for customers, and engineering and site reliability coordinate recovery through code and deployments.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Tom Gallagher writes a messaging code change, and Clara Moreau reviews it."
+    },
+    {
+     "day": 2,
+     "what_happens": "Luis Romero merges the messaging change, and Maya Chen deploys it and publishes a release."
+    },
+    {
+     "day": 3,
+     "what_happens": "Fatima El-Amin logs a customer ticket for Silver Orchard Media House, and Owen Patel escalates it to an incident."
+    },
+    {
+     "day": 4,
+     "what_happens": "Lucía Romero runs the incident and links it to the messaging deployment."
+    },
+    {
+     "day": 5,
+     "what_happens": "Nadia Petrova writes a messaging fix, Priya Nair reviews it, and Luis Romero merges it."
+    },
+    {
+     "day": 6,
+     "what_happens": "Eli Brooks deploys the messaging fix, and Fatima El-Amin closes the customer ticket."
+    }
+   ]
+  },
+  {
+   "title": "Vellumora Schools Group access request",
+   "summary": "A customer ticket about consent-system access is escalated and resolved with a code change and access grant.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Priya Nair logs a customer ticket for Vellumora Schools Group requesting access to consent-system capabilities."
+    },
+    {
+     "day": 2,
+     "what_happens": "Darnell Brooks escalates the Vellumora Schools Group ticket to an incident."
+    },
+    {
+     "day": 3,
+     "what_happens": "Lucía Romero runs the incident and links it to the consent service."
+    },
+    {
+     "day": 4,
+     "what_happens": "Amina Yusuf writes a consent code change, and Priya Nair reviews it."
+    },
+    {
+     "day": 5,
+     "what_happens": "Luis Romero merges the consent change, and Maya Chen deploys it."
+    },
+    {
+     "day": 6,
+     "what_happens": "Lucía Fernández grants Vellumora Schools Group access to the relevant consent system, and Darnell Brooks closes the ticket."
+    }
+   ]
+  },
+  {
+   "title": "Rellin Works LLC invoice and purchase-order reconciliation",
+   "summary": "Accounts payable records a Rellin Works LLC invoice before procurement creates the purchase order needed to match and settle it.",
+   "beats": [
+    {
+     "day": 1,
+     "what_happens": "Elena García records a Rellin Works LLC invoice."
+    },
+    {
+     "day": 2,
+     "what_happens": "Elena Markovic raises a purchase order with Rellin Works LLC."
+    },
+    {
+     "day": 3,
+     "what_happens": "Marcus Reed matches the Rellin Works LLC invoice to the purchase order."
+    },
+    {
+     "day": 4,
+     "what_happens": "Nina Patel settles the matched Rellin Works LLC invoice."
+    }
+   ]
+  }
+ ],
+ "services": [
+  "billing",
+  "carts",
+  "catalog",
+  "addresses",
+  "audit",
+  "consent",
+  "gateway",
+  "messaging",
+  "notifications",
+  "analytics",
+  "experiments",
+  "exports"
+ ],
+ "suppliers": [
+  "Pacerune",
+  "Fennick Lift & Dock",
+  "Caskett Transit",
+  "NEXAQ LLC",
+  "Rellin Works LLC",
+  "VeyraRoute LLC",
+  "VEXA",
+  "NumaPath Travel Services LLC",
+  "Oltara Specialty Inc.",
+  "Bexelune",
+  "Vellumark LLC",
+  "Orravan Group",
+  "Murnic Labs",
+  "Nimbric",
+  "Kurogane Relay K.K.",
+  "Evan Rusk & Co.",
+  "Blue Cinder Technologies, Inc.",
+  "Dovetail Passage Co.",
+  "Ridge Mica Supply Co.",
+  "Brindlepath",
+  "Eltzavia Reisen GmbH",
+  "Nettlepath",
+  "Lunewijk B.V.",
+  "Hollis Brant Ltd",
+  "Ternwick Labs Ltd"
+ ],
+ "accounts": [
+  "Mosslight Cabin Systems",
+  "Asterfold Tours",
+  "Vellumora Schools Group",
+  "MorrowMallow Foods",
+  "Silver Orchard Media House",
+  "Virelia Health Group",
+  "Iskavelle Pharma",
+  "Lumafern Wellness Network",
+  "Cobalt Fern Europe",
+  "Odravique Therapeutics",
+  "Thalvexis Labs",
+  "Virellune Pharma",
+  "Mirevanta Iberia",
+  "Orrivane Outfitters",
+  "Wilderoo Stores",
+  "Morrowfen Supply",
+  "Drovenique Telecom",
+  "Moonkiln Games Corporation",
+  "Tallowmere Outdoor",
+  "Nacre Finch Digital Editions",
+  "Clovermere Housewares",
+  "Fablecross Suites",
+  "Morrowick Kitchen & Table",
+  "Boreal Finch Shipping Ltd.",
+  "Cobalt Fern Academy Group",
+  "Orrisvale Rehabilitation",
+  "Orlenza Home",
+  "Orbinthra Pharma",
+  "Morrowfen Continental Assurance",
+  "Pictor Hollow Publishing Co.",
+  "Pollenbridge Grocery",
+  "Northglass Assurance Cooperative",
+  "Mossbell Hospitality",
+  "Ternlight Resorts",
+  "Lowtide Lantern Hospitality",
+  "Copper Comet Interactive Ltd.",
+  "Ternwick Paper & Pack",
+  "Sundial Fen Aftermarket",
+  "Copperwold Guesthouses",
+  "Starling Forge Resorts"
+ ]
+}

@@ -1,0 +1,1831 @@
+{
+ "d01": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr",
+   "security"
+  ],
+  "capabilities": [
+   "CAP-F4.1.1",
+   "CAP-F4.1.2",
+   "CAP-F1.5.3"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sec-grant-0074": 2,
+   "sec-holder-0074": 2,
+   "sec-grant-0126": 2,
+   "sec-holder-0126": 2,
+   "sec-grant-0149": 2,
+   "sec-holder-0149": 2,
+   "hr-emp-0023": 1
+  },
+  "required_evidence_groups": [
+   [
+    "sec-grant-0074"
+   ],
+   [
+    "sec-grant-0126"
+   ],
+   [
+    "sec-grant-0149"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "GRT-30162 (prod database (billing), 2026-02-12), GRT-30087 (customer data warehouse, 2026-03-09), and GRT-30072 (deploy pipeline, 2026-03-23).",
+  "tasks": [
+   "CAP-F4.1.1",
+   "CAP-F4.1.2",
+   "CAP-F1.5.3"
+  ]
+ },
+ "d02": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "finance"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "fin-inv-0007": 2,
+   "fin-bill-0006": 2,
+   "fin-inv-0147": 2,
+   "fin-bill-0132": 2,
+   "prc-po-0066": 1
+  },
+  "required_evidence_groups": [
+   [
+    "fin-inv-0007"
+   ],
+   [
+    "fin-inv-0147"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-80131 (GBP 41,273.80) and INV-80133 (USD 69,886.25), both from Halcyon Cloud.",
+  "tasks": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ]
+ },
+ "d03": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "support"
+  ],
+  "capabilities": [
+   "CAP-F5.3.3",
+   "CAP-F5.3.2"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sup-tkt-0031": 2,
+   "sup-esc-0018": 2,
+   "sup-tkt-0041": 2,
+   "sup-esc-0022": 2,
+   "sup-tkt-0068": 2,
+   "sup-esc-0034": 2,
+   "inc-open-0007": 1
+  },
+  "required_evidence_groups": [
+   [
+    "sup-tkt-0031"
+   ],
+   [
+    "sup-tkt-0041"
+   ],
+   [
+    "sup-tkt-0068"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "SUP-60073 (Wexcombe Legal), SUP-60004 (Morven Textiles), and SUP-60052 (Penrose Insurance).",
+  "tasks": [
+   "CAP-F5.3.3",
+   "CAP-F5.3.2"
+  ]
+ },
+ "d04": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "hr"
+  ],
+  "capabilities": [
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "prc-apr-0006": 2,
+   "prc-po-0018": 1
+  },
+  "required_evidence_groups": [
+   [
+    "prc-apr-0006"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-1006 signed APR-70005 on 2026-01-08.",
+  "tasks": [
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ]
+ },
+ "d05": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.2",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0038": 2,
+   "inc-dep-0013": 2,
+   "sup-esc-0066": 2,
+   "sup-tkt-0114": 1,
+   "inc-open-0014": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0038"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4030 for identity (staging, repo acme/identity, changes 103, 112, 114, 121), via INC-9007.",
+  "tasks": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.2",
+   "CAP-F8.3.1"
+  ]
+ },
+ "d06": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F7.3.4",
+   "CAP-F8.2.1",
+   "CAP-F8.3.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-rev-0041": 2,
+   "sal-hand-0014": 2,
+   "sal-deal-0018": 1,
+   "eng-chg-0050": 1,
+   "eng-merge-0050": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-rev-0041"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-1009 reviewed acme/reporting #119 under RV-9122 with verdict changes_requested.",
+  "tasks": [
+   "CAP-F7.3.4",
+   "CAP-F8.2.1",
+   "CAP-F8.3.2"
+  ]
+ },
+ "d07": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure",
+   "hr"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1",
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "prc-apr-0042": 2,
+   "fin-bill-0053": 2,
+   "fin-inv-0058": 1,
+   "prc-po-0003": 1
+  },
+  "required_evidence_groups": [
+   [
+    "prc-apr-0042"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-1002 signed APR-70006 for PO-50101 on 2026-02-12.",
+  "tasks": [
+   "CAP-F1.3.1",
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ]
+ },
+ "d08": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr",
+   "security"
+  ],
+  "capabilities": [
+   "CAP-F4.1.3",
+   "CAP-F4.1.1",
+   "CAP-F3.2.3"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sec-grant-0067": 2,
+   "sec-holder-0067": 2,
+   "sec-grant-0076": 2,
+   "sec-holder-0076": 2,
+   "sec-grant-0090": 2,
+   "sec-holder-0090": 2,
+   "sec-grant-0151": 2,
+   "sec-holder-0151": 2,
+   "hr-status-0009": 1,
+   "hr-emp-0013": 1
+  },
+  "required_evidence_groups": [
+   [
+    "sec-grant-0067"
+   ],
+   [
+    "sec-grant-0076"
+   ],
+   [
+    "sec-grant-0090"
+   ],
+   [
+    "sec-grant-0151"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "GRT-30077 (VPN gateway), GRT-30084 (prod database (orders)), GRT-30045 (secrets vault), and GRT-30158 (secrets vault).",
+  "tasks": [
+   "CAP-F4.1.3",
+   "CAP-F4.1.1",
+   "CAP-F3.2.3"
+  ]
+ },
+ "d09": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F8.1.1",
+   "CAP-F7.4.1",
+   "CAP-F7.3.4"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-rel-0019": 2,
+   "sal-ful-0018": 2,
+   "sal-com-0026": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-rel-0019"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "acme/reporting 4.4.0, and yes, it includes breaking changes.",
+  "tasks": [
+   "CAP-F8.1.1",
+   "CAP-F7.4.1",
+   "CAP-F7.3.4"
+  ]
+ },
+ "d10": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "what",
+   "when",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "prc-po-0051": 2,
+   "fin-bill-0107": 2,
+   "fin-inv-0121": 1
+  },
+  "required_evidence_groups": [
+   [
+    "prc-po-0051"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "PO-50092 (Vesper Energy), issued on 2026-02-08.",
+  "tasks": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ]
+ },
+ "d11": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr"
+  ],
+  "capabilities": [
+   "CAP-C05",
+   "CAP-F3.2.2"
+  ],
+  "shared_intents": [
+   "what",
+   "when"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "hr-status-0010": 2,
+   "hr-emp-0010": 1
+  },
+  "required_evidence_groups": [
+   [
+    "hr-status-0010"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "on_leave, effective 2026-03-26.",
+  "tasks": [
+   "CAP-C05",
+   "CAP-F3.2.2"
+  ]
+ },
+ "d12": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "when"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "fin-inv-0036": 2
+  },
+  "required_evidence_groups": [
+   [
+    "fin-inv-0036"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "GBP 87,800.00 (Garnet Insurance Brokers), settled on 2026-01-25.",
+  "tasks": [
+   "CAP-F1.3.1"
+  ]
+ },
+ "d15": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops"
+  ],
+  "capabilities": [
+   "CAP-F6.4.1"
+  ],
+  "shared_intents": [
+   "why",
+   "how_does"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {
+   "inc-open-0003": 1,
+   "inc-upd-0003": 1
+  },
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Not recorded: INC-9010 has no resolution event or confirmed root cause on file.",
+  "tasks": [
+   "CAP-F6.4.1"
+  ]
+ },
+ "h01": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr",
+   "security"
+  ],
+  "capabilities": [
+   "CAP-F4.1.1",
+   "CAP-F4.1.2",
+   "CAP-F1.5.3"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sec-grant-0027": 2,
+   "sec-holder-0027": 2,
+   "sec-grant-0058": 2,
+   "sec-holder-0058": 2,
+   "hr-emp-0034": 1
+  },
+  "required_evidence_groups": [
+   [
+    "sec-grant-0027"
+   ],
+   [
+    "sec-grant-0058"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "GRT-30114 (HR records system, 2026-01-24) and GRT-30085 (secrets vault, 2026-02-07).",
+  "tasks": [
+   "CAP-F4.1.1",
+   "CAP-F4.1.2",
+   "CAP-F1.5.3"
+  ]
+ },
+ "h02": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "support"
+  ],
+  "capabilities": [
+   "CAP-F5.3.3",
+   "CAP-F5.3.2"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sup-tkt-0128": 2,
+   "sup-esc-0072": 2,
+   "inc-open-0013": 1
+  },
+  "required_evidence_groups": [
+   [
+    "sup-tkt-0128"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "SUP-60050 from Harrow Motors (duplicate charges appear, opened 2026-05-10).",
+  "tasks": [
+   "CAP-F5.3.3",
+   "CAP-F5.3.2"
+  ]
+ },
+ "h03": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0048": 2,
+   "inc-dep-0003": 2,
+   "inc-open-0003": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0048"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4016 for checkout in prod (acme/checkout, changes 105, 109, 111).",
+  "tasks": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h04": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "hr"
+  ],
+  "capabilities": [
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "prc-apr-0007": 2,
+   "prc-po-0005": 1
+  },
+  "required_evidence_groups": [
+   [
+    "prc-apr-0007"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "APR-70046, signed by EMP-1008 on 2026-01-09.",
+  "tasks": [
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ]
+ },
+ "h05": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "finance"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "fin-inv-0022": 2,
+   "fin-bill-0018": 2,
+   "fin-inv-0107": 2,
+   "fin-bill-0094": 2,
+   "fin-inv-0132": 2,
+   "fin-bill-0118": 2,
+   "prc-po-0108": 1
+  },
+  "required_evidence_groups": [
+   [
+    "fin-inv-0022"
+   ],
+   [
+    "fin-inv-0107"
+   ],
+   [
+    "fin-inv-0132"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-80048 (EUR 83,301.80), INV-80067 (EUR 91,139.80), and INV-80102 (GBP 50,711.25) from Thistle Packaging.",
+  "tasks": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ]
+ },
+ "h06": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "hr"
+  ],
+  "capabilities": [
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "prc-apr-0068": 2,
+   "prc-po-0058": 1
+  },
+  "required_evidence_groups": [
+   [
+    "prc-apr-0068"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-1008 authorized PO-50096 under APR-70057 on 2026-03-07.",
+  "tasks": [
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ]
+ },
+ "h07": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0038": 2,
+   "inc-dep-0013": 2,
+   "inc-open-0014": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0038"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4030 deployed to staging for identity (acme/identity, changes 103, 112, 114, 121).",
+  "tasks": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h08": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0013": 2,
+   "inc-dep-0004": 2,
+   "inc-open-0004": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0013"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4013 for identity in prod (acme/identity, changes 117, 121).",
+  "tasks": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h09": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "finance"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "fin-inv-0040": 2,
+   "fin-bill-0035": 2,
+   "fin-inv-0080": 2,
+   "fin-bill-0072": 2,
+   "fin-inv-0116": 2,
+   "fin-bill-0102": 2,
+   "prc-po-0088": 1
+  },
+  "required_evidence_groups": [
+   [
+    "fin-inv-0040"
+   ],
+   [
+    "fin-inv-0080"
+   ],
+   [
+    "fin-inv-0116"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-80123 (USD 46,425.25), INV-80097 (USD 28,135.80), and INV-80101 (USD 13,288.50) from Corbel Training Institute.",
+  "tasks": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ]
+ },
+ "h10": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "hr"
+  ],
+  "capabilities": [
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "prc-apr-0037": 2,
+   "prc-po-0063": 1
+  },
+  "required_evidence_groups": [
+   [
+    "prc-apr-0037"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-1004 signed APR-70092 on 2026-02-08.",
+  "tasks": [
+   "CAP-C04",
+   "CAP-F3.2.2"
+  ]
+ },
+ "h11": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "finance"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "fin-inv-0017": 2,
+   "fin-bill-0015": 2,
+   "fin-inv-0099": 2,
+   "fin-bill-0087": 2,
+   "fin-inv-0125": 2,
+   "fin-bill-0111": 2,
+   "prc-po-0106": 1
+  },
+  "required_evidence_groups": [
+   [
+    "fin-inv-0017"
+   ],
+   [
+    "fin-inv-0099"
+   ],
+   [
+    "fin-inv-0125"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-80125 (EUR 86,977.25), INV-80085 (EUR 77,556.50), and INV-80079 (USD 34,950.00) from Sable Analytics.",
+  "tasks": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ]
+ },
+ "h12": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "finance"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "fin-inv-0044": 2,
+   "fin-bill-0039": 2,
+   "fin-inv-0068": 2,
+   "fin-bill-0062": 2,
+   "fin-inv-0145": 2,
+   "fin-bill-0130": 2,
+   "prc-po-0107": 1
+  },
+  "required_evidence_groups": [
+   [
+    "fin-inv-0044"
+   ],
+   [
+    "fin-inv-0068"
+   ],
+   [
+    "fin-inv-0145"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INV-80099 (EUR 6,446.80), INV-80019 (GBP 11,046.25), and INV-80004 (GBP 19,204.80) from Orchard Office Supply.",
+  "tasks": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ]
+ },
+ "h13": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.2",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0025": 2,
+   "inc-dep-0007": 2,
+   "sup-esc-0022": 2,
+   "sup-tkt-0041": 1,
+   "inc-open-0007": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0025"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4056 for shipping in staging (acme/shipping, changes 104, 106, 114, 119), via INC-9030.",
+  "tasks": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.2",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h14": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F7.3.4",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-rel-0013": 2,
+   "sal-hand-0022": 2,
+   "sal-deal-0030": 1,
+   "eng-chg-0158": 1,
+   "eng-merge-0158": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-rel-0013"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "acme/reporting version 3.13.0 (includes PR #105, Tighten session timeout).",
+  "tasks": [
+   "CAP-F7.3.4",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h15": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F7.3.4",
+   "CAP-F8.2.1",
+   "CAP-F4.4.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-rev-0064": 2,
+   "sal-hand-0030": 2,
+   "sal-deal-0040": 1,
+   "eng-chg-0083": 1,
+   "eng-merge-0083": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-rev-0064"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Yes, EMP-1008 approved acme/identity #122 in review RV-9150.",
+  "tasks": [
+   "CAP-F7.3.4",
+   "CAP-F8.2.1",
+   "CAP-F4.4.2"
+  ]
+ },
+ "h16": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure",
+   "hr"
+  ],
+  "capabilities": [
+   "CAP-F3.2.2",
+   "CAP-C04",
+   "CAP-C05"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "hr-emp-0012": 2,
+   "prc-apr-0020": 2,
+   "prc-po-0066": 1
+  },
+  "required_evidence_groups": [
+   [
+    "hr-emp-0012"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-1001 (signer on APR-70083) is active as of 2026-01-31.",
+  "tasks": [
+   "CAP-F3.2.2",
+   "CAP-C04",
+   "CAP-C05"
+  ]
+ },
+ "h17": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.2",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0008": 2,
+   "inc-dep-0005": 2,
+   "sup-esc-0054": 2,
+   "sup-tkt-0097": 1,
+   "inc-open-0005": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0008"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4021 for shipping in prod (acme/shipping, changes 103, 112, 116), via INC-9019.",
+  "tasks": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.2",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h18": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.2",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0013": 2,
+   "inc-dep-0004": 2,
+   "sup-esc-0046": 2,
+   "sup-tkt-0086": 1,
+   "inc-open-0004": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0013"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4013 for identity in prod (acme/identity, changes 117, 121), via INC-9015.",
+  "tasks": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.2",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h19": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F7.3.4",
+   "CAP-F8.2.1",
+   "CAP-F8.3.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-rev-0010": 2,
+   "sal-hand-0021": 2,
+   "sal-deal-0028": 1,
+   "eng-chg-0013": 1,
+   "eng-merge-0013": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-rev-0010"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "EMP-1033 recorded changes_requested on acme/search #111 in review RV-9054.",
+  "tasks": [
+   "CAP-F7.3.4",
+   "CAP-F8.2.1",
+   "CAP-F8.3.2"
+  ]
+ },
+ "h20": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F7.3.4",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0054": 2,
+   "sal-hand-0006": 2,
+   "sal-deal-0007": 1,
+   "eng-chg-0133": 1,
+   "eng-merge-0133": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0054"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4005 for billing in prod (acme/billing, includes PR #108).",
+  "tasks": [
+   "CAP-F7.3.4",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h21": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F7.3.4",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0003": 2,
+   "eng-dep-0043": 2,
+   "sal-hand-0001": 2,
+   "sal-deal-0001": 1,
+   "eng-chg-0088": 1,
+   "eng-merge-0088": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0003"
+   ],
+   [
+    "eng-dep-0043"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4020 and build-4058 for identity in prod (both deploy acme/identity #105).",
+  "tasks": [
+   "CAP-F7.3.4",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h22": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr",
+   "security"
+  ],
+  "capabilities": [
+   "CAP-F4.1.3",
+   "CAP-F4.1.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sec-grant-0053": 2,
+   "sec-holder-0053": 2,
+   "sec-grant-0057": 2,
+   "sec-holder-0057": 2,
+   "sec-grant-0122": 2,
+   "sec-holder-0122": 2,
+   "sec-grant-0134": 2,
+   "sec-holder-0134": 2,
+   "hr-status-0008": 1,
+   "hr-emp-0030": 1
+  },
+  "required_evidence_groups": [
+   [
+    "sec-grant-0053"
+   ],
+   [
+    "sec-grant-0057"
+   ],
+   [
+    "sec-grant-0122"
+   ],
+   [
+    "sec-grant-0134"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "GRT-30048 (data export tool), GRT-30134 (finance reporting), GRT-30018 (VPN gateway), and GRT-30047 (payroll console).",
+  "tasks": [
+   "CAP-F4.1.3",
+   "CAP-F4.1.1"
+  ]
+ },
+ "h23": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance",
+   "procure"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "what",
+   "when",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "prc-po-0075": 2,
+   "fin-bill-0113": 2,
+   "fin-inv-0127": 1
+  },
+  "required_evidence_groups": [
+   [
+    "prc-po-0075"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "PO-50006 (Alder Fleet Leasing), issued on 2026-03-06.",
+  "tasks": [
+   "CAP-F1.3.1",
+   "CAP-F2.4.1"
+  ]
+ },
+ "h24": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops"
+  ],
+  "capabilities": [
+   "CAP-F5.3.3",
+   "CAP-F6.4.1",
+   "CAP-F5.3.2"
+  ],
+  "shared_intents": [
+   "what",
+   "why",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "inc-res-0010": 2,
+   "sup-esc-0037": 2,
+   "sup-tkt-0075": 1,
+   "inc-open-0012": 1
+  },
+  "required_evidence_groups": [
+   [
+    "inc-res-0010"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INC-9038 (search), whose confirmed root cause was an expired certificate.",
+  "tasks": [
+   "CAP-F5.3.3",
+   "CAP-F6.4.1",
+   "CAP-F5.3.2"
+  ]
+ },
+ "h25": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0008": 2,
+   "inc-dep-0018": 2,
+   "inc-open-0019": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0008"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4021 (shipping, prod, acme/shipping) with change numbers 103, 112, and 116.",
+  "tasks": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h26": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F7.3.4",
+   "CAP-F8.1.2"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-chg-0105": 2,
+   "sal-hand-0019": 2,
+   "sal-deal-0025": 1,
+   "eng-merge-0105": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-chg-0105"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "acme/reporting #117 (Add audit log export), Jira ENG-2047.",
+  "tasks": [
+   "CAP-F7.3.4",
+   "CAP-F8.1.2"
+  ]
+ },
+ "h27": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support",
+   "incops"
+  ],
+  "capabilities": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.1",
+   "CAP-F5.3.2"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "inc-open-0005": 2,
+   "sup-esc-0015": 2,
+   "sup-tkt-0027": 1,
+   "inc-res-0003": 1
+  },
+  "required_evidence_groups": [
+   [
+    "inc-open-0005"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "INC-9019 (SEV2), impacting the shipping service in eu-west.",
+  "tasks": [
+   "CAP-F5.3.3",
+   "CAP-F6.2.1",
+   "CAP-F5.3.2"
+  ]
+ },
+ "h28": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-dep-0047": 2,
+   "inc-dep-0014": 2,
+   "inc-open-0015": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-dep-0047"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "build-4039 (notifications, prod, acme/notifications) with PR numbers 109 and 114.",
+  "tasks": [
+   "CAP-F6.2.2",
+   "CAP-F6.4.1",
+   "CAP-F8.3.1"
+  ]
+ },
+ "h29": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F8.1.1",
+   "CAP-F7.4.1",
+   "CAP-F8.3.5"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-rel-0018": 2,
+   "sal-ful-0004": 2,
+   "sal-com-0006": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-rel-0018"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "acme/identity 5.8.0, listing PRs 115, 116, 120, and 123.",
+  "tasks": [
+   "CAP-F8.1.1",
+   "CAP-F7.4.1",
+   "CAP-F8.3.5"
+  ]
+ },
+ "h30": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales",
+   "pdlc"
+  ],
+  "capabilities": [
+   "CAP-F8.1.1",
+   "CAP-F7.4.1",
+   "CAP-F7.3.4"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "eng-rel-0011": 2,
+   "sal-ful-0008": 2,
+   "sal-com-0013": 1
+  },
+  "required_evidence_groups": [
+   [
+    "eng-rel-0011"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "acme/shipping version 4.17.0.",
+  "tasks": [
+   "CAP-F8.1.1",
+   "CAP-F7.4.1",
+   "CAP-F7.3.4"
+  ]
+ },
+ "h31": {
+  "ontology_scope": "procure",
+  "ontologies": [
+   "procure"
+  ],
+  "capabilities": [
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "who_is",
+   "when",
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "prc-po-0003": 2
+  },
+  "required_evidence_groups": [
+   [
+    "prc-po-0003"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Garnet Insurance Brokers, issued on 2026-01-07.",
+  "tasks": [
+   "CAP-F2.4.1"
+  ]
+ },
+ "h32": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops"
+  ],
+  "capabilities": [
+   "CAP-F6.4.1",
+   "CAP-F6.2.2"
+  ],
+  "shared_intents": [
+   "why",
+   "how_does"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "inc-res-0027": 2,
+   "inc-open-0033": 1,
+   "inc-upd-0033": 1
+  },
+  "required_evidence_groups": [
+   [
+    "inc-res-0027"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Confirmed root cause was an expired certificate; resolved via config fix deployed.",
+  "tasks": [
+   "CAP-F6.4.1",
+   "CAP-F6.2.2"
+  ]
+ },
+ "h33": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales"
+  ],
+  "capabilities": [
+   "CAP-F7.3.3",
+   "CAP-F7.2.1"
+  ],
+  "shared_intents": [
+   "what",
+   "why"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sal-close-0005": 2,
+   "sal-deal-0009": 1
+  },
+  "required_evidence_groups": [
+   [
+    "sal-close-0005"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Won for $149,000; closing note: Signed with a pilot first.",
+  "tasks": [
+   "CAP-F7.3.3",
+   "CAP-F7.2.1"
+  ]
+ },
+ "h34": {
+  "ontology_scope": "sales",
+  "ontologies": [
+   "sales"
+  ],
+  "capabilities": [
+   "CAP-F7.3.4",
+   "CAP-F7.3.2"
+  ],
+  "shared_intents": [
+   "what",
+   "when",
+   "who_is"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sal-com-0028": 2
+  },
+  "required_evidence_groups": [
+   [
+    "sal-com-0028"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Quillfeather Books; promised bulk order upload, signed on 2026-05-06.",
+  "tasks": [
+   "CAP-F7.3.4",
+   "CAP-F7.3.2"
+  ]
+ },
+ "h35": {
+  "ontology_scope": "support",
+  "ontologies": [
+   "support"
+  ],
+  "capabilities": [
+   "CAP-F5.1.1"
+  ],
+  "shared_intents": [
+   "what",
+   "when",
+   "who_is"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "sup-tkt-0041": 2
+  },
+  "required_evidence_groups": [
+   [
+    "sup-tkt-0041"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "Morven Textiles reported that login loops back to the sign-in page, opened on 2026-04-21.",
+  "tasks": [
+   "CAP-F5.1.1"
+  ]
+ },
+ "h36": {
+  "ontology_scope": "incops",
+  "ontologies": [
+   "incops"
+  ],
+  "capabilities": [
+   "CAP-F6.2.1"
+  ],
+  "shared_intents": [
+   "what"
+  ],
+  "expected_outcome": "answer",
+  "relevance": {
+   "inc-open-0038": 2,
+   "inc-upd-0038": 1,
+   "inc-res-0031": 1
+  },
+  "required_evidence_groups": [
+   [
+    "inc-open-0038"
+   ]
+  ],
+  "forbidden_evidence_ids": [],
+  "answer": "SEV2 in ap-south on reporting: customers report that saved carts disappear.",
+  "tasks": [
+   "CAP-F6.2.1"
+  ]
+ },
+ "h41": {
+  "ontology_scope": "finance",
+  "ontologies": [
+   "finance"
+  ],
+  "capabilities": [
+   "CAP-F1.3.1"
+  ],
+  "shared_intents": [
+   "when"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {
+   "fin-inv-0014": 1
+  },
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Not recorded: INV-80006 has no settlement date on file.",
+  "tasks": [
+   "CAP-F1.3.1"
+  ]
+ },
+ "h42": {
+  "ontology_scope": "hr",
+  "ontologies": [
+   "hr"
+  ],
+  "capabilities": [
+   "CAP-F3.2.2"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {
+   "hr-emp-0008": 1
+  },
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Not recorded: no manager or department is recorded for EMP-1016.",
+  "tasks": [
+   "CAP-F3.2.2"
+  ]
+ },
+ "h43": {
+  "ontology_scope": "none",
+  "ontologies": [],
+  "capabilities": [
+   "CAP-F4.1.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {},
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Cannot answer: EMP-1085 is outside the valid employee identifier range.",
+  "tasks": [
+   "CAP-F4.1.1"
+  ]
+ },
+ "h44": {
+  "ontology_scope": "none",
+  "ontologies": [],
+  "capabilities": [
+   "CAP-C04",
+   "CAP-F2.4.1"
+  ],
+  "shared_intents": [
+   "who_is",
+   "what"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {},
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Cannot answer: PO-50250 is outside the valid purchase order identifier range.",
+  "tasks": [
+   "CAP-C04",
+   "CAP-F2.4.1"
+  ]
+ },
+ "h45": {
+  "ontology_scope": "none",
+  "ontologies": [],
+  "capabilities": [
+   "CAP-F6.2.2",
+   "CAP-F6.2.1"
+  ],
+  "shared_intents": [
+   "what",
+   "related"
+  ],
+  "expected_outcome": "abstain",
+  "relevance": {},
+  "required_evidence_groups": [],
+  "forbidden_evidence_ids": [],
+  "answer": "Cannot answer: INC-9088 is outside the valid incident identifier range.",
+  "tasks": [
+   "CAP-F6.2.2",
+   "CAP-F6.2.1"
+  ]
+ }
+}

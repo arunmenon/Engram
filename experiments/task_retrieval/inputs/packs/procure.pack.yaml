@@ -1,0 +1,106 @@
+pack:
+  name: procure
+  version: 1.0.0
+  requires:
+  - core>=1.1
+  - hr>=1.0
+  owner: decision-evaluation
+types:
+  nodes:
+    Approval:
+      key:
+      - approval_id
+      properties:
+        approval_id: string
+        po_id: string
+        approved_on: string
+    PurchaseOrder:
+      key:
+      - po_id
+      properties:
+        po_id: string
+        supplier: string
+        issued_on: string
+  edges:
+    APPROVED_BY:
+      from:
+      - Approval
+      to:
+      - hr:Employee
+events:
+  procure.approval.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        approval_id:
+          type: string
+          required: true
+        po_id:
+          type: string
+          required: true
+        approved_on:
+          type: string
+          required: true
+        employee_id:
+          type: string
+          required: true
+  procure.purchaseorder.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        po_id:
+          type: string
+          required: true
+        supplier:
+          type: string
+          required: true
+        issued_on:
+          type: string
+          required: true
+projection:
+- event: procure.approval.recorded
+  upsert:
+  - type: Approval
+    key:
+      approval_id: $.approval_id
+    set:
+      po_id: $.po_id
+      approved_on: $.approved_on
+  edges:
+  - type: APPROVED_BY
+    from:
+      type: Approval
+      key:
+        approval_id: $.approval_id
+    to:
+      type: hr:Employee
+      key:
+        employee_id: $.employee_id
+- event: procure.purchaseorder.recorded
+  upsert:
+  - type: PurchaseOrder
+    key:
+      po_id: $.po_id
+    set:
+      supplier: $.supplier
+      issued_on: $.issued_on
+retrieval:
+  seed_types:
+  - Approval
+  - PurchaseOrder
+  key_patterns:
+    Approval: APR-[0-9]+
+    PurchaseOrder: PO-\d+
+  intents:
+    approval:
+      description: Identify who approved a purchase and when
+      keywords:
+      - approved
+      - approval
+      - approver
+      weights:
+        APPROVED_BY: 5
