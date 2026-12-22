@@ -472,6 +472,12 @@ class ProposeDef(_Open):
     method: str | None = None
     link_status: str | None = None
     scoring_question: str | None = None
+    # Property values the pack sets on every proposal of this type; the model is
+    # not asked for them (a key part the text never states, such as a scope)
+    fixed: dict[str, Any] = Field(default_factory=dict)
+    # Property -> regular expression the proposed value must match in full;
+    # a proposal with a value that does not match is rejected
+    patterns: dict[str, str] = Field(default_factory=dict)
 
 
 class ExtractionSection(_Strict):

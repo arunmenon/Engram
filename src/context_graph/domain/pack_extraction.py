@@ -143,6 +143,11 @@ def _spec_text(spec: PropertySpec) -> str:
     return spec
 
 
+def _pattern_text(proposal: ProposeDef, name: str) -> str:
+    pattern = proposal.patterns.get(name)
+    return f", must match {pattern}" if pattern else ""
+
+
 def _json_type(spec: PropertySpec) -> dict[str, Any]:
     if isinstance(spec, EnumSpec):
         return {"type": "string", "enum": list(spec.enum)}
@@ -240,14 +245,16 @@ class ExtractionProfile:
         fields = {
             name: spec
             for name, spec in node_type.properties.items()
-            if name not in SYSTEM_PROPERTIES
+            # a key part is the type's own field even when its name is a system one
+            if (name not in SYSTEM_PROPERTIES or name in node_type.key)
+            and name not in proposal.fixed
         }
         hashed = None
         if node_type.key == [CONTENT_HASH]:
             hashed = _hashed_field(registry, node_type.name, fields)
             if hashed is None:
                 return None
-        elif not all(name in fields for name in node_type.key):
+        elif not all(name in fields or name in proposal.fixed for name in node_type.key):
             return None
         return ProposableNode(node_type, proposal, fields, hashed)
 
@@ -336,7 +343,8 @@ class ExtractionProfile:
         ]
         for name, node in sorted(self.nodes.items()):
             fields = ", ".join(
-                f"{f} ({_spec_text(s)}{', required' if f in self.required_fields(node) else ''})"
+                f"{f} ({_spec_text(s)}{', required' if f in self.required_fields(node) else ''}"
+                f"{_pattern_text(node.proposal, f)})"
                 for f, s in sorted(node.fields.items())
             )
             lines.append(f"- {name}: {node.proposal.description}")
@@ -395,10 +403,21 @@ class ExtractionProfile:
     # -- validation ------------------------------------------------------------------
 
     def plan(
-        self, raw: Any, event: Event, *, trusted: bool, known: list[KnownItem]
+        self,
+        raw: Any,
+        event: Event,
+        *,
+        trusted: bool,
+        known: list[KnownItem],
+        text: str | None = None,
     ) -> ExtractionResult:
-        """Check an answer against the profile; plan the writes that pass."""
+        """Check an answer against the profile; plan the writes that pass.
+
+        With ``text`` (what the model read), a value that has a pattern must also
+        occur in it: an identifier the text never states is the model's guess.
+        """
         result = ExtractionResult()
+        self._source_text = text.casefold() if text is not None else None
         if not isinstance(raw, dict):
             result.rejected.append("answer is not a JSON object")
             return result
@@ -469,6 +488,17 @@ class ExtractionProfile:
         if missing:
             result.rejected.append(f"{where}: missing {', '.join(missing)}")
             return None
+        for name, pattern in node.proposal.patterns.items():
+            if name not in values:
+                continue
+            if not re.fullmatch(pattern, str(values[name])):
+                result.rejected.append(f"{where}: {name} does not match {pattern}")
+                return None
+            source_text = getattr(self, "_source_text", None)
+            if source_text is not None and str(values[name]).casefold() not in source_text:
+                result.rejected.append(f"{where}: {name} is not in the text")
+                return None
+        values.update(node.proposal.fixed)
         node_type = node.node_type
         if node.hashed_field is not None:
             key_props = {CONTENT_HASH: content_hash(str(values[node.hashed_field]))}

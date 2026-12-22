@@ -256,6 +256,7 @@ class PackExtractionConsumer(BaseConsumer):
             event,
             trusted=self._projector.source_trusted(event, document, provenance),
             known=known,
+            text=text,
         )
         if self._atomic:
             if result.rejected or result.plan.states or result.plan.lookups:
