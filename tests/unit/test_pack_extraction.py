@@ -478,6 +478,27 @@ async def test_shared_profile_renders_only_current_tenant_guidance():
     assert first.count("</reference>") == 1
 
 
+async def test_pack_selector_skips_packs_it_does_not_name():
+    from context_graph.prompt_audit import capture_prompt_outcomes
+
+    answer = '{"nodes":[],"links":[]}'
+    model = ScriptedModel(answer, answer)
+    consumer, log, graph = await _consumer(model)
+    selections = iter([frozenset(), frozenset({"pdlc"}), None])
+    consumer._pack_selector = lambda event: next(selections)
+    with capture_prompt_outcomes() as traces:
+        for _ in range(3):
+            position = await _ingest(log, graph, {"body": "We decided things."})
+            entries = await log.read_after(None, 10)
+            await consumer.process_message(position, {"event_id": entries[-1].event_id})
+    assert len(model.prompts) == 2
+    assert [(item.outcome, item.reason) for item in traces] == [
+        ("skipped", "not_selected"),
+        ("generated", "no_proposals"),
+        ("generated", "no_proposals"),
+    ]
+
+
 async def test_extraction_trace_separates_skip_invalid_and_applied_without_content():
     from structlog.testing import capture_logs
 
