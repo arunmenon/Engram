@@ -246,7 +246,7 @@ class ExtractionProfile:
             name: spec
             for name, spec in node_type.properties.items()
             # a key part is the type's own field even when its name is a system one
-            if (name not in SYSTEM_PROPERTIES or name in node_type.key)
+            if (name not in SYSTEM_PROPERTIES or (name in node_type.key and name != CONTENT_HASH))
             and name not in proposal.fixed
         }
         hashed = None
