@@ -1,0 +1,26 @@
+name: Spanner cost section
+
+# Separate from CI so that editing a pull request description re-runs only this check.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+    branches: [main, integration/engram-ontology-v2]
+
+permissions:
+  contents: read
+
+jobs:
+  spanner-cost-section:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the Spanner cost section
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: python scripts/check_spanner_cost_section.py "origin/$BASE_REF"

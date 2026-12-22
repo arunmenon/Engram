@@ -13,3 +13,15 @@ Give every reviewer the pack names, why they differ, the exact scenario, expecte
 For each slice whose product flow reads or writes Spanner, run the focused scenarios for both packs against hosted Spanner on the candidate application code. Use isolated test data and confirm cleanup. Record the entry point exercised so an adapter check, a retriever check, and an API or browser walkthrough can be distinguished. Until the relevant hosted checks pass, keep Spanner acceptance open.
 
 For traversal performance claims, record graph sizes, links per starting record, direction, requested relationship types, result limits, competing traffic, storage calls and rows returned to the application. Measure latency distributions on representative workloads. A small correctness run supports claims about that fixture only.
+
+## Spanner cost
+
+Passing `tests/conformance/` shows a backend returns the right results. It says nothing about the work done to get them. Apply these rules to every change that reads or writes storage; the full text is `docs/runbooks/spanner-cost-review.md`.
+
+- The database filters, orders and limits. Never read a label or a table and then filter, sort or slice in Python.
+- Name the access path of every read: primary key, a named index, or a scan. A limit bounds the output, not the rows examined; state how rows examined grow.
+- Every storage operation is a bounded lookup, a paged listing, or an approved bulk operation (rebuild, migration). A new scan outside an approved bulk operation needs an issue number before merge.
+- Pack record properties live in one JSON column with no index. A lookup by a pack field examines every record of that label (#167, #252); do not add one silently.
+- State the write cost (rows and index entries per event, within `adapters/spanner/commits.py` budgets) and the contention (rows written concurrently, behaviour when the transaction is aborted).
+- The memory backend and the emulator are not evidence of Spanner cost. Evidence is a hosted run of the `scripts/engram_*_probe.py` probes. When nothing was measured, write "not measured".
+- Every pull request fills in its `## Spanner cost` section. CI checks it for changes under `adapters/`, `ports/`, `retrieval/`, `worker/`, `migration/` and `ontology/rebuild.py`.
