@@ -243,6 +243,12 @@ def make_node_id(type_name: str, key_values: list[Any]) -> str:
     return f"{type_name}:" + "|".join(parts)
 
 
+def split_node_key(node_id: str) -> list[str]:
+    """The key values of a ``<Type>:<v1>|<v2>...`` id, as written by ``make_node_id``."""
+    rest = node_id.partition(":")[2]
+    return [part.replace("%7C", "|").replace("%25", "%") for part in rest.split("|")]
+
+
 def parse_node_id(registry: OntologyRegistry, node_id: Any) -> tuple[str, GraphRef] | None:
     """The type and reference of a ``<Type>:<key>`` id, or None if the type is unknown."""
     if not isinstance(node_id, str) or ":" not in node_id:

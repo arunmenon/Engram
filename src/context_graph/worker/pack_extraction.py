@@ -51,6 +51,8 @@ from context_graph.worker.consumer import BaseConsumer
 from context_graph.worker.pack_projection import apply_plan
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
     from context_graph.domain.pack_extraction import ExtractionProfile, ExtractionResult
     from context_graph.domain.pack_projection import PackProjector
     from context_graph.domain.prompt_revision import PromptRevision
@@ -106,6 +108,7 @@ class PackExtractionConsumer(BaseConsumer):
         prompt_revision: PromptRevision | None = None,
         prompt_digest: str | None = None,
         prompt_authority: PromptAuthority | None = None,
+        pack_selector: Callable[[Event], Collection[str] | None] | None = None,
     ) -> None:
         super().__init__(
             subscription,
@@ -127,6 +130,9 @@ class PackExtractionConsumer(BaseConsumer):
         )
         if self._atomic and not isinstance(graph, AtomicExtraction):
             raise RuntimeFencedError("Bound extraction requires atomic graph writes")
+        # Names of the packs worth asking about an event, or None for all of
+        # them. Without a selector every pack that lists the event type is asked.
+        self._pack_selector = pack_selector
         if (
             getattr(event_log, "requires_source_provenance", False) is True
             and projector.requires_provenance is not True
@@ -140,6 +146,10 @@ class PackExtractionConsumer(BaseConsumer):
         self._search_terms = settings.ontology.extraction_search_terms
         self._lookup_limit = settings.ontology.lookup_limit
         self._label_chars = settings.ontology.extraction_label_chars
+        self._context_events = settings.ontology.extraction_context_events
+        self._context_chars = settings.ontology.extraction_context_chars
+        self._context_event_chars = settings.ontology.extraction_context_event_chars
+        self._require_stated = settings.ontology.extraction_require_stated
 
     async def process_message(self, entry_id: str, data: dict[str, str]) -> None:
         event_id = data.get("event_id")
@@ -162,18 +172,27 @@ class PackExtractionConsumer(BaseConsumer):
             return
         event = Event.model_validate(document, strict=False)
         self._projector.source_trusted(event, document, provenance)
-        applicable = [profile for profile in self._profiles if profile.handles(event.event_type)]
+        handling = [profile for profile in self._profiles if profile.handles(event.event_type)]
+        selected = self._pack_selector(event) if self._pack_selector is not None else None
+        applicable = [
+            profile for profile in handling if selected is None or profile.pack_name in selected
+        ]
         if not applicable:
-            PromptOutcome("extraction", "skipped", "no_profile", self._prompt_digest).emit()
+            reason = "no_profile" if not handling else "not_selected"
+            PromptOutcome("extraction", "skipped", reason, self._prompt_digest).emit()
+        context = await self._exchange_context(event) if applicable else ""
+        answered = await self._answered_text(event) if applicable else ""
         if not self._atomic:
             for profile in applicable:
-                await self._extract(profile, event, document, provenance)
+                await self._extract(profile, event, document, provenance, context, answered)
             return
         assert isinstance(self._graph, AtomicExtraction) and self._prompt_authority is not None
         pending: list[tuple[str, ExtractionResult]] = []
         try:
             for profile in applicable:
-                result = await self._extract(profile, event, document, provenance)
+                result = await self._extract(
+                    profile, event, document, provenance, context, answered
+                )
                 if result is not None:
                     pending.append((profile.pack_name, result))
             if not pending:
@@ -202,12 +221,73 @@ class PackExtractionConsumer(BaseConsumer):
             ).emit()
         log.info("pack_extraction_committed", event_id=event_id, **counts)
 
+    async def _answered_text(self, event: Event) -> str:
+        """The text of the event this one answers (its parent): a result's call."""
+        if (
+            not self._require_stated
+            or self._context_events <= 0
+            or event.parent_event_id is None
+            or self._projector.requires_provenance is True
+        ):
+            return ""
+        (parent,) = await self._event_log.get_documents([str(event.parent_event_id)])
+        return event_text(parent, self._context_event_chars) if parent is not None else ""
+
+    async def _exchange_context(self, event: Event) -> str:
+        """The text of the earlier events of this event's exchange, oldest first.
+
+        The exchange starts at the event this one descends from by
+        ``parent_event_id``; an event without a parent has no context. Read from
+        the ledger only, so the same ledger always gives the same prompt.
+        """
+        if (
+            self._context_events <= 0
+            or event.parent_event_id is None
+            or self._projector.requires_provenance is True
+        ):
+            # TODO: read context through the accepted-record reader for bound ledgers
+            return ""
+        session_ids = await self._event_log.read_session_ids(event.session_id)
+        event_id = str(event.event_id)
+        if event_id not in session_ids:
+            return ""
+        index = session_ids.index(event_id)
+        window = session_ids[max(0, index - self._context_events) : index]
+        documents = [
+            document
+            for document in await self._event_log.get_documents(window)
+            if document is not None
+        ]
+        parent_of = {str(d.get("event_id")): d.get("parent_event_id") for d in documents}
+        root = str(event.parent_event_id)
+        while parent_of.get(root) is not None and str(parent_of[root]) in parent_of:
+            root = str(parent_of[root])
+        if root not in parent_of:
+            return ""
+        start = next(i for i, d in enumerate(documents) if str(d.get("event_id")) == root)
+        parts = [
+            text
+            for document in documents[start:]
+            if (text := event_text(document, self._context_event_chars))
+        ]
+        # keep the most recent events when the exchange is longer than the budget
+        kept: list[str] = []
+        total = 0
+        for part in reversed(parts):
+            if total + len(part) > self._context_chars:
+                break
+            kept.append(part)
+            total += len(part)
+        return "\n---\n".join(reversed(kept))
+
     async def _extract(
         self,
         profile: ExtractionProfile,
         event: Event,
         document: dict[str, Any],
         provenance: VerifiedSourceProvenance | None = None,
+        context: str = "",
+        answered: str = "",
     ) -> ExtractionResult | None:
         text = event_text(document, profile.max_text_chars)
         if not text:
@@ -216,7 +296,7 @@ class PackExtractionConsumer(BaseConsumer):
             ).emit()
             return None
         known = await self._known_items(profile, event, document, text, provenance)
-        prompt = profile.prompt(text, known)
+        prompt = profile.prompt(text, known, context)
         if self._prompt_revision is not None:
             prompt = self._prompt_revision.render("extraction", prompt, pack=profile.pack_name)
         dispatch = PromptDispatch("extraction", self._prompt_digest, profile.pack_name)
@@ -256,6 +336,9 @@ class PackExtractionConsumer(BaseConsumer):
             event,
             trusted=self._projector.source_trusted(event, document, provenance),
             known=known,
+            text=f"{context}\n{text}",
+            # a result and the call it answers state one thing between them
+            stated_in=f"{answered}\n{text}" if self._require_stated else None,
         )
         if self._atomic:
             if result.rejected or result.plan.states or result.plan.lookups:

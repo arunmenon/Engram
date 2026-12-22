@@ -473,6 +473,25 @@ class ProposeDef(_Open):
     link_status: str | None = None
     scoring_question: str | None = None
 
+    # Optional keys, kept as extras so a pack that does not use them keeps its
+    # version hash: ``fixed`` and ``patterns``
+
+    @property
+    def fixed(self) -> dict[str, Any]:
+        """Property values the pack sets on every proposal of this type.
+
+        The model is not asked for them (a key part the text never states,
+        such as a scope).
+        """
+        value = (self.model_extra or {}).get("fixed") or {}
+        return dict(value) if isinstance(value, dict) else {}
+
+    @property
+    def patterns(self) -> dict[str, str]:
+        """Property -> regular expression a proposed value must match in full."""
+        value = (self.model_extra or {}).get("patterns") or {}
+        return {str(k): str(v) for k, v in value.items()} if isinstance(value, dict) else {}
+
 
 class ExtractionSection(_Strict):
     sources: list[str] = Field(default_factory=list)

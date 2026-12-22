@@ -49,6 +49,7 @@ from context_graph.domain.pack_projection import (
     coerce,
     make_node_id,
     parse_node_id,
+    split_node_key,
 )
 from context_graph.ports.pack_graph import EdgeWrite, NodeWrite
 from context_graph.ports.pack_graph import NodeRef as GraphRef
@@ -141,6 +142,11 @@ def _spec_text(spec: PropertySpec) -> str:
     if isinstance(spec, EnumSpec):
         return "one of " + ", ".join(spec.enum)
     return spec
+
+
+def _pattern_text(proposal: ProposeDef, name: str) -> str:
+    pattern = proposal.patterns.get(name)
+    return f", must match {pattern}" if pattern else ""
 
 
 def _json_type(spec: PropertySpec) -> dict[str, Any]:
@@ -240,14 +246,16 @@ class ExtractionProfile:
         fields = {
             name: spec
             for name, spec in node_type.properties.items()
-            if name not in SYSTEM_PROPERTIES
+            # a key part is the type's own field even when its name is a system one
+            if (name not in SYSTEM_PROPERTIES or (name in node_type.key and name != CONTENT_HASH))
+            and name not in proposal.fixed
         }
         hashed = None
         if node_type.key == [CONTENT_HASH]:
             hashed = _hashed_field(registry, node_type.name, fields)
             if hashed is None:
                 return None
-        elif not all(name in fields for name in node_type.key):
+        elif not all(name in fields or name in proposal.fixed for name in node_type.key):
             return None
         return ProposableNode(node_type, proposal, fields, hashed)
 
@@ -327,7 +335,7 @@ class ExtractionProfile:
             "additionalProperties": False,
         }
 
-    def prompt(self, text: str, known: list[KnownItem]) -> str:
+    def prompt(self, text: str, known: list[KnownItem], context: str = "") -> str:
         lines = [
             f"You extract {self._pack.name} knowledge from the text at the end.",
             "Propose only what the text states or clearly implies. Do not invent items.",
@@ -336,7 +344,8 @@ class ExtractionProfile:
         ]
         for name, node in sorted(self.nodes.items()):
             fields = ", ".join(
-                f"{f} ({_spec_text(s)}{', required' if f in self.required_fields(node) else ''})"
+                f"{f} ({_spec_text(s)}{', required' if f in self.required_fields(node) else ''}"
+                f"{_pattern_text(node.proposal, f)})"
                 for f, s in sorted(node.fields.items())
             )
             lines.append(f"- {name}: {node.proposal.description}")
@@ -382,8 +391,18 @@ class ExtractionProfile:
             lines += [f"- {item.node_id} ({item.node_type}): {item.label}" for item in known]
         else:
             lines.append("- none")
+        lines.append(">>>")
+        if context:
+            lines += [
+                "",
+                "Earlier events of the same exchange, oldest first. Use them only to complete "
+                "what the text states: to name the item a result refers to, or to propose the "
+                "other end of a link the text states. Do not propose anything else from them:",
+                "<<<",
+                context,
+                ">>>",
+            ]
         lines += [
-            ">>>",
             "",
             "Text:",
             "<<<",
@@ -395,10 +414,31 @@ class ExtractionProfile:
     # -- validation ------------------------------------------------------------------
 
     def plan(
-        self, raw: Any, event: Event, *, trusted: bool, known: list[KnownItem]
+        self,
+        raw: Any,
+        event: Event,
+        *,
+        trusted: bool,
+        known: list[KnownItem],
+        text: str | None = None,
+        stated_in: str | None = None,
     ) -> ExtractionResult:
-        """Check an answer against the profile; plan the writes that pass."""
+        """Check an answer against the profile; plan the writes that pass.
+
+        With ``text`` (everything the model read: the event and any context), a
+        value that has a pattern must also occur in it: an identifier the text
+        never states is the model's guess.
+
+        With ``stated_in`` (the event's own text) the answer must be stated, not
+        inferred: every key value of a proposed node occurs in ``text`` as a
+        whole word, and both ends of a link are named in ``stated_in`` by their
+        own identifier. Two items that only share an exchange are not linked.
+        """
         result = ExtractionResult()
+        self._source_text = text.casefold() if text is not None else None
+        self._stated_text = stated_in.casefold() if stated_in is not None else None
+        if self._stated_text is not None and self._source_text is None:
+            self._source_text = self._stated_text
         if not isinstance(raw, dict):
             result.rejected.append("answer is not a JSON object")
             return result
@@ -469,7 +509,24 @@ class ExtractionProfile:
         if missing:
             result.rejected.append(f"{where}: missing {', '.join(missing)}")
             return None
+        for name, pattern in node.proposal.patterns.items():
+            if name not in values:
+                continue
+            if not re.fullmatch(pattern, str(values[name])):
+                result.rejected.append(f"{where}: {name} does not match {pattern}")
+                return None
+            source_text = getattr(self, "_source_text", None)
+            if source_text is not None and str(values[name]).casefold() not in source_text:
+                result.rejected.append(f"{where}: {name} is not in the text")
+                return None
         node_type = node.node_type
+        if getattr(self, "_stated_text", None) is not None and node.hashed_field is None:
+            source_text = getattr(self, "_source_text", None) or ""
+            for name in node_type.key:
+                if name in values and not _names(source_text, values[name]):
+                    result.rejected.append(f"{where}: key {name} is not stated in the text")
+                    return None
+        values.update(node.proposal.fixed)
         if node.hashed_field is not None:
             key_props = {CONTENT_HASH: content_hash(str(values[node.hashed_field]))}
         else:
@@ -526,6 +583,12 @@ class ExtractionProfile:
                 return
             ends.append(end)
         (source_type, source), (target_type, target) = ends
+        stated_text = getattr(self, "_stated_text", None)
+        if stated_text is not None:
+            for side, (end_type, end_ref) in zip(("from", "to"), ends, strict=True):
+                if not self._end_named(end_type, end_ref, stated_text):
+                    result.rejected.append(f"{where}: {side} is not named in the event")
+                    return
         if source == target:
             result.rejected.append(f"{where}: a link from a node to itself")
             return
@@ -572,6 +635,27 @@ class ExtractionProfile:
             return None
         return parse_node_id(self._registry, value)
 
+    def _end_named(self, type_name: str, end: GraphRef, stated_text: str) -> bool:
+        """Whether the event's own text names a link's end by its own identifier.
+
+        A composite key is scope parts and then the item's own identifier
+        (``repo`` then ``number``); the identifier, the last part the pack does
+        not fix, must be in the event. The scope may come from the exchange: a
+        call that deploys change 12 to a service does not repeat the repository.
+        A content-addressed node has no identifier to look for.
+        """
+        node_type = self._registry.node_types[type_name]
+        if node_type.definition.id_property or node_type.key == [CONTENT_HASH]:
+            return True
+        proposable = self.nodes.get(type_name)
+        fixed = proposable.proposal.fixed if proposable is not None else {}
+        parts = split_node_key(end.key)
+        if len(parts) == len(node_type.key):
+            parts = [
+                part for name, part in zip(node_type.key, parts, strict=True) if name not in fixed
+            ]
+        return bool(parts) and _names(stated_text, parts[-1])
+
     def _values(
         self, item: dict[str, Any], fields: dict[str, PropertySpec]
     ) -> tuple[dict[str, Any], str | None]:
@@ -599,6 +683,15 @@ class ExtractionProfile:
             return None
         ceiling = proposal.max_confidence if proposal.max_confidence is not None else 1.0
         return min(float(value), ceiling)
+
+
+def _names(text: str, value: Any) -> bool:
+    """Whether ``text`` (casefolded) holds ``value`` as a whole word, not inside another."""
+    word = ("true" if value else "false") if isinstance(value, bool) else str(value)
+    word = word.casefold()
+    if not word:
+        return False
+    return re.search(rf"(?<![a-z0-9]){re.escape(word)}(?![a-z0-9])", text) is not None
 
 
 def _hashed_field(
