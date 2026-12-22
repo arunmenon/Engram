@@ -1,0 +1,144 @@
+{
+ "backend": "spanner",
+ "packs": [
+  [
+   "core",
+   "1.1.0"
+  ],
+  [
+   "memory",
+   "1.0.0"
+  ],
+  [
+   "user",
+   "1.1.0"
+  ],
+  [
+   "pdlc",
+   "2.1.0"
+  ],
+  [
+   "finance",
+   "2.0.0"
+  ],
+  [
+   "hr",
+   "2.0.0"
+  ],
+  [
+   "procure",
+   "2.0.0"
+  ],
+  [
+   "incops",
+   "2.0.0"
+  ],
+  [
+   "sales",
+   "2.0.0"
+  ],
+  [
+   "security",
+   "2.0.0"
+  ],
+  [
+   "support",
+   "2.0.0"
+  ]
+ ],
+ "ontology_version": "sha256:fbe23c81aa2b41a4",
+ "extraction_profiles": {
+  "pdlc": [
+   "Constraint",
+   "Decision",
+   "Lesson"
+  ],
+  "finance": [
+   "BILLED_AGAINST",
+   "PurchaseOrder",
+   "VendorInvoice"
+  ],
+  "hr": [
+   "Employee"
+  ],
+  "procure": [
+   "APPROVED_BY",
+   "Approval",
+   "Employee",
+   "PurchaseOrder"
+  ],
+  "incops": [
+   "ASSOCIATED_DEPLOYMENT",
+   "Deployment",
+   "R01Incident"
+  ],
+  "sales": [
+   "Change",
+   "LINKED_CHANGE",
+   "R01Deal",
+   "SalesCommitment"
+  ],
+  "security": [
+   "AccessGrant",
+   "Employee",
+   "GRANTED_TO"
+  ],
+  "support": [
+   "ESCALATED_TO",
+   "R01Incident",
+   "SupportTicket"
+  ]
+ },
+ "model_digest": "efe31ff16cf7cf684626d28892f96a325adc8bca3850d4898527c3c24053f61d",
+ "events_accepted": 1223,
+ "extraction_answers_used": 9157,
+ "seconds": {
+  "submit_events": 1.9,
+  "projection": 718.4,
+  "extraction": 318.5
+ },
+ "resumed": false,
+ "graph_sha256": "01911df26c362233fe44e5f2f01e92bc967757523f14839420f972b634011cab",
+ "nodes": 1398,
+ "edges": 2403,
+ "nodes_by_type": {
+  "Approval": 4,
+  "Constraint": 24,
+  "Decision": 5,
+  "Deployment": 1,
+  "Employee": 5,
+  "Event": 1223,
+  "OntologyState": 1,
+  "PurchaseOrder": 24,
+  "R01Incident": 77,
+  "SalesCommitment": 1,
+  "SupportTicket": 7,
+  "VendorInvoice": 26
+ },
+ "records_by_pack": {
+  "?": 1,
+  "finance": 26,
+  "hr": 5,
+  "incops": 77,
+  "pdlc": 30,
+  "procure": 28,
+  "sales": 1,
+  "support": 7
+ },
+ "edges_by_type": {
+  "Approval -DERIVED_FROM-> Event": 4,
+  "Constraint -DERIVED_FROM-> Event": 24,
+  "Decision -DERIVED_FROM-> Event": 5,
+  "Deployment -DERIVED_FROM-> Event": 1,
+  "Employee -DERIVED_FROM-> Event": 8,
+  "Event -CAUSED_BY-> Event": 912,
+  "Event -FOLLOWS-> Event": 1171,
+  "PurchaseOrder -DERIVED_FROM-> Event": 83,
+  "R01Incident -DERIVED_FROM-> Event": 80,
+  "SalesCommitment -DERIVED_FROM-> Event": 1,
+  "SupportTicket -DERIVED_FROM-> Event": 19,
+  "SupportTicket -ESCALATED_TO-> R01Incident": 1,
+  "VendorInvoice -BILLED_AGAINST-> PurchaseOrder": 10,
+  "VendorInvoice -DERIVED_FROM-> Event": 84
+ }
+}

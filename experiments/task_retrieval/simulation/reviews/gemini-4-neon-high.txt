@@ -1,0 +1,104 @@
+{
+  "verdict": "needs changes first",
+  "defects": [
+    {
+      "what": "Tool namespaces and results leak exact business areas, record schemas, and pre-computed graph edges",
+      "evidence": "Domain-prefixed tools (scm.*, oncall.*, desk.*, crm.*, erp.*, hr.*, iam.*), uniform JSON with \"kind\": \"Change\", sequential prefixed IDs (INC-9006, SUP-600015), and explicit \"links\": [\"REVIEWS from RV-90011\", \"DEPLOYS from build-40006\"] (sim-d04-s95) and \"links\": [\"ESCALATED_TO INC-9005\", \"ESCALATED_TO INC-9006\"] (sim-d05-s64).",
+      "distorts_retrieval_comparison": "high",
+      "why": "Ingestion is supposed to classify unlabeled traces into eight business areas and extract records and links from them. Exposing 1:1 area-mapped tool prefixes, explicit \"kind\" tags, and pre-materialized typed \"links\" arrays turns area routing and graph construction into trivial string parsing, unfairly inflating the area-narrowed + link-following method relative to real messy logs (raw GitHub/Jira/Zendesk/ERP/Slack outputs).",
+      "fix": "Emit realistic, system-native, verbose tool payloads without synthetic \"kind\" wrappers or pre-computed \"links\" edge lists; introduce shared cross-area tools (email, chat, docs, search, spreadsheets) so tool names do not act as an area label cheat sheet."
+    },
+    {
+      "what": "Over-specified, canonicalized staff messages and inbound notification headers make plain search and area routing artificially easy",
+      "evidence": "sessions_starting_with_a_notification: 463/701 (66.1%), median staff_message_words: 35.0; sim-d03-s21 specifies repo acme/carts, title 'Ten-minute checkout inventory reservations', three file paths, and COM-2008; sim-d05-s42 names 'Mei Chen', 'Oxbow Metrics', '12 seats', 'EUR 960' even though the notification omitted them.",
+      "distorts_retrieval_comparison": "high",
+      "why": "Real staff write underspecified messages full of pronouns, partial names, and assumed context ('the hotel CSV bug', 'Mei's PO'). Prepending clean narrator-like notifications to two-thirds of traces and having the user model recite exact canonical names, titles, repos, and domain verbs ('open a SEV2', 'create PO', 'log a ticket') inflates keyword overlap for plain search and makes business-area classification trivially obvious in turn 1.",
+      "fix": "Remove synthetic inbound notification headers from most assistant traces (or replace them with messy, partial raw snippets), and instruct the user model to use ambiguous references, pronouns, informal shorthand, and incomplete details in at least 40-50% of sessions."
+    },
+    {
+      "what": "Silent mid-session aborts, broken multi-step causality, and false links corrupt the record graph",
+      "evidence": "sessions_ending_without_an_assistant_reply: 39/701 (5.6%; 5/38 in sample: sim-d01-s10, sim-d04-s15, sim-d05-s32, sim-d07-s14, sim-d07-s22); sim-d07-s14 links wrong build-40005 (#3909) to INC-9013 (#3911); sim-d05-s47 publishes unmerged \"state\": \"open\" acme/exports#1325; sim-d04-s27/sim-d05-s64 show duplicate incidents INC-9005 and INC-9006, neither resolved, blocking ticket closure; sim-d04-s99 investigates a prod deploy (#3910) that never occurred.",
+      "distorts_retrieval_comparison": "high",
+      "why": "Planned multi-step matters forge ahead even when earlier steps failed, aborted at tool limits, or produced duplicate/invalid state. This creates dead-end chains, missing links, and outright bogus edges (e.g., INC-9013 -> build-40005), arbitrarily penalizing link-following retrieval and decoupling the actual trace corpus from the planner's ground-truth storylines.",
+      "fix": "Enforce server-side workflow preconditions (reject publishing unmerged changes, block duplicate incident creation or reconcile state before scheduling dependent steps), fix turn/tool budgets so sessions do not silently terminate before writing or replying, and verify matter-step postconditions during generation."
+    },
+    {
+      "what": "Cold-start empty ledger and tiny corpus create artificially small candidate sets and break pre-Day-1 workflows",
+      "evidence": "330 total records across 10 days (Employee: 5, Incident: 17, VendorInvoice: 23, PurchaseOrder: 24); sim-d01-s04 finds zero invoices for Morrowe Law Office; sim-d08-s37 cannot find Ines Laurent's grant to revoke; Day 4 messages report 'no access-grant records found' (Daniela Costa) and 'No source approvals' (Mei Chen).",
+      "distorts_retrieval_comparison": "high",
+      "why": "Starting a 600-person company from an empty database on Day 1 leaves only 5 to 57 records per kind, making business-area narrowing unrealistically decisive due to tiny candidate pools and near-zero historical distractors, while simultaneously breaking any story that references pre-existing employees, grants, or supplier history.",
+      "fix": "Pre-seed the ledger before Day 1 with realistic historical background state (active employees and their existing grants, historical invoices/POs, open and closed tickets, prior deals, past incidents and deployments) so pre-existing lookups succeed and every business area contains realistic distractor density."
+    },
+    {
+      "what": "Sessions are overwhelmingly single-system CRUD mutations rather than cross-area read/synthesis work",
+      "evidence": "sessions_by_number_of_systems_written_to: 0: 271 (38.7%), 1: 405 (57.8%), 2: 24 (3.4%), 3: 1 (0.1%) — 94.2% of write sessions touch exactly one system, and 61.3% of all sessions mutate a system of record.",
+      "distorts_retrieval_comparison": "high",
+      "why": "In a real company, most assistant sessions are read-only research, drafting, or analysis, and real investigations routinely span multiple business areas in one sitting (e.g., support + engineering + billing, or sales + procurement + legal). Clean one-system-per-trace partitioning gives area-first retrieval an artificial advantage that breaks down on real cross-functional traces.",
+      "fix": "Reduce direct system-mutation sessions to a realistic 20-30%, expand read-only synthesis/triage sessions, and deliberately design 20-30% of sessions to pull context or act across two or more business areas within the same session."
+    },
+    {
+      "what": "Severe business-area imbalance, inflated outage rate, and narrow domain coverage",
+      "evidence": "Software delivery accounts for 122/330 written records (37.0%: 57 Changes, 36 Reviews, 21 Deployments, 8 Releases) and there are 17 production Incidents in 10 working days (including 3 notifications incidents in 24h: INC-9005, INC-9006, INC-9010), while HR has 5 Employee records (1.5%), Security is solely 28 AccessGrants, and Finance is solely 23 AP VendorInvoices; planned matters follow a rigid 6 x 7 = 42 template.",
+      "distorts_retrieval_comparison": "high",
+      "why": "Evaluation metrics across the eight business areas will be dominated by engineering/incident link chains (SupportTicket -> Incident -> Deployment -> Change -> Review), while HR, non-AP finance, and non-IAM security are too sparse or narrow to test retrieval meaningfully.",
+      "fix": "Rebalance matter counts and daily background work across all eight areas (add recruiting/onboarding/performance/PTO in HR, AR/billing/FP&A/expenses/contracts in Finance, vulns/SOC/vendor reviews/compliance in Security), reduce major production outages to ~2-4 per 10 days, and replace the uniform 6-per-category template with realistic volume ratios."
+    },
+    {
+      "what": "Brittle, low-precision lookup.search fails on natural queries and injects unrelated cross-area records into traces",
+      "evidence": "lookups_finding_nothing: 259/1383 (18.7%); sim-d03-s21 lookup.search(text=\"COM-2008\") returns unrelated GRT-30011 (HR dashboard access) and INC-9003 (SMS outage); sim-d06-s26 lookup.search(text=\"product schema\") returns DEAL-4019, SUP-600028, DEAL-4017; verbose queries in sim-d05-s32 and sim-d07-s22 return no matches.",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Injecting irrelevant records from other business areas into tool results pollutes trace text with false-positive cross-domain entities (hurting both plain search and area classification), while empty results on reasonable queries cause retry loops that exhaust turn budgets and abort workflows.",
+      "fix": "Implement exact ID matching, proper BM25/tokenized scoring, and a minimum relevance cutoff in lookup.search so unrelated records are not returned as padding and multi-word queries do not collapse to empty sets."
+    },
+    {
+      "what": "LLM 'fantasy-compound' naming gives accounts and suppliers unrealistic lexical uniqueness",
+      "evidence": "Honeyrill Grocery, Plumeberry Pantry, Fablecross Suites, Fablegrain Foods, Alderquill Stationery, Emberquill Education, Emberlane Freight Network, BrindleAxle Components Ltd., Brindlepath, Nettlepath, NumaPath, Sablefern Market, Tumbleturn Provisions, Hushgrove Wellness Goods, Mossmere Learning Studio, Morrowe Law Office, Morrowick Kitchen & Table.",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Rare, invented compound proper nouns have artificially high IDF and zero collision with normal business vocabulary, making plain lexical and embedding search much easier than on real customer/vendor lists full of mundane, overlapping names and acronyms (e.g., 'Summit Logistics', 'Summit Retail', 'First National', 'Global Foods'), while repeated LLM roots ('Fable-', '-quill', 'Brindle-', '-path') create synthetic false collisions.",
+      "fix": "Generate mundane, realistic company names from ordinary geographic, surname, acronym, and common-noun patterns, including deliberate real-world name collisions and informal abbreviations used by staff."
+    },
+    {
+      "what": "Cheap-model harness bugs produce null user messages, role swaps, and garbled multilingual tokens",
+      "evidence": "user_message: null appears in sim-d01-s16, sim-d04-s95, sim-d06-s31 and twice in Day 4 staff messages; garbled CJK tokens '】【。}' in sim-d03-s21; user/assistant role confusion in sim-d04-s73 (user outputs the rewritten email with no request, assistant writes a follow-up) and Day 4 user messages ('It's not the new variable — it's what the method does. sort()...', 'I'm sorry the screen went blank...', 'Leave-period revocation preview noted...').",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Null turns, assistant-voiced explanations in user slots, and corrupted tokens are immediate synthetic artifacts that degrade downstream extraction and create distorted query/document representations.",
+      "fix": "Allow multi-step tool calling within a single assistant turn instead of injecting null user continuations; add automated validation filters to reject and regenerate empty turns, unexpected script/token corruption, and role-swapped utterances."
+    },
+    {
+      "what": "Implausible chat-as-CRUD workflows, broken permission boundaries, and directive leakage into records",
+      "evidence": "Engineers ask the assistant to edit code/tests and are told 'I can't make code or test edits' (sim-d02-s23, sim-d03-s10); PRs are reviewed/approved without code diffs or blocked for lacking them (sim-d03-s36); sim-d01-s16 passes prose into files=[]; sim-d02-s37 and sim-d06-s34 stuff 25-word prose policies into iam.grant_access(resource=...); HR assistant grants engineering IAM access unprompted in sim-d01-s10; Support Specialist EMP-1046 commands SEV2 INC-9005; INC-9013 summary embeds prompt instructions ('Link COM-2008 and merged carts#3911; note the deploy/release timeline...').",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Treating a chat assistant as a direct mutation console for prod deploys, PR approvals, HR terminations, and free-text IAM grants without code/diff access or RBAC enforcement produces unrealistic action sequences and embeds prompt directives inside persisted record fields.",
+      "fix": "Match tools to real assistant workflows (give read access to diffs/logs/docs, enforce role-based access control so HR cannot call iam.grant_access and support cannot command SEV2s, validate structured tool arguments like file paths and entitlement IDs, and ensure persisted summaries contain factual state rather than task instructions)."
+    },
+    {
+      "what": "Caricatured persona catchphrases and robotic redundant second turns",
+      "evidence": "Camila Torres repeats 'I don't want to promise...' in 4 Day 4 messages and sim-d08-s41; 'or is that not right?' repeats in consecutive Day 4 turns; pipe-delimited 'a | b | c' shorthand spans engineering, security, procurement, and sales; Turn 2 pointlessly restates already-completed Turn 1 instructions in sim-d03-s21, sim-d03-s36, sim-d03-s75, sim-d05-s47, sim-d06-s35; near-duplicate Day 4 messages ('Publish acme/carts 3.18.2...' twice).",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Verbatim catchphrases create artificial lexical fingerprints per speaker that can skew similarity search, while forced redundant second turns inflate token counts and duplicate facts without introducing realistic conversational refinement or new context.",
+      "fix": "Replace explicit catchphrase instructions in staff personas with broader style parameters (terseness, formality, structure), permit single-turn session completion when the task is done, and only trigger follow-up turns for genuine clarification, pushback, or new facts."
+    },
+    {
+      "what": "Mechanical inter-turn timing, missing weekend ops, and timezone slips",
+      "evidence": "Notification-to-user gaps are consistently 4-19 minutes and inter-turn delays 4-11 minutes (never seconds or hours); zero activity on Sat Nov 7-Sun Nov 8 despite 24/7 retail outages and flash sales; sharp Day 4-5 spike (102, 84 vs 53-57 on Days 1/9/10) and 12:00 UTC cliff (22 vs 49 at 11:00 and 82 at 14:00); UK-based HR (08:37 UTC Manchester induction in sim-d01-s10) says 'morning!' at 15:19 UTC (sim-d05-s61).",
+      "distorts_retrieval_comparison": "low",
+      "why": "Uniform minute-scale spacing and hard weekday cutoffs make temporal clustering and session boundary detection cleaner than in real logs, where chats alternate between rapid-fire exchanges and multi-hour async pauses.",
+      "fix": "Sample response latencies from a heavy-tailed distribution (seconds for active chats, hours for async follow-ups), add realistic weekend on-call/support traffic, stagger matter timelines across the simulation window, and bind staff greetings and schedules to their assigned local timezones."
+    }
+  ],
+  "strengths": [
+    "Multi-day, cross-department storylines are thoughtfully conceived at the planner level (e.g., commercial commitments like COM-2008 or Fablecross property POs flowing through engineering changes, reviews, deployments, releases, support escalations, and deal closure; and unintended regressions like the 900s queue expiry in acme/messaging#2836 causing INC-9010).",
+    "Technical root causes in engineering and incident scenarios are grounded and plausible (multipart upload 5 MiB non-final part minimum, missing promotion state in cache key, shared queue TTL dropping delayed confirmations, accent folding conflating product IDs, pagination boundary row loss).",
+    "Including ~17% non-ledger everyday assistant tasks with no tool calls (spreadsheet formulas, bilingual kitchen deep-clean notice, book swap intranet post, mentoring feedback summary, difficult-conversation phrasing) adds helpful background noise rather than making 100% of traces transactional.",
+    "Non-trivial multi-region UTC distribution with bimodal EMEA/Americas peaks plus overnight/APAC activity, along with realistic operational friction such as abandoned changes (#3907), rollbacks, partial recoveries, and a small rate of tool refusals (22/1920).",
+    "Staff messages span a wide length distribution (1 to 126 words) and include varied registers and occasional multilingual customer text (Spanish tickets, Japanese announcement)."
+  ],
+  "missing_from_a_real_company": [
+    "Unstructured documents and messy collaboration artifacts: multi-person Slack/Teams threads, long email chains with quoted replies and signatures, Confluence/Notion runbooks and RFCs, postmortems, spreadsheets/CSVs, PDFs/contracts/SOWs, raw log snippets, stack traces, SQL queries, and actual code diffs/CI output.",
+    "Core business functions beyond engineering, support, and AP: Finance beyond vendor invoices (customer billing/AR, collections, credit notes, revenue recognition, FP&A/budgeting, payroll, employee expenses, tax); HR beyond status flips (recruiting/ATS, interviews, offers, onboarding tasks, performance reviews, comp/benefits, PTO, employee relations); Security beyond IAM grants (CVE/vulnerability triage, phishing/SOC alerts, vendor security questionnaires, secrets rotation, compliance evidence); Legal/privacy (NDAs, DPAs, contract redlines); Product/Design and Marketing.",
+    "Pre-existing historical context and high-volume routine work: thousands of legacy tickets, deals, PRs, invoices, active access grants, and closed incidents, plus routine low-drama daily work that outnumbers major production outages by an order of magnitude.",
+    "Ambiguous, mistaken, and low-context human references: pronouns, stale project codenames, wrong record numbers, informal customer abbreviations, typos, conflicting recollections between colleagues, and exploratory questions that end without any system write.",
+    "Real approval and change-management friction: manager/finance/security approval chains, CI/CD checks, PR code review discussions over actual lines of code, and shift/timezone handoffs with genuine context loss.",
+    "Weekend and after-hours on-call/support activity, as well as rapid-fire back-and-forth troubleshooting turns seconds apart mixed with multi-hour async pauses."
+  ]
+}

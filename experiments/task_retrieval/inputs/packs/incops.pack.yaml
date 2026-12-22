@@ -1,0 +1,205 @@
+pack:
+  name: incops
+  version: 1.0.0
+  requires:
+  - core>=1.1
+  - pdlc>=1.0
+  owner: r01
+types:
+  nodes:
+    R01Incident:
+      key:
+      - scope
+      - incident_key
+      properties:
+        incident_key: string
+        severity: string
+        title: string
+        scope: string
+        region: string
+        summary: string
+        service: string
+        resolution_summary: string
+        confirmed_root_cause: string
+        root_cause_note: string
+        message: string
+        status: string
+        update_seq: int
+      text_fields:
+      - title
+      - summary
+      - message
+      - resolution_summary
+  edges:
+    ASSOCIATED_DEPLOYMENT:
+      from:
+      - R01Incident
+      to:
+      - pdlc:Deployment
+events:
+  incops.incident.opened:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+        severity:
+          type: string
+          required: false
+        title:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        summary:
+          type: string
+          required: false
+        service:
+          type: string
+          required: false
+  incops.incident.resolved:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+        region:
+          type: string
+          required: false
+        resolution_summary:
+          type: string
+          required: false
+        confirmed_root_cause:
+          type: string
+          required: false
+        service:
+          type: string
+          required: false
+  incops.incident.updated:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+        root_cause_note:
+          type: string
+          required: false
+        region:
+          type: string
+          required: false
+        message:
+          type: string
+          required: false
+        status:
+          type: string
+          required: false
+        service:
+          type: string
+          required: false
+        update_seq:
+          type: integer
+          required: false
+  incops.associated_deployment.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        incident_scope:
+          type: string
+          required: true
+        incident_key:
+          type: string
+          required: true
+        environment:
+          type: string
+          required: true
+        artifact_id:
+          type: string
+          required: true
+        started_at:
+          type: string
+          required: true
+projection:
+- event: incops.incident.opened
+  upsert:
+  - type: R01Incident
+    key:
+      scope: $.scope
+      incident_key: $.incident_key
+    set:
+      severity: $.severity
+      title: $.title
+      region: $.region
+      summary: $.summary
+      service: $.service
+- event: incops.incident.resolved
+  upsert:
+  - type: R01Incident
+    key:
+      scope: $.scope
+      incident_key: $.incident_key
+    set:
+      region: $.region
+      resolution_summary: $.resolution_summary
+      confirmed_root_cause: $.confirmed_root_cause
+      service: $.service
+- event: incops.incident.updated
+  upsert:
+  - type: R01Incident
+    key:
+      scope: $.scope
+      incident_key: $.incident_key
+    set:
+      root_cause_note: $.root_cause_note
+      region: $.region
+      message: $.message
+      status: $.status
+      service: $.service
+      update_seq: $.update_seq
+- event: incops.associated_deployment.recorded
+  edges:
+  - type: ASSOCIATED_DEPLOYMENT
+    from:
+      type: R01Incident
+      key:
+        scope: $.incident_scope
+        incident_key: $.incident_key
+    to:
+      type: pdlc:Deployment
+      key:
+        environment: $.environment
+        artifact_id: $.artifact_id
+        started_at: $.started_at
+retrieval:
+  seed_types:
+  - R01Incident
+  key_patterns:
+    R01Incident: INC-\d+
+  intents:
+    deployment_history:
+      description: Find the deployment linked to a service incident
+      keywords:
+      - deployment
+      - rollout
+      weights:
+        ASSOCIATED_DEPLOYMENT: 5

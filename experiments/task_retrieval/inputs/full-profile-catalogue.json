@@ -1,0 +1,96 @@
+{
+  "bundle": "sha256:53ec8f65e2b4345e5af62af5b38313779a80f35b35526fc659dc039b9c3ad825",
+  "domains": {
+    "hr": "Employee identity, department and dated employment status.",
+    "procure": "Purchase orders, suppliers, approvals and the dates of those approvals.",
+    "finance": "Vendor invoices, billed amounts, settlement and payment dates.",
+    "security": "Access grants, resources, grant holders and revocation.",
+    "pdlc": "Changes, reviews, tests, software releases and deployments.",
+    "incops": "Production incidents, affected services, mitigation and recovery.",
+    "support": "Customer tickets, reported issues, escalation and closure.",
+    "sales": "Deals, customer accounts, commercial commitments and signing."
+  },
+  "intents": {
+    "why": {
+      "pack": "core",
+      "description": "Causes and reasons behind an event"
+    },
+    "who_is": {
+      "pack": "core",
+      "description": "Who a person, agent or team is"
+    },
+    "trace": {
+      "pack": "pdlc",
+      "description": "Follow a requirement or request through design, code, tests and deployment"
+    },
+    "completeness": {
+      "pack": "pdlc",
+      "description": "Find artifacts missing an expected link (requirement without test, change without review)"
+    },
+    "status": {
+      "pack": "pdlc",
+      "description": "Current, non-superseded state of a decision, spec or design"
+    },
+    "impact": {
+      "pack": "pdlc",
+      "description": "What is affected if this changes"
+    },
+    "preflight": {
+      "pack": "pdlc",
+      "description": "Before acting on an artifact, surface lessons, open incidents, failing tests and constraints"
+    },
+    "deployment_history": {
+      "pack": "incops",
+      "description": "Find the deployment linked to a service incident"
+    },
+    "approval": {
+      "pack": "procure",
+      "description": "Identify who approved a purchase and when"
+    },
+    "invoice_order": {
+      "pack": "finance",
+      "description": "Identify the purchase order billed by an invoice"
+    },
+    "dealchange": {
+      "pack": "sales",
+      "description": "software change"
+    },
+    "commitment_delivery": {
+      "pack": "sales",
+      "description": "Find the release that delivered a customer commitment"
+    },
+    "access_holder": {
+      "pack": "security",
+      "description": "Identify the employee holding a resource grant"
+    },
+    "escalation": {
+      "pack": "support",
+      "description": "Find the incident associated with a customer report"
+    }
+  },
+  "questions": {
+    "domain_hr": "Does answering this request require evidence about the following domain? Employee identity, department and dated employment status. An incidental mention is insufficient.",
+    "domain_procure": "Does answering this request require evidence about the following domain? Purchase orders, suppliers, approvals and the dates of those approvals. An incidental mention is insufficient.",
+    "domain_finance": "Does answering this request require evidence about the following domain? Vendor invoices, billed amounts, settlement and payment dates. An incidental mention is insufficient.",
+    "domain_security": "Does answering this request require evidence about the following domain? Access grants, resources, grant holders and revocation. An incidental mention is insufficient.",
+    "domain_pdlc": "Does answering this request require evidence about the following domain? Changes, reviews, tests, software releases and deployments. An incidental mention is insufficient.",
+    "domain_incops": "Does answering this request require evidence about the following domain? Production incidents, affected services, mitigation and recovery. An incidental mention is insufficient.",
+    "domain_support": "Does answering this request require evidence about the following domain? Customer tickets, reported issues, escalation and closure. An incidental mention is insufficient.",
+    "domain_sales": "Does answering this request require evidence about the following domain? Deals, customer accounts, commercial commitments and signing. An incidental mention is insufficient.",
+    "intent_why": "Does the user request the following task? Causes and reasons behind an event",
+    "intent_who_is": "Does the user request the following task? Who a person, agent or team is",
+    "intent_trace": "Does the user request the following task? Follow a requirement or request through design, code, tests and deployment",
+    "intent_completeness": "Does the user request the following task? Find artifacts missing an expected link (requirement without test, change without review)",
+    "intent_status": "Does the user request the following task? Current, non-superseded state of a decision, spec or design",
+    "intent_impact": "Does the user request the following task? What is affected if this changes",
+    "intent_preflight": "Does the user request the following task? Before acting on an artifact, surface lessons, open incidents, failing tests and constraints",
+    "intent_deployment_history": "Does the user request the following task? Find the deployment linked to a service incident",
+    "intent_approval": "Does the user request the following task? Identify who approved a purchase and when",
+    "intent_invoice_order": "Does the user request the following task? Identify the purchase order billed by an invoice",
+    "intent_dealchange": "Does the user request the following task? software change",
+    "intent_commitment_delivery": "Does the user request the following task? Find the release that delivered a customer commitment",
+    "intent_access_holder": "Does the user request the following task? Identify the employee holding a resource grant",
+    "intent_escalation": "Does the user request the following task? Find the incident associated with a customer report",
+    "needs_clarification": "Is more information from the user needed to determine what they are asking from the permitted context?"
+  }
+}

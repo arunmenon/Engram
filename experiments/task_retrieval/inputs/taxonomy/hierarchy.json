@@ -1,0 +1,3479 @@
+{
+  "Finance": {
+    "ontology": "finance",
+    "pinned_file": "docs/review/ontology-platform/jev-evaluation/eight-domain/finance.pack.yaml",
+    "ownership_boundary": "Owns financial recognition and settlement. Sales supplies accepted commercial terms; Procurement supplies orders and receipts; HR supplies approved pay inputs.",
+    "subdomains": {
+      "General Ledger and Close": {
+        "proposed_business_sources": [
+          "Role/system: Controller; ERP general ledger. Lifecycle: period open \u2192 journal \u2192 reconcile \u2192 review \u2192 close \u2192 lock \u2192 reopen (exception).",
+          "Role / Source System: AP Lead & Accounting Manager / AP Automation + ERP | Lifecycle: Accrued/Invoiced -> Matched -> Approved -> Disbursed -> Reconciled"
+        ],
+        "capabilities": {
+          "CAP-F1.1.1": {
+            "proposed_records": [
+              "journal entry \u2194 account, entity, cost centre, preparer, approver, supporting document. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.1.1",
+                "activity": "post an accrual for an unbilled vendor service",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-11",
+                "activity": "Unbilled period-end accrual estimation",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.1.2": {
+            "proposed_records": [
+              "account \u2194 subledger balance, bank statement, reconciling items, sign-off. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.1.2",
+                "activity": "reconcile cash to the bank statement",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.1.3": {
+            "proposed_records": [
+              "close task \u2194 owner, dependency, period, status. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.1.3",
+                "activity": "confirm close readiness",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.1.4": {
+            "proposed_records": [
+              "adjustment \u2194 original entry, reason, approver, restated report. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.1.4",
+                "activity": "correct a misclassified expense from a closed quarter",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N1.2.2",
+                "activity": "Execute close checklist and post material prior-period adjustment",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-12c",
+                "activity": "Post-close AP changes audit",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N1.4.2": {
+            "proposed_records": [
+              "`PayrollRun/CommissionStatement/EquityGrant -> AmortizationSchedule -> GLJournal`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N1.4.2",
+                "activity": "Book monthly payroll, bonus, commission amortization, and SBC journals",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N1.4.3": {
+            "proposed_records": [
+              "`Epic/Project -> DevPhase -> EngineeringEffortEstimate -> CapitalizedAsset -> Amortization`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N1.4.3",
+                "activity": "Classify quarterly R&D projects into preliminary, application-development, or maintenance phases",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Order-to-Cash": {
+        "proposed_business_sources": [
+          "Role/system: Billing operations and revenue accountant; billing system plus ERP receivables. Lifecycle: contract \u2192 invoice \u2192 payment \u2192 recognition \u2192 renewal, credit or write-off.",
+          "Cash application lead; AR subledger and remittance feed; receive \u2192 match \u2192 allocate \u2192 reconcile"
+        ],
+        "capabilities": {
+          "CAP-F1.2.1": {
+            "proposed_records": [
+              "invoice \u2194 customer, contract, subscription, price, tax, billing contact. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.2.1",
+                "activity": "issue a mid-term upgrade invoice",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N1.1.1",
+                "activity": "Generate monthly/annual invoice batch",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.2.2": {
+            "proposed_records": [
+              "contract \u2194 performance obligation, schedule, deferred balance, invoice. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.2.2",
+                "activity": "rebuild a schedule after a contract modification",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N1.2.1",
+                "activity": "Allocate transaction price and post monthly rev-rec journals",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.2.3": {
+            "proposed_records": [
+              "invoice \u2194 payment, due date, dunning step, dispute, account owner. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.2.3",
+                "activity": "decide whether to escalate an overdue account",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.2.4": {
+            "proposed_records": [
+              "credit memo \u2194 invoice, reason, originating case or incident, approver. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.2.4",
+                "activity": "issue a service credit after an outage",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C01": {
+            "proposed_records": [
+              "Customer receipt \u2192 bank transaction \u2192 allocation \u2192 customer invoice; unapplied amount and currency "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N1.1.2",
+                "activity": "Reconcile incoming wires and trigger aged-invoice dunning",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-C01",
+                "activity": "Which incoming payments remain unapplied as of the reconciliation date?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Accounts Payable and Expenses": {
+        "proposed_business_sources": [
+          "Role/system: AP lead; ERP payables and expense tool. Lifecycle: invoice received \u2192 matched \u2192 approved \u2192 scheduled \u2192 paid \u2192 voided or disputed.",
+          "Accounts payable lead; AP subledger and settlements; post \u2192 age \u2192 settle \u2192 snapshot"
+        ],
+        "capabilities": {
+          "CAP-F1.3.1": {
+            "proposed_records": [
+              "vendor invoice \u2194 PO, receipt, vendor, tolerance, approver. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.3.1",
+                "activity": "resolve a price-mismatch hold",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N1.4.1",
+                "activity": "Validate vendor bill against PO and release ACH/wire payment run",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "FIN-AP-02",
+                "activity": "GL & cost-center coding verification",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-03",
+                "activity": "Duplicate & resubmitted bill check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-04",
+                "activity": "3-way match (PO / receipt / invoice)",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "FIN-AP-05",
+                "activity": "Non-PO & orphan invoice triage",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "FIN-AP-06",
+                "activity": "Vendor billing dispute & short-pay tracking",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "finance/edge/BILLED_AGAINST",
+              "finance/field/VendorInvoice/amount_decimal",
+              "finance/field/VendorInvoice/currency",
+              "finance/field/VendorInvoice/invoice_id",
+              "finance/node/VendorInvoice",
+              "procure/field/PurchaseOrder/po_id",
+              "procure/node/PurchaseOrder"
+            ]
+          },
+          "CAP-F1.3.2": {
+            "proposed_records": [
+              "payment \u2194 invoice, vendor bank details, batch, approver. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.3.2",
+                "activity": "release the weekly batch",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-07",
+                "activity": "Payment-run prioritization & cash timing",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-08",
+                "activity": "Payment return & remittance tracing",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-09",
+                "activity": "Unapplied credit memos & overpayments",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-12b",
+                "activity": "Disbursement approver audit",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-13a",
+                "activity": "Unauthorized payment authority check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-13b",
+                "activity": "Split-payment threshold evasion check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.3.3": {
+            "proposed_records": [
+              "expense report \u2194 employee, receipt, policy rule, manager, cost centre. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.3.3",
+                "activity": "approve an over-limit expense",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C02": {
+            "proposed_records": [
+              "Vendor bill and due date \u2192 outstanding payable \u2192 settlement history and aging snapshot "
+            ],
+            "lookups": [
+              {
+                "task_id": "FIN-AP-01",
+                "activity": "Invoice status & routing lookup",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-12a",
+                "activity": "Point-in-time AP aging reconstruction",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "FIN-AP-14",
+                "activity": "Current open payables & aging view",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-C02",
+                "activity": "Which bills were outstanding at period close?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "finance",
+          "procure"
+        ]
+      },
+      "Planning and Metrics": {
+        "proposed_business_sources": [
+          "Role/system: FP&A; planning tool fed by ERP, CRM and HR system. Lifecycle: budget \u2192 forecast \u2192 actuals \u2192 variance \u2192 reforecast."
+        ],
+        "capabilities": {
+          "CAP-F1.4.1": {
+            "proposed_records": [
+              "budget line \u2194 cost centre, position, plan version, owner. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.4.1",
+                "activity": "check whether a requisition is funded",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-02b",
+                "activity": "Cost-center budget authority lookup",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.4.2": {
+            "proposed_records": [
+              "actual \u2194 budget line, driver, commentary. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.4.2",
+                "activity": "explain a cloud-cost overrun",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N1.3.2",
+                "activity": "Run monthly budget-vs-actual variance review with department heads",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.4.3": {
+            "proposed_records": [
+              "subscription \u2194 customer, contract, movement type (new, expansion, contraction, churn). "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.4.3",
+                "activity": "produce a quarter-end recurring-revenue bridge",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N1.3.1",
+                "activity": "Publish monthly ARR waterfall and net retention cohorts",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Treasury, Tax and Audit": {
+        "proposed_business_sources": [
+          "Role/system: Treasurer or tax lead; bank portals, tax engine, control repository. Lifecycle: position \u2192 file or attest \u2192 evidence \u2192 remediate.",
+          "Tax lead; Tax filing register; identify obligation \u2192 prepare \u2192 submit \u2192 acknowledge"
+        ],
+        "capabilities": {
+          "CAP-F1.5.1": {
+            "proposed_records": [
+              "bank account \u2194 balance, forecast inflow and outflow, entity. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.5.1",
+                "activity": "confirm cover for payroll",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N1.3.3",
+                "activity": "Model 13-week cash flow and respond to sudden bank/FX shock",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.5.2": {
+            "proposed_records": [
+              "invoice line \u2194 jurisdiction, customer tax status, rate, exemption certificate. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.5.2",
+                "activity": "validate a customer's exemption",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F1.5.3": {
+            "proposed_records": [
+              "control \u2194 evidence, period, performer, exception. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F1.5.3",
+                "activity": "supply evidence of a quarterly access review of the ERP",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N1.2.3",
+                "activity": "Fulfill auditor PBC sample proving revenue/expense cutoff",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/employee_id",
+              "hr/node/Employee",
+              "security/edge/GRANTED_TO",
+              "security/field/AccessGrant/grant_id",
+              "security/field/AccessGrant/granted_on",
+              "security/field/AccessGrant/resource",
+              "security/field/AccessGrant/revoked_on",
+              "security/node/AccessGrant"
+            ]
+          },
+          "CAP-C03": {
+            "proposed_records": [
+              "Tax entity \u2192 jurisdiction \u2192 return period \u2192 liability \u2192 filing and acknowledgement "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C03",
+                "activity": "Which entity filings lack an acknowledgement for this tax period?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "hr",
+          "security"
+        ]
+      }
+    }
+  },
+  "Procurement": {
+    "ontology": "procure",
+    "pinned_file": "docs/review/ontology-platform/jev-evaluation/eight-domain/procure.pack.yaml",
+    "ownership_boundary": "Owns purchasing decisions and supplier lifecycle. Security assesses risk; Legal approves legal terms; Finance executes disbursement.",
+    "subdomains": {
+      "Intake and Sourcing": {
+        "proposed_business_sources": [
+          "Role/system: requester and buyer; intake or procure-to-pay tool. Lifecycle: request \u2192 triage \u2192 sourcing \u2192 selection \u2192 approval.",
+          "Procurement approvals owner; Approval policy and delegation register; delegate \u2192 approve \u2192 expire \u2192 audit"
+        ],
+        "capabilities": {
+          "CAP-F2.1.1": {
+            "proposed_records": [
+              "request \u2194 requester, cost centre, budget line, category, approver chain. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.1.1",
+                "activity": "route a new software request",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N2.1.1",
+                "activity": "Triage new software/service request and confirm funded budget line",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-01",
+                "activity": "Purchase request status & bottleneck lookup",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F2.1.2": {
+            "proposed_records": [
+              "sourcing event \u2194 candidates, quotes, evaluation scores, decision. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.1.2",
+                "activity": "compare three quotes",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N2.1.2",
+                "activity": "Run multi-vendor RFP or approve urgent sole-source exception",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-12",
+                "activity": "Duplicate tool / category overlap check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F2.1.3": {
+            "proposed_records": [
+              "request \u2194 exception reason, approver, after-the-fact PO. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.1.3",
+                "activity": "regularise a purchase made without a PO",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-08",
+                "activity": "Retroactive / shadow-IT maverick spend triage",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C04": {
+            "proposed_records": [
+              "PO or contract amendment \u2192 approval \u2192 signer \u2192 effective delegation, scope, spend limit and currency "
+            ],
+            "lookups": [
+              {
+                "task_id": "HR-EMP-09b",
+                "activity": "Active approval-delegate lookup",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-02a",
+                "activity": "Required PO approval matrix lookup",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-06",
+                "activity": "Split-requisition threshold bypass check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-11a",
+                "activity": "Historical vendor spend approver audit",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "PRC-PO-13",
+                "activity": "Single PO approval provenance",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "PRC-PO-14",
+                "activity": "Historical approval authority",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-C04",
+                "activity": "Who held signing authority for this amendment on its effective date?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/employee_id",
+              "hr/node/Employee",
+              "procure/edge/APPROVED_BY",
+              "procure/field/Approval/approval_id",
+              "procure/field/Approval/approved_on",
+              "procure/field/Approval/po_id",
+              "procure/field/PurchaseOrder/issued_on",
+              "procure/field/PurchaseOrder/po_id",
+              "procure/node/Approval",
+              "procure/node/PurchaseOrder"
+            ]
+          }
+        },
+        "contributing_ontologies": [
+          "hr",
+          "procure"
+        ]
+      },
+      "Vendor Management": {
+        "proposed_business_sources": [
+          "Role/system: vendor manager; vendor master in ERP plus risk register. Lifecycle: onboard \u2192 assess \u2192 active \u2192 review \u2192 offboard."
+        ],
+        "capabilities": {
+          "CAP-F2.2.1": {
+            "proposed_records": [
+              "vendor \u2194 legal entity, tax ID, bank details, contacts, owner. "
+            ],
+            "lookups": [
+              {
+                "task_id": "FIN-AP-10",
+                "activity": "Vendor bank-detail change verification",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N2.3.1",
+                "activity": "Audit vendor master for parent-child consolidation and verified tax/banking records",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F2.2.2": {
+            "proposed_records": [
+              "vendor \u2194 assessment, data categories, findings, review date. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.2.2",
+                "activity": "decide whether a vendor needs reassessment",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N2.1.3",
+                "activity": "Route vendor data-access scope to Security and Legal prior to commercial award",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-03",
+                "activity": "Vendor compliance prerequisite check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F2.2.3": {
+            "proposed_records": [
+              "vendor \u2194 service-level results, issues, contract, access grants. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.2.3",
+                "activity": "offboard a vendor",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Contracts and Renewals": {
+        "proposed_business_sources": [
+          "Role/system: contract manager; contract repository. Lifecycle: draft \u2192 negotiate \u2192 sign \u2192 active \u2192 amend \u2192 renew or terminate."
+        ],
+        "capabilities": {
+          "CAP-F2.3.1": {
+            "proposed_records": [
+              "contract \u2194 vendor, amendments, term, notice period, owner, price schedule. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.3.1",
+                "activity": "answer what cancellation notice applies",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-11b",
+                "activity": "Historical vendor contract version lineage",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F2.3.2": {
+            "proposed_records": [
+              "contract \u2194 renewal date, notice deadline, usage, business owner. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.3.2",
+                "activity": "prepare a renewal decision",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N2.2.2",
+                "activity": "Review renewals 90\u2013120 days before notice cutoff and issue non-renewal or renegotiation notice",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-09",
+                "activity": "Auto-renewal & opt-out notice tracking",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F2.3.3": {
+            "proposed_records": [
+              "licence \u2194 contract, assigned user, last use. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.3.3",
+                "activity": "reclaim unused seats",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Purchase Orders and Receiving": {
+        "proposed_business_sources": [
+          "Role/system: buyer; ERP purchasing. Lifecycle: PO created \u2192 approved \u2192 sent \u2192 received \u2192 invoiced \u2192 closed."
+        ],
+        "capabilities": {
+          "CAP-F2.4.1": {
+            "proposed_records": [
+              "PO \u2194 request, vendor, lines, approver, change history. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F2.4.1",
+                "activity": "raise a change order",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N2.2.1",
+                "activity": "Finalize order form terms and issue matching ERP purchase order",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "PRC-PO-04",
+                "activity": "Open PO commitment & burn-down view",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-05",
+                "activity": "PO change order & amendment lineage",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-10",
+                "activity": "Stale open PO & encumbrance cleanup",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-11c",
+                "activity": "Historical PO unit-rate pricing audit",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "procure/field/PurchaseOrder/issued_on",
+              "procure/field/PurchaseOrder/po_id",
+              "procure/field/PurchaseOrder/supplier",
+              "procure/node/PurchaseOrder"
+            ]
+          },
+          "CAP-F2.4.2": {
+            "proposed_records": [
+              "receipt \u2194 PO line, receiver, date, quantity or milestone. "
+            ],
+            "lookups": [
+              {
+                "task_id": "PRC-PO-07",
+                "activity": "Goods/service receipt confirmation",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "procure"
+        ]
+      }
+    }
+  },
+  "Human Resources": {
+    "ontology": "hr",
+    "pinned_file": "docs/review/ontology-platform/jev-evaluation/eight-domain/hr.pack.yaml",
+    "ownership_boundary": "Owns employment and eligibility facts. Finance owns disbursement; identity administrators own technical access changes.",
+    "subdomains": {
+      "Talent Acquisition": {
+        "proposed_business_sources": [
+          "Role/system: recruiter and hiring manager; applicant tracking system. Lifecycle: requisition \u2192 sourcing \u2192 interview \u2192 offer \u2192 accept \u2192 hire or close."
+        ],
+        "capabilities": {
+          "CAP-F3.1.1": {
+            "proposed_records": [
+              "requisition \u2194 position, budget line, hiring manager, level, location. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.1.1",
+                "activity": "open a backfill",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.1.1",
+                "activity": "Open approved requisition and move candidates through structured interview stages",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F3.1.2": {
+            "proposed_records": [
+              "candidate \u2194 application, stage, interviewer feedback, requisition. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.1.2",
+                "activity": "summarise feedback for a hiring decision",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F3.1.3": {
+            "proposed_records": [
+              "offer \u2194 candidate, level, band, approver, start date. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.1.3",
+                "activity": "approve an above-band offer",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.1.2",
+                "activity": "Assemble offer package, secure comp/board equity approval, and clear background check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-07",
+                "activity": "No-show, rescinded offer, or start-date slip",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Employee Records and Lifecycle": {
+        "proposed_business_sources": [
+          "Role/system: HR operations; HR information system (authoritative for worker identity). Lifecycle: pre-hire \u2192 onboard \u2192 active \u2192 change \u2192 leave \u2192 terminate \u2192 rehire.",
+          "HR operations lead; HR identity and assignment history; link person \u2192 open interval \u2192 transition \u2192 validate prior service"
+        ],
+        "capabilities": {
+          "CAP-F3.2.1": {
+            "proposed_records": [
+              "worker \u2194 position, manager, start date, equipment, access bundle. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.2.1",
+                "activity": "trigger day-one provisioning",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-04",
+                "activity": "Upcoming start-date & onboarding readiness",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-10",
+                "activity": "Mandatory employment record completeness",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F3.2.2": {
+            "proposed_records": [
+              "worker \u2194 position, manager, department, effective-dated job record. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.2.2",
+                "activity": "process a transfer",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.2.2",
+                "activity": "Process promotion/transfer or reconstruct reporting tree for a past audit/commission dispute",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-02a",
+                "activity": "Manager reporting-tree lookup",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-03",
+                "activity": "Managerless or unallocated worker check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-05",
+                "activity": "Role, team, or classification transfer tracking",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-12",
+                "activity": "Audit late entries against HR effective dates",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-14",
+                "activity": "Current headcount & roster by org dimension",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "PRC-PO-02b",
+                "activity": "Approver current active-role verification",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/effective_on",
+              "hr/field/Employee/employee_id",
+              "hr/field/Employee/employment_status",
+              "hr/node/Employee",
+              "procure/edge/APPROVED_BY",
+              "procure/field/Approval/approval_id",
+              "procure/field/Approval/approved_on",
+              "procure/field/Approval/po_id",
+              "procure/node/Approval"
+            ]
+          },
+          "CAP-F3.2.3": {
+            "proposed_records": [
+              "worker \u2194 termination date, reason, assets, access, final pay items. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.2.3",
+                "activity": "run an involuntary termination",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "HR-EMP-06",
+                "activity": "Separation effective-time & urgency handoff",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/effective_on",
+              "hr/field/Employee/employee_id",
+              "hr/field/Employee/employment_status",
+              "hr/node/Employee"
+            ]
+          },
+          "CAP-F3.2.4": {
+            "proposed_records": [
+              "contractor \u2194 vendor, sponsor, statement of work, end date, access. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.2.4",
+                "activity": "extend a contractor",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.1.3",
+                "activity": "Classify and extend or convert long-tenured contractor",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-08",
+                "activity": "Contingent/contractor engagement-end tracking",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C05": {
+            "proposed_records": [
+              "Person \u2192 employment or contract intervals \u2192 identity transition \u2192 effective eligibility policy "
+            ],
+            "lookups": [
+              {
+                "task_id": "HR-EMP-01",
+                "activity": "Worker classification lookup",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-11",
+                "activity": "Point-in-time employment & org reconstruction",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-13",
+                "activity": "Rehire & contractor-to-FTE identity linkage",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-15",
+                "activity": "Recorded employment status",
+                "pinned_pack_assessment": "supported"
+              },
+              {
+                "task_id": "TASK-C05",
+                "activity": "Which earlier service intervals count for this returning worker?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/effective_on",
+              "hr/field/Employee/employee_id",
+              "hr/field/Employee/employment_status",
+              "hr/node/Employee"
+            ]
+          }
+        },
+        "contributing_ontologies": [
+          "hr",
+          "procure"
+        ]
+      },
+      "Compensation, Payroll and Benefits": {
+        "proposed_business_sources": [
+          "Role/system: compensation and payroll specialists; payroll system and benefits provider. Lifecycle: plan \u2192 change \u2192 calculate \u2192 approve \u2192 pay \u2192 correct.",
+          "Compensation lead; Equity administration system; authorize award \u2192 grant \u2192 vest \u2192 exercise or cancel",
+          "HR benefits lead; Restricted accommodations register; request \u2192 approve \u2192 implement \u2192 review"
+        ],
+        "capabilities": {
+          "CAP-F3.3.1": {
+            "proposed_records": [
+              "pay run \u2194 worker, salary, deductions, time off, tax jurisdiction. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.3.1",
+                "activity": "validate a pay run",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.3.1",
+                "activity": "Audit payroll variance report and release biweekly/monthly payroll funding",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F3.3.2": {
+            "proposed_records": [
+              "proposal \u2194 worker, band, rating, budget pool, approver. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.3.2",
+                "activity": "check a manager's proposals against the pool",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.3.2",
+                "activity": "Execute annual merit/promo cycle and run gender/level pay-equity regression",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F3.3.3": {
+            "proposed_records": [
+              "correction \u2194 original pay run, effective date, reason. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.3.3",
+                "activity": "compute back pay for a late-entered raise",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F3.3.4": {
+            "proposed_records": [
+              "worker \u2194 plan, dependants, leave request, balance, policy. Person \u2192 employment intervals \u2192 effective benefit policy \u2192 eligibility decision."
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.3.4",
+                "activity": "approve extended leave",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.3.3",
+                "activity": "Administer intermittent medical leave with state disability coordination and retro-pay true-up",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "HR-EMP-09a",
+                "activity": "Leave of absence (LOA) state & return date",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C06": {
+            "proposed_records": [
+              "Person \u2192 award approval \u2192 vesting schedule \u2192 cancellation/exercise; finance books expense "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C06",
+                "activity": "Which grant version governed vesting on the transfer date?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C15": {
+            "proposed_records": [
+              "Restricted request \u2192 approved adjustment \u2192 effective interval and reviewer "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C15",
+                "activity": "Which approved adjustment is due for confidential review?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Performance, Learning and Employee Relations": {
+        "proposed_business_sources": [
+          "Role/system: HR business partner; performance tool, learning system, restricted case file. Lifecycle: goal \u2192 review \u2192 calibrate \u2192 outcome; case open \u2192 investigate \u2192 resolve.",
+          "Employee relations lead; Restricted case and hold register; issue hold \u2192 notify \u2192 acknowledge \u2192 release"
+        ],
+        "capabilities": {
+          "CAP-F3.4.1": {
+            "proposed_records": [
+              "review \u2194 worker, reviewer, period, rating, goals. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.4.1",
+                "activity": "identify overdue reviews",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.4.1",
+                "activity": "Run semi-annual calibration and track 60-day PIP milestones",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F3.4.2": {
+            "proposed_records": [
+              "assignment \u2194 worker, course, due date, completion. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.4.2",
+                "activity": "report non-completion of security training",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.4.3",
+                "activity": "Enforce annual policy re-attestation and escalate overdue completions to managers",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F3.4.3": {
+            "proposed_records": [
+              "case \u2194 parties, allegations, evidence, outcome, access list. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F3.4.3",
+                "activity": "open an investigation",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N3.4.2",
+                "activity": "Open privileged misconduct investigation and trigger IT/Security mailbox preservation hold",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C07": {
+            "proposed_records": [
+              "Restricted case \u2192 hold instruction \u2192 custodian \u2192 acknowledgement and release "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C07",
+                "activity": "Which custodians acknowledged the hold for the case?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      }
+    }
+  },
+  "Security": {
+    "ontology": "security",
+    "pinned_file": "docs/review/ontology-platform/jev-evaluation/eight-domain/security.pack.yaml",
+    "ownership_boundary": "Owns technical risk and access enforcement. HR supplies effective employment changes; Incident Operations coordinates availability response.",
+    "subdomains": {
+      "Identity and Access": {
+        "proposed_business_sources": [
+          "Role/system: identity team; identity provider and access-request workflow. Lifecycle: request \u2192 approve \u2192 provision \u2192 review \u2192 revoke.",
+          "Role / Source System: IAM & CorpSec Lead / IdP (Okta) + MDM + PAM | Lifecycle: Requested -> Approved -> Provisioned -> Reviewed -> Revoked",
+          "Identity security lead; Identity and secrets inventory; assign owner \u2192 issue \u2192 rotate \u2192 expire",
+          "Endpoint security lead; Device inventory and endpoint management; enroll \u2192 observe posture \u2192 contain \u2192 recover"
+        ],
+        "capabilities": {
+          "CAP-F4.1.1": {
+            "proposed_records": [
+              "grant \u2194 identity, role, system, approver, justification, expiry. Time-bounded authorization \u2192 technical grant \u2192 principal and resource. Disclosure policy is a separate requirement."
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.1.1",
+                "activity": "approve production database access",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SEC-ACC-01",
+                "activity": "Subject effective-access footprint",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SEC-ACC-02",
+                "activity": "System/resource privilege roster",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SEC-ACC-03",
+                "activity": "Grant approval & expiry provenance",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SEC-ACC-12",
+                "activity": "Point-in-time access reconstruction",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SEC-ACC-14",
+                "activity": "Pending access request status",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/employee_id",
+              "hr/node/Employee",
+              "security/edge/GRANTED_TO",
+              "security/field/AccessGrant/grant_id",
+              "security/field/AccessGrant/granted_on",
+              "security/field/AccessGrant/resource",
+              "security/field/AccessGrant/revoked_on",
+              "security/node/AccessGrant"
+            ]
+          },
+          "CAP-F4.1.2": {
+            "proposed_records": [
+              "review \u2194 system, reviewer, entitlement snapshot, decisions. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.1.2",
+                "activity": "run a quarterly review of privileged roles",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SEC-ACC-05",
+                "activity": "Segregation-of-duties (SoD) conflict check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SEC-ACC-06",
+                "activity": "Out-of-band / unapproved privilege drift",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SEC-ACC-11a",
+                "activity": "Overdue access recertification campaign status",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SEC-ACC-11b",
+                "activity": "Recertification revoke-decision execution check",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/employee_id",
+              "hr/node/Employee",
+              "security/edge/GRANTED_TO",
+              "security/field/AccessGrant/grant_id",
+              "security/field/AccessGrant/granted_on",
+              "security/field/AccessGrant/resource",
+              "security/field/AccessGrant/revoked_on",
+              "security/node/AccessGrant"
+            ]
+          },
+          "CAP-F4.1.3": {
+            "proposed_records": [
+              "identity \u2194 worker record, status, accounts. "
+            ],
+            "lookups": [
+              {
+                "task_id": "SEC-ACC-07",
+                "activity": "Terminated-worker revocation verification",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SEC-ACC-08",
+                "activity": "Role-transfer privilege creep check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SEC-ACC-10",
+                "activity": "Leave-of-absence privilege suspension",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SEC-ACC-13",
+                "activity": "Revocation SLA compliance history",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/effective_on",
+              "hr/field/Employee/employee_id",
+              "hr/field/Employee/employment_status",
+              "hr/node/Employee",
+              "security/edge/GRANTED_TO",
+              "security/field/AccessGrant/grant_id",
+              "security/field/AccessGrant/granted_on",
+              "security/field/AccessGrant/resource",
+              "security/field/AccessGrant/revoked_on",
+              "security/node/AccessGrant"
+            ]
+          },
+          "CAP-F4.1.4": {
+            "proposed_records": [
+              "emergency grant \u2194 incident, approver, session log, expiry. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.1.4",
+                "activity": "review an emergency session after use",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N4.1.1",
+                "activity": "Grant time-boxed production admin role via break-glass/JIT workflow",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SEC-ACC-04a",
+                "activity": "Break-glass & JIT elevation usage and expiry check",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SEC-ACC-04b",
+                "activity": "Break-glass elevation incident-linkage check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "hr/field/Employee/employee_id",
+              "hr/node/Employee",
+              "security/edge/GRANTED_TO",
+              "security/field/AccessGrant/grant_id",
+              "security/field/AccessGrant/granted_on",
+              "security/field/AccessGrant/resource",
+              "security/field/AccessGrant/revoked_on",
+              "security/node/AccessGrant"
+            ]
+          },
+          "CAP-N4.1.3": {
+            "proposed_records": [
+              "`Identity -> Device(MDM) -> ActiveSession/Token -> ContainmentAction -> SecIncident`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N4.1.3",
+                "activity": "Revoke OAuth/SSO tokens, remote-wipe lost laptop, and rotate exposed credentials",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C09": {
+            "proposed_records": [
+              "Non-human identity \u2192 owner \u2192 credential, expiry, rotation and last use "
+            ],
+            "lookups": [
+              {
+                "task_id": "SEC-ACC-09a",
+                "activity": "Ownerless service/shared account check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SEC-ACC-09b",
+                "activity": "Dormant account & token usage check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SEC-ACC-09c",
+                "activity": "Unrotated credential & key policy check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-C09",
+                "activity": "Which service credentials lack a current owner or rotation receipt?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C08": {
+            "proposed_records": [
+              "Assigned device \u2192 inventory \u2192 posture, containment action and remediation evidence "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C08",
+                "activity": "Which managed device still needs containment confirmation?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "hr",
+          "security"
+        ]
+      },
+      "Detection and Security Incident Response": {
+        "proposed_business_sources": [
+          "Role/system: security operations analyst; log analytics and case tool. Lifecycle: alert \u2192 triage \u2192 investigate \u2192 contain \u2192 eradicate \u2192 recover \u2192 lessons.",
+          "Role / Source System: SecOps Lead / SIEM/SOAR + EDR + IR Case Manager | Lifecycle: Detected -> Triaged -> Contained -> Eradicated -> Recovered -> Post-Incident"
+        ],
+        "capabilities": {
+          "CAP-F4.2.1": {
+            "proposed_records": [
+              "alert \u2194 rule, asset, identity, severity, case. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.2.1",
+                "activity": "triage an impossible-travel sign-in",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F4.2.2": {
+            "proposed_records": [
+              "case \u2194 timeline, affected assets and data, actions, evidence custody. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.2.2",
+                "activity": "scope a compromised credential",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N4.3.2",
+                "activity": "Lead suspected tenant data exfiltration response, quantify exposed records, and trigger legal notice clock",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F4.2.3": {
+            "proposed_records": [
+              "incident \u2194 data categories, affected customers, contract and legal deadlines. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.2.3",
+                "activity": "determine who must be notified",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N4.3.3": {
+            "proposed_records": [
+              "`ThreatIntelIOC -> LogArchive -> HuntQuery -> HistoricalMatch -> RetroCase`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N4.3.3",
+                "activity": "Sweep 180\u2013365 days of immutable cloud/auth logs for newly published adversary IOCs",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Vulnerability and Asset Management": {
+        "proposed_business_sources": [
+          "Role/system: vulnerability manager; scanners and asset inventory. Lifecycle: discover \u2192 assess \u2192 assign \u2192 remediate \u2192 verify \u2192 accept (exception).",
+          "Role / Source System: AppSec & CloudSec Lead / CNAPP + SAST/DAST/SCA + Vuln Tracker | Lifecycle: Detected -> Triaged -> Assigned -> Remediated/Accepted -> Verified"
+        ],
+        "capabilities": {
+          "CAP-F4.3.1": {
+            "proposed_records": [
+              "asset \u2194 owner team, environment, data classification, service. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.3.1",
+                "activity": "find the owner of an unrecognised host",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F4.3.2": {
+            "proposed_records": [
+              "finding \u2194 asset, severity, due date, ticket, fix deployment. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.3.2",
+                "activity": "report overdue critical findings",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N4.2.1",
+                "activity": "Triage weekly scanner findings, deduplicate by service owner, and escalate overdue criticals",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F4.3.3": {
+            "proposed_records": [
+              "exception \u2194 finding, justification, approver, expiry, compensating control. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.3.3",
+                "activity": "renew an expiring exception",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N4.2.3",
+                "activity": "Inventory exposure to a newly disclosed critical library 0-day and issue temporary WAF waiver",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N4.2.2": {
+            "proposed_records": [
+              "`RFC/Feature -> ThreatModel -> PenTestReport -> Finding -> RetestCertificate`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N4.2.2",
+                "activity": "Review multi-tenant auth architecture change and track annual pen-test retest closure",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Governance, Risk and Compliance": {
+        "proposed_business_sources": [
+          "Role/system: compliance lead; policy and control repository. Lifecycle: policy \u2192 control \u2192 test \u2192 evidence \u2192 audit \u2192 remediate.",
+          "Third-party security lead; Supplier assurance register; assess \u2192 document findings \u2192 accept or remediate \u2192 reassess"
+        ],
+        "capabilities": {
+          "CAP-F4.4.1": {
+            "proposed_records": [
+              "policy \u2194 version, owner, effective date, acknowledgement. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.4.1",
+                "activity": "publish a revised policy",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F4.4.2": {
+            "proposed_records": [
+              "control \u2194 test, evidence, period, finding, remediation. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.4.2",
+                "activity": "collect change-management evidence for a sample",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N4.4.1",
+                "activity": "Monitor control drift and assemble Type II audit evidence package",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/edge/REVIEWS",
+              "pdlc/field/Change/number",
+              "pdlc/field/Change/repo",
+              "pdlc/field/Review/number",
+              "pdlc/field/Review/repo",
+              "pdlc/field/Review/review_id",
+              "pdlc/field/Review/reviewer",
+              "pdlc/field/Review/verdict",
+              "pdlc/node/Change",
+              "pdlc/node/Review"
+            ]
+          },
+          "CAP-F4.4.3": {
+            "proposed_records": [
+              "questionnaire \u2194 answer library, evidence, opportunity, approver. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.4.3",
+                "activity": "answer a prospect's questionnaire",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F4.4.4": {
+            "proposed_records": [
+              "request \u2194 subject, systems holding data, deadline, response. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F4.4.4",
+                "activity": "fulfil a deletion request",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C10": {
+            "proposed_records": [
+              "Supplier \u2192 data exposure \u2192 assessment \u2192 findings and risk decision "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C10",
+                "activity": "Which supplier issue needs a security decision before renewal?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "pdlc"
+        ]
+      }
+    }
+  },
+  "Customer Support": {
+    "ontology": "support",
+    "pinned_file": "docs/review/ontology-platform/jev-evaluation/eight-domain/support.pack.yaml",
+    "ownership_boundary": "Owns the support case and customer follow-up. Finance books credits and Incident Operations owns the incident timeline.",
+    "subdomains": {
+      "Case Management": {
+        "proposed_business_sources": [
+          "Role/system: support agent; ticketing system. Lifecycle: new \u2192 triaged \u2192 in progress \u2192 waiting \u2192 solved \u2192 closed \u2192 reopened.",
+          "Role / Source System: Knowledge Manager & Support QA Lead / Help Center CMS + QA/WFM Tool | Lifecycle: Drafted -> Reviewed -> Published -> Refreshed -> Archived"
+        ],
+        "capabilities": {
+          "CAP-F5.1.1": {
+            "proposed_records": [
+              "case \u2194 contact, account, entitlement, product area, priority. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.1.1",
+                "activity": "set priority on a new case",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N5.1.1",
+                "activity": "Classify incoming ticket, verify premium-support entitlement, and enforce first-response timer",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SUP-TKT-01",
+                "activity": "Account & ticket operational lookup",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SUP-TKT-03",
+                "activity": "Unassigned, bouncing, or stalled-ticket check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "support/field/SupportTicket/account",
+              "support/field/SupportTicket/closed_on",
+              "support/field/SupportTicket/opened_on",
+              "support/field/SupportTicket/summary",
+              "support/field/SupportTicket/ticket_id",
+              "support/node/SupportTicket"
+            ]
+          },
+          "CAP-F5.1.2": {
+            "proposed_records": [
+              "case \u2194 conversation, diagnostics, knowledge article, linked defect. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.1.2",
+                "activity": "draft a reply for a known issue",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N5.1.2",
+                "activity": "Diagnose customer config issue using time-limited, customer-authorized workspace impersonation",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SUP-TKT-10",
+                "activity": "Promised workaround & follow-up closure",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F5.1.3": {
+            "proposed_records": [
+              "case \u2194 prior cases, account, root-cause code. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.1.3",
+                "activity": "summarise an account's past six months of cases",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SUP-TKT-08",
+                "activity": "Reopened & premature-closure review",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "support/field/SupportTicket/account",
+              "support/field/SupportTicket/closed_on",
+              "support/field/SupportTicket/opened_on",
+              "support/field/SupportTicket/summary",
+              "support/field/SupportTicket/ticket_id",
+              "support/node/SupportTicket"
+            ]
+          },
+          "CAP-N5.3.3": {
+            "proposed_records": [
+              "`SupportTicket -> Attachment/Comment -> RedactionEvent -> SecurityAlert -> AuditLog`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N5.3.3",
+                "activity": "Permanently redact accidentally uploaded API keys/PII and alert customer to rotate secrets",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "support"
+        ]
+      },
+      "Entitlements and Service Levels": {
+        "proposed_business_sources": [
+          "Role/system: support operations; ticketing plus contract data from CRM. Lifecycle: entitlement defined \u2192 clock running \u2192 paused \u2192 met or breached."
+        ],
+        "capabilities": {
+          "CAP-F5.2.1": {
+            "proposed_records": [
+              "account \u2194 contract, support plan, valid dates, named contacts. "
+            ],
+            "lookups": [
+              {
+                "task_id": "SUP-TKT-14",
+                "activity": "Applicable customer service terms",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F5.2.2": {
+            "proposed_records": [
+              "case \u2194 target policy, timers, pauses, breach event. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.2.2",
+                "activity": "list cases about to breach",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SUP-TKT-02",
+                "activity": "SLA breach & at-risk triage",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F5.2.3": {
+            "proposed_records": [
+              "account \u2194 cases, breaches, uptime, credit terms. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.2.3",
+                "activity": "prepare a quarterly service review",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SUP-TKT-11",
+                "activity": "Historical account support & SLA attainment",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "support/field/SupportTicket/account",
+              "support/field/SupportTicket/closed_on",
+              "support/field/SupportTicket/opened_on",
+              "support/field/SupportTicket/summary",
+              "support/field/SupportTicket/ticket_id",
+              "support/node/SupportTicket"
+            ]
+          }
+        },
+        "contributing_ontologies": [
+          "support"
+        ]
+      },
+      "Escalation": {
+        "proposed_business_sources": [
+          "Role/system: escalation manager and senior engineers; ticketing linked to issue tracker. Lifecycle: escalated \u2192 accepted \u2192 investigated \u2192 fix or workaround \u2192 de-escalated."
+        ],
+        "capabilities": {
+          "CAP-F5.3.1": {
+            "proposed_records": [
+              "case \u2194 defect ticket, reproduction steps, logs, affected accounts. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.3.1",
+                "activity": "escalate a suspected defect",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SUP-TKT-04",
+                "activity": "Defect escalation tracking",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F5.3.2": {
+            "proposed_records": [
+              "escalation \u2194 account, executive sponsor, action plan, renewal date. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.3.2",
+                "activity": "brief an executive before a customer call",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N5.1.3",
+                "activity": "Trigger red-account escalation bridge uniting Support, Engineering, and Account Executive",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SLS-DL-09c",
+                "activity": "Pre-renewal open escalation impact check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SUP-TKT-07",
+                "activity": "VIP & renewal-risk escalation alert",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SUP-TKT-09",
+                "activity": "Back-channel / untracked escalation capture",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "incops/field/R01Incident/incident_key",
+              "incops/field/R01Incident/scope",
+              "incops/node/R01Incident",
+              "support/edge/ESCALATED_TO",
+              "support/field/SupportTicket/summary",
+              "support/field/SupportTicket/ticket_id",
+              "support/node/SupportTicket"
+            ]
+          },
+          "CAP-F5.3.3": {
+            "proposed_records": [
+              "case \u2194 incident, affected service, status update. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.3.3",
+                "activity": "bulk-update cases tied to an incident",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N5.2.2",
+                "activity": "Link 200+ outage tickets to master incident, publish macros, and flag contractually eligible credit claims",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SUP-TKT-05",
+                "activity": "Multi-account symptom clustering & incident trigger",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SUP-TKT-06a",
+                "activity": "Active-incident ticket linkage lookup",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "incops/field/R01Incident/incident_key",
+              "incops/field/R01Incident/scope",
+              "incops/node/R01Incident",
+              "support/edge/ESCALATED_TO",
+              "support/field/SupportTicket/summary",
+              "support/field/SupportTicket/ticket_id",
+              "support/node/SupportTicket"
+            ]
+          }
+        },
+        "contributing_ontologies": [
+          "incops",
+          "support"
+        ]
+      },
+      "Knowledge and Customer Voice": {
+        "proposed_business_sources": [
+          "Role/system: knowledge manager; knowledge base and survey tool. Lifecycle: draft \u2192 review \u2192 publish \u2192 revise \u2192 retire.",
+          "Role / Source System: Tier-3 Support & Escalation Manager / Ticketing + Issue Tracker (Jira) + Status Page | Lifecycle: Reproduced -> Linked -> Eng Assigned -> Patched -> Verified -> Communicated"
+        ],
+        "capabilities": {
+          "CAP-F5.4.1": {
+            "proposed_records": [
+              "article \u2194 product version, owner, linked cases, review date. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.4.1",
+                "activity": "flag articles made stale by a release",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N5.3.1",
+                "activity": "Publish updated troubleshooting guide alongside breaking API/UI release",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SUP-TKT-13",
+                "activity": "Known-issue & prior-resolution match",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F5.4.2": {
+            "proposed_records": [
+              "survey \u2194 case, agent, account, score, comment. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.4.2",
+                "activity": "follow up on a low score",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N5.3.2",
+                "activity": "Generate quarterly enterprise QBR support scorecard and calibrate agent QA rubric",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "support/field/SupportTicket/account",
+              "support/field/SupportTicket/closed_on",
+              "support/field/SupportTicket/opened_on",
+              "support/field/SupportTicket/summary",
+              "support/field/SupportTicket/ticket_id",
+              "support/node/SupportTicket"
+            ]
+          },
+          "CAP-F5.4.3": {
+            "proposed_records": [
+              "feedback \u2194 account, feature request, revenue weight. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F5.4.3",
+                "activity": "quantify demand for a feature",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N5.2.3": {
+            "proposed_records": [
+              "`TicketTag/RootCause -> ProductModule -> ContactVolume -> DeflectionMetric -> Period`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N5.2.3",
+                "activity": "Analyze quarter-over-quarter top contact drivers post-major UI release",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SUP-TKT-12",
+                "activity": "Repeat-defect & escalation-driver trend",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "support"
+        ]
+      },
+      "Support Operations and Quality": {
+        "proposed_business_sources": [
+          "Support workforce lead; Contact forecast and staffing roster; forecast \u2192 schedule \u2192 observe \u2192 rebalance",
+          "Support quality lead; Support quality system; sample \u2192 evaluate \u2192 calibrate \u2192 coach"
+        ],
+        "capabilities": {
+          "CAP-C11": {
+            "proposed_records": [
+              "Support queue \u2192 demand interval \u2192 staffing plan \u2192 actual manned hours "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C11",
+                "activity": "Which shifts lack enough coverage for forecast demand?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C12": {
+            "proposed_records": [
+              "Interaction sample \u2192 rubric version \u2192 reviewer and calibration result "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C12",
+                "activity": "Which responses require coaching under the agreed rubric?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      }
+    }
+  },
+  "Incident Operations": {
+    "ontology": "incops",
+    "pinned_file": "docs/review/ontology-platform/jev-evaluation/eight-domain/incops.pack.yaml",
+    "ownership_boundary": "Owns operational impact and coordinated response. Security owns confidentiality investigations; Support supplies account-specific delivery evidence.",
+    "subdomains": {
+      "Detection and On-Call": {
+        "proposed_business_sources": [
+          "Role/system: on-call engineer; monitoring and paging system. Lifecycle: signal \u2192 alert \u2192 page \u2192 acknowledge \u2192 resolve or escalate.",
+          "Role / Source System: SRE / On-Call Engineer / Observability Stack (Datadog/Prometheus) + Paging (PagerDuty) | Lifecycle: Instrumented -> Alerting -> Paged -> Acknowledged -> Resolved/Tuned"
+        ],
+        "capabilities": {
+          "CAP-F6.1.1": {
+            "proposed_records": [
+              "alert \u2194 service, rule, threshold, runbook, owning team. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.1.1",
+                "activity": "tune a noisy alert",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F6.1.2": {
+            "proposed_records": [
+              "schedule \u2194 service, person, rotation, override, escalation policy. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.1.2",
+                "activity": "fill a coverage gap",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N6.1.2",
+                "activity": "Audit weekly noisy alerts, maintain follow-the-sun overrides, and verify escalation paths",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "INC-OPS-13",
+                "activity": "On-call & service-owner lookup",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F6.1.3": {
+            "proposed_records": [
+              "page \u2194 alert, responder, acknowledgement time, escalation step. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.1.3",
+                "activity": "review a missed page",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "INC-OPS-03",
+                "activity": "Cross-team paging & comms alignment",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "INC-OPS-05a",
+                "activity": "Unacknowledged critical alert check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N6.1.3": {
+            "proposed_records": [
+              "`TelemetryPipeline -> AlertStorm -> DedupRule/Mute -> FallbackHealthCheck -> Incident`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N6.1.3",
+                "activity": "Detect broken metrics ingestion or silence cascading downstream alerts to isolate root symptom",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Incident Response": {
+        "proposed_business_sources": [
+          "Role/system: incident commander; incident management tool and chat channel. Lifecycle: declared \u2192 triaged \u2192 mitigating \u2192 mitigated \u2192 resolved \u2192 closed.",
+          "Role / Source System: Incident Commander (IC) & Comms Lead / Incident Platform (incident.io) + Status Page | Lifecycle: Declared -> Mobilized -> Mitigated -> Resolved -> Closed"
+        ],
+        "capabilities": {
+          "CAP-F6.2.1": {
+            "proposed_records": [
+              "incident \u2194 severity, affected services, commander, start time. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.2.1",
+                "activity": "classify severity",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "INC-OPS-05b",
+                "activity": "Undeclared customer-visible outage check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "INC-OPS-09",
+                "activity": "Near-miss & partial-degradation capture",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "incops/field/R01Incident/incident_key",
+              "incops/field/R01Incident/region",
+              "incops/field/R01Incident/scope",
+              "incops/field/R01Incident/severity",
+              "incops/node/R01Incident"
+            ]
+          },
+          "CAP-F6.2.2": {
+            "proposed_records": [
+              "incident \u2194 timeline, roles, actions, related changes, runbooks. "
+            ],
+            "lookups": [
+              {
+                "task_id": "INC-OPS-02",
+                "activity": "Recent-change correlation",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N6.2.1",
+                "activity": "Declare Sev-1 outage, assign Tech/Comms leads, correlate recent deploys, and execute traffic shift/rollback",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "INC-OPS-01",
+                "activity": "Active incident state & blast-radius view",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "INC-OPS-04",
+                "activity": "Recorded mitigation options and actions taken",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "incops/edge/ASSOCIATED_DEPLOYMENT",
+              "incops/field/R01Incident/incident_key",
+              "incops/field/R01Incident/message",
+              "incops/field/R01Incident/region",
+              "incops/field/R01Incident/resolution_summary",
+              "incops/field/R01Incident/scope",
+              "incops/field/R01Incident/severity",
+              "incops/node/R01Incident",
+              "pdlc/field/Deployment/artifact_id",
+              "pdlc/field/Deployment/environment",
+              "pdlc/field/Deployment/started_at",
+              "pdlc/node/Deployment"
+            ]
+          },
+          "CAP-F6.2.3": {
+            "proposed_records": [
+              "incident \u2194 recovery plan, backups, executive contact, vendor escalation. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.2.3",
+                "activity": "decide a regional failover",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F6.2.4": {
+            "proposed_records": [
+              "incident \u2194 vendor, vendor status, contract service terms. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.2.4",
+                "activity": "assemble a vendor credit claim",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N6.2.3": {
+            "proposed_records": [
+              "`OpsIncident -> SecurityIncident -> EvidenceSnapshot -> RestrictedChannel -> LegalLead`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N6.2.3",
+                "activity": "Restrict incident channel access, preserve volatile memory/logs, and transfer command to Security IR",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "incops",
+          "pdlc"
+        ]
+      },
+      "Stakeholder Communication": {
+        "proposed_business_sources": [
+          "Role/system: communications lead; status page and support tooling. Lifecycle: draft \u2192 approve \u2192 publish \u2192 update \u2192 final.",
+          "Role / Source System: Reliability Lead & Engineering Managers / Postmortem Repo + Issue Tracker + Service Catalog | Lifecycle: Drafted -> Reviewed -> Actions Tracked -> Verified -> Archived"
+        ],
+        "capabilities": {
+          "CAP-F6.3.1": {
+            "proposed_records": [
+              "update \u2194 incident, affected components, approver, publication time. Message version \u2192 supersedes earlier notice \u2192 intended recipient \u2192 transmission and delivery receipt."
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.3.1",
+                "activity": "draft an update",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N6.2.2",
+                "activity": "Publish 30-minute external status updates and issue RFO (Reason for Outage) summary to enterprise accounts",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "INC-OPS-06b",
+                "activity": "Incident status-update cadence check",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SUP-TKT-06b",
+                "activity": "Impacted-customer incident update delivery check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "incops/field/R01Incident/incident_key",
+              "incops/field/R01Incident/message",
+              "incops/field/R01Incident/scope",
+              "incops/field/R01Incident/update_seq",
+              "incops/node/R01Incident"
+            ]
+          },
+          "CAP-F6.3.2": {
+            "proposed_records": [
+              "incident \u2194 tenants, service terms, cases, credits. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.3.2",
+                "activity": "list customers who breached contractual uptime this month",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SLS-DL-09b",
+                "activity": "Pre-renewal customer outage impact summary",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N6.3.2": {
+            "proposed_records": [
+              "`Incident -> MaintenanceWindow -> TenantImpactLog -> MonthlyUptimeLedger -> CreditClaim`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N6.3.2",
+                "activity": "Certify monthly uptime percentage per region/tier and validate enterprise SLA breach claim",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "INC-OPS-06a",
+                "activity": "Enterprise uptime SLA exposure check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "incops"
+        ]
+      },
+      "Learning and Reliability": {
+        "proposed_business_sources": [
+          "Role/system: reliability engineer; review documents, issue tracker, service catalogue. Lifecycle: review drafted \u2192 reviewed \u2192 actions tracked \u2192 verified.",
+          "Reliability lead; Service objective and change records; measure \u2192 burn budget \u2192 review \u2192 freeze or release"
+        ],
+        "capabilities": {
+          "CAP-F6.4.1": {
+            "proposed_records": [
+              "review \u2194 incident, timeline, contributing factors, actions. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.4.1",
+                "activity": "build a timeline",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N6.3.1",
+                "activity": "Facilitate blameless review within 5 business days and track high-priority preventive actions to closure",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "INC-OPS-07",
+                "activity": "Postmortem completion & timeliness check",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "INC-OPS-10",
+                "activity": "Exact incident timeline & impact audit",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "INC-OPS-12",
+                "activity": "Change-triggered vs external outage split",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "INC-OPS-14",
+                "activity": "Recorded root cause for one incident",
+                "pinned_pack_assessment": "supported"
+              }
+            ],
+            "verified_graph_elements": [
+              "incops/edge/ASSOCIATED_DEPLOYMENT",
+              "incops/field/R01Incident/confirmed_root_cause",
+              "incops/field/R01Incident/incident_key",
+              "incops/field/R01Incident/message",
+              "incops/field/R01Incident/resolution_summary",
+              "incops/field/R01Incident/scope",
+              "incops/field/R01Incident/severity",
+              "incops/field/R01Incident/update_seq",
+              "incops/node/R01Incident",
+              "pdlc/field/Deployment/artifact_id",
+              "pdlc/field/Deployment/environment",
+              "pdlc/field/Deployment/started_at",
+              "pdlc/node/Deployment"
+            ]
+          },
+          "CAP-F6.4.2": {
+            "proposed_records": [
+              "action \u2194 review, owner, due date, linked work item. "
+            ],
+            "lookups": [
+              {
+                "task_id": "INC-OPS-08",
+                "activity": "Postmortem action-item rot check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F6.4.3": {
+            "proposed_records": [
+              "service \u2194 objective, measurements, incidents, error allowance. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.4.3",
+                "activity": "report quarterly availability per service",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "INC-OPS-11",
+                "activity": "Repeat-incident & systemic-cause trend",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F6.4.4": {
+            "proposed_records": [
+              "service \u2194 owning team, dependencies, runbook, tier. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F6.4.4",
+                "activity": "find services with no current owner after a reorganisation",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-C16": {
+            "proposed_records": [
+              "Service \u2192 objective \u2192 rolling observation window \u2192 burn rate \u2192 freeze decision "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N6.1.1",
+                "activity": "Evaluate rolling 28-day error-budget burn and trigger reliability freeze if exhausted",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-C16",
+                "activity": "Which services are currently over their agreed burn threshold?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "incops",
+          "pdlc"
+        ]
+      },
+      "Operational Resilience and Continuity": {
+        "proposed_business_sources": [
+          "Resilience lead; Continuity plans and drill records; plan \u2192 exercise \u2192 measure \u2192 remediate"
+        ],
+        "capabilities": {
+          "CAP-C13": {
+            "proposed_records": [
+              "Recovery plan \u2192 drill \u2192 restore evidence, recovery time and corrective action "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N6.3.3",
+                "activity": "Execute semi-annual production backup restore and regional failover game day",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-C13",
+                "activity": "Did the latest restore drill meet its recovery objectives?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      }
+    }
+  },
+  "Sales": {
+    "ontology": "sales",
+    "pinned_file": "docs/review/ontology-platform/jev-evaluation/eight-domain/sales.pack.yaml",
+    "ownership_boundary": "Owns commercial commitments and bookings. Software Delivery supplies shipment evidence and Finance owns accounting treatment.",
+    "subdomains": {
+      "Lead and Account Management": {
+        "proposed_business_sources": [
+          "Role/system: sales development and account executives; CRM. Lifecycle: lead \u2192 qualified \u2192 converted or disqualified; account prospect \u2192 customer \u2192 former customer."
+        ],
+        "capabilities": {
+          "CAP-F7.1.1": {
+            "proposed_records": [
+              "lead \u2194 source, company, contact, score, owner. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.1.1",
+                "activity": "qualify an inbound lead",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N7.1.1",
+                "activity": "Route inbound enterprise demo request, resolve account hierarchy conflicts, and qualify Stage-2 pipeline",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F7.1.2": {
+            "proposed_records": [
+              "account \u2194 parent company, contacts, owner, territory, contracts. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.1.2",
+                "activity": "merge duplicate accounts",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F7.1.3": {
+            "proposed_records": [
+              "territory \u2194 rule, representative, accounts, effective dates. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.1.3",
+                "activity": "reassign accounts after a departure",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      },
+      "Opportunity and Forecast": {
+        "proposed_business_sources": [
+          "Role/system: account executive and sales manager; CRM. Lifecycle: open \u2192 stages \u2192 commit \u2192 closed won or lost."
+        ],
+        "capabilities": {
+          "CAP-F7.2.1": {
+            "proposed_records": [
+              "opportunity \u2194 account, contacts, products, amount, stage, close date. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.2.1",
+                "activity": "prepare a deal review",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-01",
+                "activity": "Active deal state & close-blocker lookup",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "sales/field/R01Deal/amount_usd",
+              "sales/field/R01Deal/deal_key",
+              "sales/field/R01Deal/scope",
+              "sales/field/R01Deal/stage",
+              "sales/field/R01Deal/summary",
+              "sales/node/R01Deal"
+            ]
+          },
+          "CAP-F7.2.2": {
+            "proposed_records": [
+              "forecast \u2194 opportunities, category, submitter, snapshot. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.2.2",
+                "activity": "explain forecast movement since last week",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N7.1.2",
+                "activity": "Run weekly forecast call and compare current commit against historical stage-conversion benchmarks",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-03",
+                "activity": "Slipped & stalled commit-deal review",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "sales/field/R01Deal/amount_usd",
+              "sales/field/R01Deal/deal_key",
+              "sales/field/R01Deal/scope",
+              "sales/field/R01Deal/stage",
+              "sales/field/R01Deal/summary",
+              "sales/node/R01Deal"
+            ]
+          },
+          "CAP-F7.2.3": {
+            "proposed_records": [
+              "closed opportunity \u2194 reason, competitor, cycle length. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.2.3",
+                "activity": "analyse losses to one competitor",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-12a",
+                "activity": "Closed-lost win/loss reason analysis",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "sales/field/R01Deal/closing_note",
+              "sales/field/R01Deal/deal_key",
+              "sales/field/R01Deal/final_amount_usd",
+              "sales/field/R01Deal/outcome",
+              "sales/field/R01Deal/scope",
+              "sales/node/R01Deal"
+            ]
+          }
+        },
+        "contributing_ontologies": [
+          "sales"
+        ]
+      },
+      "Quote to Contract": {
+        "proposed_business_sources": [
+          "Role/system: deal desk; quoting tool and contract repository. Lifecycle: quote \u2192 approval \u2192 negotiation \u2192 signature \u2192 booking \u2192 handoff."
+        ],
+        "capabilities": {
+          "CAP-F7.3.1": {
+            "proposed_records": [
+              "quote \u2194 opportunity, price book, products, discount, term. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.3.1",
+                "activity": "build a renewal quote with uplift",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N7.2.1",
+                "activity": "Configure multi-year tiered subscription quote and route >25% discount to VP Sales/Finance",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F7.3.2": {
+            "proposed_records": [
+              "approval \u2194 quote, discount level, non-standard terms, approver chain. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.3.2",
+                "activity": "route a deep-discount request",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N7.2.2",
+                "activity": "Route custom 99.99% SLA and committed SSO feature delivery clause for cross-functional approval",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-02",
+                "activity": "Non-standard commercial & SLA term gate",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SLS-DL-05",
+                "activity": "Unbacked / unapproved commitment check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/field/Release/repo",
+              "pdlc/field/Release/version",
+              "pdlc/node/Release",
+              "sales/edge/FULFILLED_BY_RELEASE",
+              "sales/field/SalesCommitment/account",
+              "sales/field/SalesCommitment/commitment_id",
+              "sales/field/SalesCommitment/promise",
+              "sales/field/SalesCommitment/signed_on",
+              "sales/node/SalesCommitment"
+            ]
+          },
+          "CAP-F7.3.3": {
+            "proposed_records": [
+              "contract \u2194 order form, signatories, start date, products, billing terms. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.3.3",
+                "activity": "validate a booking",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-10",
+                "activity": "Contingent billing / acceptance-clause tracking",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SLS-DL-11",
+                "activity": "Historical contract & commitment lineage",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "sales/field/R01Deal/closing_note",
+              "sales/field/R01Deal/deal_key",
+              "sales/field/R01Deal/final_amount_usd",
+              "sales/field/R01Deal/outcome",
+              "sales/field/R01Deal/scope",
+              "sales/node/R01Deal"
+            ]
+          },
+          "CAP-F7.3.4": {
+            "proposed_records": [
+              "handoff \u2194 account, commitments, contacts, entitlement. "
+            ],
+            "lookups": [
+              {
+                "task_id": "SLS-DL-04",
+                "activity": "Customer delivery commitment register",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-06",
+                "activity": "Post-close handoff completeness",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-08",
+                "activity": "Side-channel / RFP promise capture",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/field/Change/number",
+              "pdlc/field/Change/repo",
+              "pdlc/field/Release/repo",
+              "pdlc/field/Release/version",
+              "pdlc/node/Change",
+              "pdlc/node/Release",
+              "sales/edge/FULFILLED_BY_RELEASE",
+              "sales/edge/LINKED_CHANGE",
+              "sales/field/R01Deal/deal_key",
+              "sales/field/R01Deal/scope",
+              "sales/field/R01Deal/summary",
+              "sales/field/SalesCommitment/account",
+              "sales/field/SalesCommitment/commitment_id",
+              "sales/field/SalesCommitment/promise",
+              "sales/field/SalesCommitment/signed_on",
+              "sales/node/R01Deal",
+              "sales/node/SalesCommitment"
+            ]
+          }
+        },
+        "contributing_ontologies": [
+          "pdlc",
+          "sales"
+        ]
+      },
+      "Renewals, Expansion and Compensation": {
+        "proposed_business_sources": [
+          "Role/system: account manager and sales operations; CRM and commission tool. Lifecycle: renewal opened \u2192 risk assessed \u2192 negotiated \u2192 renewed, changed or churned."
+        ],
+        "capabilities": {
+          "CAP-F7.4.1": {
+            "proposed_records": [
+              "renewal \u2194 contract, end date, usage, health signals, open cases. Renewal \u2192 applicable contract \u2192 delivery commitment \u2192 work item \u2192 released version \u2192 customer acceptance."
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.4.1",
+                "activity": "assess renewal risk",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-07",
+                "activity": "Commitment-slip revenue/churn alert",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SLS-DL-09a",
+                "activity": "Pre-renewal delivery-promise fulfillment check",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SLS-DL-13",
+                "activity": "Upcoming renewal pipeline",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/field/Release/repo",
+              "pdlc/field/Release/version",
+              "pdlc/node/Release",
+              "sales/edge/FULFILLED_BY_RELEASE",
+              "sales/field/SalesCommitment/account",
+              "sales/field/SalesCommitment/commitment_id",
+              "sales/field/SalesCommitment/promise",
+              "sales/field/SalesCommitment/signed_on",
+              "sales/node/SalesCommitment"
+            ]
+          },
+          "CAP-F7.4.2": {
+            "proposed_records": [
+              "amendment \u2194 contract, added products, co-term date. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.4.2",
+                "activity": "quote added seats co-termed to the contract end",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F7.4.3": {
+            "proposed_records": [
+              "churn record \u2194 account, reason, end date, data-return obligation. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.4.3",
+                "activity": "process a non-renewal",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N7.3.2",
+                "activity": "Execute executive save offer or process mid-term cancellation waiver for insolvent customer",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SLS-DL-12b",
+                "activity": "Missed-commitment churn pattern analysis",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F7.4.4": {
+            "proposed_records": [
+              "commission \u2194 booking, representative, plan, split, clawback. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F7.4.4",
+                "activity": "resolve a commission dispute",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N7.3.3",
+                "activity": "Calculate monthly commission payout with accelerator tiers and apply clawback for early customer default",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "pdlc",
+          "sales"
+        ]
+      },
+      "Customer Onboarding Handoff": {
+        "proposed_business_sources": [
+          "Sales handoff lead; CRM and onboarding workspace; sign \u2192 assign owner \u2192 agree milestones \u2192 accept handoff"
+        ],
+        "capabilities": {
+          "CAP-C14": {
+            "proposed_records": [
+              "Signed account commitment \u2192 onboarding owner \u2192 success milestone \u2192 acceptance "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-C14",
+                "activity": "Who accepted the customer handoff and which milestones remain open?",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      }
+    }
+  },
+  "Software Delivery": {
+    "ontology": "pdlc",
+    "pinned_file": "docs/research/2026-10/ontology/pdlc.pack.yaml",
+    "ownership_boundary": "Owns change and deployment evidence. Sales owns customer commitments; Incident Operations determines incident impact.",
+    "subdomains": {
+      "Planning and Backlog": {
+        "proposed_business_sources": [
+          "Role/system: product manager and engineering manager; issue tracker and roadmap tool. Lifecycle: idea \u2192 refined \u2192 committed \u2192 in progress \u2192 done \u2192 released.",
+          "Role / Source System: Product Manager & Staff Engineer / Roadmap Tool + Issue Tracker (Jira/Linear) + RFC Repo | Lifecycle: Proposed -> Scoped -> Prioritized -> Committed -> Delivered/Deferred"
+        ],
+        "capabilities": {
+          "CAP-F8.1.1": {
+            "proposed_records": [
+              "initiative \u2194 goal, epic, customer requests, owner, target date. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.1.1",
+                "activity": "assess a customer-committed feature date",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N8.1.1",
+                "activity": "Lock quarterly roadmap balancing enterprise feature commitments against reliability/security backlog",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-02",
+                "activity": "External demand & commitment alignment",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/field/Release/repo",
+              "pdlc/field/Release/version",
+              "pdlc/node/Release",
+              "sales/edge/FULFILLED_BY_RELEASE",
+              "sales/field/SalesCommitment/commitment_id",
+              "sales/field/SalesCommitment/promise",
+              "sales/field/SalesCommitment/signed_on",
+              "sales/node/SalesCommitment"
+            ]
+          },
+          "CAP-F8.1.2": {
+            "proposed_records": [
+              "work item \u2194 epic, assignee, status history, linked code and cases. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.1.2",
+                "activity": "summarise an epic's progress",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-01",
+                "activity": "Requirement-to-production status lookup",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-04",
+                "activity": "Blocked work & cross-team dependency triage",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SWD-REL-11",
+                "activity": "Silent deferral & scope-drop check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/edge/DECOMPOSES_INTO",
+              "pdlc/edge/REFINES",
+              "pdlc/field/Requirement/local_id",
+              "pdlc/field/Requirement/spec_id",
+              "pdlc/field/Requirement/spec_version",
+              "pdlc/field/Requirement/statement",
+              "pdlc/field/Spec/doc_id",
+              "pdlc/field/Spec/version",
+              "pdlc/field/WorkItem/external_key",
+              "pdlc/field/WorkItem/resolution",
+              "pdlc/field/WorkItem/title",
+              "pdlc/field/WorkItem/tracker",
+              "pdlc/node/Requirement",
+              "pdlc/node/Spec",
+              "pdlc/node/WorkItem"
+            ]
+          },
+          "CAP-F8.1.3": {
+            "proposed_records": [
+              "defect \u2194 severity, affected versions, linked cases, fix release. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.1.3",
+                "activity": "prioritise a defect",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-N8.1.2": {
+            "proposed_records": [
+              "`RFC -> ArchitectureDecisionRecord -> APISchemaVersion -> DeprecationNotice -> AffectedTenants`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N8.1.2",
+                "activity": "Approve multi-tenant schema migration RFC and announce 6-month v1 API deprecation",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/edge/APPROVES",
+              "pdlc/field/DesignApproval/approval_id",
+              "pdlc/field/DesignApproval/recorded_at",
+              "pdlc/field/DesignApproval/reviewer",
+              "pdlc/field/DesignApproval/verdict",
+              "pdlc/field/DesignElement/doc_id",
+              "pdlc/field/DesignElement/section_path",
+              "pdlc/field/DesignElement/version",
+              "pdlc/node/DesignApproval",
+              "pdlc/node/DesignElement"
+            ]
+          },
+          "CAP-N8.1.3": {
+            "proposed_records": [
+              "`InterruptTrigger(Incident/CVE) -> DisplacedEpic -> CommitmentImpact -> StakeholderNotice`. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-N8.1.3",
+                "activity": "Reallocate squad mid-sprint to remediate critical multi-tenant bug and renegotiate slipped customer dates",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/field/Release/repo",
+              "pdlc/field/Release/version",
+              "pdlc/node/Release",
+              "sales/edge/FULFILLED_BY_RELEASE",
+              "sales/field/SalesCommitment/commitment_id",
+              "sales/field/SalesCommitment/promise",
+              "sales/field/SalesCommitment/signed_on",
+              "sales/node/SalesCommitment"
+            ]
+          }
+        },
+        "contributing_ontologies": [
+          "pdlc",
+          "sales"
+        ]
+      },
+      "Build and Review": {
+        "proposed_business_sources": [
+          "Role/system: engineers; source control and continuous integration. Lifecycle: branch \u2192 commit \u2192 review \u2192 merge \u2192 build \u2192 artefact."
+        ],
+        "capabilities": {
+          "CAP-F8.2.1": {
+            "proposed_records": [
+              "change request \u2194 author, reviewers, approvals, checks, work item. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.2.1",
+                "activity": "verify a merged change had independent approval",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-03",
+                "activity": "Orphaned code / unlinked change check",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/edge/REVIEWS",
+              "pdlc/field/Change/merge_sha",
+              "pdlc/field/Change/number",
+              "pdlc/field/Change/repo",
+              "pdlc/field/Review/number",
+              "pdlc/field/Review/repo",
+              "pdlc/field/Review/review_id",
+              "pdlc/field/Review/reviewer",
+              "pdlc/field/Review/verdict",
+              "pdlc/node/Change",
+              "pdlc/node/Review"
+            ]
+          },
+          "CAP-F8.2.2": {
+            "proposed_records": [
+              "build \u2194 commit, test results, artefact, dependencies. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.2.2",
+                "activity": "diagnose a build that fails intermittently",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "TASK-N8.2.1",
+                "activity": "Merge peer-reviewed PR after passing unit/integration/SAST/SCA checks into immutable container image",
+                "pinned_pack_assessment": "partial"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/edge/RAN_AGAINST",
+              "pdlc/edge/REVIEWS",
+              "pdlc/field/Change/number",
+              "pdlc/field/Change/repo",
+              "pdlc/field/Review/number",
+              "pdlc/field/Review/repo",
+              "pdlc/field/Review/review_id",
+              "pdlc/field/Review/reviewer",
+              "pdlc/field/Review/verdict",
+              "pdlc/field/TestRun/commit_sha",
+              "pdlc/field/TestRun/finished_at",
+              "pdlc/field/TestRun/outcome",
+              "pdlc/field/TestRun/run_id",
+              "pdlc/node/Change",
+              "pdlc/node/Review",
+              "pdlc/node/TestRun"
+            ]
+          },
+          "CAP-F8.2.3": {
+            "proposed_records": [
+              "repository \u2194 dependency list, finding, secret detection event. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.2.3",
+                "activity": "find all services using a vulnerable library",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N8.4.3",
+                "activity": "Rebuild and roll patched base container images across all services within 48 hours of critical runtime CVE",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": [
+          "pdlc"
+        ]
+      },
+      "Release and Change": {
+        "proposed_business_sources": [
+          "Role/system: release manager or owning team; deployment pipeline, feature-flag service, change record. Lifecycle: proposed \u2192 approved \u2192 deployed \u2192 verified \u2192 rolled back (exception)."
+        ],
+        "capabilities": {
+          "CAP-F8.3.1": {
+            "proposed_records": [
+              "deployment \u2194 artefact, environment, deployer, time, change record. Release \u2192 immutable artifact digest \u2192 deployment and environment \u2192 rollback interval."
+            ],
+            "lookups": [
+              {
+                "task_id": "SWD-REL-10",
+                "activity": "Point-in-time production state & change audit",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SWD-REL-05a",
+                "activity": "Release candidate scope & change-set lookup",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-13",
+                "activity": "Standard deployment history by service",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/field/Release/breaking",
+              "pdlc/field/Release/released_at",
+              "pdlc/field/Release/repo",
+              "pdlc/field/Release/version",
+              "pdlc/node/Release"
+            ]
+          },
+          "CAP-F8.3.2": {
+            "proposed_records": [
+              "change \u2194 risk level, approver, window, test evidence. Approval and applicable policy \u2192 exact artifact digest, environment, gate checks and release."
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.3.2",
+                "activity": "approve a change during a freeze",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N8.2.2",
+                "activity": "Produce quarterly change-management population proving 100% peer review and CI gate enforcement",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-05b",
+                "activity": "Release test & approval gate readiness check",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-06",
+                "activity": "Change-control & SoD compliance check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/edge/RAN_AGAINST",
+              "pdlc/edge/REVIEWS",
+              "pdlc/field/Change/number",
+              "pdlc/field/Change/repo",
+              "pdlc/field/Review/number",
+              "pdlc/field/Review/repo",
+              "pdlc/field/Review/review_id",
+              "pdlc/field/Review/reviewer",
+              "pdlc/field/Review/verdict",
+              "pdlc/field/TestRun/commit_sha",
+              "pdlc/field/TestRun/finished_at",
+              "pdlc/field/TestRun/outcome",
+              "pdlc/field/TestRun/run_id",
+              "pdlc/node/Change",
+              "pdlc/node/Review",
+              "pdlc/node/TestRun"
+            ]
+          },
+          "CAP-F8.3.3": {
+            "proposed_records": [
+              "rollback \u2194 deployment, incident, cause, follow-up. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.3.3",
+                "activity": "decide rollback versus forward fix",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N8.2.3",
+                "activity": "Bypass standard staging soak window to deploy Sev-1 hotfix and complete mandatory 24-hour audit review",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N8.3.2",
+                "activity": "Trigger automated rollback on p99 latency spike and verify backward-compatible DB schema state",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SWD-REL-07",
+                "activity": "Emergency hotfix & post-hoc review tracking",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SWD-REL-09",
+                "activity": "Rollback & partial-rollout drift check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F8.3.4": {
+            "proposed_records": [
+              "flag \u2194 feature, tenant targeting, state history, owner. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.3.4",
+                "activity": "answer whether a customer had a feature enabled when they reported a problem",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N8.3.1",
+                "activity": "Roll out new billing/analytics module via 5% canary -> beta tenants -> general availability",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-08",
+                "activity": "Feature-flag, config & infra change visibility",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/field/Release/breaking",
+              "pdlc/field/Release/released_at",
+              "pdlc/field/Release/repo",
+              "pdlc/field/Release/version",
+              "pdlc/node/Release"
+            ]
+          },
+          "CAP-F8.3.5": {
+            "proposed_records": [
+              "release note \u2194 release, features, fixed defects, audience. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.3.5",
+                "activity": "draft notes for a release",
+                "pinned_pack_assessment": "partial"
+              },
+              {
+                "task_id": "SWD-REL-05c",
+                "activity": "Release stakeholder briefing handoff check",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": [
+              "pdlc/field/Release/breaking",
+              "pdlc/field/Release/released_at",
+              "pdlc/field/Release/repo",
+              "pdlc/field/Release/version",
+              "pdlc/node/Release"
+            ]
+          }
+        },
+        "contributing_ontologies": [
+          "pdlc"
+        ]
+      },
+      "Platform, Environments and Engineering Health": {
+        "proposed_business_sources": [
+          "Role/system: platform team; cloud accounts, infrastructure definitions, cost tool, metrics. Lifecycle: provision \u2192 configure \u2192 operate \u2192 scale \u2192 decommission."
+        ],
+        "capabilities": {
+          "CAP-F8.4.1": {
+            "proposed_records": [
+              "resource \u2194 service, environment, definition, owner, cost tag. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.4.1",
+                "activity": "find resources that drifted from their definition",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N8.4.1",
+                "activity": "Provision new regional EU cluster via Terraform with KMS encryption and residency policies",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F8.4.2": {
+            "proposed_records": [
+              "cost \u2194 resource, tag, team, budget. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.4.2",
+                "activity": "attribute a cost spike",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "TASK-N8.4.2",
+                "activity": "Attribute monthly cloud spend to COGS vs R&D and recommend annual cloud commit sizing to Procurement/Finance",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F8.4.3": {
+            "proposed_records": [
+              "component \u2194 version, support end date, dependent services, owner. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.4.3",
+                "activity": "plan a database version upgrade",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          },
+          "CAP-F8.4.4": {
+            "proposed_records": [
+              "metric \u2194 team, deployments, incidents, lead times. "
+            ],
+            "lookups": [
+              {
+                "task_id": "TASK-F8.4.4",
+                "activity": "report change-failure rate per team",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SWD-REL-12a",
+                "activity": "Release hotfix & rollback rework trend",
+                "pinned_pack_assessment": "unavailable"
+              },
+              {
+                "task_id": "SWD-REL-12b",
+                "activity": "Delivery lead-time bottleneck analysis",
+                "pinned_pack_assessment": "unavailable"
+              }
+            ],
+            "verified_graph_elements": []
+          }
+        },
+        "contributing_ontologies": []
+      }
+    }
+  }
+}

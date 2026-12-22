@@ -1,0 +1,105 @@
+{
+ "overall": "needs changes first",
+ "dimensions": [
+  {
+   "dimension": "overall size",
+   "verdict": "realistic",
+   "evidence": "103,286 events, 58,839 records for 600 employees over 364 days (~98 records per head). Tickets 10,000, changes 12,000, POs 6,000, invoices 10,412, access grants 8,000, incidents 500, deals 900.",
+   "what_real_data_looks_like": "Within an order of magnitude for each system. Changes are on the low side: if ~250 of 600 are engineers at 80-200 merged PRs each per year, that is 20k-50k changes (medium confidence). POs are on the high side: 6,000 is 10 per head; a 600-person SaaS firm more often raises 1,500-4,000 POs, because most spend goes through cards, contracts or non-PO invoices (low-medium confidence). Real systems also emit many more event types per record (status transitions, comments, edits), often 3-10 events per record against ~1.75 here (medium).",
+   "change": "Raise changes to ~25k-30k. Cut POs to ~3,000 and move the difference into non-PO invoices. Optional: add status-transition events so the events-per-record ratio is nearer 3-5."
+  },
+  {
+   "dimension": "mix of record kinds",
+   "verdict": "wrong",
+   "evidence": "591 distinct reviewers out of 600 employees, so HR, sales and finance staff all review code. 60 approvers drawn from the lowest IDs (EMP-1001, 1011, 1016, 1057 in the sample). Employee records carry only id, status and effective date: no name, department, title or manager. PO payload is only po_id, supplier and issued_on: no amount, currency, requester or description. Change has no author. Invoices with no PO are 7.6%. Deployments always go to environment 'prod' and incidents are always scope 'prod'.",
+   "what_real_data_looks_like": "Reviewers should be roughly the engineering population, 200-300 people, with 10-20% of them doing about half the reviews (high confidence). Approvers should be managers and budget holders, 40-80 of them, tied to departments (medium). Non-PO invoices are commonly 20-50% of AP volume, for SaaS subscriptions, utilities and payroll providers (medium). Some deployments go to staging or canary (high).",
+   "change": "Add a department to each Employee. Draw reviewers only from engineering (~40% of staff) and approvers only from managers. Add name, department and manager to Employee; amount, currency, requester and description to PO; and author to Change. Raise invoice_without_order to ~0.25. Send 30-50% of deployments to non-prod environments."
+  },
+  {
+   "dimension": "links per record (typical and extreme)",
+   "verdict": "too extreme",
+   "evidence": "Changes per deployment: median 3, p99 6, max 6 (hard cap). Changes per release: median 28, p90 30, p99 30, max 30 (hard cap; median near the cap). Top supplier holds 943 of 6,000 POs (15.7%, exactly 1/H(400) for a Zipf skew of 1.0). One account has 60 deals in a year. Top service: 2,390 of 12,000 changes (20%) and 841 of 3,999 deployments (21%). Top approver: 817 approvals (14.5%). Arithmetic inconsistency: ~3,999 deployments x mean ~3.2 changes gives ~12,800 change-deployment links, but 39.6% of changes are never deployed (~7,250 distinct). That implies each deployed change ships to prod ~1.8 times.",
+   "what_real_data_looks_like": "Changes per deployment are long-tailed: median 1-2, p99 15-40, with occasional batched deploys of 100+ (medium-high). Release sizes are long-tailed: patch releases of 1-3 changes, majors of 50-200; median ~8-15 (medium). The top supplier by PO count is typically 2-5% (staffing or cloud), because concentration shows up in spend, not PO count (medium). Deals per account: max ~5-10 (expansion and renewal) (medium). One service at 20% of all changes is plausible only for a monolith (low).",
+   "change": "Replace the uniform caps with log-normal or geometric sizes: deployment ~ 1 + Geometric(p=0.5) with a 1% tail drawn up to 60; release ~ log-normal with median 10 and p99 120. Lower supplier skew to ~0.7, or apply the skew to spend instead of PO count. Cap deals per account at ~10. Make each change ship once per environment."
+  },
+  {
+   "dimension": "missing-link rates",
+   "verdict": "too extreme",
+   "evidence": "Changes never reviewed: 30.1%. Leaver grants not revoked: 30% (configured). Incidents with no deployment: 28%, so 72% are tied to a deployment. Deals with an engineering handoff: 35%. Tickets escalated to an incident: 12.1%. POs never approved: 9.7%. Invoices with no PO: 7.6%.",
+   "what_real_data_looks_like": "A SaaS company of this size, which will usually have SOC 2 and branch protection, has 1-10% unreviewed changes, mostly bot or dependency PRs (medium). Lingering leaver access in audits shows up at about 5-15% of leavers, and usually on one or two systems, not all (low-medium). 20-50% of incidents are change-induced, so incident-to-deployment linkage should be ~30-50% (medium). Deals with an engineering handoff: 5-15% (low). Tickets linked to incidents: 1-5% (medium). Unapproved POs, if approval is enforced in the tool: <3%, though 10% is plausible for after-the-fact POs (low).",
+   "change": "Set change_without_review to ~0.06 and concentrate it in bot authors and dependency PRs. Set leaver_grant_not_revoked to ~0.10 per leaver and leave only 1-2 grants open. Set incident_without_deployment to ~0.55. Set deal_with_handoff to ~0.12. Set ticket_escalated to ~0.04."
+  },
+  {
+   "dimension": "timing and ordering",
+   "verdict": "wrong",
+   "evidence": "The docstring claims weekdays and office hours. Of 68 sampled events, about 20 (~30%) fall outside 07:00-20:00 UTC: 02:39, 22:32, 01:05, 02:42, 00:20, 22:18, 23:31, 03:55, 02:47, among others. Weekend events: invoice 2026-08-23 (Sunday) 02:56; deal created 2026-12-13 (Sunday); billed_against 2027-01-03 (Sunday); handoffs and fulfilment on 2026-09-19, 2026-11-07 and 2026-06-06 (Saturdays). On 2026-06-30, 12 of the first 25 finance events fall between 00:16 and 06:33 UTC. IDs are not chronological: INV-89353 on 2026-03-30 but INV-88860 on 2026-11-30; PO-52522 on Jan 6 but PO-55940 on Oct 29; INC-9459 resolved Apr 7 but INC-9475 resolved Jul 21; INC-9348 resolved Dec 17 while adjacent INC-9350 started Aug 3; acme/checkout PR #2403 created Jan 6 while #1614 merged Apr 10; release checkout 3.9.0 (May 19) contains PRs #216 through #2481. Ticket SUP-62080 was escalated to INC-9348 at 15:21, 2.5 hours after INC-9348 resolved at 12:47. checkout goes 3.9.0 -> 4.4.0 in 22 days and crosses a major version with has_breaking=false. Every sampled version is x.y.0. Some timestamps fall on whole minutes (05:00:00, 18:08:00, 14:29:00, 11:24:00). Month-end burst: present on 2026-06-30, so that part is fine.",
+   "what_real_data_looks_like": "Human-entered business events: 85-95% on weekdays and 80-90% within local working hours. For a single-region company, sub-5% of finance/procurement/HR events fall between 00:00 and 06:00 local (high). Automated pdlc and incops events can be 24/7, but merges and reviews still cluster in working hours (high). Sequential IDs (PO, INV, INC, PR numbers) increase monotonically with creation time per system or repo (high). Patch releases are the most common kind (medium).",
+   "change": "Allocate IDs and PR numbers in occurred_at order after generation: sort each record type by creation time and assign sequential numbers, per repo for PRs. Snap human-actor events (finance, procure, hr, sales, review, approval) to weekdays 08:00-18:30 in a declared local timezone, with a ~3% after-hours tail; leave incident and deploy events 24/7. Draw release contents only from changes merged since the previous release of that repo. Add patch versions and make a major bump imply has_breaking=true. Add sub-minute jitter to all timestamps."
+  },
+  {
+   "dimension": "names and look-alikes",
+   "verdict": "too extreme",
+   "evidence": "394 of 394 suppliers (100%) share a first word with another supplier. Names follow one template, {Surname/Place} {Category} [Ltd.]: Pike Travel Partners / Quarry Travel Partners, Marlow Marine Logistics / Benthic Marine Logistics, Calder Freight Ltd. / Kestrel Freight. Supplier and customer pools reuse the same first words and categories: supplier Brightwater Telecom vs accounts Brightwater Media and Brightwater Motors; supplier Kestrel Freight vs account Kestrel Rail; supplier Marlow Marine Logistics vs account Marlow Bank; accounts Morven Schools and Morven Telecom; Tallis Outdoor and Tallis Airways. 'Telecom' is a category for both suppliers and customers. 101 of 394 suppliers (26%) are written more than one way; the only variant visible is a ' Ltd.' suffix. Service names are single words and repos are acme/<service>, one-to-one.",
+   "what_real_data_looks_like": "Shared first tokens among real vendor names: perhaps 5-15% (Global..., First..., Pacific...) (low-medium). Real vendor lists are dominated by well-known brands, plus individuals and contractors (personal names), plus government and tax bodies. Name shapes vary in length, include acronyms, Inc/LLC/GmbH/Pty and 'dba' forms (high). Vendor-name variants in AP data: casing, punctuation, '&' vs 'and', legal suffix, abbreviation, truncation at 30-40 characters, typos. Typically 10-30% of vendors show some variant (medium). Repos do not map 1:1 to services (monorepos, libraries) (medium).",
+   "change": "Reduce first-word sharing to ~10% of suppliers and ~10% of accounts, plus a small deliberate set (~2%) of entities that are both supplier and customer. Mix name shapes: acronyms, single brand words, personal names for contractors, 2-5 tokens, assorted legal suffixes. Generate at least 5 variant kinds (case, punctuation, suffix change, abbreviation, truncation, one-character typo) at the same 6% invoice rate. Add a few shared repos (a monorepo, a common library) that map to several services."
+  },
+  {
+   "dimension": "free-text wording variety",
+   "verdict": "wrong",
+   "evidence": "Change body is the title plus ' in the <svc> service.' ('Batch dependency upgrade' -> 'Batch dependency upgrade in the shipping service.'). Titles are verb+noun combinations that are often nonsensical ('Log image storage', 'Cache single sign-on login', 'Validate background job queue'). Every change touches exactly 1 file, src/<svc>/{api,jobs,main,config}.py. Incident titles attach a random symptom to the service ('imports: the mobile app shows a blank order history', 'consent: address lookup is slow'), and the summary is 'Customers report that ' + symptom. Resolution contradicts root cause: 'Upstream provider recovered.' / 'a traffic spike'; 'Capacity added.' / 'a bad deploy'; 'Config fix deployed.' / 'a slow upstream provider'. Deal closing notes contradict outcome: outcome lost with 'Signed after a discount on year one.'; outcome won with 'Lost on price.'; outcome won with 'Lost to an incumbent vendor.' 3 of 4 sampled closed deals are contradictory. Handoff summary is a single template, 'Engineering change needed for X.'. Ticket text uses ~4 templates with no typos, no casing noise and no customer phrasing.",
+   "what_real_data_looks_like": "PR bodies are often empty (20-40%) or long, with checklists and links; titles carry ticket keys and prefixes (feat:, fix:) (medium-high). PRs touch a median of 2-4 files, long-tailed to 100+ (high). Incident titles are written by responders and mix jargon with symptoms; root cause and resolution agree (high). Ticket text is customer-written: typos, signatures, pasted error messages, quoted email threads, wide length variance (10-2,000 characters) (high). Close notes agree with outcome (high).",
+   "change": "Draw outcome-conditional text: closing notes from win or loss pools by outcome, resolution from a pool keyed by root cause, incident symptoms from a pool per service. Generate change bodies independently of titles; 30% empty, some with a template checklist. Draw file counts from a geometric distribution with median 3 and add tests/ and docs/ paths. Expand ticket templates to 30 or more with typo injection (~5% of tickets), varied length and occasional pasted stack traces or order numbers. Give handoff summaries the deal's actual requirement."
+  },
+  {
+   "dimension": "mess and data-quality problems",
+   "verdict": "too clean",
+   "evidence": "Configured mess covers missing links, a suffix spelling variant, re-recorded invoices (2%), approved twice (4%) and leaver grants. Approvals show no rejections. All sampled deployments succeeded. All sampled releases have has_breaking=false. Every reference in the sample resolves to a well-formed ID (INC-, PO-, EMP- with consistent casing). The same supplier invoices in both GBP and EUR on the same day (Vane Energy, 2026-06-30). Invoice amounts end in .99/.25/.50/.80 (60.99, 632.99, 880.99, 365.25), which looks like retail pricing.",
+   "what_real_data_looks_like": "AP data has credit notes and negative amounts (2-5%), partial invoices against a PO, amount or currency mismatches with the PO, and duplicate invoices under different invoice numbers (0.5-2%) (medium). Approval systems record rejections and returns (2-10%) (medium). Deploys fail or roll back 5-15% of the time (medium). A supplier normally bills in one currency (high). B2B invoice amounts are mostly round or tax-inclusive with arbitrary cents (medium).",
+   "change": "Add the following. Rejected approvals at 5%. Failed or rolled-back deployments at 8%. Credit-note invoices at 3%. Invoices whose supplier differs from their PO's supplier at 1%. Invoices exceeding PO amount at 3% (needs a PO amount). A fixed currency per supplier. Amounts drawn log-normal and rounded to whole units for ~40% of invoices. Reference casing and formatting noise ('inc-9348', 'INC 9348') at ~1% of link payloads."
+  },
+  {
+   "dimension": "cause links between events",
+   "verdict": "wrong",
+   "evidence": "63.5% of events carry parent_event_id. trace_id is effectively one per system per day: all 25 finance events on 2026-06-30 share trace bb60be21; two unrelated incident resolutions (INC-9348, INC-9072) share trace bd2873db on 2026-12-17; two merges in different repos share trace c86282c8 on 2026-04-10. session_id is also system-day ('finance-20260630'). The parent's target cannot be seen in the sample. INC-9190 'opened' has a parent while the other 3 sampled openings do not. Every billed_against, approval and granted_to event has a parent.",
+   "what_real_data_looks_like": "trace_id should group one causal chain, e.g. PO -> approval -> invoice -> billing link, or deploy -> incident -> tickets. Chains span days or weeks and cross system boundaries; they are not calendar buckets (high, for what the field means). Explicit cause pointers in source systems are sparse; an integration might derive 30-60% of them (low; this is a platform convention more than a real-world fact).",
+   "change": "Assign trace_id per business chain (per PO lifecycle, per incident with its deployment and tickets, per deal with its handoff and commitment) rather than per system-day. Keep session_id as system-day if needed, but do not let it double as a trace. Verify, and report in the profile, that every parent precedes its child and lies in the same chain; report the share of cross-system parents."
+  }
+ ],
+ "tells": [
+  "Body text is the title with ' in the <svc> service.' appended; every change touches exactly one file named api/jobs/main/config.py.",
+  "Deal closing notes contradict the outcome ('won' with 'Lost on price.'), and incident resolution contradicts root cause.",
+  "IDs, PR numbers and incident keys are not in time order (INV-89353 in March, INV-88860 in November; PR #2403 in January, #1614 in April).",
+  "Hard caps: no deployment ships more than 6 changes and no release has more than 30 entries, with a median of 28.",
+  "Every supplier shares its first word with another supplier, and supplier and customer names come from one word pool (Brightwater, Kestrel, Marlow, Morven, Tallis).",
+  "trace_id and session_id are one per system per day, so unrelated events share a trace.",
+  "Nearly all 600 employees, including non-engineers, review code; approvers are the first 60 employee IDs.",
+  "Human business events at 00:00-06:00 UTC and on weekends, despite the claimed office hours.",
+  "Every version is x.y.0, a major bump carries has_breaking=false, and checkout goes from 3.9 to 4.4 in three weeks.",
+  "Retail-style invoice cents (.99) and one supplier invoicing in two currencies on the same day.",
+  "Deal amounts are all round thousands between ~120k and ~770k, and every new deal starts at stage 'qualified'.",
+  "Release 292 of 300 and Deployment 3,999 of 4,000 suggest silent ID collisions rather than intended mess."
+ ],
+ "missing_kinds_of_mess": [
+  "Dangling references to records that do not exist (an invoice citing an unknown PO; a grant to an unknown EMP id).",
+  "Wrong links that resolve, such as an invoice billed against another supplier's PO, or a ticket escalated to the wrong incident in the same service.",
+  "Entity renames and merges: an account acquired or renamed mid-year, a service or repo renamed, a supplier re-registered under a new legal name.",
+  "Rehires with a new employee ID, contractors, and shared or service accounts holding access grants.",
+  "Reopened tickets and incidents; duplicate tickets merged into one; incidents later downgraded or reclassified.",
+  "Reverted changes and changes deployed then rolled back; hotfixes deployed without a release entry.",
+  "Late-arriving and backdated records: occurred_at well before ingestion, effective dates in the past, and out-of-order arrival where a child is recorded before its parent.",
+  "Timezone inconsistency across systems (local vs UTC) and clock skew between systems.",
+  "Formatting noise in identifiers and free text: case, whitespace, ID prefixes, typos, abbreviations, non-English text.",
+  "Separation-of-duty violations: self-approved PRs and POs approved by their requester. These need author and requester fields.",
+  "Partially fulfilled or overdue sales commitments; commitments fulfilled by the wrong release; deals reopened after close."
+ ],
+ "top_changes": [
+  "Make text outcome-consistent and less templated. Draw deal closing notes by outcome, resolutions by root cause and incident symptoms by service. Generate change bodies independently of titles (30% empty) and file counts with median 3. Use 30 or more ticket templates with ~5% typo injection.",
+  "After generation, reassign all sequential IDs (PO, INV, APR, INC, SUP, GRT, DEAL, COM) and per-repo PR numbers in occurred_at order. Draw each release's entries only from that repo's changes merged since its previous release.",
+  "Replace the hard caps with long-tailed sizes: changes per deployment geometric with median ~1-2 and p99 ~30; release size log-normal with median ~10 and p99 ~120. Ensure each change ships once per environment.",
+  "Stop the 100% shared-first-word naming: cut it to ~10% within suppliers and within accounts, add ~2% genuine supplier-and-customer entities, diversify name shapes, and add at least 5 spelling-variant kinds.",
+  "Make trace_id follow business chains (PO lifecycle; incident with its deployment and tickets; deal with its handoff and commitment) instead of system-day. Profile whether parents precede children.",
+  "Snap human-actor events to weekdays 08:00-18:30 in a declared timezone with a ~3% after-hours tail. Draw reviewers from an engineering subset (~40% of staff) and approvers from managers. Add department to Employee and author to Change.",
+  "Recalibrate rates: unreviewed changes ~6%, incidents without deployment ~55%, tickets escalated ~4%, deals with handoff ~12%, leaver grants left open ~10% (1-2 grants each), non-PO invoices ~25%. Add rejected approvals (5%), failed or rolled-back deploys (8%), credit notes (3%), dangling and wrong-but-valid links (~1% each)."
+ ],
+ "limits_of_this_review": "I saw 92 events out of 103,286, the generator's header constants and an aggregate profile; I did not see the generator logic. So the timing percentages (~30% after-hours) come from a sample of 68 events and may not represent the whole set, and weekday checks were computed by hand from 2026-01-05 being a Monday. I could not see what parent_event_id points to, whether parents always precede children, how billed_against timing relates to invoice recording, the total number of reviews per change, the true distribution of deal amounts and invoice amounts, the full set of name variants, or whether the 8 missing releases and 1 missing deployment are collisions. The benchmark ranges I quote for real companies come from general industry experience, not a cited source, and are marked with confidence levels. I cannot tell which search method this data would favour, and did not try."
+}

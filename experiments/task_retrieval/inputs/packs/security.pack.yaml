@@ -1,0 +1,88 @@
+pack:
+  name: security
+  version: 1.0.0
+  owner: decision-evaluation
+  requires:
+  - core>=1.1
+  - hr>=1.0
+types:
+  nodes:
+    AccessGrant:
+      key:
+      - grant_id
+      properties:
+        grant_id: string
+        resource: string
+        granted_on: string
+        revoked_on: string
+  edges:
+    GRANTED_TO:
+      from:
+      - AccessGrant
+      to:
+      - hr:Employee
+events:
+  security.accessgrant.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        grant_id:
+          type: string
+          required: true
+        resource:
+          type: string
+          required: true
+        granted_on:
+          type: string
+          required: true
+        revoked_on:
+          type: string
+          required: false
+  security.granted_to.recorded:
+    handling: processed
+    payload_contract:
+      version: 1
+      additional_fields: preserve
+      properties:
+        grant_id:
+          type: string
+          required: true
+        employee_id:
+          type: string
+          required: true
+projection:
+- event: security.accessgrant.recorded
+  upsert:
+  - type: AccessGrant
+    key:
+      grant_id: $.grant_id
+    set:
+      resource: $.resource
+      granted_on: $.granted_on
+      revoked_on: $.revoked_on
+- event: security.granted_to.recorded
+  edges:
+  - type: GRANTED_TO
+    from:
+      type: AccessGrant
+      key:
+        grant_id: $.grant_id
+    to:
+      type: hr:Employee
+      key:
+        employee_id: $.employee_id
+retrieval:
+  seed_types:
+  - AccessGrant
+  key_patterns:
+    AccessGrant: GRT-\d+
+  intents:
+    access_holder:
+      description: Identify the employee holding a resource grant
+      keywords:
+      - access
+      - granted
+      weights:
+        GRANTED_TO: 5

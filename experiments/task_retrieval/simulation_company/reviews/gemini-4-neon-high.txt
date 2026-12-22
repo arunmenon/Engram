@@ -1,0 +1,90 @@
+{
+  "verdict": "needs changes first",
+  "defects": [
+    {
+      "what": "Tool namespaces, lookup `kind` enums, prefixed IDs, and pre-computed `links` arrays leak the exact 8-domain taxonomy and record graph directly into raw traces",
+      "evidence": "1:1 tool prefixes (`ap.*`, `hr.*`, `oncall.*`, `scm.*`/`cd.*`, `erp.*`, `crm.*`, `iam.*`, `desk.*`); 10,826 lookups pass explicit `kind=\"SupportTicket\"`/`\"PurchaseOrder\"`; `lookup.get` returns pre-extracted edges like `\"links\": [\"BILLED_AGAINST PO-50123\"]`, `\"links\": [\"GRANTED_TO EMP-1085\"]`, and `\"links\": [\"DEPLOYS acme/messaging#2838\"]`.",
+      "distorts_retrieval_comparison": "high",
+      "why": "Because traces are supposed to be ingested unlabeled and then classified into eight business areas and converted into linked records, embedding the target schema, domain namespaces, and typed graph edges inside tool calls and JSON tool outputs hands the domain-narrowing + link-following method near-perfect classification and graph extraction for free. Real assistant logs come from messy, shared tools (Slack, email, Jira, Drive, vendor APIs) with ambiguous domains and implicit cross-references.",
+      "fix": "Replace the unified ledger API and `lookup.search(kind=...)` / `lookup.get` wrappers with realistic, noisy, overlapping tool interfaces (shared issue tracker, docs, chat, email, unnormalized SaaS payloads), remove pre-serialized `links` arrays and synthetic `kind` enums from tool results, and avoid 1:1 tool-prefix-to-business-area naming."
+    },
+    {
+      "what": "Severe template cloning across rigid 5-matter batches and contradictory duplicate lifecycles for the same employees",
+      "evidence": "Verbatim repeats: `\"Berlin laptop docks delivered and invoiced in two batches\"` (3x; ~18 cloned dock/headset split-batch matters), `\"Gateway: patch the HTTP client dependency\"` (3x), `\"Jonah Mercer joins the London support team\"` (3x). Bastien Leroy joins, takes leave, and resigns across 7+ matters; `sim-d12-s020` hits `error: Priya Nair is already in the staff directory`; identical `16 x 185 = 2,960` / `24 docks = 4,440` figures appear in both `sim-d48-s067` (PAXL, EUR) and `sim-d50-s012` (Orren & Vale / Fennick, USD).",
+      "distorts_retrieval_comparison": "high",
+      "why": "Cloning the same ~5 archetypes per domain 15–20 times creates unnatural lexical crowding that unfairly punishes plain text/embedding search (which collides across near-identical stories), while recycling the same staff members across conflicting join/leave/offboarding arcs corrupts entity-level ground truth and creates cross-matter supplier/PO mix-ups.",
+      "fix": "Remove the repeating 5-template batch structure, maintain stateful world constraints in the planner (an employee cannot join twice or resign twice; bugs/incidents cannot repeat verbatim), and deduplicate scenarios semantically before simulating."
+    },
+    {
+      "what": "Sessions are overwhelmingly single-turn and single-system CRUD commands rather than multi-turn, cross-system work",
+      "evidence": "`sessions_by_number_of_systems_written_to`: `0: 2882, 1: 3238, 2: 56` (only 0.9% write to 2 systems, 0% to 3+); `6,640 staff_messages` across `6,176 sessions` (1.075 user turns/session); `3,343` (54.1%) start with an injected `notification` followed by a single imperative command.",
+      "distorts_retrieval_comparison": "high",
+      "why": "Having 99.1% of sessions touch at most one system makes single-area trace routing artificially clean and trivial, eliminating the cross-domain ambiguity and multi-turn investigative synthesis where domain-narrowing can misfire and where plain search vs. graph traversal genuinely trade off.",
+      "fix": "Generate multi-turn sessions (3–10 user turns) involving genuine back-and-forth investigation, clarification, and cross-system lookups/writes (e.g., support + billing + deployments, or sales + engineering + procurement in the same conversation)."
+    },
+    {
+      "what": "Almost all customer and supplier names are invented high-IDF LLM fantasy compounds",
+      "evidence": "`Glimmerstead`, `Kiverren`, `Quillstone`, `Prysmel`, `Vellichor`, `Drovenique`, `BrindleAxle`, `Oakenza`, `Brambletide`, `Velqori`, `Caskett`, `Morrowfen`, `Hushwater`, `Loomberry`, `Moonkiln`.",
+      "distorts_retrieval_comparison": "high",
+      "why": "Rare, unique fantasy tokens act like synthetic primary keys with near-zero collision against normal English prose, inflating plain keyword and dense search precision on entity queries. Real companies use ordinary, ambiguous, overlapping names (`Summit`, `Apex`, `Global Logistics`, `North Star`, `Pacific Retail`, `DHL`, `AWS`) that require contextual and relational disambiguation.",
+      "fix": "Replace invented fantasy compounds with realistic B2B names drawn from common English words, geographic terms, acronyms, and shared brand stems, plus realistic recurring infrastructure/logistics/SaaS vendors."
+    },
+    {
+      "what": "Missing cross-domain link types and frequent mid-session execution failures break causal stories across days",
+      "evidence": "`995` total links across `2,296` records: `0` links between `Deal` and `SalesCommitment` (`COM-2035` has `\"links\": []`), `0` between `SupportTicket` and `Deal`, only `14` `FULFILLED_BY_RELEASE` links for `79` commitments; `65` sessions end without an assistant reply (`sim-d13-s079` stops after 5 lookups without approving the PR); `sim-d09-s051` rolls back a valid prod deploy over build-ID confusion; `sim-d34-s052` fails on nonexistent release `4.18.0`; `sim-d48-s067` settles then tries to hold a planned split delivery; `sim-d50-s012` references a PO belonging to a different supplier; `sim-d47-s095` duplicates same-day grant `GRT-30185`; `sim-d37-s038` leaves `SUP-600187` linked to `INC-9122` only in prose.",
+      "distorts_retrieval_comparison": "high",
+      "why": "Broken links and aborted steps sever the multi-hop chains that link-following retrieval is specifically meant to traverse (unfairly hurting graph retrieval on cross-department questions) while injecting contradictory/corrupted outcomes into the corpus.",
+      "fix": "Add missing relational links (deal-to-commitment, ticket-to-deal, incident-to-change/PO), validate each planned step's referenced IDs/versions/suppliers against the live ledger before running the session, raise per-session tool-call limits so actions complete, and verify post-conditions for critical matter steps."
+    },
+    {
+      "what": "Staff writing is unnaturally short, tidy, and LLM-uniform, with ignored personas, ubiquitous typographic punctuation, and ~5% role-inverted messages",
+      "evidence": "`staff_message_words`: median `20.0`, max `140`; curly apostrophes (`’`) and unspaced em-dashes (`—`) appear across many supposedly distinct staff (`Kiverren’s`, `—the one with 63 completed orders—`); in one day's messages, 4+ entries are assistant answers or broadcasts instead of user prompts (`\"The API response lands after the click, so this checks too early...\"`, `\"WHERE p.active = TRUE filters out the NULL rows...\"`, `\"Singapore monthly lunch: Fri 25 Sep...\"`); `sim-d47-s063` pastes a polished reply with no request; `sim-d17-s031` says only `\"Approve this.\"` and the assistant blindly approves the globally most recent PO (`PO-50066`).",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Clean, 20-word, keyword-aligned prompts without pasted email threads, stack traces, typos, rambling context, or vague references make both plain search and LLM record extraction far easier than on real enterprise logs, while role-inverted turns and contextless approvals add non-realistic junk.",
+      "fix": "Include realistic long-form inputs (200–1,500+ word pasted email chains, logs, specs, tables), strip typographic LLM tics per persona so style differences actually show up in text, enforce realistic user vagueness and clarification turns, and filter out role-inverted or contextless prompts."
+    },
+    {
+      "what": "Distorted company scale, unrealistic incident-to-deploy ratio, and narrow single-workflow caricatures of HR and Security",
+      "evidence": "Claims a `600-person software company` but staff roster is `150`; `53` joiners in 60 days (~35% of roster); `201` Incidents (30 full outages) vs only `152` Deployments and `306` Changes (~5 PRs/day, ~1.3 incidents per deploy); Security consists solely of `238 AccessGrant` records; HR consists solely of `53 Employee` records; only `85` Approvals for `237` POs; `301` SupportTickets (~5/day).",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Compressing eight business areas into roughly similar, non-overlapping buckets of 50–300 single-entity records makes domain classification unrealistically balanced and crisp. In a real 600-person software company, engineering, support, and sales chatter dwarfs HR/procurement/IAM by an order of magnitude, and Security/HR span many overlapping workflows.",
+      "fix": "Align roster size and activity volumes with a 600-person org (higher engineering/support/sales skew, far fewer major outages per deploy, realistic hiring rate), reconcile PO approval rates, and broaden Security (vulnerabilities, SOC alerts, vendor security reviews, compliance) and HR (recruiting, payroll/benefits, performance, org changes)."
+    },
+    {
+      "what": "Cold-start volume ramp, missing weekend operations, ignored major holidays, and collapsed Americas afternoon hours",
+      "evidence": "`sessions_per_day` doubles linearly from `62–74` in Week 1 to `114–147` in Weeks 11–12; highest-volume day is `2026-11-26` (US Thanksgiving, `147` sessions) followed by Black Friday (`138`); `0` weekend sessions across 60 working days despite 24/7 e-commerce SEV1 outages; `session_start_hours_utc` drops to `19, 12, 15, 10` total sessions across 60 days for `20:00–23:00 UTC` (Americas 15:00–18:00 EST).",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Starting from an empty ledger on Day 1 makes early-period retrieval artificially sparse and late-period retrieval dense, biasing temporal/recency tests; missing Americas afternoons, weekends, and holidays breaks realistic follow-the-sun incident and support handoffs.",
+      "fix": "Pre-populate the ledger and trace history with a warm-start backlog before Day 1 so daily volume is stationary, include weekend on-call/support traffic and regional holidays, and fix timezone scheduling so Americas staff remain active through 22:00–23:00 UTC."
+    },
+    {
+      "what": "Overuse of `notification` triggers for non-notification tasks and repetitive generic coding/writing filler",
+      "evidence": "`3,343 / 6,176` (54.1%) sessions begin with a `notification`, including raw SQL (`sim-d28-s074`), Jest test output (`sim-d32-s070`), JS Unicode comments (`sim-d49-s010`), and generic pricing math (`sim-d23-s019`); the exact same SQL `LEFT JOIN` `WHERE` question appears in both `sim-d28-s074` and the one-day messages sample.",
+      "distorts_retrieval_comparison": "medium",
+      "why": "Wrapping routine coding/drafting questions as external notifications creates artificial structural uniformity, and repeating identical generic textbook questions inflates duplicate clusters without adding realistic unstructured company noise (internal docs, Slack threads, policy questions).",
+      "fix": "Restrict `notification` events to genuine inbound signals (alerts, emails, customer replies, invoices, HR confirmations), make ad-hoc coding/writing sessions user-initiated and non-repeating, and replace textbook trivia with realistic unstructured company discussions."
+    },
+    {
+      "what": "Ledger and tool-execution bugs pollute traces with corrupted fields, high empty-search churn, and absent access controls",
+      "evidence": "`acme/checkout#1753` puts prose sentences in `\"files\": \"['Normalize postal codes before validating address edits', ...]\"`; `oncall.open_incident(service=\"Checkout\")` returns `error: no repository 'Checkout'`; `lookup.search(text=\"Priya Nair\", kind=\"Employee\")` returns `Wanjiku Mwangi`; `1,988 / 10,826` (18.4%) lookups return nothing; `sim-d57-s027` ignores the instruction to check `PX-78146` before settling `PX-78503`; any staff member's assistant can search all HR, AP, IAM, and Sales records globally.",
+      "distorts_retrieval_comparison": "low",
+      "why": "High failed-search churn (18.4%), corrupted metadata fields, and missing role-based visibility add synthetic artifacts to trace text and unrealistic global query behavior.",
+      "fix": "Enforce strict schema validation on tool arguments (valid file paths, case-insensitive service names, accurate error messages), improve search tokenization to avoid multi-word empty-result loops, and enforce basic role-based access boundaries per employee."
+    }
+  ],
+  "strengths": [
+    "Only 10.7% of staff messages (`709 / 6,640`) cite a record ID, so most requests use natural descriptive references (`\"Elif’s slash-units incident\"`, `\"yesterday’s Glimmerstead Stays request\"`) that genuinely test semantic and fuzzy retrieval rather than exact-ID lookup.",
+    "Multi-day, multi-person causal chains are visibly present across the corpus (e.g., split-invoice PO settlement across Nov 18 and Dec 1 in `sim-d48-s067`/`sim-d57-s027`, multi-customer webhook failures escalating to `INC-9124`, and a messaging incident causing Bramble's $148k deal loss in `sim-d36-s118`).",
+    "Includes a realistic share of non-tool sessions (`1,029 / 6,176`, 16.7%) covering email drafting, translation, tone rewrites, and quick technical questions, plus occasional non-English requests (French and Spanish), which adds necessary background traffic to filter out.",
+    "Individual technical and commercial scenarios contain plausible domain specifics (UTF-8 BOM CSV bugs, `ERR_HTTP_HEADERS_SENT`, stale Postgres planner stats, proration math, VAT/GST handling, staging vs. prod IAM scope)."
+  ],
+  "missing_from_a_real_company": [
+    "Unstructured company knowledge and messy artifacts that never enter a structured ledger: Slack/Teams threads, design docs/RFCs, postmortems, wiki pages (including stale or superseded ones), forwarded email chains with signatures, spreadsheets, PDFs, and code diffs.",
+    "Ambiguity, disagreement, and partial/reversed decisions (debates where Option A is argued for days before Option B is chosen, hearsay, and conflicting information across teams).",
+    "Core departments and workflows of a 600-person SaaS company: Product Management (roadmaps, specs, prioritization), Legal (contract redlines, DPAs, privacy/GDPR), Marketing, Finance beyond AP (AR/collections, FP&A, monthly close, budgeting, payroll), IT Helpdesk (laptops, SSO/VPN, software requests), and Executive/management cadence (OKRs, QBRs, board prep).",
+    "Real Security operations beyond IAM access grants: vulnerability/CVE triage, SOC/phishing alerts, customer security questionnaires, penetration tests, secret rotation, and compliance/audit evidence.",
+    "Real HR workflows beyond join/leave directory entries: recruiting/interviews, offers, promotions, transfers, performance reviews, compensation, benefits, and employee relations.",
+    "Role-based access boundaries and confidentiality (preventing every employee's assistant from freely querying HR records, vendor invoices, deals, and IAM grants across the entire company).",
+    "Multi-turn analytical, exploratory, and debugging conversations (e.g., live incident triage over 15+ messages, digging across multiple quarters of renewals/tickets to diagnose churn, or iterating on a customer escalation)."
+  ]
+}
