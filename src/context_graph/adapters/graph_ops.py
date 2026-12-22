@@ -882,6 +882,28 @@ class GraphOperations:
             if score >= threshold
         ]
 
+    async def search_similar_events(
+        self,
+        query_embedding: list[float],
+        *,
+        session_id: str | None = None,
+        top_k: int = 10,
+        threshold: float = 0.0,
+    ) -> list[tuple[str, float]]:
+        """Event ids nearest ``query_embedding``, best first, scored (1 + cosine) / 2.
+
+        With ``session_id`` only that session's events are read.
+        """
+        where = {"session_id": session_id} if session_id is not None else None
+        scored: list[tuple[str, float]] = []
+        for props in await self._find_nodes("Event", where):
+            score = cosine_score(query_embedding, props.get("embedding") or [])
+            event_id = props.get("event_id")
+            if score is not None and score >= threshold and isinstance(event_id, str):
+                scored.append((event_id, score))
+        scored.sort(key=lambda item: (-item[1], item[0]))
+        return scored[:top_k]
+
     # ------------------------------------------------------------------
     # PackGraph: generic operations for ontology packs (ADR-0018)
     # ------------------------------------------------------------------

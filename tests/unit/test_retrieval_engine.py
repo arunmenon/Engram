@@ -155,6 +155,46 @@ class TestSubgraph:
         assert graph.accessed == [second, second, first]
 
     @pytest.mark.asyncio()
+    async def test_event_vector_channel_seeds_the_nearest_events(self) -> None:
+        graph = FakeGraphReads([_event("evt-1", 1), _event("evt-elsewhere", 2, session_id="s2")])
+        embedder = MagicMock()
+        embedder.embed_text = AsyncMock(return_value=[1.0, 0.0])
+        event_vectors = MagicMock()
+        event_vectors.nearest = AsyncMock(
+            return_value=[SearchHit(id="evt-elsewhere", rank=0, score=0.9)]
+        )
+        engine = _engine(
+            graph,
+            embedding_service=embedder,
+            event_vector_index=event_vectors,
+            event_vector_threshold=0.7,
+        )
+
+        response = await engine.get_subgraph(
+            SubgraphQuery(query="what happened", session_id="s1", agent_id="a1")
+        )
+
+        assert "evt-elsewhere" in response.nodes
+        assert response.meta.retrieval_channels["event_vector"] == 1
+        event_vectors.nearest.assert_awaited_once_with(
+            [1.0, 0.0], session_id="s1", top_k=10, threshold=0.7
+        )
+
+    @pytest.mark.asyncio()
+    async def test_event_vector_channel_needs_a_query_embedding(self) -> None:
+        graph = FakeGraphReads([_event("evt-1")])
+        event_vectors = MagicMock()
+        event_vectors.nearest = AsyncMock(return_value=[])
+        engine = _engine(graph, event_vector_index=event_vectors)
+
+        response = await engine.get_subgraph(
+            SubgraphQuery(query="what happened", session_id="s1", agent_id="a1")
+        )
+
+        assert response.meta.retrieval_channels["event_vector"] == 0
+        event_vectors.nearest.assert_not_awaited()
+
+    @pytest.mark.asyncio()
     async def test_strategy_without_results_falls_back_to_general(self) -> None:
         graph = FakeGraphReads([_event("evt-1")])
         engine = _engine(graph)

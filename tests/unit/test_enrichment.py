@@ -80,6 +80,7 @@ class TestBuildEventText:
 
 def _make_enrichment_consumer(
     embedding_service: Any = None,
+    event_content: bool = False,
 ) -> Any:
     """Create an EnrichmentConsumer with mocked dependencies."""
     from context_graph.worker.enrichment import EnrichmentConsumer
@@ -91,6 +92,8 @@ def _make_enrichment_consumer(
     settings.redis.global_stream = "events:__global__"
     settings.redis.block_timeout_ms = 100
     settings.redis.event_key_prefix = "evt:"
+    settings.embedding.event_content = event_content
+    settings.embedding.event_content_chars = 2000
     from tests.unit.redis_ports import redis_ports
 
     return EnrichmentConsumer(
@@ -147,3 +150,51 @@ class TestEventEmbeddingComputation:
             event_type="tool.execute",
             doc={},
         )
+
+
+class TestEventContentEmbedding:
+    @pytest.mark.asyncio()
+    async def test_type_text_by_default(self) -> None:
+        embedding_service = AsyncMock()
+        embedding_service.embed_text.return_value = [0.1]
+        consumer = _make_enrichment_consumer(embedding_service=embedding_service)
+
+        await consumer._compute_and_store_event_embedding(
+            event_id="evt-1",
+            event_type="observation.input",
+            doc={"payload": {"text": "The checkout outage began after change CHG-12"}},
+        )
+
+        embedding_service.embed_text.assert_called_once_with("observation.input observation input")
+
+    @pytest.mark.asyncio()
+    async def test_payload_text_when_enabled(self) -> None:
+        embedding_service = AsyncMock()
+        embedding_service.embed_text.return_value = [0.1]
+        consumer = _make_enrichment_consumer(
+            embedding_service=embedding_service, event_content=True
+        )
+
+        await consumer._compute_and_store_event_embedding(
+            event_id="evt-1",
+            event_type="observation.input",
+            doc={"payload": {"text": "The checkout outage began after change CHG-12"}},
+        )
+
+        embedding_service.embed_text.assert_called_once_with(
+            "text: The checkout outage began after change CHG-12"
+        )
+
+    @pytest.mark.asyncio()
+    async def test_falls_back_to_type_text_without_payload_text(self) -> None:
+        embedding_service = AsyncMock()
+        embedding_service.embed_text.return_value = [0.1]
+        consumer = _make_enrichment_consumer(
+            embedding_service=embedding_service, event_content=True
+        )
+
+        await consumer._compute_and_store_event_embedding(
+            event_id="evt-1", event_type="tool.execute", doc={"tool_name": "grep"}
+        )
+
+        embedding_service.embed_text.assert_called_once_with("tool.execute grep tool execute")

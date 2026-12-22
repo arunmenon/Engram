@@ -129,6 +129,9 @@ def _json_scalar_text(value: Any) -> str | None:
 
 # Approximate vector search breadth (Spanner's num_leaves_to_search option)
 VECTOR_LEAVES_TO_SEARCH = 10
+# Labels whose embedding is also kept in the vector column. Entity rows are in
+# the vector index; Event rows are compared exactly (no index holds them).
+VECTOR_COLUMN_LABELS = ("Entity", "Event")
 VECTOR_SEARCH_OPTIONS = f'{{"num_leaves_to_search": {VECTOR_LEAVES_TO_SEARCH}}}'
 
 
@@ -343,7 +346,7 @@ class SpannerGraphStore(GraphOperations):
 
     def _embedding_column(self, label: str, props: dict[str, Any]) -> list[float] | None:
         embedding = props.get("embedding")
-        if label != "Entity" or not embedding or len(embedding) != self._dimensions:
+        if label not in VECTOR_COLUMN_LABELS or not embedding or len(embedding) != self._dimensions:
             return None
         return [float(v) for v in embedding]
 
@@ -1118,6 +1121,45 @@ class SpannerGraphStore(GraphOperations):
     # ------------------------------------------------------------------
     # Native fast paths and lifecycle
     # ------------------------------------------------------------------
+
+    async def search_similar_events(
+        self,
+        query_embedding: list[float],
+        *,
+        session_id: str | None = None,
+        top_k: int = 10,
+        threshold: float = 0.0,
+    ) -> list[tuple[str, float]]:
+        """Exact cosine search over Event rows; one session's rows when scoped."""
+        from google.cloud.spanner_v1 import param_types
+
+        if len(query_embedding) != self._dimensions:
+            return await super().search_similar_events(
+                query_embedding, session_id=session_id, top_k=top_k, threshold=threshold
+            )
+        params: dict[str, Any] = {"query": [float(v) for v in query_embedding], "top_k": top_k}
+        types: dict[str, Any] = {
+            "query": param_types.Array(param_types.FLOAT64),
+            "top_k": param_types.INT64,
+        }
+        scope = ""
+        if session_id is not None:
+            scope = "AND session_id = @session_id "
+            params["session_id"] = session_id
+            types["session_id"] = param_types.STRING
+        rows = await self._query(
+            "SELECT node_id, COSINE_DISTANCE(embedding, @query) AS distance "
+            "FROM GraphNodes WHERE label = 'Event' AND embedding IS NOT NULL "
+            f"{scope}ORDER BY distance, node_id LIMIT @top_k",
+            params,
+            types,
+        )
+        results = []
+        for node_id, distance in rows:
+            score = max(0.0, min(1.0, 1.0 - float(distance) / 2.0))
+            if score >= threshold:
+                results.append((str(node_id), score))
+        return results
 
     async def search_similar_entities(
         self,
