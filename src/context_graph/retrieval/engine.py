@@ -62,7 +62,7 @@ if TYPE_CHECKING:
     from context_graph.ports.intent import IntentClassifier
     from context_graph.ports.llm import LLMClient
     from context_graph.ports.pack_graph import PackGraph
-    from context_graph.ports.search import KeywordIndex, VectorIndex
+    from context_graph.ports.search import EventVectorIndex, KeywordIndex, VectorIndex
     from context_graph.retrieval.access import AccessRecorder
     from context_graph.settings import DecaySettings, PPRSettings
 
@@ -116,11 +116,15 @@ class RetrievalEngine:
         pack_graph: PackGraph | None = None,
         record_access: bool = True,
         access_recorder: AccessRecorder | None = None,
+        event_vector_index: EventVectorIndex | None = None,
+        event_vector_threshold: float = 0.6,
     ) -> None:
         self._record_access = record_access
         self._access_recorder = access_recorder
         self._prompt_digest = prompt_digest
         self._graph = graph
+        self._event_vector_index = event_vector_index
+        self._event_vector_threshold = event_vector_threshold
         self._keyword_index = keyword_index
         self._vector_index = vector_index
         self._embedding_service = embedding_service
@@ -216,9 +220,14 @@ class RetrievalEngine:
         vector_task = self._get_vector_seeds(query_embedding, seed_limit)
         bm25_task = self._get_bm25_seeds(query.query, query.session_id, seed_limit)
 
-        channel_results = await asyncio.gather(
-            graph_task, vector_task, bm25_task, return_exceptions=True
-        )
+        tasks = [graph_task, vector_task, bm25_task]
+        channel_names = ["graph", "vector", "bm25"]
+        if self._event_vector_index is not None:
+            tasks.append(
+                self._get_event_vector_seeds(query_embedding, query.session_id, seed_limit)
+            )
+            channel_names.append("event_vector")
+        channel_results = await asyncio.gather(*tasks, return_exceptions=True)
 
         for result in channel_results:
             if isinstance(result, (RuntimeFencedError, PermissionError, asyncio.CancelledError)):
@@ -237,7 +246,7 @@ class RetrievalEngine:
         ranked_lists: list[list[tuple[str, float]]] = []
         retrieval_channels: dict[str, int] = {}
         outcomes = {}
-        for name, result in zip(("graph", "vector", "bm25"), channel_results, strict=True):
+        for name, result in zip(channel_names, channel_results, strict=True):
             reason = None
             if isinstance(result, BaseException):
                 status = "failed"
@@ -254,7 +263,7 @@ class RetrievalEngine:
                     and (self._vector_index is None or self._embedding_service is None)
                 ):
                     status, reason = "disabled", "not_configured"
-                elif name == "vector" and query_embedding is None:
+                elif name in ("vector", "event_vector") and query_embedding is None:
                     status, reason = "failed", "embedding_unavailable"
                 else:
                     status = "success" if count else "empty"
@@ -647,6 +656,29 @@ class RetrievalEngine:
                     events[eid] = max(events.get(eid, 0.0), scores[target.key])
             return sorted(events.items(), key=lambda item: (-item[1], item[0]))[:limit]
         return [(hit.id, hit.score) for hit in hits]
+
+    async def _get_event_vector_seeds(
+        self,
+        query_embedding: list[float] | None,
+        session_id: str | None,
+        limit: int,
+    ) -> list[tuple[str, float]]:
+        """Channel 4: the events nearest the query by embedding."""
+        if query_embedding is None or self._event_vector_index is None:
+            return []
+        try:
+            hits = await self._event_vector_index.nearest(
+                query_embedding,
+                session_id=session_id,
+                top_k=limit,
+                threshold=self._event_vector_threshold,
+            )
+            return [(hit.id, hit.score) for hit in hits]
+        except RuntimeFencedError:
+            raise
+        except Exception:
+            logger.warning("event_vector_seed_retrieval_failed")
+            return []
 
     async def _get_bm25_seeds(
         self,

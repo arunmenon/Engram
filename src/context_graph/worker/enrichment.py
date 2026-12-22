@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 import structlog
 
+from context_graph.domain.pack_extraction import event_text
 from context_graph.worker.consumer import BaseConsumer
 
 if TYPE_CHECKING:
@@ -53,6 +54,8 @@ class EnrichmentConsumer(BaseConsumer):
         self._event_log = event_log
         self._graph_store = graph_store
         self._embedding_service = embedding_service
+        self._event_content = settings.embedding.event_content
+        self._event_content_chars = settings.embedding.event_content_chars
 
     async def process_message(self, entry_id: str, data: dict[str, str]) -> None:
         """Process a single delivery: extract keywords and update the graph."""
@@ -110,6 +113,10 @@ class EnrichmentConsumer(BaseConsumer):
         tool_name = doc.get("tool_name")
         keywords = extract_keywords(event_type, tool_name)
         text = build_event_text(event_type, tool_name, keywords)
+        if self._event_content:
+            content = event_text(doc, self._event_content_chars)
+            if content:
+                text = content
 
         try:
             embedding = await self._embedding_service.embed_text(text)

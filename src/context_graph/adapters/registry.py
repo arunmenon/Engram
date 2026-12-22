@@ -38,7 +38,7 @@ if TYPE_CHECKING:
     from context_graph.ports.graph_backend import GraphBackend
     from context_graph.ports.graph_reads import GraphReads
     from context_graph.ports.pack_graph import PackGraph
-    from context_graph.ports.search import KeywordIndex, VectorIndex
+    from context_graph.ports.search import EventVectorIndex, KeywordIndex, VectorIndex
     from context_graph.ports.subscription import Subscription
     from context_graph.settings import Settings
     from context_graph.tenancy import TenantBinding
@@ -91,6 +91,8 @@ class Stores:
     pack_reads: PackGraph | None = None
     tenant_read_check: Callable[[], Awaitable[None]] | None = None
     tenant_processing_check: Callable[[], Awaitable[None]] | None = None
+    # Nearest events by embedding; None when the graph backend has no such search
+    event_vector_index: EventVectorIndex | None = None
 
     def subscription(self, group_name: str, consumer_name: str) -> Subscription:
         """Open a subscription for one consumer of a group."""
@@ -237,6 +239,11 @@ async def open_stores(
         else:
             keyword_index = EventStoreKeywordIndex(event_log)
         vector_index = GraphVectorIndex(graph)
+        event_vector_index = None
+        if hasattr(graph, "search_similar_events"):
+            from context_graph.adapters.search import GraphEventVectorIndex
+
+            event_vector_index = GraphEventVectorIndex(graph)
 
         from context_graph.adapters.composed_reads import (
             ComposedGraphReads,
@@ -296,6 +303,7 @@ async def open_stores(
             tenant_processing_check=tenant_processing_check
             if tenant_read_operation == "processing"
             else None,
+            event_vector_index=event_vector_index,
         )
     except BaseException:
         for closer in closers:
