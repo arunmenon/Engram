@@ -51,6 +51,8 @@ from context_graph.worker.consumer import BaseConsumer
 from context_graph.worker.pack_projection import apply_plan
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Collection
+
     from context_graph.domain.pack_extraction import ExtractionProfile, ExtractionResult
     from context_graph.domain.pack_projection import PackProjector
     from context_graph.domain.prompt_revision import PromptRevision
@@ -106,6 +108,7 @@ class PackExtractionConsumer(BaseConsumer):
         prompt_revision: PromptRevision | None = None,
         prompt_digest: str | None = None,
         prompt_authority: PromptAuthority | None = None,
+        pack_selector: Callable[[Event], Collection[str] | None] | None = None,
     ) -> None:
         super().__init__(
             subscription,
@@ -127,6 +130,9 @@ class PackExtractionConsumer(BaseConsumer):
         )
         if self._atomic and not isinstance(graph, AtomicExtraction):
             raise RuntimeFencedError("Bound extraction requires atomic graph writes")
+        # Names of the packs worth asking about an event, or None for all of
+        # them. Without a selector every pack that lists the event type is asked.
+        self._pack_selector = pack_selector
         if (
             getattr(event_log, "requires_source_provenance", False) is True
             and projector.requires_provenance is not True
@@ -165,9 +171,14 @@ class PackExtractionConsumer(BaseConsumer):
             return
         event = Event.model_validate(document, strict=False)
         self._projector.source_trusted(event, document, provenance)
-        applicable = [profile for profile in self._profiles if profile.handles(event.event_type)]
+        handling = [profile for profile in self._profiles if profile.handles(event.event_type)]
+        selected = self._pack_selector(event) if self._pack_selector is not None else None
+        applicable = [
+            profile for profile in handling if selected is None or profile.pack_name in selected
+        ]
         if not applicable:
-            PromptOutcome("extraction", "skipped", "no_profile", self._prompt_digest).emit()
+            reason = "no_profile" if not handling else "not_selected"
+            PromptOutcome("extraction", "skipped", reason, self._prompt_digest).emit()
         context = await self._exchange_context(event) if applicable else ""
         if not self._atomic:
             for profile in applicable:
