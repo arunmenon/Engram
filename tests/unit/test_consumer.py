@@ -13,6 +13,7 @@ from prometheus_client import REGISTRY
 
 from context_graph.adapters.redis.subscription import RedisStreamSubscription
 from context_graph.metrics import CONSUMER_LAG
+from context_graph.ports.errors import UnavailableError
 from context_graph.worker.consumer import BaseConsumer
 
 # ---------------------------------------------------------------------------
@@ -259,6 +260,28 @@ class TestGetDeliveryCounts:
 
 
 class TestRunFlowIntegration:
+    @pytest.mark.asyncio()
+    async def test_run_retries_transient_poll_failure(self):
+        redis = AsyncMock()
+        redis.xautoclaim.return_value = (b"0-0", [], [])
+        redis.xreadgroup.return_value = []
+        consumer = StubConsumer(redis, "grp", "c1", "stream:test")
+        consumer._transient_backoff_ms = 0
+
+        attempts = 0
+
+        async def poll(count, block_ms):
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise UnavailableError("aborted poll")
+            consumer.stop()
+            return []
+
+        with patch.object(consumer._subscription, "read_new", new=poll):
+            await consumer.run()
+        assert attempts == 2
+
     """Test the full run() flow with H4 + H5 integrated."""
 
     @pytest.mark.asyncio()
