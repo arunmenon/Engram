@@ -280,6 +280,9 @@ class SpannerGraphStore(GraphOperations):
         remaining_read_seconds()  # a spent budget sends nothing
 
         def query() -> list[list[Any]]:
+            # Checked again in the thread: time spent queued must not start
+            # the tenant check or the read.
+            remaining_read_seconds()
             with (
                 _client_deadline_as_timeout(),
                 tenant_snapshot(
@@ -305,6 +308,9 @@ class SpannerGraphStore(GraphOperations):
         remaining_read_seconds()  # a spent budget sends nothing
 
         def read() -> list[list[Any]]:
+            # Checked again in the thread: time spent queued must not start
+            # the tenant check or the read.
+            remaining_read_seconds()
             with (
                 _client_deadline_as_timeout(),
                 tenant_snapshot(

@@ -299,6 +299,9 @@ class SpannerEventLog:
         remaining_read_seconds()  # a spent budget sends nothing
 
         def query() -> list[list[Any]]:
+            # Checked again in the thread: time spent queued must not start
+            # the tenant check or the read.
+            remaining_read_seconds()
             with tenant_snapshot(
                 self._database, self._tenant_fence, operation=self._tenant_read_operation
             ) as snapshot:

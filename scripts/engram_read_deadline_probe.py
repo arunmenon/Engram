@@ -84,10 +84,19 @@ async def run_case(store: SpannerGraphStore, name: str, rows: int) -> dict[str, 
     except Exception as error:
         outcome = type(error).__name__
     caller_seconds = round(time.perf_counter() - started, 2)
-    samples: dict[str, int] = {}
+    # Each sample records when it was really taken. If the call returned late, the
+    # samples are late too, and the output shows it instead of claiming the planned offset.
+    samples: list[dict[str, float | int]] = []
     for offset in SAMPLE_OFFSETS:
         await asyncio.sleep(max(deadline + offset - time.perf_counter(), 0))
-        samples[f"+{offset}s"] = await active_count(store, marker)
+        taken_at = round(time.perf_counter() - deadline, 2)
+        samples.append(
+            {
+                "planned_s_after_deadline": offset,
+                "taken_s_after_deadline": taken_at,
+                "active": await active_count(store, marker),
+            }
+        )
     if task is not None:
         await task
     return {
@@ -108,9 +117,14 @@ async def main() -> None:
     parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
     store = SpannerGraphStore(open_database(args.database, args.gcloud))
+    unexpected = 0
     for _ in range(args.repeats):
         for name in ("control", "budget"):
-            print(json.dumps(await run_case(store, name, args.rows)), flush=True)
+            result = await run_case(store, name, args.rows)
+            unexpected += not result["outcome_as_expected"]
+            print(json.dumps(result), flush=True)
+    if unexpected:
+        raise SystemExit(f"{unexpected} case(s) did not end with the expected error")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import time
 from contextlib import contextmanager
 
 import pytest
@@ -16,7 +15,7 @@ from context_graph.ports.deadlines import (
     read_budget,
     remaining_read_seconds,
 )
-from context_graph.ports.errors import StorageTimeoutError
+from context_graph.ports.errors import StorageTimeoutError, UnavailableError
 
 
 class _Snapshot:
@@ -137,10 +136,6 @@ async def test_spanner_event_log_query_carries_the_remaining_budget():
     event_log._tenant_fence = None
     event_log._tenant_read_operation = "read"
 
-    async def run(function, *args):
-        return function(*args)
-
-    event_log._run = run
     with read_budget(3.0):
         await event_log._query("SELECT 1")
     ((_kind, options),) = database.calls
@@ -180,37 +175,71 @@ def test_timed_out_read_is_logged_and_still_raises():
     assert [(line["operation"], line["outcome"]) for line in logs] == [("seed_events", "timed_out")]
 
 
+class _Clock:
+    """A clock the test moves, so timing does not depend on how busy the machine is."""
+
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    controlled = _Clock()
+    monkeypatch.setattr("context_graph.ports.deadlines.time.monotonic", controlled)
+    return controlled
+
+
 class _SlowEntryDatabase(_Database):
     """Entering the snapshot takes time, as session acquisition and the tenant check do."""
 
-    def __init__(self, entry_seconds):
+    def __init__(self, clock, entry_seconds):
         super().__init__()
-        self.entry_seconds = entry_seconds
+        self.clock, self.entry_seconds, self.entered = clock, entry_seconds, 0
 
     @contextmanager
     def snapshot(self, **_kwargs):
-        time.sleep(self.entry_seconds)
+        self.entered += 1
+        self.clock.now += self.entry_seconds
         yield _Snapshot(self.calls)
 
 
 @pytest.mark.asyncio
-async def test_time_spent_entering_the_snapshot_is_taken_off_the_client_timeout():
-    database = _SlowEntryDatabase(0.3)
+async def test_time_spent_entering_the_snapshot_is_taken_off_the_client_timeout(clock):
+    database = _SlowEntryDatabase(clock, 0.3)
     with read_budget(1.0):
         await SpannerGraphStore(database)._query("SELECT 1")
         await SpannerGraphStore(database)._read("GraphNodes", ["node_id"], None)
-    for _kind, options in database.calls:
-        assert 0 < options["timeout"] <= 0.7
     first, second = (options["timeout"] for _kind, options in database.calls)
-    assert second < first - 0.25
+    assert first == pytest.approx(0.7)
+    assert second == pytest.approx(0.4)
 
 
 @pytest.mark.asyncio
-async def test_budget_spent_while_entering_the_snapshot_sends_nothing():
-    database = _SlowEntryDatabase(0.2)
+async def test_budget_spent_while_entering_the_snapshot_sends_no_read(clock):
+    database = _SlowEntryDatabase(clock, 0.2)
     with read_budget(0.1), pytest.raises(StorageTimeoutError):
         await SpannerGraphStore(database)._query("SELECT 1")
+    assert database.entered == 1
     assert database.calls == []
+
+
+@pytest.mark.asyncio
+async def test_budget_spent_while_queued_for_a_thread_does_not_enter_the_snapshot(
+    clock, monkeypatch
+):
+    database = _SlowEntryDatabase(clock, 0.0)
+
+    async def queued_to_thread(function, *args):
+        clock.now += 0.2
+        return function(*args)
+
+    monkeypatch.setattr("context_graph.adapters.spanner.graph.asyncio.to_thread", queued_to_thread)
+    with read_budget(0.1), pytest.raises(StorageTimeoutError):
+        await SpannerGraphStore(database)._query("SELECT 1")
+    assert database.entered == 0
 
 
 class _DeadlineSnapshot:
@@ -273,3 +302,32 @@ def test_log_line_reports_the_time_the_block_actually_had(monkeypatch):
         400.0,
         500.0,
     )
+
+
+class _UnavailableSnapshot:
+    def read(self, table, columns, keyset, index="", **options):
+        from google.api_core.exceptions import ServiceUnavailable
+
+        raise ServiceUnavailable("backend unavailable")
+
+    execute_sql = read
+
+
+class _UnavailableDatabase:
+    @contextmanager
+    def snapshot(self, **_kwargs):
+        yield _UnavailableSnapshot()
+
+
+@pytest.mark.asyncio
+async def test_graph_reads_operations_translate_other_client_errors_too():
+    store = SpannerGraphStore(_UnavailableDatabase())
+    with pytest.raises(UnavailableError):
+        await store._reads.get_event_nodes(["event-1"], timeout_s=2.0)
+
+
+@pytest.mark.asyncio
+async def test_lineage_fast_path_raises_the_neutral_timeout_error():
+    store = SpannerGraphStore(_DeadlineDatabase())
+    with pytest.raises(StorageTimeoutError):
+        await store._reads.lineage_chains("event-1", 3, 10, timeout_s=2.0)

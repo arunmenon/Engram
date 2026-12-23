@@ -19,7 +19,7 @@ from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from context_graph.domain.ontology import OPEN_PACKS
-from context_graph.ports.deadlines import read_budget
+from context_graph.ports.deadlines import read_budget, remaining_read_seconds
 from context_graph.retrieval.artifacts import (
     AmbiguousSeedError,
     ArtifactQuery,
@@ -130,8 +130,9 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
     if not ontology.serve_unevaluated:
         try:
             with read_budget(budget_seconds, "artifact_eligibility"):
+                # The time left, so a shorter budget set around this route still applies.
                 pending = await asyncio.wait_for(
-                    request.app.state.eval_pending.packs(), budget_seconds
+                    request.app.state.eval_pending.packs(), remaining_read_seconds()
                 )
         except TimeoutError:
             return _timed_out(limits.default_timeout_ms)
@@ -179,7 +180,7 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
                         exclude_packs=pending,
                     )
                 ),
-                timeout=remaining_seconds,
+                timeout=remaining_read_seconds(),
             )
     except PendingIntentError as exc:
         return ORJSONResponse(status_code=409, content={"detail": str(exc)})
