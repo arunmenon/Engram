@@ -17,33 +17,67 @@ Backends with no native deadline ignore the budget.
 
 from __future__ import annotations
 
+import asyncio
 import functools
 import time
 from contextlib import contextmanager
 from contextvars import ContextVar
 from typing import TYPE_CHECKING, Any
 
+import structlog
+
 from context_graph.ports.errors import StorageTimeoutError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine, Iterator
 
+log = structlog.get_logger(__name__)
+
+# A read that uses more than this share of its budget is logged, so budgets can
+# later be set from what reads actually take instead of from a blanket default.
+SLOW_READ_BUDGET_SHARE = 0.5
+
 _read_deadline: ContextVar[float | None] = ContextVar("read_deadline", default=None)
 
 
 @contextmanager
-def read_budget(seconds: float | None) -> Iterator[None]:
-    """Bound every storage read made inside the block to ``seconds`` in total."""
+def read_budget(seconds: float | None, operation: str = "") -> Iterator[None]:
+    """Bound every storage read made inside the block to ``seconds`` in total.
+
+    ``operation`` names the block in the ``slow_read`` log line written when it
+    uses more than ``SLOW_READ_BUDGET_SHARE`` of the budget or fails.
+    """
     if seconds is None:
         yield
         return
-    candidate = time.monotonic() + seconds
+    started = time.monotonic()
+    candidate = started + seconds
     current = _read_deadline.get()
     token = _read_deadline.set(candidate if current is None else min(current, candidate))
+    outcome = "completed"
     try:
         yield
+    except TimeoutError:
+        outcome = "timed_out"
+        raise
+    except asyncio.CancelledError:
+        # The caller stopped waiting, for example the route's own time limit.
+        outcome = "cancelled"
+        raise
+    except Exception:
+        outcome = "failed"
+        raise
     finally:
         _read_deadline.reset(token)
+        elapsed = time.monotonic() - started
+        if outcome == "timed_out" or elapsed > seconds * SLOW_READ_BUDGET_SHARE:
+            log.warning(
+                "slow_read",
+                operation=operation or "unnamed",
+                outcome=outcome,
+                elapsed_ms=round(elapsed * 1000, 1),
+                budget_ms=round(seconds * 1000, 1),
+            )
 
 
 def remaining_read_seconds() -> float | None:
@@ -69,7 +103,8 @@ def bounded_by_timeout_s[**Params, ResultT](
     @functools.wraps(operation)
     async def bounded(*args: Params.args, **kwargs: Params.kwargs) -> ResultT:
         timeout_s = kwargs.get("timeout_s")
-        with read_budget(timeout_s if isinstance(timeout_s, (int, float)) else None):
+        budget = timeout_s if isinstance(timeout_s, (int, float)) else None
+        with read_budget(budget, operation.__name__):
             return await operation(*args, **kwargs)
 
     return bounded

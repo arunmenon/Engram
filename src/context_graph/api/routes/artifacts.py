@@ -145,7 +145,7 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
     try:
         # The same budget reaches the storage client, so a read still running when
         # the request gives up is ended by the backend instead of left to finish (#32).
-        with read_budget(limits.default_timeout_ms / 1000.0):
+        with read_budget(limits.default_timeout_ms / 1000.0, "artifact_retrieve"):
             response = await asyncio.wait_for(
                 retriever.retrieve(
                     ArtifactQuery(

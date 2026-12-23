@@ -6,6 +6,7 @@ import asyncio
 from contextlib import contextmanager
 
 import pytest
+from structlog.testing import capture_logs
 
 from context_graph.adapters.spanner.graph import SpannerGraphStore
 from context_graph.adapters.spanner.log import SpannerEventLog
@@ -143,3 +144,36 @@ async def test_spanner_event_log_query_carries_the_remaining_budget():
         await event_log._query("SELECT 1")
     ((_kind, options),) = database.calls
     assert 0 < options["timeout"] <= 3.0
+
+
+def test_read_using_most_of_its_budget_is_logged(monkeypatch):
+    clock = iter([100.0, 100.8])
+    monkeypatch.setattr("context_graph.ports.deadlines.time.monotonic", lambda: next(clock))
+    with capture_logs() as logs, read_budget(1.0, "session_edges"):
+        pass
+    assert logs == [
+        {
+            "event": "slow_read",
+            "log_level": "warning",
+            "operation": "session_edges",
+            "outcome": "completed",
+            "elapsed_ms": 800.0,
+            "budget_ms": 1000.0,
+        }
+    ]
+
+
+def test_quick_read_is_not_logged():
+    with capture_logs() as logs, read_budget(5.0, "session_edges"):
+        pass
+    assert logs == []
+
+
+def test_timed_out_read_is_logged_and_still_raises():
+    with (
+        capture_logs() as logs,
+        pytest.raises(StorageTimeoutError),
+        read_budget(5.0, "seed_events"),
+    ):
+        raise StorageTimeoutError("deadline exceeded")
+    assert [(line["operation"], line["outcome"]) for line in logs] == [("seed_events", "timed_out")]
