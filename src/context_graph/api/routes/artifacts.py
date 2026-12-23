@@ -18,6 +18,7 @@ from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from context_graph.domain.ontology import OPEN_PACKS
+from context_graph.ports.deadlines import read_budget
 from context_graph.retrieval.artifacts import (
     AmbiguousSeedError,
     ArtifactQuery,
@@ -142,23 +143,26 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
     if body.max_nodes is not None and body.max_nodes > limits.max_max_nodes:
         return _invalid(f"max_nodes is at most {limits.max_max_nodes}")
     try:
-        response = await asyncio.wait_for(
-            retriever.retrieve(
-                ArtifactQuery(
-                    query=query,
-                    seed_node_ids=tuple(body.seed_node_ids),
-                    seed_mode=body.seed_mode,
-                    intent=body.intent,
-                    task=body.task,
-                    unselected_packs=unselected,
-                    max_depth=body.max_depth,
-                    max_nodes=body.max_nodes or limits.default_max_nodes,
-                    include_untrusted=body.include_untrusted,
-                    exclude_packs=pending,
-                )
-            ),
-            timeout=limits.default_timeout_ms / 1000.0,
-        )
+        # The same budget reaches the storage client, so a read still running when
+        # the request gives up is ended by the backend instead of left to finish (#32).
+        with read_budget(limits.default_timeout_ms / 1000.0):
+            response = await asyncio.wait_for(
+                retriever.retrieve(
+                    ArtifactQuery(
+                        query=query,
+                        seed_node_ids=tuple(body.seed_node_ids),
+                        seed_mode=body.seed_mode,
+                        intent=body.intent,
+                        task=body.task,
+                        unselected_packs=unselected,
+                        max_depth=body.max_depth,
+                        max_nodes=body.max_nodes or limits.default_max_nodes,
+                        include_untrusted=body.include_untrusted,
+                        exclude_packs=pending,
+                    )
+                ),
+                timeout=limits.default_timeout_ms / 1000.0,
+            )
     except PendingIntentError as exc:
         return ORJSONResponse(status_code=409, content={"detail": str(exc)})
     except AmbiguousSeedError as exc:

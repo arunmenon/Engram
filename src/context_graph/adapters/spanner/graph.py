@@ -66,6 +66,7 @@ from context_graph.domain.relationship_recovery import (
     existing_relationship_patch,
     merge_relationship_intent,
 )
+from context_graph.ports.deadlines import bounded_by_timeout_s, remaining_read_seconds
 from context_graph.ports.errors import RuntimeFencedError
 from context_graph.ports.relationship_recovery import RECOVERY_LABEL
 
@@ -140,6 +141,17 @@ def _edge_row(row: list[Any]) -> EdgeRow:
     return ((src_label, src_id), edge_type, (dst_label, dst_id)), json_value(props) or {}
 
 
+def _sdk_deadline() -> dict[str, float]:
+    """The active read budget as the Spanner client's ``timeout`` argument (#32).
+
+    Passed to the client, the deadline ends the read in Spanner; cancelling the
+    thread's ``await`` alone leaves it running. Empty when no budget is set, so
+    the client keeps its own default.
+    """
+    remaining = remaining_read_seconds()
+    return {} if remaining is None else {"timeout": remaining}
+
+
 class SpannerGraphReads(GraphOperationReads):
     """``GraphReads`` with a Spanner Graph (GQL) fast path for lineage."""
 
@@ -147,6 +159,7 @@ class SpannerGraphReads(GraphOperationReads):
         super().__init__(store)
         self._store = store
 
+    @bounded_by_timeout_s
     async def lineage_chains(
         self,
         node_id: str,
@@ -246,12 +259,17 @@ class SpannerGraphStore(GraphOperations):
     async def _query(
         self, sql: str, params: dict[str, Any] | None = None, types: dict[str, Any] | None = None
     ) -> list[list[Any]]:
+        deadline = _sdk_deadline()
+
         def query() -> list[list[Any]]:
             with tenant_snapshot(
                 self._database, self._tenant_fence, operation=self._tenant_read_operation
             ) as snapshot:
                 return [
-                    list(row) for row in snapshot.execute_sql(sql, params=params, param_types=types)
+                    list(row)
+                    for row in snapshot.execute_sql(
+                        sql, params=params, param_types=types, **deadline
+                    )
                 ]
 
         rows: list[list[Any]] = await asyncio.to_thread(query)
@@ -260,11 +278,16 @@ class SpannerGraphStore(GraphOperations):
     async def _read(
         self, table: str, columns: list[str], keyset: Any, index: str = ""
     ) -> list[list[Any]]:
+        deadline = _sdk_deadline()
+
         def read() -> list[list[Any]]:
             with tenant_snapshot(
                 self._database, self._tenant_fence, operation=self._tenant_read_operation
             ) as snapshot:
-                return [list(row) for row in snapshot.read(table, columns, keyset, index=index)]
+                return [
+                    list(row)
+                    for row in snapshot.read(table, columns, keyset, index=index, **deadline)
+                ]
 
         rows: list[list[Any]] = await asyncio.to_thread(read)
         return rows

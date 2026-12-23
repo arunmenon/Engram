@@ -51,6 +51,7 @@ from context_graph.domain.keyword_search import event_search_text, query_terms
 from context_graph.domain.models import Event
 from context_graph.domain.pack_admission import compile_admission_policy
 from context_graph.domain.source_trust import AcceptedRecord, VerifiedSourceProvenance
+from context_graph.ports.deadlines import remaining_read_seconds
 from context_graph.ports.errors import ConflictError, InvalidRequestError, RuntimeFencedError
 from context_graph.ports.event_log import ImportedEvent, LogEntry
 from context_graph.ports.event_store import AppendOutcome
@@ -295,12 +296,19 @@ class SpannerEventLog:
     async def _query(
         self, sql: str, params: dict[str, Any] | None = None, types: dict[str, Any] | None = None
     ) -> list[list[Any]]:
+        # The read budget goes to the client so Spanner ends the read itself (#32).
+        remaining = remaining_read_seconds()
+        deadline: dict[str, float] = {} if remaining is None else {"timeout": remaining}
+
         def query() -> list[list[Any]]:
             with tenant_snapshot(
                 self._database, self._tenant_fence, operation=self._tenant_read_operation
             ) as snapshot:
                 return [
-                    list(row) for row in snapshot.execute_sql(sql, params=params, param_types=types)
+                    list(row)
+                    for row in snapshot.execute_sql(
+                        sql, params=params, param_types=types, **deadline
+                    )
                 ]
 
         result: list[list[Any]] = await self._run(query)

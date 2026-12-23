@@ -46,6 +46,7 @@ from context_graph.domain.user_memory import (
     preference_identity,
     skill_identity,
 )
+from context_graph.ports.deadlines import bounded_by_timeout_s
 from context_graph.ports.errors import InvalidRequestError
 from context_graph.ports.graph_reads import NEIGHBOR_ROW_KEYS
 
@@ -1799,6 +1800,7 @@ class GraphOperationReads:
     async def _session_events(self, session_id: str | None) -> list[dict[str, Any]]:
         return await self._ops._find_nodes("Event", {"session_id": session_id})
 
+    @bounded_by_timeout_s
     async def seed_events(
         self,
         strategy: str,
@@ -1892,12 +1894,14 @@ class GraphOperationReads:
         # "general" and unknown strategies: most recent events
         return [dict(p) for p in newest_first(events)[:limit]]
 
+    @bounded_by_timeout_s
     async def get_event_nodes(
         self, event_ids: list[str], *, timeout_s: float | None = None
     ) -> list[dict[str, Any]]:
         nodes = await self._ops._get_nodes([("Event", eid) for eid in event_ids])
         return [dict(nodes[("Event", eid)]) for eid in event_ids if ("Event", eid) in nodes]
 
+    @bounded_by_timeout_s
     async def cross_session_entity_events(
         self, session_id: str | None, limit: int, *, timeout_s: float | None = None
     ) -> list[dict[str, Any]]:
@@ -1922,6 +1926,7 @@ class GraphOperationReads:
         ]
         return [dict(r) for r in newest_first(rows)[:limit]]
 
+    @bounded_by_timeout_s
     async def event_neighbors(
         self, event_ids: list[str], neighbor_limit: int, *, timeout_s: float | None = None
     ) -> list[dict[str, Any]]:
@@ -1959,6 +1964,7 @@ class GraphOperationReads:
                 )
         return rows[:neighbor_limit]
 
+    @bounded_by_timeout_s
     async def session_events_page(
         self,
         session_id: str,
@@ -1980,6 +1986,7 @@ class GraphOperationReads:
         ordered = sorted(later, key=lambda p: str(p.get("occurred_at", "")))
         return [dict(p) for p in ordered[:limit]]
 
+    @bounded_by_timeout_s
     async def session_edges(
         self, session_id: str, event_ids: list[str], *, timeout_s: float | None = None
     ) -> list[dict[str, Any]]:
@@ -2007,6 +2014,7 @@ class GraphOperationReads:
             )
         return rows
 
+    @bounded_by_timeout_s
     async def lineage_chains(
         self,
         node_id: str,
