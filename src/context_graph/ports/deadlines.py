@@ -44,16 +44,19 @@ _read_deadline: ContextVar[float | None] = ContextVar("read_deadline", default=N
 def read_budget(seconds: float | None, operation: str = "") -> Iterator[None]:
     """Bound every storage read made inside the block to ``seconds`` in total.
 
-    ``operation`` names the block in the ``slow_read`` log line written when it
-    uses more than ``SLOW_READ_BUDGET_SHARE`` of the budget or fails.
+    ``operation`` names the block in the ``slow_read`` log line. The line is
+    written when the block times out, or when it takes more than
+    ``SLOW_READ_BUDGET_SHARE`` of the time it actually had, which is less
+    than ``seconds`` when an outer budget ends sooner.
     """
     if seconds is None:
         yield
         return
     started = time.monotonic()
-    candidate = started + seconds
-    current = _read_deadline.get()
-    token = _read_deadline.set(candidate if current is None else min(current, candidate))
+    outer = _read_deadline.get()
+    deadline = started + seconds if outer is None else min(outer, started + seconds)
+    effective_seconds = max(deadline - started, 0.0)
+    token = _read_deadline.set(deadline)
     outcome = "completed"
     try:
         yield
@@ -70,13 +73,13 @@ def read_budget(seconds: float | None, operation: str = "") -> Iterator[None]:
     finally:
         _read_deadline.reset(token)
         elapsed = time.monotonic() - started
-        if outcome == "timed_out" or elapsed > seconds * SLOW_READ_BUDGET_SHARE:
+        if outcome == "timed_out" or elapsed > effective_seconds * SLOW_READ_BUDGET_SHARE:
             log.warning(
                 "slow_read",
                 operation=operation or "unnamed",
                 outcome=outcome,
                 elapsed_ms=round(elapsed * 1000, 1),
-                budget_ms=round(seconds * 1000, 1),
+                budget_ms=round(effective_seconds * 1000, 1),
             )
 
 

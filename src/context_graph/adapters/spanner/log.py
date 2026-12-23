@@ -296,14 +296,16 @@ class SpannerEventLog:
     async def _query(
         self, sql: str, params: dict[str, Any] | None = None, types: dict[str, Any] | None = None
     ) -> list[list[Any]]:
-        # The read budget goes to the client so Spanner ends the read itself (#32).
-        remaining = remaining_read_seconds()
-        deadline: dict[str, float] = {} if remaining is None else {"timeout": remaining}
+        remaining_read_seconds()  # a spent budget sends nothing
 
         def query() -> list[list[Any]]:
             with tenant_snapshot(
                 self._database, self._tenant_fence, operation=self._tenant_read_operation
             ) as snapshot:
+                # The read budget goes to the client so Spanner ends the read itself (#32).
+                # Worked out after the snapshot and tenant check, so their time is not reused.
+                remaining = remaining_read_seconds()
+                deadline: dict[str, float] = {} if remaining is None else {"timeout": remaining}
                 return [
                     list(row)
                     for row in snapshot.execute_sql(

@@ -3,7 +3,12 @@
 Runs one deliberately slow query twice against a named database:
   control: the caller stops waiting after the budget, the client gets no deadline
   budget:  the same budget is passed to the client through read_budget
-After each, it asks Spanner which queries are still active.
+After each, it asks Spanner at several points after the deadline whether the query
+is still active. A case counts only when the caller saw the expected error.
+
+Limits: one artificial workload (a JSON comparison across a cross join). It shows the
+client deadline ends that query; it does not measure backend work after cancellation,
+and it does not exercise keyed reads, graph traversal, the tenant check or concurrency.
 """
 
 from __future__ import annotations
@@ -21,8 +26,10 @@ from context_graph.adapters.spanner.graph import SpannerGraphStore
 from context_graph.ports.deadlines import read_budget
 
 BUDGET_SECONDS = 1.0
-SETTLE_SECONDS = 3.0
+# Seconds after the deadline at which Spanner is asked whether the query is still active.
+SAMPLE_OFFSETS = (0.5, 1.0, 2.0, 3.0)
 ACTIVE = "SELECT COUNT(*) FROM spanner_sys.oldest_active_queries WHERE STRPOS(text, @marker) > 0"
+EXPECTED_OUTCOME = {"control": "TimeoutError", "budget": "StorageTimeoutError"}
 
 
 def open_database(resource: str, gcloud: str) -> Any:
@@ -62,11 +69,14 @@ async def active_count(store: SpannerGraphStore, marker: str) -> int:
 async def run_case(store: SpannerGraphStore, name: str, rows: int) -> dict[str, Any]:
     marker = f"deadline-probe-{name}-{uuid.uuid4().hex[:8]}"
     started = time.perf_counter()
+    deadline = started + BUDGET_SECONDS
     outcome = "finished"
+    finished_at: list[float] = []
     task: asyncio.Task[Any] | None = None
     try:
         if name == "control":
             task = asyncio.ensure_future(store._query(slow_query(marker, rows)))
+            task.add_done_callback(lambda _done: finished_at.append(time.perf_counter()))
             await asyncio.wait_for(asyncio.shield(task), BUDGET_SECONDS)
         else:
             with read_budget(BUDGET_SECONDS):
@@ -74,18 +84,19 @@ async def run_case(store: SpannerGraphStore, name: str, rows: int) -> dict[str, 
     except Exception as error:
         outcome = type(error).__name__
     caller_seconds = round(time.perf_counter() - started, 2)
-    await asyncio.sleep(SETTLE_SECONDS)
-    still_active = await active_count(store, marker)
-    finished_after = None
+    samples: dict[str, int] = {}
+    for offset in SAMPLE_OFFSETS:
+        await asyncio.sleep(max(deadline + offset - time.perf_counter(), 0))
+        samples[f"+{offset}s"] = await active_count(store, marker)
     if task is not None:
         await task
-        finished_after = round(time.perf_counter() - started, 2)
     return {
         "case": name,
         "caller_outcome": outcome,
+        "outcome_as_expected": outcome == EXPECTED_OUTCOME[name],
         "caller_waited_s": caller_seconds,
-        f"active_in_spanner_after_{SETTLE_SECONDS:.0f}s": still_active,
-        "uncancelled_query_ran_for_s": finished_after,
+        "active_in_spanner_after_deadline": samples,
+        "uncancelled_query_ran_for_s": round(finished_at[0] - started, 2) if finished_at else None,
     }
 
 
@@ -94,10 +105,12 @@ async def main() -> None:
     parser.add_argument("--database", required=True)
     parser.add_argument("--gcloud", default="gcloud")
     parser.add_argument("--rows", type=int, default=1000)
+    parser.add_argument("--repeats", type=int, default=3)
     args = parser.parse_args()
     store = SpannerGraphStore(open_database(args.database, args.gcloud))
-    for name in ("control", "budget"):
-        print(json.dumps(await run_case(store, name, args.rows)), flush=True)
+    for _ in range(args.repeats):
+        for name in ("control", "budget"):
+            print(json.dumps(await run_case(store, name, args.rows)), flush=True)
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 from contextlib import contextmanager
 
 import pytest
@@ -177,3 +178,98 @@ def test_timed_out_read_is_logged_and_still_raises():
     ):
         raise StorageTimeoutError("deadline exceeded")
     assert [(line["operation"], line["outcome"]) for line in logs] == [("seed_events", "timed_out")]
+
+
+class _SlowEntryDatabase(_Database):
+    """Entering the snapshot takes time, as session acquisition and the tenant check do."""
+
+    def __init__(self, entry_seconds):
+        super().__init__()
+        self.entry_seconds = entry_seconds
+
+    @contextmanager
+    def snapshot(self, **_kwargs):
+        time.sleep(self.entry_seconds)
+        yield _Snapshot(self.calls)
+
+
+@pytest.mark.asyncio
+async def test_time_spent_entering_the_snapshot_is_taken_off_the_client_timeout():
+    database = _SlowEntryDatabase(0.3)
+    with read_budget(1.0):
+        await SpannerGraphStore(database)._query("SELECT 1")
+        await SpannerGraphStore(database)._read("GraphNodes", ["node_id"], None)
+    for _kind, options in database.calls:
+        assert 0 < options["timeout"] <= 0.7
+    first, second = (options["timeout"] for _kind, options in database.calls)
+    assert second < first - 0.25
+
+
+@pytest.mark.asyncio
+async def test_budget_spent_while_entering_the_snapshot_sends_nothing():
+    database = _SlowEntryDatabase(0.2)
+    with read_budget(0.1), pytest.raises(StorageTimeoutError):
+        await SpannerGraphStore(database)._query("SELECT 1")
+    assert database.calls == []
+
+
+class _DeadlineSnapshot:
+    def execute_sql(self, sql, params=None, param_types=None, **options):
+        return self._rows()
+
+    def read(self, table, columns, keyset, index="", **options):
+        return self._rows()
+
+    @staticmethod
+    def _rows():
+        from google.api_core.exceptions import DeadlineExceeded
+
+        yield from ()
+        raise DeadlineExceeded("deadline exceeded while streaming rows")
+
+
+class _DeadlineDatabase:
+    @contextmanager
+    def snapshot(self, **_kwargs):
+        yield _DeadlineSnapshot()
+
+
+@pytest.mark.asyncio
+async def test_client_deadline_during_row_streaming_is_the_neutral_timeout_error():
+    store = SpannerGraphStore(_DeadlineDatabase())
+    with pytest.raises(StorageTimeoutError):
+        await store._query("SELECT 1")
+    with pytest.raises(StorageTimeoutError):
+        await store._read("GraphNodes", ["node_id"], None)
+
+
+@pytest.mark.asyncio
+async def test_graph_reads_operation_raises_the_neutral_timeout_error_and_logs_it():
+    store = SpannerGraphStore(_DeadlineDatabase())
+    with capture_logs() as logs, pytest.raises(StorageTimeoutError):
+        await store._reads.get_event_nodes(["event-1"], timeout_s=2.0)
+    assert [(line["operation"], line["outcome"]) for line in logs] == [
+        ("get_event_nodes", "timed_out")
+    ]
+
+
+@pytest.mark.asyncio
+async def test_graph_reads_operation_sends_its_timeout_s_to_the_client():
+    database = _Database()
+    await SpannerGraphStore(database)._reads.get_event_nodes(["event-1"], timeout_s=2.0)
+    assert database.calls
+    for _kind, options in database.calls:
+        assert 0 < options["timeout"] <= 2.0
+
+
+def test_log_line_reports_the_time_the_block_actually_had(monkeypatch):
+    clock = iter([100.0, 100.5, 100.9, 100.9])
+    monkeypatch.setattr("context_graph.ports.deadlines.time.monotonic", lambda: next(clock))
+    with capture_logs() as logs, read_budget(1.0, "request"), read_budget(60.0, "session_edges"):
+        pass
+    inner = logs[0]
+    assert (inner["operation"], inner["elapsed_ms"], inner["budget_ms"]) == (
+        "session_edges",
+        400.0,
+        500.0,
+    )
