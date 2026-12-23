@@ -261,7 +261,10 @@ class BaseConsumer:
         # Main loop — new items
         loop_iteration = 0
         while not self._stopped:
-            deliveries = await self._subscription.read_new(self._batch_size, self._block_timeout_ms)
+            deliveries = await self._retry_transient(
+                lambda: self._subscription.read_new(self._batch_size, self._block_timeout_ms),
+                "read_new",
+            )
 
             loop_iteration += 1
             if loop_iteration % self._LAG_METRIC_INTERVAL == 0:
