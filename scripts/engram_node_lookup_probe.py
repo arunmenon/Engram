@@ -1,4 +1,4 @@
-"""Measure rows returned and latency of PackGraph equality lookups on Spanner (#167).
+"""Measure rows examined, rows returned and latency of PackGraph equality lookups on Spanner (#167).
 
 Uses the records loaded by the neighbour-read probe (labels Supplier, PurchaseOrder,
 Audit) in one explicitly named, dedicated database. Read-only. Credentials come from
@@ -58,6 +58,74 @@ def _open(resource: str, gcloud: str) -> Any:
     return client.instance(instance).database(database, pool=BurstyPool())
 
 
+class _ProfiledSnapshot:
+    """Run each query in Spanner's PROFILE mode and keep the server's own counts.
+
+    Key and index reads (``snapshot.read``) have no profile mode: they are counted,
+    and their rows examined are reported as not available.
+    """
+
+    def __init__(self, snapshot: Any, server_stats: dict[str, Any]) -> None:
+        self._snapshot = snapshot
+        self._server_stats = server_stats
+
+    def execute_sql(self, sql: str, **arguments: Any) -> Any:
+        from google.cloud.spanner_v1 import ExecuteSqlRequest
+
+        result = self._snapshot.execute_sql(
+            sql, query_mode=ExecuteSqlRequest.QueryMode.PROFILE, **arguments
+        )
+        yield from result
+        query_stats = dict(result.stats.query_stats)
+        self._server_stats["profiled_queries"] += 1
+        self._server_stats["rows_scanned"] += int(query_stats.get("rows_scanned", 0))
+        self._server_stats["rows_returned"] += int(query_stats.get("rows_returned", 0))
+
+    def read(self, *arguments: Any, **keywords: Any) -> Any:
+        self._server_stats["reads_without_profile"] += 1
+        return self._snapshot.read(*arguments, **keywords)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._snapshot, name)
+
+
+class _ProfiledCheckout:
+    def __init__(self, checkout: Any, server_stats: dict[str, Any]) -> None:
+        self._checkout = checkout
+        self._server_stats = server_stats
+
+    def __enter__(self) -> _ProfiledSnapshot:
+        return _ProfiledSnapshot(self._checkout.__enter__(), self._server_stats)
+
+    def __exit__(self, *exception: Any) -> Any:
+        return self._checkout.__exit__(*exception)
+
+
+def _empty_server_stats() -> dict[str, Any]:
+    return {
+        "profiled_queries": 0,
+        "rows_scanned": 0,
+        "rows_returned": 0,
+        "reads_without_profile": 0,
+    }
+
+
+async def _profiled_run(database: Any, run: Any) -> dict[str, Any]:
+    """Run once with every query profiled and return the server's counts."""
+    server_stats = _empty_server_stats()
+    plain_snapshot = database.snapshot
+
+    def profiled_snapshot(*arguments: Any, **keywords: Any) -> _ProfiledCheckout:
+        return _ProfiledCheckout(plain_snapshot(*arguments, **keywords), server_stats)
+
+    database.snapshot = profiled_snapshot
+    try:
+        await run()
+    finally:
+        database.snapshot = plain_snapshot
+    return server_stats
+
+
 def _store(database: Any) -> Any:
     from context_graph.adapters.spanner.graph import SpannerGraphStore
 
@@ -110,6 +178,10 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
             answers = await run()
             timings.append((time.perf_counter() - started) * 1000)
         timings.sort()
+        # One further run in PROFILE mode, kept out of the timings above because
+        # profiling adds work on the server.
+        timed_counts = dict(counts)
+        server_stats = await _profiled_run(database, run)
         cases.append(
             {
                 "path": path,
@@ -120,8 +192,12 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
                     sorted(str(row.get("node_id") or sorted(row.items())) for row in answer)
                     for answer in answers
                 ],
-                "sdk_calls": counts["calls"],
-                "rows_to_adapter": counts["rows"],
+                "sdk_calls": timed_counts["calls"],
+                "rows_to_adapter": timed_counts["rows"],
+                "server_rows_scanned": server_stats["rows_scanned"],
+                "server_rows_returned": server_stats["rows_returned"],
+                "profiled_queries": server_stats["profiled_queries"],
+                "reads_without_profile": server_stats["reads_without_profile"],
                 "p50_ms": round(statistics.median(timings), 1),
                 "p95_ms": round(timings[math.ceil(len(timings) * 0.95) - 1], 1),
                 "max_ms": round(timings[-1], 1),
