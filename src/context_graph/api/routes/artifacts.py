@@ -11,6 +11,7 @@ differences for completeness questions. Responses use the Atlas pattern.
 from __future__ import annotations
 
 import asyncio
+import time
 from typing import TYPE_CHECKING, Literal
 
 from fastapi import APIRouter, Request
@@ -18,6 +19,7 @@ from fastapi.responses import ORJSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from context_graph.domain.ontology import OPEN_PACKS
+from context_graph.ports.deadlines import read_budget, remaining_read_seconds
 from context_graph.retrieval.artifacts import (
     AmbiguousSeedError,
     ArtifactQuery,
@@ -53,6 +55,10 @@ class ArtifactQueryRequest(BaseModel):
 
 def _invalid(detail: str) -> ORJSONResponse:
     return ORJSONResponse(status_code=422, content={"detail": detail})
+
+
+def _timed_out(timeout_ms: int) -> ORJSONResponse:
+    return ORJSONResponse(status_code=504, content={"detail": f"query exceeded {timeout_ms} ms"})
 
 
 def _need(registry: OntologyRegistry, chosen: str | None, pack: str) -> str:
@@ -116,9 +122,20 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
             "which selected_packs leaves out"
         )
     # Decision 10: packs whose evaluation set has not passed on this graph
+    # One budget for the whole request: this lookup reads graph state on a cache miss,
+    # so it counts against the same limit as the retrieval below (#32).
+    budget_seconds = limits.default_timeout_ms / 1000.0
+    request_started = time.monotonic()
     pending: frozenset[str] = frozenset()
     if not ontology.serve_unevaluated:
-        pending = await request.app.state.eval_pending.packs()
+        try:
+            with read_budget(budget_seconds, "artifact_eligibility"):
+                # The time left, so a shorter budget set around this route still applies.
+                pending = await asyncio.wait_for(
+                    request.app.state.eval_pending.packs(), remaining_read_seconds()
+                )
+        except TimeoutError:
+            return _timed_out(limits.default_timeout_ms)
     waiting = next((pack for pack in needed if pack in pending), None)
     if waiting is not None:
         readiness = getattr(request.app.state.eval_pending, "readiness", None)
@@ -142,23 +159,29 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
     if body.max_nodes is not None and body.max_nodes > limits.max_max_nodes:
         return _invalid(f"max_nodes is at most {limits.max_max_nodes}")
     try:
-        response = await asyncio.wait_for(
-            retriever.retrieve(
-                ArtifactQuery(
-                    query=query,
-                    seed_node_ids=tuple(body.seed_node_ids),
-                    seed_mode=body.seed_mode,
-                    intent=body.intent,
-                    task=body.task,
-                    unselected_packs=unselected,
-                    max_depth=body.max_depth,
-                    max_nodes=body.max_nodes or limits.default_max_nodes,
-                    include_untrusted=body.include_untrusted,
-                    exclude_packs=pending,
-                )
-            ),
-            timeout=limits.default_timeout_ms / 1000.0,
-        )
+        # The same budget reaches the storage client, so a read still running when
+        # the request gives up is ended by the backend instead of left to finish (#32).
+        remaining_seconds = budget_seconds - (time.monotonic() - request_started)
+        if remaining_seconds <= 0:
+            return _timed_out(limits.default_timeout_ms)
+        with read_budget(remaining_seconds, "artifact_retrieve"):
+            response = await asyncio.wait_for(
+                retriever.retrieve(
+                    ArtifactQuery(
+                        query=query,
+                        seed_node_ids=tuple(body.seed_node_ids),
+                        seed_mode=body.seed_mode,
+                        intent=body.intent,
+                        task=body.task,
+                        unselected_packs=unselected,
+                        max_depth=body.max_depth,
+                        max_nodes=body.max_nodes or limits.default_max_nodes,
+                        include_untrusted=body.include_untrusted,
+                        exclude_packs=pending,
+                    )
+                ),
+                timeout=remaining_read_seconds(),
+            )
     except PendingIntentError as exc:
         return ORJSONResponse(status_code=409, content={"detail": str(exc)})
     except AmbiguousSeedError as exc:
@@ -182,8 +205,5 @@ async def query_artifacts(body: ArtifactQueryRequest, request: Request) -> ORJSO
             },
         )
     except TimeoutError:
-        return ORJSONResponse(
-            status_code=504,
-            content={"detail": f"query exceeded {limits.default_timeout_ms} ms"},
-        )
+        return _timed_out(limits.default_timeout_ms)
     return ORJSONResponse(content=response.model_dump(mode="json"))

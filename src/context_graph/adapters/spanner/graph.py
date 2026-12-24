@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from contextlib import contextmanager
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -66,11 +67,12 @@ from context_graph.domain.relationship_recovery import (
     existing_relationship_patch,
     merge_relationship_intent,
 )
-from context_graph.ports.errors import RuntimeFencedError
+from context_graph.ports.deadlines import bounded_by_timeout_s, remaining_read_seconds
+from context_graph.ports.errors import RuntimeFencedError, StorageTimeoutError
 from context_graph.ports.relationship_recovery import RECOVERY_LABEL
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Iterator, Mapping
 
     from context_graph.adapters.spanner.tenant_control import TenantFence
     from context_graph.ports.pack_graph import EdgeWrite, NodeWrite, StateChange
@@ -140,6 +142,34 @@ def _edge_row(row: list[Any]) -> EdgeRow:
     return ((src_label, src_id), edge_type, (dst_label, dst_id)), json_value(props) or {}
 
 
+def _sdk_deadline() -> dict[str, float]:
+    """The active read budget as the Spanner client's ``timeout`` argument (#32).
+
+    Passed to the client, the deadline ends the read in Spanner; cancelling the
+    thread's ``await`` alone leaves it running. Empty when no budget is set, so
+    the client keeps its own default.
+    """
+    remaining = remaining_read_seconds()
+    return {} if remaining is None else {"timeout": remaining}
+
+
+@contextmanager
+def _client_deadline_as_timeout() -> Iterator[None]:
+    """Raise the neutral timeout error when the client reports its deadline passed.
+
+    ``GraphReads`` operations call the private read helpers directly, below the
+    translation applied to public store methods, so the deadline error is
+    translated where it is raised and every entry point sees the same one.
+    """
+    from google.api_core import exceptions as api_errors
+
+    try:
+        yield
+    except api_errors.DeadlineExceeded as error:
+        raise StorageTimeoutError(str(error)) from error
+
+
+@translate_errors(translate_spanner_error)
 class SpannerGraphReads(GraphOperationReads):
     """``GraphReads`` with a Spanner Graph (GQL) fast path for lineage."""
 
@@ -147,6 +177,7 @@ class SpannerGraphReads(GraphOperationReads):
         super().__init__(store)
         self._store = store
 
+    @bounded_by_timeout_s
     async def lineage_chains(
         self,
         node_id: str,
@@ -246,12 +277,26 @@ class SpannerGraphStore(GraphOperations):
     async def _query(
         self, sql: str, params: dict[str, Any] | None = None, types: dict[str, Any] | None = None
     ) -> list[list[Any]]:
+        remaining_read_seconds()  # a spent budget sends nothing
+
         def query() -> list[list[Any]]:
-            with tenant_snapshot(
-                self._database, self._tenant_fence, operation=self._tenant_read_operation
-            ) as snapshot:
+            # Checked again in the thread: time spent queued must not start
+            # the tenant check or the read.
+            remaining_read_seconds()
+            with (
+                _client_deadline_as_timeout(),
+                tenant_snapshot(
+                    self._database, self._tenant_fence, operation=self._tenant_read_operation
+                ) as snapshot,
+            ):
+                # Worked out here, after the thread started and the snapshot and tenant
+                # check are done, so the time those took is not handed to Spanner again.
+                deadline = _sdk_deadline()
                 return [
-                    list(row) for row in snapshot.execute_sql(sql, params=params, param_types=types)
+                    list(row)
+                    for row in snapshot.execute_sql(
+                        sql, params=params, param_types=types, **deadline
+                    )
                 ]
 
         rows: list[list[Any]] = await asyncio.to_thread(query)
@@ -260,11 +305,23 @@ class SpannerGraphStore(GraphOperations):
     async def _read(
         self, table: str, columns: list[str], keyset: Any, index: str = ""
     ) -> list[list[Any]]:
+        remaining_read_seconds()  # a spent budget sends nothing
+
         def read() -> list[list[Any]]:
-            with tenant_snapshot(
-                self._database, self._tenant_fence, operation=self._tenant_read_operation
-            ) as snapshot:
-                return [list(row) for row in snapshot.read(table, columns, keyset, index=index)]
+            # Checked again in the thread: time spent queued must not start
+            # the tenant check or the read.
+            remaining_read_seconds()
+            with (
+                _client_deadline_as_timeout(),
+                tenant_snapshot(
+                    self._database, self._tenant_fence, operation=self._tenant_read_operation
+                ) as snapshot,
+            ):
+                deadline = _sdk_deadline()
+                return [
+                    list(row)
+                    for row in snapshot.read(table, columns, keyset, index=index, **deadline)
+                ]
 
         rows: list[list[Any]] = await asyncio.to_thread(read)
         return rows

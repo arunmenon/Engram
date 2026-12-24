@@ -28,8 +28,10 @@ class SlowRetriever:
         return AtlasResponse()
 
 
-def _app(monkeypatch: pytest.MonkeyPatch, delay_s: float) -> tuple[FastAPI, SlowRetriever]:
-    monkeypatch.setenv("CG_QUERY_DEFAULT_TIMEOUT_MS", "50")
+def _app(
+    monkeypatch: pytest.MonkeyPatch, delay_s: float, timeout_ms: int = 50
+) -> tuple[FastAPI, SlowRetriever]:
+    monkeypatch.setenv("CG_QUERY_DEFAULT_TIMEOUT_MS", str(timeout_ms))
     app = FastAPI()
     app.include_router(router, prefix="/v1")
     retriever = SlowRetriever(delay_s)
@@ -41,10 +43,12 @@ def _app(monkeypatch: pytest.MonkeyPatch, delay_s: float) -> tuple[FastAPI, Slow
 
 
 class _Pending:
-    def __init__(self, packs: frozenset[str]) -> None:
+    def __init__(self, packs: frozenset[str], delay_s: float = 0.0) -> None:
         self._packs = packs
+        self._delay_s = delay_s
 
     async def packs(self) -> frozenset[str]:
+        await asyncio.sleep(self._delay_s)
         return self._packs
 
 
@@ -58,6 +62,25 @@ async def test_timeout_is_504(monkeypatch: pytest.MonkeyPatch) -> None:
     app, _retriever = _app(monkeypatch, delay_s=1.0)
     response = await _post(app, {"query": "trace PAY-1"})
     assert response.status_code == 504
+
+
+async def test_slow_eligibility_lookup_is_504_and_retrieval_never_starts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    app, retriever = _app(monkeypatch, delay_s=0.0)
+    app.state.eval_pending = _Pending(frozenset(), delay_s=1.0)
+    response = await _post(app, {"query": "trace PAY-1"})
+    assert response.status_code == 504
+    assert retriever.queries == []
+
+
+async def test_eligibility_and_retrieval_share_one_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Each step alone fits the 600 ms limit with room to spare; together they do not.
+    app, retriever = _app(monkeypatch, delay_s=0.4, timeout_ms=600)
+    app.state.eval_pending = _Pending(frozenset(), delay_s=0.4)
+    response = await _post(app, {"query": "trace PAY-1"})
+    assert response.status_code == 504
+    assert len(retriever.queries) == 1  # retrieval did start, then ran out of the shared budget
 
 
 @pytest.mark.parametrize(
