@@ -580,6 +580,11 @@ class SpannerSettings(BaseSettings):
     # reads each searched record type whole.
     node_search_index: bool = False
 
+    # Find pack records by their last key field through an index on a column
+    # Spanner derives from the record id. The index must exist first
+    # (schema.add_node_key_index); off, a key lookup reads the record type whole.
+    node_key_index: bool = False
+
     # Commit budget: writes are split into transactions under these estimates.
     # Spanner refuses a commit over 80,000 mutations or 100 MiB (indexes
     # included); the defaults keep half of each as headroom for estimate error.

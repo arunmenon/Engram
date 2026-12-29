@@ -62,7 +62,9 @@ from context_graph.adapters.spanner.commits import (
 from context_graph.adapters.spanner.entity_index import ENTITY_VECTOR_INDEX
 from context_graph.adapters.spanner.errors import translate_spanner_error
 from context_graph.adapters.spanner.log import json_param, json_value
+from context_graph.adapters.spanner.schema import NODE_KEY_COLUMN, NODE_KEY_INDEX
 from context_graph.adapters.spanner.tenant_control import tenant_snapshot
+from context_graph.domain.pack_projection import node_id_segment
 from context_graph.domain.relationship_recovery import (
     existing_relationship_patch,
     merge_relationship_intent,
@@ -251,6 +253,7 @@ class SpannerGraphStore(GraphOperations):
         tenant_fence: TenantFence | None = None,
         tenant_read_operation: Literal["read", "processing"] = "read",
         node_search_index: bool = False,
+        node_key_fields: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__(
             decay_settings=decay_settings,
@@ -267,6 +270,9 @@ class SpannerGraphStore(GraphOperations):
         self._dimensions = embedding_dimensions
         # True only where the database has the node search index (see schema)
         self._node_search_index = node_search_index
+        # Record type -> its last key field, only where the database has the
+        # key lookup index and ids of that type are built from the key (see schema)
+        self._node_key_fields = dict(node_key_fields or {})
         self._budget = commit_budget or CommitBudget()
         self._reads = SpannerGraphReads(self)
 
@@ -526,6 +532,26 @@ class SpannerGraphStore(GraphOperations):
         if not conditions:
             return []
         text = param_types.Array(param_types.STRING)
+        key_field = self._node_key_fields.get(label)
+        if key_field is not None:
+            key_values = {condition.get(key_field) for condition in conditions}
+            if (
+                all(isinstance(value, str) for value in key_values)
+                and len(key_values) <= PUSHED_VALUES_LIMIT
+            ):
+                # The index holds each record's last key value as its id spells it,
+                # so only the named records are read. Callers still filter exactly.
+                rows = await self._query(
+                    f"SELECT props FROM GraphNodes@{{FORCE_INDEX={NODE_KEY_INDEX}}} "
+                    f"WHERE label = @label AND {NODE_KEY_COLUMN} IS NOT NULL "
+                    f"AND {NODE_KEY_COLUMN} IN UNNEST(@key_values)",
+                    {
+                        "label": label,
+                        "key_values": sorted(node_id_segment(value) for value in key_values),
+                    },
+                    {"label": param_types.STRING, "key_values": text},
+                )
+                return [json_value(row[0]) for row in rows]
         params: dict[str, Any] = {"label": label}
         types: dict[str, Any] = {"label": param_types.STRING}
         clauses = ["label = @label"]
