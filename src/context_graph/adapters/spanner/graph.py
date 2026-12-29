@@ -532,33 +532,28 @@ class SpannerGraphStore(GraphOperations):
         if not conditions:
             return []
         text = param_types.Array(param_types.STRING)
-        key_field = self._node_key_fields.get(label)
-        if key_field is not None:
-            key_values = {condition.get(key_field) for condition in conditions}
-            if (
-                all(isinstance(value, str) for value in key_values)
-                and len(key_values) <= PUSHED_VALUES_LIMIT
-            ):
-                # The index holds each record's last key value as its id spells it,
-                # so only the named records are read. Callers still filter exactly.
-                rows = await self._query(
-                    f"SELECT props FROM GraphNodes@{{FORCE_INDEX={NODE_KEY_INDEX}}} "
-                    f"WHERE label = @label AND {NODE_KEY_COLUMN} IS NOT NULL "
-                    f"AND {NODE_KEY_COLUMN} IN UNNEST(@key_values)",
-                    {
-                        "label": label,
-                        "key_values": sorted(node_id_segment(value) for value in key_values),
-                    },
-                    {"label": param_types.STRING, "key_values": text},
-                )
-                return [json_value(row[0]) for row in rows]
         params: dict[str, Any] = {"label": label}
         types: dict[str, Any] = {"label": param_types.STRING}
         clauses = ["label = @label"]
         hint = ""
+        key_field = self._node_key_fields.get(label)
+        key_values = [condition.get(key_field) for condition in conditions] if key_field else []
+        if (
+            key_values
+            and all(isinstance(value, str) for value in key_values)
+            and len(set(key_values)) <= PUSHED_VALUES_LIMIT
+        ):
+            # The index holds each record's last key value as its id spells it,
+            # so only records with those values are read. The property and
+            # session conditions below still apply, and callers filter exactly.
+            hint = f"@{{FORCE_INDEX={NODE_KEY_INDEX}}}"
+            clauses.append(f"{NODE_KEY_COLUMN} IS NOT NULL")
+            clauses.append(f"{NODE_KEY_COLUMN} IN UNNEST(@key_values)")
+            params["key_values"] = sorted({node_id_segment(value) for value in key_values})
+            types["key_values"] = text
         sessions = {_json_scalar_text(condition.get("session_id")) for condition in conditions}
         if None not in sessions and len(sessions) <= PUSHED_VALUES_LIMIT:
-            hint = "@{FORCE_INDEX=GraphNodesBySession}"
+            hint = hint or "@{FORCE_INDEX=GraphNodesBySession}"
             clauses.append("session_id IN UNNEST(@session_ids)")
             params["session_ids"] = sorted(session for session in sessions if session is not None)
             types["session_ids"] = text

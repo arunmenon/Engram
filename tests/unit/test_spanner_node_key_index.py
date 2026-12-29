@@ -183,7 +183,13 @@ async def test_a_key_field_lookup_reads_through_the_index_and_filters_exactly():
     assert kind == "sql"
     assert f"@{{FORCE_INDEX={NODE_KEY_INDEX}}}" in sql
     assert f"{NODE_KEY_COLUMN} IS NOT NULL AND {NODE_KEY_COLUMN} IN UNNEST(@key_values)" in sql
-    assert params == {"label": "Order", "key_values": ["7"]}
+    # The other text conditions stay in the statement, so records that share
+    # the last key value under another company are not fetched.
+    assert "JSON_VALUE(props, '$.scope')" in sql
+    assert params["label"] == "Order"
+    assert params["key_values"] == ["7"]
+    assert len(params["wanted"]) == 1
+    assert "7" in params["wanted"][0] and "us" in params["wanted"][0]
 
 
 @pytest.mark.asyncio
@@ -203,6 +209,7 @@ async def test_a_batch_sends_each_key_value_once_as_the_id_spells_it():
     [
         ("Order", {"scope": "us"}),  # not the key field
         ("Order", {"order_number": 7}),  # not text: its id spelling is not assumed
+        ("Order", {"order_number": ["7"]}),  # a list: no match, and no error
         ("Invoice", {"order_number": "7"}),  # a record type without a listed key field
     ],
 )
