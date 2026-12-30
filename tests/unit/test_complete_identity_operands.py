@@ -283,6 +283,8 @@ def test_absent_pattern_fanout_keeps_unequal_length_refusal(payload):
         "id": "$.ids[*]",
         "description": "regex_all($.text, '([A-Z]+-[0-9]+)')",
     }
+    # description is now a key property, so the rule may not store another value under it
+    data["projection"][0]["upsert"][0]["set"].pop("description")
     schema = OntologyRegistry([CORE, Pack.model_validate(data)])
     event = make_event(event_type="identitylab.observed")
     with pytest.raises(ProjectionExpansionError, match="unequal_key_lengths"):

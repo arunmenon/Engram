@@ -122,6 +122,26 @@ class TestNames:
         assert any(message in p for p in problems), problems
 
 
+class TestKeyProperties:
+    UPSERT = "set: {title: $.title}}"
+
+    def test_a_rule_cannot_store_another_value_under_a_key_property(self) -> None:
+        problems = _problems(
+            CORE, _demo(**{self.UPSERT: "set: {title: $.title, tracker: $.other_tracker}}"})
+        )
+        assert any(
+            "sets key property tracker of Ticket to a value other than its key" in problem
+            for problem in problems
+        ), problems
+
+    def test_repeating_the_key_value_is_allowed(self) -> None:
+        pack = _demo(**{self.UPSERT: "set: {title: $.title, tracker: $.tracker}}"})
+        assert list(OntologyRegistry([CORE, pack]).node_types["Ticket"].key) == [
+            "tracker",
+            "number",
+        ]
+
+
 class TestReferences:
     def test_dangling_endpoint_and_interface(self) -> None:
         problems = _problems(

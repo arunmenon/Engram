@@ -232,15 +232,16 @@ def _escape(text: str) -> str:
     return text.replace("%", "%25").replace("|", "%7C")
 
 
+def node_id_segment(value: Any) -> str:
+    """One already-coerced key value as it appears in a node id."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return _escape(str(value))
+
+
 def make_node_id(type_name: str, key_values: list[Any]) -> str:
     """``<Type>:<v1>|<v2>...`` from already-coerced key values."""
-    parts = []
-    for value in key_values:
-        if isinstance(value, bool):
-            parts.append("true" if value else "false")
-        else:
-            parts.append(_escape(str(value)))
-    return f"{type_name}:" + "|".join(parts)
+    return f"{type_name}:" + "|".join(node_id_segment(value) for value in key_values)
 
 
 def split_node_key(node_id: str) -> list[str]:

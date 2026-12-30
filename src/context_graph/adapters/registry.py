@@ -211,6 +211,9 @@ async def open_stores(
                 tenant_fence=tenant_fence,
                 tenant_read_operation=tenant_read_operation,
                 node_search_index=settings.spanner.node_search_index,
+                node_key_fields=_spanner_key_fields(bundle)
+                if settings.spanner.node_key_index
+                else None,
             )
         elif storage.graph == "memory":
             from context_graph.adapters.memory.graph import MemoryGraphStore
@@ -382,6 +385,21 @@ def _open_memory_log(
         )
 
     return memory_log, open_subscription
+
+
+def _spanner_key_fields(bundle: ActiveBundle) -> dict[str, str]:
+    """Record type -> last key field, where the id's last part is that field's text.
+
+    Left out: types whose id is one property as given (``id_property``), and
+    keys that are not strings, whose id text may differ from the stored value.
+    """
+    return {
+        name: node_type.key[-1]
+        for name, node_type in bundle.registry.node_types.items()
+        if node_type.key
+        and not node_type.definition.id_property
+        and node_type.properties.get(node_type.key[-1]) == "string"
+    }
 
 
 def _spanner_budget(settings: Settings) -> Any:

@@ -171,6 +171,58 @@ NODE_SEARCH_STATEMENTS = [
 ]
 
 
+# Optional key lookup index over pack records (#167). A pack record id is
+# ``<Type>:<v1>|<v2>...`` (domain.pack_projection.make_node_id), so Spanner derives
+# the last key value from the id: no writer fills this column. Event nodes are left
+# out, as their ids are not built from a pack key. The id's text starts two
+# characters after the type name; that position is written as the length of the
+# name joined to two characters because the schema check (entity_index._tokens)
+# cannot read ``+``, and a column it cannot read fails ``schema_differences``.
+NODE_KEY_COLUMN = "key_last_value"
+NODE_KEY_INDEX = "GraphNodesByKeyLastValue"
+NODE_KEY_STATEMENTS = [
+    f"ALTER TABLE GraphNodes ADD COLUMN {NODE_KEY_COLUMN} STRING(MAX) AS ("
+    "IF(label = 'Event', NULL, "
+    "REGEXP_EXTRACT(SUBSTR(node_id, LENGTH(CONCAT(label, '::'))), r'[^|]*$'))) STORED",
+    f"CREATE NULL_FILTERED INDEX {NODE_KEY_INDEX} ON GraphNodes(label, {NODE_KEY_COLUMN})",
+]
+
+
+def node_key_differences(database: Any) -> list[str]:
+    """What the database lacks of the optional key lookup index (empty when ready)."""
+    columns, states = _node_search_state(database)
+    differences = []
+    if NODE_KEY_COLUMN not in columns:
+        differences.append(f"table GraphNodes lacks column {NODE_KEY_COLUMN}")
+    if NODE_KEY_INDEX not in states:
+        differences.append(f"index {NODE_KEY_INDEX} is missing")
+    elif states[NODE_KEY_INDEX] != "READ_WRITE":
+        differences.append(
+            f"index {NODE_KEY_INDEX} is not READ_WRITE (state {states[NODE_KEY_INDEX]})"
+        )
+    return differences
+
+
+def add_node_key_index(database: Any, timeout_seconds: float = 3600) -> list[str]:
+    """Add whatever is missing of the key lookup index; returns the statements run.
+
+    An explicit operator step, never run at startup: adding the column
+    rewrites every node row and building the index reads them.
+    """
+    columns, states = _node_search_state(database)
+    present = columns | set(states)
+    pending = [
+        statement
+        for statement, name in zip(
+            NODE_KEY_STATEMENTS, (NODE_KEY_COLUMN, NODE_KEY_INDEX), strict=True
+        )
+        if name not in present
+    ]
+    for statement in pending:
+        database.update_ddl([statement]).result(timeout=timeout_seconds)
+    return pending
+
+
 def _node_search_state(database: Any) -> tuple[set[str], dict[str, str]]:
     """GraphNodes column names, and its index names with their states."""
     with database.snapshot(multi_use=True) as snapshot:
@@ -382,6 +434,8 @@ def open_database(settings: SpannerSettings) -> Any:
             if settings.node_search_index:
                 # ALTER TABLE cannot be part of database creation
                 add_node_search_index(database)
+            if settings.node_key_index:
+                add_node_key_index(database)
             log.info(
                 "spanner_database_created",
                 database=settings.database,
@@ -393,6 +447,8 @@ def open_database(settings: SpannerSettings) -> Any:
             differences = schema_differences(database, settings.embedding_dimensions)
             if settings.node_search_index:
                 differences += node_search_differences(database)
+            if settings.node_key_index:
+                differences += node_key_differences(database)
         if differences:
             msg = f"Spanner database {settings.database} does not match the schema: " + "; ".join(
                 differences

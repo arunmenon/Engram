@@ -1315,6 +1315,15 @@ class OntologyRegistry:
                 if resolved:
                     self._check_fields(pack.name, where, resolved, upsert.set, problems)
                     node = self.node_types[resolved]
+                    # A record's id is built from its key. A different value stored
+                    # under a key property would leave the two disagreeing, and a
+                    # lookup by id or by key index would then miss the record.
+                    for name in node.key:
+                        if name in upsert.set and upsert.set[name] != upsert.key.get(name):
+                            problems.append(
+                                f"{pack.name}: {where} sets key property {name} of "
+                                f"{resolved} to a value other than its key"
+                            )
                     self._check_strict_properties(
                         pack.name,
                         where,
