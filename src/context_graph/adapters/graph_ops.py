@@ -159,6 +159,8 @@ LINEAGE_MAX_HOPS = 10
 NodeKey = tuple[str, str]  # (label, id)
 EdgeKey = tuple[NodeKey, str, NodeKey]  # (source, type, target)
 EdgeRow = tuple[EdgeKey, dict[str, Any]]
+# A REFERENCES link with its properties and the properties of the node it starts at
+ReferenceRow = tuple[EdgeKey, dict[str, Any], dict[str, Any]]
 NodeProps = dict[NodeKey, dict[str, Any]]
 EdgeProps = dict[EdgeKey, dict[str, Any]]
 # One read-then-write step: stored nodes, stored edges and existing link ends -> updates
@@ -797,22 +799,66 @@ class GraphOperations:
             for p in entities[:limit]
         ]
 
+    async def _newest_references(
+        self,
+        targets: list[NodeKey],
+        limit: int,
+        *,
+        events_outside_session: str | None = None,
+        skip_rejected: bool = False,
+    ) -> list[ReferenceRow]:
+        """The ``limit`` REFERENCES links into ``targets`` whose source is newest.
+
+        Newest by the source's ``occurred_at`` text; equal times keep link order
+        (target, then source). ``events_outside_session`` keeps only links from
+        events of another session. A link whose source no longer exists is left
+        out. This default reads every link and source; a backend that can sort
+        and cut in storage overrides it.
+        """
+        references = await self._edges(targets=targets, edge_type="REFERENCES")
+        sources = await self._get_nodes([edge_key[0] for edge_key, _props in references])
+        rows: list[ReferenceRow] = []
+        for edge_key, props in references:
+            source = sources.get(edge_key[0])
+            if source is None:
+                continue
+            if skip_rejected and props.get("link_status", "confirmed") == "rejected":
+                continue
+            if events_outside_session is not None and (
+                edge_key[0][0] != "Event" or source.get("session_id") == events_outside_session
+            ):
+                continue
+            rows.append((edge_key, props, source))
+        rows.sort(key=lambda row: str(row[2].get("occurred_at", "")), reverse=True)
+        return rows[:limit]
+
+    async def read_newest_references(
+        self,
+        targets: list[NodeKey],
+        limit: int,
+        *,
+        events_outside_session: str | None = None,
+        skip_rejected: bool = False,
+    ) -> list[ReferenceRow]:
+        """``_newest_references`` for composed views, retaining backend error translation."""
+        return await self._newest_references(
+            targets,
+            limit,
+            events_outside_session=events_outside_session,
+            skip_rejected=skip_rejected,
+        )
+
     async def _referencing_events(self, entities: list[NodeKey]) -> list[dict[str, Any]]:
-        rows = await self._edges(targets=entities, edge_type="REFERENCES")
-        events = await self._get_nodes([edge_key[0] for edge_key, _props in rows])
-        out = []
-        for edge_key, props in rows:
-            event = dict(events[edge_key[0]])
-            event["ref_props"] = dict(props)
-            out.append(event)
-        return out
+        """The newest ``ENTITY_EVENTS_LIMIT`` nodes that reference ``entities``."""
+        rows = await self._newest_references(entities, ENTITY_EVENTS_LIMIT)
+        return [dict(source) | {"ref_props": dict(props)} for _key, props, source in rows]
 
     async def get_entity(self, entity_id: str) -> dict[str, Any] | None:
         entity = ("Entity", entity_id)
         props = await self._node(entity)
         if props is None:
             return None
-        events = newest_first(await self._referencing_events([entity]))[:ENTITY_EVENTS_LIMIT]
+        events = await self._referencing_events([entity])
         return {"entity": dict(props), "connected_events": events}
 
     async def get_entity_with_cluster(self, entity_id: str) -> dict[str, Any] | None:
@@ -836,9 +882,7 @@ class GraphOperations:
         nodes = await self._get_nodes(cluster)
         return {
             "entities": {key[1]: dict(nodes[key]) for key in cluster if key in nodes},
-            "connected_events": newest_first(await self._referencing_events(cluster))[
-                :ENTITY_EVENTS_LIMIT
-            ],
+            "connected_events": await self._referencing_events(cluster),
         }
 
     async def consolidate_entity_cluster(self, cluster_ids: list[str], canonical_id: str) -> None:
@@ -1919,16 +1963,8 @@ class GraphOperationReads:
                 entities.append(key[2])
         if not entities:
             return []
-        references = await ops._edges(targets=entities, edge_type="REFERENCES")
-        events = await ops._get_nodes([key[0] for key, _p in references])
-        rows = [
-            events[key[0]]
-            for key, _p in references
-            if key[0][0] == "Event"
-            and key[0] in events
-            and events[key[0]].get("session_id") != session_id
-        ]
-        return [dict(r) for r in newest_first(rows)[:limit]]
+        rows = await ops._newest_references(entities, limit, events_outside_session=session_id)
+        return [dict(source) for _key, _props, source in rows]
 
     @bounded_by_timeout_s
     async def event_neighbors(
