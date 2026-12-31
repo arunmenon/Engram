@@ -139,3 +139,20 @@ async def test_spanner_returns_only_the_fields_of_older_events():
     sql, params = spanner.sent[0]
     assert params == {"cutoff": CUTOFF}
     assert ">= @cutoff" in sql
+
+
+@pytest.mark.asyncio
+async def test_spanner_decodes_stored_floats_and_keeps_a_missing_id_missing(monkeypatch):
+    rows = [
+        ["string", '"a"', f'"{OLD}"', '{"$float": "2.5"}', "0"],
+        ["string", '"exact"', f'"{CUTOFF}"', None, None],
+        ["string", None, f'"{OLD}"', None, None],
+    ]
+    spanner = _Statements([rows, rows])
+    events = await spanner.store._events_before(CUTOFF)
+    assert events[0]["importance_score"] == 2.5
+    assert [event.get("event_id") for event in events] == ["a", None]  # the cutoff itself is kept
+    assert "event_id" not in events[1]
+    monkeypatch.setattr(spanner.store, "_cutoff_iso", lambda _hours: CUTOFF)
+    with pytest.raises(KeyError):  # as the default: an Event without an id is not passed over
+        await spanner.store.get_archive_event_ids(1)

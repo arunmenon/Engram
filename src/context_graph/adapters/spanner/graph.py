@@ -573,10 +573,12 @@ class SpannerGraphStore(GraphOperations):
         events = []
         for occurred_type, event_id, occurred_at, importance_score, access_count in rows:
             event = {
-                "event_id": json_value(event_id),
                 "importance_score": json_value(importance_score),
                 "access_count": json_value(access_count),
             }
+            # A property the event does not have stays absent, as in the default
+            if event_id is not None:
+                event["event_id"] = json_value(event_id)
             if occurred_type is not None:
                 event["occurred_at"] = json_value(occurred_at)
             if str(event.get("occurred_at", "")) < cutoff:
