@@ -1,0 +1,7 @@
+{"read": "get_session_event_counts", "calls": 1, "rows_to_adapter": 45612, "ms_runs": [117330, 112805, 116274], "result": "6176 sessions"}
+{"read": "get_archive_event_ids", "calls": 1, "rows_to_adapter": 45612, "ms_runs": [114297, 120668, 111342], "result": "0 ids older than 100 years"}
+{"read": "delete_cold_events (read part)", "calls": 1, "rows_to_adapter": 45612, "ms_runs": [126411, 125589, 110575], "result": "45612 events read to filter"}
+{"read": "update_importance_from_centrality (read part)", "calls": 2, "rows_to_adapter": 144797, "ms_runs": [126668, 128828, 123716], "result": "45612 events, 99185 incoming links"}
+{"read": "delete_edges_by_type_and_age (read part)", "calls": 1, "rows_to_adapter": 0, "ms_runs": [153, 97, 95], "result": "0 links to prune"}
+{"read": "delete_orphan_nodes (read part)", "calls": 5, "rows_to_adapter": 0, "ms_runs": [457, 444, 443], "result": {"Entity": [0, 0], "Preference": [0, 0], "Skill": [0, 0], "Workflow": [0, 0], "BehavioralPattern": [0, 0]}}
+{"read": "get_graph_stats (#258)", "calls": 15, "rows_to_adapter": 120677, "ms_runs": [117682, 113276, 117250], "result": "45612 nodes, 75065 edges counted"}

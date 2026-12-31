@@ -1245,19 +1245,52 @@ class GraphOperations:
     # GraphMaintenance
     # ------------------------------------------------------------------
 
-    async def get_session_event_counts(self) -> dict[str, int]:
-        counts = Counter(
+    async def _session_event_counts(self) -> dict[str, int]:
+        """Number of Event nodes per session id.
+
+        The default reads every Event with all its properties. A backend that
+        can count on its side should override this (#253).
+        """
+        return Counter(
             p["session_id"]
             for p in await self._find_nodes("Event")
             if p.get("session_id") is not None
         )
-        return dict(counts.most_common())
+
+    async def _label_and_type_counts(
+        self, labels: tuple[str, ...], edge_types: tuple[str, ...]
+    ) -> tuple[dict[str, int], dict[str, int]]:
+        """Number of nodes per label and of edges per type, zero when there are none.
+
+        The default reads every one of those nodes and edges to count them. A
+        backend that can count on its side should override this (#258).
+        """
+        node_counts = {label: len(await self._find_nodes(label)) for label in labels}
+        edge_counts = {
+            edge_type: len(await self._edges(edge_type=edge_type)) for edge_type in edge_types
+        }
+        return node_counts, edge_counts
+
+    async def _events_before(self, cutoff: str) -> list[dict[str, Any]]:
+        """Events whose ``occurred_at`` sorts before ``cutoff``.
+
+        Each carries at least ``event_id``, ``occurred_at``, ``importance_score``
+        and ``access_count`` where the event has them. The default reads every
+        Event with all its properties; a backend may return only those fields
+        of the events that match (#253).
+        """
+        return [
+            p for p in await self._find_nodes("Event") if str(p.get("occurred_at", "")) < cutoff
+        ]
+
+    async def get_session_event_counts(self) -> dict[str, int]:
+        counts = await self._session_event_counts()
+        return dict(sorted(counts.items(), key=lambda item: -item[1]))
 
     async def get_graph_stats(self) -> dict[str, Any]:
-        node_counts = {label: len(await self._find_nodes(label)) for label in STATS_NODE_LABELS}
-        edge_counts = {
-            edge_type: len(await self._edges(edge_type=edge_type)) for edge_type in STATS_EDGE_TYPES
-        }
+        node_counts, edge_counts = await self._label_and_type_counts(
+            STATS_NODE_LABELS, STATS_EDGE_TYPES
+        )
         return {
             "nodes": node_counts,
             "edges": edge_counts,
@@ -1342,9 +1375,8 @@ class GraphOperations:
         cutoff = self._cutoff_iso(max_age_hours)
         doomed = [
             ("Event", p["event_id"])
-            for p in await self._find_nodes("Event")
-            if str(p.get("occurred_at", "")) < cutoff
-            and (p.get("importance_score") is None or p["importance_score"] < min_importance)
+            for p in await self._events_before(cutoff)
+            if (p.get("importance_score") is None or p["importance_score"] < min_importance)
             and int(p.get("access_count") or 0) < min_access_count
         ]
         return await self._delete_nodes(doomed) if doomed else 0
@@ -1356,11 +1388,7 @@ class GraphOperations:
 
     async def get_archive_event_ids(self, max_age_hours: int) -> list[str]:
         cutoff = self._cutoff_iso(max_age_hours)
-        return [
-            p["event_id"]
-            for p in await self._find_nodes("Event")
-            if str(p.get("occurred_at", "")) < cutoff
-        ]
+        return [p["event_id"] for p in await self._events_before(cutoff)]
 
     async def delete_orphan_nodes(self, batch_size: int = 500) -> tuple[dict[str, int], list[str]]:
         counts: dict[str, int] = {}
