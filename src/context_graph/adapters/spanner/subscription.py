@@ -68,8 +68,10 @@ _AFTER_CURSOR = (
 _POSITION_ORDER = "ORDER BY e.commit_ts, e.batch_index, e.event_id"
 # The next undelivered events of the group (#255). Each shard is read through
 # the index from its own cursor and stops at the limit, so the work follows
-# the batch size and not the size of the ledger. Joined to the cursors in one
-# statement over the whole table, Spanner scanned every Events row on each poll.
+# the batch size and not the size of the ledger. The index does not hold
+# in_log, so rows after a cursor that have left the log are still examined
+# before they are passed over. Joined to the cursors in one statement over the
+# whole table, Spanner scanned every Events row on each poll.
 _NEXT_UNDELIVERED = (
     "SELECT e.event_id, e.shard, e.commit_ts, e.batch_index "
     "FROM ConsumerCursors AS c, UNNEST(ARRAY("

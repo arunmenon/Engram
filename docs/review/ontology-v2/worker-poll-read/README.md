@@ -49,7 +49,20 @@ delivered exactly once, each consumer in ledger order, lag 600 before and 0 afte
 62.5 s with the change and 62.9 s without. At this ledger size the scan is small; drain time
 is the transactions, not the read.
 
+## Hosted measurement: pages across shards
+Sandbox database, 25 events with one session each (all 16 shards used), one consumer reading
+pages of 4 (`pages.log`): events arrived in ledger order without gaps, lag after each page was
+21, 17, 13, 9, 5, 1, 0, and the next read was empty. The same scenario is the conformance test
+`test_pages_follow_log_order_without_gaps`, which CI runs on the memory backend only.
+
 ## Limits of this evidence
+- Every event in both databases was in the log. `EventsByShardPosition` does not hold `in_log`,
+  so events after a cursor that have left the log (retention) are examined and passed over on
+  each poll until the cursor moves past them. A new group over a long trimmed history would
+  examine them. Not measured.
+- Events of different shards with the same commit time and batch index were not produced by
+  the runs here. The several-workers run did cut pages across shards within one commit time
+  (batches of 100 events appended at once, polled 10 at a time).
 - One ledger size. The claim that poll cost no longer grows with the ledger rests on the plan
   (index range scans from each cursor) and on rows examined at three cursor positions.
 - Backlog cases other than the several-workers run used placed cursors in read-only snapshots,
