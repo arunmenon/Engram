@@ -56,11 +56,36 @@ if TYPE_CHECKING:
     from context_graph.adapters.spanner.tenant_control import TenantFence
 
 # Events after the group's cursor in their shard, oldest first
-_UNDELIVERED = (
-    "FROM Events e JOIN ConsumerCursors c ON c.group_name = @group AND c.shard = e.shard "
-    "WHERE e.in_log AND (e.commit_ts > c.commit_ts OR (e.commit_ts = c.commit_ts "
+# An event of the cursor's shard that comes after the cursor. The first
+# condition repeats part of the second so that Spanner can start reading
+# EventsByShardPosition at the cursor instead of at the start of the shard.
+_AFTER_CURSOR = (
+    "e.shard = c.shard AND e.in_log AND e.commit_ts >= c.commit_ts "
+    "AND (e.commit_ts > c.commit_ts OR (e.commit_ts = c.commit_ts "
     "AND (e.batch_index > c.batch_index OR (e.batch_index = c.batch_index "
     "AND e.event_id > c.event_id))))"
+)
+_POSITION_ORDER = "ORDER BY e.commit_ts, e.batch_index, e.event_id"
+# The next undelivered events of the group (#255). Each shard is read through
+# the index from its own cursor and stops at the limit, so the work follows
+# the batch size and not the size of the ledger. The index does not hold
+# in_log, so rows after a cursor that have left the log are still examined
+# before they are passed over. Joined to the cursors in one statement over the
+# whole table, Spanner scanned every Events row on each poll.
+_NEXT_UNDELIVERED = (
+    "SELECT e.event_id, e.shard, e.commit_ts, e.batch_index "
+    "FROM ConsumerCursors AS c, UNNEST(ARRAY("
+    "SELECT AS STRUCT e.event_id, e.shard, e.commit_ts, e.batch_index "
+    "FROM Events@{FORCE_INDEX=EventsByShardPosition} AS e "
+    f"WHERE {_AFTER_CURSOR} {_POSITION_ORDER} LIMIT @limit)) AS e "
+    f"WHERE c.group_name = @group {_POSITION_ORDER} LIMIT @limit"
+)
+# How many events the group has not been given yet: the index is read from
+# each cursor to the end of its shard, so the work follows the backlog.
+_UNDELIVERED_COUNT = (
+    "SELECT COUNT(*) FROM ConsumerCursors AS c "
+    "JOIN@{JOIN_METHOD=APPLY_JOIN} Events@{FORCE_INDEX=EventsByShardPosition} AS e "
+    f"ON {_AFTER_CURSOR} WHERE c.group_name = @group"
 )
 
 
@@ -173,14 +198,7 @@ class SpannerSubscription:
         from google.cloud.spanner_v1 import param_types
 
         params, types = self._params(limit=(count, param_types.INT64))
-        rows = list(
-            transaction.execute_sql(
-                f"SELECT e.event_id, e.shard, e.commit_ts, e.batch_index {_UNDELIVERED} "
-                "ORDER BY e.commit_ts, e.batch_index, e.event_id LIMIT @limit",
-                params=params,
-                param_types=types,
-            )
-        )
+        rows = list(transaction.execute_sql(_NEXT_UNDELIVERED, params=params, param_types=types))
         if not rows:
             return []
         now = datetime.now(UTC)
@@ -505,7 +523,7 @@ class SpannerSubscription:
                 return [
                     list(row)
                     for row in snapshot.execute_sql(
-                        f"SELECT COUNT(*) {_UNDELIVERED}", params=params, param_types=types
+                        _UNDELIVERED_COUNT, params=params, param_types=types
                     )
                 ]
 

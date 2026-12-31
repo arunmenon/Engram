@@ -65,6 +65,22 @@ class TestDelivery:
         assert _ids(await projection.read_new(10, 0)) == ["e0", "e1"]
         assert _ids(await enrichment.read_new(10, 0)) == ["e0", "e1"]
 
+    async def test_pages_follow_log_order_without_gaps(
+        self, subscription_harness: SubscriptionHarness
+    ) -> None:
+        # Items spread over shards (Spanner): a page that ends inside one
+        # shard's run must not move another shard past items not yet given.
+        await _publish(subscription_harness, 25)
+        subscription = subscription_harness.open("g", "c1")
+        await subscription.ensure_group()
+
+        taken: list[str] = []
+        for expected_lag in (21, 17, 13, 9, 5, 1, 0):
+            taken += _ids(await subscription.read_new(4, 0))
+            assert await subscription.lag() == expected_lag
+        assert taken == [f"e{i}" for i in range(25)]
+        assert await subscription.read_new(4, 0) == []
+
     async def test_consumers_in_a_group_share_items(
         self, subscription_harness: SubscriptionHarness
     ) -> None:
