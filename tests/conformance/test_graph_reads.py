@@ -71,6 +71,11 @@ class TestSeeds:
     async def test_unknown_session_is_empty(self, graph: GraphBackend) -> None:
         assert await graph.reads.seed_events("general", "nobody", 10) == []
 
+    async def test_no_session_is_empty(self, graph: GraphBackend) -> None:
+        await _session(graph)
+        assert await graph.reads.seed_events("general", None, 10) == []
+        assert await graph.reads.cross_session_entity_events(None, 10) == []
+
 
 class TestNodesAndNeighbours:
     async def test_get_event_nodes_skips_missing(self, graph: GraphBackend) -> None:
