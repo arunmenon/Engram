@@ -44,6 +44,7 @@ from context_graph.adapters.graph_ops import (
     NeighborRange,
     NewestNeighbor,
     NodeKey,
+    ReferenceRow,
     apply_set,
     far_end,
     key_property,
@@ -866,6 +867,83 @@ class SpannerGraphStore(GraphOperations):
             for key, props in edges
             if (target_set is None or key[2] in target_set)
             and (edge_type is None or key[1] == edge_type)
+        ]
+
+    async def _newest_references(
+        self,
+        targets: list[NodeKey],
+        limit: int,
+        *,
+        events_outside_session: str | None = None,
+        skip_rejected: bool = False,
+    ) -> list[ReferenceRow]:
+        """Sorted and cut by Spanner, so only ``limit`` rows are returned (#257).
+
+        Spanner still examines every link into the targets and each link's
+        source: links carry no time, so there is no index to stop early on.
+
+        Assumes ``occurred_at`` and ``session_id`` are stored as text, as every
+        writer stores them. Another JSON type would sort or compare by its JSON
+        text here and by its Python text in the default read.
+        """
+        from google.cloud.spanner_v1 import param_types
+
+        wanted = sorted(set(targets))
+        labels = {label for label, _node_id in wanted}
+        if not wanted or limit == 0:
+            return []
+        if limit < 0 or len(labels) != 1 or len(wanted) > PUSHED_VALUES_LIMIT:
+            return await super()._newest_references(
+                targets,
+                limit,
+                events_outside_session=events_outside_session,
+                skip_rejected=skip_rejected,
+            )
+        params: dict[str, Any] = {
+            "target_label": labels.pop(),
+            "target_ids": [node_id for _label, node_id in wanted],
+            "row_limit": limit,
+        }
+        types: dict[str, Any] = {
+            "target_label": param_types.STRING,
+            "target_ids": param_types.Array(param_types.STRING),
+            "row_limit": param_types.INT64,
+        }
+        clauses = [
+            "link.dst_label = @target_label",
+            "link.dst_id IN UNNEST(@target_ids)",
+            "link.edge_type = 'REFERENCES'",
+        ]
+        if skip_rejected:
+            clauses.append(
+                "IFNULL(JSON_VALUE(link.props, '$.link_status'), 'confirmed') != 'rejected'"
+            )
+        if events_outside_session is not None:
+            clauses.append("link.src_label = 'Event'")
+            clauses.append("(source.session_id IS NULL OR source.session_id != @session_id)")
+            params["session_id"] = events_outside_session
+            types["session_id"] = param_types.STRING
+        rows = await self._query(
+            "SELECT link.src_label, link.src_id, link.dst_label, link.dst_id, "
+            "link.props, source.props "
+            "FROM GraphEdges@{FORCE_INDEX=GraphEdgesByTarget} AS link "
+            # Look each link's source up by key. Left to choose, Spanner read
+            # every Event row of the database to join against.
+            "JOIN@{JOIN_METHOD=APPLY_JOIN} GraphNodes AS source "
+            "ON source.label = link.src_label AND source.node_id = link.src_id "
+            "WHERE " + " AND ".join(clauses) + " "
+            "ORDER BY IFNULL(JSON_VALUE(source.props, '$.occurred_at'), '') DESC, "
+            "link.dst_id, link.src_label, link.src_id LIMIT @row_limit",
+            params,
+            types,
+        )
+        return [
+            (
+                ((src_label, src_id), "REFERENCES", (dst_label, dst_id)),
+                json_value(link_props) or {},
+                json_value(source_props) or {},
+            )
+            for src_label, src_id, dst_label, dst_id, link_props, source_props in rows
         ]
 
     async def _neighbor_edges(

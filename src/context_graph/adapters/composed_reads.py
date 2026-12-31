@@ -18,6 +18,7 @@ from context_graph.adapters.graph_ops import (
     NeighborRange,
     NewestNeighbor,
     NodeKey,
+    ReferenceRow,
     far_end,
     score_node_matches,
 )
@@ -185,6 +186,53 @@ class ComposedReadView(GraphOperations):
         return [
             (key, props) for key, props in filtered if key[0] in existing and key[2] in existing
         ]
+
+    async def _newest_references(
+        self,
+        targets: list[NodeKey],
+        limit: int,
+        *,
+        events_outside_session: str | None = None,
+        skip_rejected: bool = False,
+    ) -> list[ReferenceRow]:
+        """Newest references that are visible in this selection.
+
+        Links from events of other sessions are sorted and cut by the backend,
+        with the selection's own conditions applied there: the link type is in
+        the selection, the link is not rejected and its event exists. Any other
+        request takes the full scoped read.
+        """
+        if events_outside_session is None or "Event" not in self.scope.node_types:
+            return await super()._newest_references(
+                targets,
+                limit,
+                events_outside_session=events_outside_session,
+                skip_rejected=skip_rejected,
+            )
+        visible = [
+            key
+            for key in await self._get_nodes(targets)
+            if ("Event", "REFERENCES", key[0]) in self.scope.edges
+        ]
+        if not visible:
+            return []
+        rows = await self._graph.read_newest_references(
+            sorted(visible),
+            limit,
+            events_outside_session=events_outside_session,
+            skip_rejected=True,
+        )
+        event_key_field = self.scope.key_field("Event")
+        if any(str(source.get(event_key_field, "")) != key[0][1] for key, _props, source in rows):
+            # An event stored under another id is hidden by this view. The backend
+            # counted it towards the limit, so take the full scoped read instead.
+            return await super()._newest_references(
+                targets,
+                limit,
+                events_outside_session=events_outside_session,
+                skip_rejected=skip_rejected,
+            )
+        return [(key, dict(props), dict(source)) for key, props, source in rows]
 
     async def _neighbor_edges(
         self,
