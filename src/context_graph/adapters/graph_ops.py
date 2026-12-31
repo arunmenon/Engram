@@ -1798,6 +1798,10 @@ class GraphOperationReads:
         self._ops = ops
 
     async def _session_events(self, session_id: str | None) -> list[dict[str, Any]]:
+        if session_id is None:
+            # Every event belongs to a session. Without one, the lookup would
+            # read every event of the tenant and keep none of them.
+            return []
         return await self._ops._find_nodes("Event", {"session_id": session_id})
 
     @bounded_by_timeout_s
