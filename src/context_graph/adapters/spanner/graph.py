@@ -881,14 +881,18 @@ class SpannerGraphStore(GraphOperations):
 
         Spanner still examines every link into the targets and each link's
         source: links carry no time, so there is no index to stop early on.
+
+        Assumes ``occurred_at`` and ``session_id`` are stored as text, as every
+        writer stores them. Another JSON type would sort or compare by its JSON
+        text here and by its Python text in the default read.
         """
         from google.cloud.spanner_v1 import param_types
 
         wanted = sorted(set(targets))
         labels = {label for label, _node_id in wanted}
-        if not wanted or limit <= 0:
+        if not wanted or limit == 0:
             return []
-        if len(labels) != 1 or len(wanted) > PUSHED_VALUES_LIMIT:
+        if limit < 0 or len(labels) != 1 or len(wanted) > PUSHED_VALUES_LIMIT:
             return await super()._newest_references(
                 targets,
                 limit,

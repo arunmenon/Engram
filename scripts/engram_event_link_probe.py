@@ -37,6 +37,7 @@ OTHER_SESSIONS = 20
 CROSS_SESSION_LIMIT, NEIGHBOR_LIMIT, SEED_LIMIT, REPEATS = 10, 50, 10, 15
 FIRST_MOMENT = datetime(2026, 1, 1, tzinfo=UTC)
 WRITE_BATCH = 500
+ENTITY_DETAIL = "entity detail with its events"
 
 
 def _entity(reference_count: int) -> str:
@@ -173,7 +174,7 @@ def _calls(store: Any, reads: Any, reference_count: int) -> list[tuple[str, Any,
 
     return [
         ("events of other sessions sharing an entity", cross_session, True),
-        ("entity detail with its events", entity_detail, False),
+        (ENTITY_DETAIL, entity_detail, False),
         ("neighbours of the home session's events", event_neighbors, False),
         ("links inside the home session", session_edges, False),
         ("newest events of one other session", session_seeds, False),
@@ -202,6 +203,8 @@ async def measure(database: Any, label: str) -> dict[str, Any]:
     paths = [("store", store.reads), ("selection view", _selection_reads(store))]
     for (path, reads), reference_count in itertools.product(paths, REFERENCE_COUNTS):
         for name, call, has_oracle in _calls(store, reads, reference_count):
+            if path != "store" and name == ENTITY_DETAIL:
+                continue  # entity detail is served by the store; it has no view path
             await call()
             timings: list[float] = []
             answer: list[str] = []

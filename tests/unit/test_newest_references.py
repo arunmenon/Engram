@@ -51,9 +51,10 @@ async def _memory_store() -> MemoryGraphStore:
             ((("Event", "new"), "REFERENCES", ENTITY), {}),
             ((("Event", "rejected"), "REFERENCES", ENTITY), {"link_status": "rejected"}),
             ((("Event", "elsewhere"), "REFERENCES", OTHER_ENTITY), {}),
-            ((("Event", "missing"), "REFERENCES", ENTITY), {}),
         ]
     )
+    # A link whose event no longer exists; the store refuses to write one.
+    store.edges[(("Event", "zz-missing"), "REFERENCES", ENTITY)] = {}
     return store
 
 
@@ -70,6 +71,13 @@ async def test_newest_first_cut_to_the_limit_without_missing_sources():
     rows = await store._newest_references([ENTITY], 3)
     assert _sources(rows) == ["h1", "rejected", "new"]
     assert rows[0][2]["session_id"] == "s1"
+    assert _sources(await store._newest_references([ENTITY], 100)) == [
+        "h1",
+        "rejected",
+        "new",
+        "mid",
+        "old",
+    ]
 
 
 @pytest.mark.asyncio
@@ -127,6 +135,21 @@ async def test_the_view_asks_the_backend_for_the_cut_and_for_no_rejected_links()
     view = ComposedReadView(store, SCOPE)
     await view._newest_references([ENTITY, ("Hidden", "x")], 2, events_outside_session="s1")
     assert asked == [([ENTITY], 2, {"events_outside_session": "s1", "skip_rejected": True})]
+
+
+@pytest.mark.asyncio
+async def test_an_event_the_view_hides_does_not_use_up_the_limit():
+    store = await _memory_store()
+    # The newest event of another session is stored under an id that is not its event_id
+    store.nodes[("Event", "stored-id")] = {
+        "event_id": "another-id",
+        "session_id": "s9",
+        "occurred_at": "2026-01-01T00:59:00+00:00",
+    }
+    store.edges[(("Event", "stored-id"), "REFERENCES", ENTITY)] = {}
+    view = ComposedReadView(store, SCOPE)
+    rows = await view._newest_references([ENTITY], 1, events_outside_session="s1")
+    assert _sources(rows) == ["new"]
 
 
 @pytest.mark.asyncio
@@ -222,3 +245,10 @@ async def test_spanner_sends_nothing_for_no_targets_or_no_limit():
     assert await store._newest_references([], 5) == []
     assert await store._newest_references([ENTITY], 0) == []
     assert database.log == []
+
+
+@pytest.mark.asyncio
+async def test_spanner_takes_the_full_read_for_a_negative_limit():
+    database = _Database()
+    await SpannerGraphStore(database)._newest_references([ENTITY], -1)
+    assert [entry[0] for entry in database.log] == ["read"]

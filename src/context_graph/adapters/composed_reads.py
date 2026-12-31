@@ -223,11 +223,16 @@ class ComposedReadView(GraphOperations):
             skip_rejected=True,
         )
         event_key_field = self.scope.key_field("Event")
-        return [
-            (key, dict(props), dict(source))
-            for key, props, source in rows
-            if str(source.get(event_key_field, "")) == key[0][1]
-        ]
+        if any(str(source.get(event_key_field, "")) != key[0][1] for key, _props, source in rows):
+            # An event stored under another id is hidden by this view. The backend
+            # counted it towards the limit, so take the full scoped read instead.
+            return await super()._newest_references(
+                targets,
+                limit,
+                events_outside_session=events_outside_session,
+                skip_rejected=skip_rejected,
+            )
+        return [(key, dict(props), dict(source)) for key, props, source in rows]
 
     async def _neighbor_edges(
         self,
