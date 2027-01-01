@@ -1,0 +1,12 @@
+{"loaded_per_session": 1000, "load_seconds": 22.2}
+{"session": "embed-probe-inline", "avg_props_bytes": 12957.0}
+{"session": "embed-probe-column", "avg_props_bytes": 412.0}
+{"case": "session read, today (props holds embedding)", "rows": 1000, "p50_ms_with_decode": 2394.0, "rows_scanned": "1000", "cpu_time": "60.21 msecs", "bytes_returned": "12968188"}
+{"case": "session read, props plus embedding column", "rows": 1000, "p50_ms_with_decode": 1596.2, "rows_scanned": "2000", "cpu_time": "105.37 msecs", "bytes_returned": "3878670"}
+{"case": "session read, props only (no embedding wanted)", "rows": 1000, "p50_ms_with_decode": 553.8, "rows_scanned": "1000", "cpu_time": "3.2 msecs", "bytes_returned": "418250"}
+{"case": "table read, today (props holds embedding)", "rows": 1000, "p50_ms_with_decode": 4577.6, "rows_scanned": "1000", "cpu_time": "54.02 msecs", "bytes_returned": "12968188"}
+{"case": "table read, props plus embedding column", "rows": 1000, "p50_ms_with_decode": 1841.6, "rows_scanned": "1000", "cpu_time": "10.35 msecs", "bytes_returned": "3878670"}
+{"case": "table read, props only (no embedding wanted)", "rows": 1000, "p50_ms_with_decode": 255.2, "rows_scanned": "1000", "cpu_time": "2.98 msecs", "bytes_returned": "418250"}
+{"case": "four JSON fields, today", "rows": 1000, "p50_ms_with_decode": 1616.5, "rows_scanned": "1000", "cpu_time": "464.61 msecs", "bytes_returned": "65040"}
+{"case": "four JSON fields, embedding out of props", "rows": 1000, "p50_ms_with_decode": 212.4, "rows_scanned": "1000", "cpu_time": "9.79 msecs", "bytes_returned": "65040"}
+{"deleted": 2000, "events_after_cleanup": 0}

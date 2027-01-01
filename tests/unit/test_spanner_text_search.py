@@ -39,7 +39,7 @@ class _Snapshot:
             if label not in params["labels"]:
                 continue
             text = orjson.dumps(props).decode()
-            row = [label, props["node_id"], json_param(props).serialize()]
+            row = [label, props["node_id"], json_param(props).serialize(), None]
             folded = "".join(c.lower() if c.isascii() else c for c in text)
             if any(
                 all(part in folded for part in re.findall(r"[a-z0-9]+", term)) for term in terms
@@ -54,7 +54,7 @@ class _Snapshot:
         self.database.reads.append(keyset)
         labels = {key_range.start_closed[0] for key_range in keyset.ranges}
         rows = [
-            [label, json_param(props).serialize()]
+            [label, json_param(props).serialize(), None]
             for label, props in self.database.nodes
             if label in labels
         ]
@@ -112,12 +112,13 @@ async def test_only_candidate_rows_come_back_however_large_the_type():
             "term1": param_types.STRING,
         }
         assert sql == (
-            "SELECT label, node_id, props FROM GraphNodes "
+            "SELECT label, node_id, props, embedding FROM GraphNodes "
             "WHERE label IN UNNEST(@labels) AND ("
             "SEARCH_SUBSTRING(search_tokens, @term0) OR "
             "SEARCH_SUBSTRING(search_tokens, @term1)) "
             "UNION ALL "
-            "SELECT label, node_id, props FROM GraphNodes@{FORCE_INDEX=GraphNodesSearchAlways} "
+            "SELECT label, node_id, props, embedding "
+            "FROM GraphNodes@{FORCE_INDEX=GraphNodesSearchAlways} "
             "WHERE label IN UNNEST(@labels) AND search_always = TRUE"
         )
 

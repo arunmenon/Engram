@@ -1,0 +1,24 @@
+{"stored [rows, column set, embedding in props, avg props bytes]": {"embed-probe-new": [500, 500, 0, 368], "embed-probe-old": [500, 500, 500, 12913]}}
+{
+ "embed-probe-new: key read returns every embedding": true,
+ "embed-probe-new: session read returns every embedding": true,
+ "embed-probe-new: session read p50 ms": 569.6,
+ "embed-probe-new: text search returns every embedding": true,
+ "embed-probe-old: key read returns every embedding": true,
+ "embed-probe-old: session read returns every embedding": true,
+ "embed-probe-old: session read p50 ms": 1862.0,
+ "embed-probe-old: text search returns every embedding": true,
+ "whole label read returns every embedding": true,
+ "linked sources return the embedding": true,
+ "newest neighbour returns the embedding": true,
+ "entity key read returns the embedding": true,
+ "event vector search finds the event": true,
+ "entity vector search finds the entity": true,
+ "update keeps the embedding (new row)": true,
+ "update keeps the embedding (old row)": true,
+ "old rows still holding the embedding in props after one update": 499,
+ "a new embedding replaces the column": true,
+ "read count update keeps the embedding": true,
+ "whole label read p50 ms (half old, half new rows)": 2223.6
+}
+{"nodes_deleted": 1001, "events_after": 0, "entities_after": 0}
