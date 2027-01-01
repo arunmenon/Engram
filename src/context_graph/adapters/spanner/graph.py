@@ -519,6 +519,72 @@ class SpannerGraphStore(GraphOperations):
     ) -> list[dict[str, Any]]:
         return await self._label_nodes(label, conditions)
 
+    # Maintenance reads (#253, #258). Spanner still scans the label, but it
+    # counts and filters there and returns only what the caller uses: an Event's
+    # properties can be several kilobytes, and these ran over every Event.
+
+    async def _session_event_counts(self) -> dict[str, int]:
+        # The stored session_id column is the text of the property, so the
+        # properties are not parsed. A session id that is not text is counted
+        # under its text here; events always carry a text session id.
+        rows = await self._query(
+            "SELECT session_id, COUNT(*) FROM GraphNodes "
+            "WHERE label = 'Event' AND session_id IS NOT NULL GROUP BY session_id",
+            {},
+            {},
+        )
+        return {str(session_id): int(count) for session_id, count in rows}
+
+    async def _label_and_type_counts(
+        self, labels: tuple[str, ...], edge_types: tuple[str, ...]
+    ) -> tuple[dict[str, int], dict[str, int]]:
+        from google.cloud.spanner_v1 import param_types
+
+        text = param_types.Array(param_types.STRING)
+        node_rows = await self._query(
+            "SELECT label, COUNT(*) FROM GraphNodes WHERE label IN UNNEST(@labels) GROUP BY label",
+            {"labels": list(labels)},
+            {"labels": text},
+        )
+        edge_rows = await self._query(
+            "SELECT edge_type, COUNT(*) FROM GraphEdges "
+            "WHERE edge_type IN UNNEST(@edge_types) GROUP BY edge_type",
+            {"edge_types": list(edge_types)},
+            {"edge_types": text},
+        )
+        node_counts = {label: 0 for label in labels} | {r[0]: int(r[1]) for r in node_rows}
+        edge_counts = {name: 0 for name in edge_types} | {r[0]: int(r[1]) for r in edge_rows}
+        return node_counts, edge_counts
+
+    async def _events_before(self, cutoff: str) -> list[dict[str, Any]]:
+        from google.cloud.spanner_v1 import param_types
+
+        # Spanner drops the events whose occurred_at is text at or after the
+        # cutoff; every other event comes back and is decided below exactly as
+        # the default decides it.
+        rows = await self._query(
+            "SELECT JSON_TYPE(props.occurred_at), props.event_id, props.occurred_at, "
+            "props.importance_score, props.access_count FROM GraphNodes "
+            "WHERE label = 'Event' AND NOT IFNULL(JSON_TYPE(props.occurred_at) = 'string' "
+            "AND JSON_VALUE(props, '$.occurred_at') >= @cutoff, FALSE)",
+            {"cutoff": cutoff},
+            {"cutoff": param_types.STRING},
+        )
+        events = []
+        for occurred_type, event_id, occurred_at, importance_score, access_count in rows:
+            event = {
+                "importance_score": json_value(importance_score),
+                "access_count": json_value(access_count),
+            }
+            # A property the event does not have stays absent, as in the default
+            if event_id is not None:
+                event["event_id"] = json_value(event_id)
+            if occurred_type is not None:
+                event["occurred_at"] = json_value(occurred_at)
+            if str(event.get("occurred_at", "")) < cutoff:
+                events.append(event)
+        return events
+
     async def _label_nodes(
         self, label: str, conditions: list[dict[str, Any]]
     ) -> list[dict[str, Any]]:
