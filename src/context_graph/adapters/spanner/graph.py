@@ -618,6 +618,38 @@ class SpannerGraphStore(GraphOperations):
                 events.append(event)
         return events
 
+    async def _linked_event_scores(self) -> list[tuple[str, int, Any]]:
+        # Links are counted in the target index, and one field is read from
+        # each Event that has any. An Event's id is its event_id.
+        rows = await self._query(
+            "SELECT linked.dst_id, linked.degree, node.props.importance_score "
+            "FROM (SELECT dst_id, COUNT(*) AS degree "
+            "FROM GraphEdges@{FORCE_INDEX=GraphEdgesByTarget} "
+            "WHERE dst_label = 'Event' GROUP BY dst_id) AS linked "
+            "JOIN GraphNodes AS node ON node.label = 'Event' AND node.node_id = linked.dst_id",
+            {},
+            {},
+        )
+        return [
+            (event_id, int(degree), json_value(importance_score))
+            for event_id, degree, importance_score in rows
+        ]
+
+    async def _unlinked_nodes(self, label: str) -> list[NodeKey]:
+        from google.cloud.spanner_v1 import param_types
+
+        # A node's id is the value of its key property, which the default reads.
+        rows = await self._query(
+            "SELECT node.node_id FROM GraphNodes AS node WHERE node.label = @label "
+            "AND NOT EXISTS (SELECT 1 FROM GraphEdges AS outgoing "
+            "WHERE outgoing.src_label = node.label AND outgoing.src_id = node.node_id) "
+            "AND NOT EXISTS (SELECT 1 FROM GraphEdges@{FORCE_INDEX=GraphEdgesByTarget} AS incoming "
+            "WHERE incoming.dst_label = node.label AND incoming.dst_id = node.node_id)",
+            {"label": label},
+            {"label": param_types.STRING},
+        )
+        return [(label, node_id) for (node_id,) in rows]
+
     async def _label_nodes(
         self, label: str, conditions: list[dict[str, Any]]
     ) -> list[dict[str, Any]]:

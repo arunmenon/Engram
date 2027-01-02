@@ -156,3 +156,115 @@ async def test_spanner_decodes_stored_floats_and_keeps_a_missing_id_missing(monk
     monkeypatch.setattr(spanner.store, "_cutoff_iso", lambda _hours: CUTOFF)
     with pytest.raises(KeyError):  # as the default: an Event without an id is not passed over
         await spanner.store.get_archive_event_ids(1)
+
+
+async def _linked_store() -> MemoryGraphStore:
+    """Events 0..4 with 12, 6, 3, 1 and 1 incoming links; event 3 has a score of 7."""
+    store = MemoryGraphStore()
+    events = [f"e{n:02d}" for n in range(20)]
+    await store._upsert_nodes(
+        [
+            (("Event", event), {"event_id": event, **({"importance_score": 7} if n == 3 else {})})
+            for n, event in enumerate(events)
+        ]
+    )
+    links = [(source, 0) for source in range(5, 17)] + [(source, 1) for source in range(5, 11)]
+    links += [(5, 2), (6, 2), (7, 2), (5, 3), (5, 4)]
+    await store._upsert_edges(
+        [((("Event", events[s]), "CAUSED_BY", ("Event", events[t])), {}) for s, t in links]
+    )
+    return store
+
+
+@pytest.mark.asyncio
+async def test_centrality_scores_follow_the_number_of_incoming_links():
+    store = await _linked_store()
+    assert await store.update_importance_from_centrality() == 5
+    nodes = await store._get_nodes([("Event", f"e{n:02d}") for n in range(6)])
+    scores = [nodes[("Event", f"e{n:02d}")].get("importance_score") for n in range(6)]
+    assert scores == [10, 8, 6, 7, 5, None]
+
+
+@pytest.mark.asyncio
+async def test_centrality_does_not_write_an_event_that_already_holds_its_value():
+    store = await _linked_store()
+    written: list[list[Any]] = []
+    upsert = store._upsert_nodes
+
+    async def recorded(items: list[Any]) -> None:
+        written.append(items)
+        await upsert(items)
+
+    store._upsert_nodes = recorded  # type: ignore[method-assign]
+    assert await store.update_importance_from_centrality() == 5
+    assert sorted(key[1] for key, _updates in written[0]) == ["e00", "e01", "e02", "e04"]
+    # The count is still the events with incoming links; nothing is left to write.
+    assert await store.update_importance_from_centrality() == 5
+    assert len(written) == 1
+
+
+@pytest.mark.asyncio
+async def test_a_score_of_another_type_is_still_written():
+    store = await _linked_store()
+    await store._upsert_nodes([(("Event", "e02"), {"importance_score": 6.0})])
+    written: list[list[Any]] = []
+    upsert = store._upsert_nodes
+
+    async def recorded(items: list[Any]) -> None:
+        written.append(items)
+        await upsert(items)
+
+    store._upsert_nodes = recorded  # type: ignore[method-assign]
+    await store.update_importance_from_centrality()
+    assert ("Event", "e02") in [key for key, _updates in written[0]]
+
+
+@pytest.mark.asyncio
+async def test_orphan_cleanup_deletes_only_nodes_with_no_link_either_way():
+    store = MemoryGraphStore()
+    await store._upsert_nodes(
+        [(("Entity", name), {"entity_id": name}) for name in ("alone", "source", "target", "self")]
+        + [(("Event", "e1"), {"event_id": "e1"})]
+    )
+    await store._upsert_edges(
+        [
+            ((("Entity", "source"), "RELATED_TO", ("Entity", "target")), {}),
+            ((("Entity", "self"), "RELATED_TO", ("Entity", "self")), {}),
+        ]
+    )
+    assert await store._unlinked_nodes("Entity") == [("Entity", "alone")]
+    counts, deleted = await store.delete_orphan_nodes()
+    assert counts["Entity"] == 1
+    assert deleted == ["alone"]
+    assert sorted(await store._get_nodes([("Entity", n) for n in ("alone", "source", "self")])) == [
+        ("Entity", "self"),
+        ("Entity", "source"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_spanner_counts_incoming_links_itself():
+    spanner = _Statements([[["e00", 12, None], ["e03", 1, "7"], ["e05", 2, '{"$float": "6.5"}']]])
+    assert await spanner.store._linked_event_scores() == [
+        ("e00", 12, None),
+        ("e03", 1, 7),
+        ("e05", 2, 6.5),
+    ]
+    sql, _params = spanner.sent[0]
+    assert "COUNT(*)" in sql and "GROUP BY dst_id" in sql
+    assert "FORCE_INDEX=GraphEdgesByTarget" in sql
+    assert "SELECT props" not in sql and "node.props.importance_score" in sql
+
+
+@pytest.mark.asyncio
+async def test_spanner_finds_unlinked_nodes_itself():
+    spanner = _Statements([[["alone"], ["other"]]])
+    assert await spanner.store._unlinked_nodes("Entity") == [
+        ("Entity", "alone"),
+        ("Entity", "other"),
+    ]
+    sql, params = spanner.sent[0]
+    assert params == {"label": "Entity"}
+    assert sql.count("NOT EXISTS") == 2
+    assert "outgoing.src_id = node.node_id" in sql and "incoming.dst_id = node.node_id" in sql
+    assert "props" not in sql

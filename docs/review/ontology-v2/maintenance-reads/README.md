@@ -47,11 +47,11 @@ The cutoff read is still slow: Spanner has to parse each event's 13 KB of proper
 to a quarter of a second.
 
 ## Not changed, and why
-- `update_importance_from_centrality` and `delete_orphan_nodes` still read whole labels.
+- `update_importance_from_centrality` and `delete_orphan_nodes`: done later, see the last section.
 - The cutoff read needs `occurred_at` outside the properties (a stored column, as `session_id`
   has) to stop parsing them. That is a schema change and is not in this change.
 - The embedding inside the properties is what makes every read of Event properties heavy,
-  retrieval included. Removing it is a write-path and data change. Not in this change.
+  retrieval included. Done for new writes in #274 (`../embedding-storage/`).
 
 ## Limits of this evidence
 - One database size, one client, before timings from a single run.
@@ -59,3 +59,42 @@ to a quarter of a second.
   text session id.
 - Rows examined by Spanner are unchanged: every Event row is still scanned. What fell is the
   data returned and, for the two counts, the parsing.
+
+## Later: the centrality and orphan reads (v2 `e953bc00`)
+Both jobs now ask Spanner for the answer and not for the nodes.
+
+**Centrality** (`centrality-reads.jsonl`, simulation database, read-only). Spanner counts the
+incoming links of each Event in the target index and returns the id, the count and
+`importance_score` of the events that have any.
+
+| | Rows to the service | Time (s) | Same answer |
+|---|---:|---:|---|
+| Default read | 144,797 | 237.0 | |
+| Spanner form | 43,553 | 19.3 | yes |
+
+Spanner still examines 144,797 rows and spends 5.0 s of CPU, most of it reading one field out of
+each event's properties; these rows still hold the embedding in the properties.
+
+**Centrality writes** (`centrality-writes.jsonl`). The job wrote every Event with an incoming
+link on every cycle, whether or not its score changed; each write rewrites the whole node and
+its copy in the session index. An event that already holds exactly the value (same number, an
+integer) is now skipped. On the simulation data 32,078 of 43,553 events already hold their
+value, so a first cycle writes 11,475 nodes and not 43,553 (counted from a read; the job was
+not run there). The returned count is unchanged: events with incoming links. On the sandbox,
+with 40 synthetic events: scores 10, 8, 6 for 12, 6 and 3 links, an existing 7 kept, a missing
+score set to 5; four nodes written on the first run and none on the second.
+
+**Orphans** (`orphan-reads.jsonl`, sandbox, 3,000 synthetic entities and 1,999 links, loaded
+and deleted). Spanner returns the ids of the nodes with no link in either direction.
+
+| | Rows to the service | Time (s) | Same answer |
+|---|---:|---:|---|
+| Default read | 5,998 | 1.74 | |
+| Spanner form | 1,001 | 0.19 | yes |
+
+Spanner examined 4,999 rows, 31 ms CPU. `delete_orphan_nodes` then deleted those 1,001 and
+returned their ids.
+
+Limits: one run each; synthetic data for the orphan read; the orphan read uses the node id
+where the default reads the key property (the store writes them equal); between the read and
+the delete a node can gain a link, as before.

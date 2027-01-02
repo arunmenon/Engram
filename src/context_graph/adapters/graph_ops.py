@@ -1283,6 +1283,41 @@ class GraphOperations:
             p for p in await self._find_nodes("Event") if str(p.get("occurred_at", "")) < cutoff
         ]
 
+    async def _linked_event_scores(self) -> list[tuple[str, int, Any]]:
+        """(event id, incoming links, ``importance_score``) of each Event with an incoming link.
+
+        The default reads every Event with all its properties, and every link
+        into them. A backend that can count on its side should override this (#253).
+        """
+        events = await self._find_nodes("Event")
+        if not events:
+            return []
+        in_degree = Counter(
+            key[2]
+            for key, _props in await self._edges(targets=[("Event", e["event_id"]) for e in events])
+        )
+        return [
+            (props["event_id"], degree, props.get("importance_score"))
+            for props in events
+            if (degree := in_degree.get(("Event", props["event_id"]), 0)) > 0
+        ]
+
+    async def _unlinked_nodes(self, label: str) -> list[NodeKey]:
+        """Nodes of ``label`` with no link in either direction.
+
+        The default reads every node of the label with all its properties, and
+        every link at them. A backend may find them on its side (#253).
+        """
+        id_field = LABEL_KEYS[label]
+        keys = [(label, p[id_field]) for p in await self._find_nodes(label)]
+        connected: set[NodeKey] = set()
+        if keys:
+            for (source, _type, target), _props in await self._edges(
+                sources=keys
+            ) + await self._edges(targets=keys):
+                connected.update((source, target))
+        return [key for key in keys if key not in connected]
+
     async def get_session_event_counts(self) -> dict[str, int]:
         counts = await self._session_event_counts()
         return dict(sorted(counts.items(), key=lambda item: -item[1]))
@@ -1394,37 +1429,16 @@ class GraphOperations:
         counts: dict[str, int] = {}
         deleted_entity_ids: list[str] = []
         for label in ORPHAN_LABELS:
-            id_field = LABEL_KEYS[label]
-            keys = [(label, p[id_field]) for p in await self._find_nodes(label)]
-            connected: set[NodeKey] = set()
-            if keys:
-                for (source, _type, target), _props in await self._edges(
-                    sources=keys
-                ) + await self._edges(targets=keys):
-                    connected.update((source, target))
-            orphans = [key for key in keys if key not in connected]
+            orphans = await self._unlinked_nodes(label)
             counts[label] = await self._delete_nodes(orphans) if orphans else 0
             if label == "Entity":
                 deleted_entity_ids = [key[1] for key in orphans]
         return counts, deleted_entity_ids
 
     async def update_importance_from_centrality(self) -> int:
-        events = await self._find_nodes("Event")
-        in_degree = (
-            Counter(
-                key[2]
-                for key, _props in await self._edges(
-                    targets=[("Event", e["event_id"]) for e in events]
-                )
-            )
-            if events
-            else Counter()
-        )
+        linked = await self._linked_event_scores()
         updates = []
-        for props in events:
-            degree = in_degree.get(("Event", props["event_id"]), 0)
-            if degree <= 0:
-                continue
+        for event_id, degree, importance_score in linked:
             if degree >= 10:
                 value = 10
             elif degree >= 5:
@@ -1432,11 +1446,15 @@ class GraphOperations:
             elif degree >= 3:
                 value = 6
             else:
-                value = props.get("importance_score") or 5
-            updates.append((("Event", props["event_id"]), {"importance_score": value}))
+                value = importance_score or 5
+            # An event that already holds this exact value is not written again:
+            # the write would rewrite the whole node to store what is there.
+            if type(importance_score) is int and importance_score == value:
+                continue
+            updates.append((("Event", event_id), {"importance_score": value}))
         if updates:
             await self._upsert_nodes(updates)
-        return len(updates)
+        return len(linked)
 
     async def run_session_query(self, cypher: str, params: dict[str, Any]) -> list[dict[str, Any]]:
         """Not supported: query text never crosses a port (ADR-0019 C6)."""
