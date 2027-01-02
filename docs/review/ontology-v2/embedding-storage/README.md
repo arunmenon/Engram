@@ -29,9 +29,13 @@ Average `props` size: 12,957 bytes today, 412 bytes without the embedding.
   matches the configured dimensions), the embedding is left out of the stored `props`. Any other
   embedding (another label, another length) stays in `props` as before.
 - **Read:** every read that returns node properties also reads the column and gives the
-  embedding back as the `embedding` property. Callers see the same properties as before.
+  embedding back as the `embedding` property. Callers see the same properties as before, with
+  one difference: the column holds 64-bit floats, so a whole number written in an embedding
+  comes back as a float (`1` as `1.0`), and a whole number beyond 2^53 loses precision.
+  The workbench evidence snapshot (`workbench/storage_views.py`) reads the column too.
 - **Rows written before the change** still hold the embedding in `props`. They are read as
-  stored, and move to the new form the next time the store rewrites them. No backfill is run.
+  stored, and move to the new form the next time the store rewrites the whole row. The
+  read-count update changes `props` in place and does not convert a row. No backfill is run.
 
 No schema change.
 
@@ -61,9 +65,9 @@ entity, ten links; all deleted afterwards (0 Event and 0 Entity nodes before and
   would remove the lookup: a schema change, not in this change.
 - Reads still return the embedding to every caller. Reads that do not use it could skip the
   column and get the "`props` only" figures above; not in this change.
-- Commit size estimates still count the embedding inside `props`, so commits are split earlier
-  than needed. Safe, not tuned.
-- Existing rows are not converted. The timings of the #253 reads on the simulation database are
-  unchanged until its rows are rewritten; not measured there (that database is read-only for
-  these probes).
+- Commit size estimates still count the embedding inside `props` as well as in the column, so
+  commits are split earlier than needed. Not tuned.
+- Existing rows are not converted, so existing databases get the benefit only as rows are
+  rewritten. Reads of old-form rows now fetch the column as well as `props`; the cost of that
+  on the simulation database is not measured (that database is read-only for these probes).
 - One client, one database size, synthetic events.

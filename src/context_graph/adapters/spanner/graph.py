@@ -1527,7 +1527,6 @@ class SpannerGraphStore(GraphOperations):
                 )
             )
             current_nodes = {(r[0], r[1]): _node_props(r[2], r[3]) for r in rows}
-            embeddings = {(r[0], r[1]): r[3] for r in rows}
             keys = [
                 [key[0][0], key[0][1], key[1], key[2][0], key[2][1]] for key in sorted(edge_keys)
             ]
@@ -1548,7 +1547,10 @@ class SpannerGraphStore(GraphOperations):
                     nodes, states, edges, current_nodes, current_edges, reinterpret=reinterpret
                 )
             self._budget.check(
-                [node_row_cost(k, v, embeddings.get(k)) for k, v in node_updates.items()]
+                [
+                    node_row_cost(k, v, self._embedding_column(k[0], v))
+                    for k, v in node_updates.items()
+                ]
                 + [edge_row_cost(k, v) for k, v in edge_updates.items()]
             )
             if node_updates:

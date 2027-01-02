@@ -22,7 +22,7 @@ class Database:
     def execute_sql(self, query):
         self.queries.append(query)
         if "GraphNodes" in query:
-            return [["Incident", "Incident:a|1", {"title": "Stored title"}]]
+            return [["Incident", "Incident:a|1", {"title": "Stored title"}, None]]
         return [["Incident:a|1", "AFFECTS", "Service:a|checkout", {"confirmed": True}]]
 
 

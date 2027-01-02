@@ -70,3 +70,65 @@ def test_an_update_keeps_the_column_when_the_embedding_is_unchanged():
     (second,) = store._node_rows({("Event", "e1"): current}, [("Event", "e1")], False)
     assert second[3] == VECTOR
     assert _stored(second) == {"event_id": "e1", "access_count": 4}
+
+
+def test_whole_numbers_come_back_as_floats():
+    row = _store()._node_row(("Event", "e1"), {"event_id": "e1", "embedding": [1, 0, 2]})
+    returned = _node_props(row[2].serialize(), row[3])["embedding"]
+    assert returned == [1.0, 0.0, 2.0]
+    assert all(isinstance(value, float) for value in returned)
+
+
+def test_fractions_come_back_exactly():
+    precise = [0.1 + 0.2, 1e-17, 2 / 3]
+    row = _store()._node_row(("Event", "e1"), {"event_id": "e1", "embedding": precise})
+    assert _node_props(row[2].serialize(), row[3])["embedding"] == precise
+
+
+def test_an_empty_or_missing_embedding_is_stored_as_given():
+    store = _store()
+    for value in ([], None):
+        row = store._node_row(("Event", "e1"), {"event_id": "e1", "embedding": value})
+        assert row[3] is None
+        assert _stored(row) == {"event_id": "e1", "embedding": value}
+        assert _node_props(row[2].serialize(), row[3]) == {"event_id": "e1", "embedding": value}
+
+
+def test_an_embedding_the_column_cannot_hold_is_returned_unchanged():
+    row = _store()._node_row(("Event", "e1"), {"event_id": "e1", "embedding": [1.0, 2.0]})
+    assert _node_props(row[2].serialize(), row[3])["embedding"] == [1.0, 2.0]
+
+
+def test_removing_the_embedding_clears_the_column():
+    store = _store()
+    first = store._node_row(("Event", "e1"), {"event_id": "e1", "embedding": VECTOR})
+    current = _node_props(first[2].serialize(), first[3])
+    del current["embedding"]
+    (second,) = store._node_rows({("Event", "e1"): current}, [("Event", "e1")], False)
+    assert second[3] is None
+    assert _stored(second) == {"event_id": "e1"}
+
+
+def test_the_workbench_snapshot_gives_the_embedding_back(monkeypatch):
+    from contextlib import contextmanager
+
+    from context_graph.workbench import storage_views
+
+    row = _store()._node_row(("Event", "e1"), {"event_id": "e1", "embedding": VECTOR})
+
+    class _Snapshot:
+        def execute_sql(self, sql):
+            if "GraphNodes" in sql:
+                assert "embedding" in sql
+                return [[row[0], row[1], row[2].serialize(), row[3]]]
+            return []
+
+    @contextmanager
+    def snapshot(_database, _fence, operation):
+        yield _Snapshot()
+
+    monkeypatch.setattr("context_graph.adapters.spanner.tenant_control.tenant_snapshot", snapshot)
+    observed = storage_views.spanner_snapshot(object(), object())
+    assert observed["nodes"] == [
+        {"type": "Event", "id": "e1", "properties": {"event_id": "e1", "embedding": VECTOR}}
+    ]
