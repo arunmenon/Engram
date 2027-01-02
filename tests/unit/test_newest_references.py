@@ -188,7 +188,7 @@ class _Database:
 @pytest.mark.asyncio
 async def test_spanner_sorts_and_cuts_in_one_statement():
     database = _Database(
-        [["Event", "new", "Entity", "ent-1", {"role": "subject"}, {"event_id": "new"}]]
+        [["Event", "new", "Entity", "ent-1", {"role": "subject"}, {"event_id": "new"}, None]]
     )
     rows = await SpannerGraphStore(database)._newest_references(
         [ENTITY, ENTITY], 7, events_outside_session="s1", skip_rejected=True

@@ -46,7 +46,7 @@ class _Snapshot:
 
     def read(self, table, columns, keyset, index=""):
         assert table == "GraphNodes", "edges must come from the paged query"
-        return [[label, node_id, {"node_id": node_id}] for label, node_id in keyset.keys]
+        return [[label, node_id, {"node_id": node_id}, None] for label, node_id in keyset.keys]
 
 
 class _Database:

@@ -145,11 +145,11 @@ class _Snapshot:
 
     def execute_sql(self, sql, params=None, param_types=None):
         self.log.append(("sql", sql, params))
-        return [[row] for row in self.rows]
+        return [[row, None] for row in self.rows]
 
     def read(self, table, columns, keyset, index=""):
         self.log.append(("read", table, None))
-        return [[row] for row in self.rows]
+        return [[row, None] for row in self.rows]
 
 
 class _Database:

@@ -27,6 +27,7 @@ def memory_snapshot(graph: MemoryGraphStore) -> dict[str, Any]:
 
 
 def spanner_snapshot(database: Any, fence: Any) -> dict[str, Any]:
+    from context_graph.adapters.spanner.graph import _node_props
     from context_graph.adapters.spanner.log import json_value
     from context_graph.adapters.spanner.tenant_control import tenant_snapshot
 
@@ -35,7 +36,11 @@ def spanner_snapshot(database: Any, fence: Any) -> dict[str, Any]:
     # Read graph and owner in one consistent snapshot. One extra row detects a
     # budget violation instead of silently presenting a truncated graph as proof.
     with tenant_snapshot(database, fence, operation="read") as snapshot:
-        nodes = list(snapshot.execute_sql("SELECT label, node_id, props FROM GraphNodes LIMIT 501"))
+        nodes = list(
+            snapshot.execute_sql(
+                "SELECT label, node_id, props, embedding FROM GraphNodes LIMIT 501"
+            )
+        )
         edges = list(
             snapshot.execute_sql(
                 "SELECT src_id, edge_type, dst_id, props FROM GraphEdges LIMIT 2001"
@@ -43,8 +48,8 @@ def spanner_snapshot(database: Any, fence: Any) -> dict[str, Any]:
         )
     return {
         "nodes": [
-            {"type": label, "id": ident, "properties": json_value(props)}
-            for label, ident, props in nodes
+            {"type": label, "id": ident, "properties": _node_props(props, embedding)}
+            for label, ident, props, embedding in nodes
         ],
         "edges": [
             {"source": src, "type": kind, "target": dst, "properties": json_value(props)}

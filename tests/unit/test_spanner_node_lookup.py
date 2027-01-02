@@ -15,11 +15,11 @@ class _Snapshot:
 
     def execute_sql(self, sql, params=None, param_types=None):
         self.log.append(("sql", sql, params))
-        return [[row] for row in self.rows]
+        return [[row, None] for row in self.rows]
 
     def read(self, table, columns, keyset, index=""):
         self.log.append(("read", table, None))
-        return [[row] for row in self.rows]
+        return [[row, None] for row in self.rows]
 
 
 class _Database:
@@ -105,7 +105,7 @@ async def test_the_selection_view_narrows_single_and_batched_lookups_too():
             self.log.append(("keyed", table, None))
             wanted = {tuple(key) for key in keyset.keys}
             return [
-                ["Order", row["node_id"], row]
+                ["Order", row["node_id"], row, None]
                 for row in self.rows
                 if ("Order", row["node_id"]) in wanted
             ]

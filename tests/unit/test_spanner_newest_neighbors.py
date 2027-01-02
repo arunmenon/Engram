@@ -51,7 +51,7 @@ class _Snapshot:
                 candidates.append((value if isinstance(value, str) else "", far[1], edge, neighbor))
             counted = min(len(linked), params["one_more"])
             if not candidates:
-                rows.append([index, counted, *[None] * 7])
+                rows.append([index, counted, *[None] * 8])
                 continue
             greatest = max(text for text, _id, _edge, _neighbor in candidates)
             _text, _id, edge, neighbor = min(
@@ -64,6 +64,7 @@ class _Snapshot:
                     *edge[:5],
                     json_param(edge[5]).serialize(),
                     json_param(neighbor).serialize(),
+                    None,
                 ]
             )
         return rows

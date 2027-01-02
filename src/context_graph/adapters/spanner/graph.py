@@ -140,6 +140,18 @@ VECTOR_COLUMN_LABELS = ("Entity", "Event")
 VECTOR_SEARCH_OPTIONS = f'{{"num_leaves_to_search": {VECTOR_LEAVES_TO_SEARCH}}}'
 
 
+def _node_props(props: Any, embedding: Any) -> Any:
+    """A node's properties as callers see them: the vector column is its ``embedding``.
+
+    Rows written before the embedding left ``props`` still hold it there and are
+    returned as stored.
+    """
+    values = json_value(props)
+    if embedding is not None and isinstance(values, dict) and "embedding" not in values:
+        values["embedding"] = list(embedding)
+    return values
+
+
 def _edge_row(row: list[Any]) -> EdgeRow:
     src_label, src_id, edge_type, dst_label, dst_id, props = row
     return ((src_label, src_id), edge_type, (dst_label, dst_id)), json_value(props) or {}
@@ -378,8 +390,8 @@ class SpannerGraphStore(GraphOperations):
         costs = []
         for label, node_id in keys:
             props = nodes[(label, node_id)]
-            embedding = self._embedding_column(label, props)
-            rows.append([label, node_id, json_param(props), embedding])
+            rows.append(self._node_row((label, node_id), props))
+            embedding = rows[-1][3]
             mutations, size = node_row_cost((label, node_id), props, embedding)
             if previous and (old := previous.get((label, node_id))) is not None:
                 old_embedding = (
@@ -408,6 +420,18 @@ class SpannerGraphStore(GraphOperations):
             ranges=[KeyRange(start_closed=prefix, end_closed=prefix) for prefix in prefixes]
         )
 
+    def _node_row(self, key: NodeKey, props: dict[str, Any]) -> list[Any]:
+        """One GraphNodes row. An embedding the vector column holds is left out of ``props``.
+
+        Kept in both, every read of the properties carried the vector as JSON
+        text too (about 13 KB for 384 values), and so did the session index.
+        """
+        embedding = self._embedding_column(key[0], props)
+        stored = props
+        if embedding is not None:
+            stored = {name: value for name, value in props.items() if name != "embedding"}
+        return [key[0], key[1], json_param(stored), embedding]
+
     def _embedding_column(self, label: str, props: dict[str, Any]) -> list[float] | None:
         embedding = props.get("embedding")
         if label not in VECTOR_COLUMN_LABELS or not embedding or len(embedding) != self._dimensions:
@@ -426,10 +450,13 @@ class SpannerGraphStore(GraphOperations):
             return {}
         rows = await self._read(
             "GraphNodes",
-            ["label", "node_id", "props"],
+            NODE_COLUMNS,
             KeySet(keys=[list(key) for key in unique]),
         )
-        return {(label, node_id): json_value(props) for label, node_id, props in rows}
+        return {
+            (label, node_id): _node_props(props, embedding)
+            for label, node_id, props, embedding in rows
+        }
 
     async def search_node_labels(
         self, fields: dict[str, list[str]], terms: list[str], limit: int
@@ -479,9 +506,11 @@ class SpannerGraphStore(GraphOperations):
         )
         if not indexed:
             rows = await self._read(
-                "GraphNodes", ["label", "props"], self._prefix_keyset([[label] for label in labels])
+                "GraphNodes",
+                ["label", "props", "embedding"],
+                self._prefix_keyset([[label] for label in labels]),
             )
-            return [(label, json_value(props)) for label, props in rows]
+            return [(label, _node_props(props, embedding)) for label, props, embedding in rows]
         params: dict[str, Any] = {"labels": labels}
         types: dict[str, Any] = {"labels": param_types.Array(param_types.STRING)}
         for index, term in enumerate(wanted):
@@ -491,17 +520,21 @@ class SpannerGraphStore(GraphOperations):
             f"SEARCH_SUBSTRING(search_tokens, @term{index})" for index in range(len(wanted))
         )
         rows = await self._query(
-            "SELECT label, node_id, props FROM GraphNodes "
+            "SELECT label, node_id, props, embedding FROM GraphNodes "
             f"WHERE label IN UNNEST(@labels) AND ({found}) "
             "UNION ALL "
-            "SELECT label, node_id, props FROM GraphNodes@{FORCE_INDEX=GraphNodesSearchAlways} "
+            "SELECT label, node_id, props, embedding "
+            "FROM GraphNodes@{FORCE_INDEX=GraphNodesSearchAlways} "
             "WHERE label IN UNNEST(@labels) AND search_always = TRUE",
             params,
             types,
         )
         # A row both parts return is kept once.
-        unique = {(label, node_id): props for label, node_id, props in rows}
-        return [(label, json_value(props)) for (label, _node_id), props in unique.items()]
+        unique = {(label, node_id): (props, embedding) for label, node_id, props, embedding in rows}
+        return [
+            (label, _node_props(props, embedding))
+            for (label, _node_id), (props, embedding) in unique.items()
+        ]
 
     async def _find_nodes(
         self, label: str, where: dict[str, Any] | None = None
@@ -646,14 +679,16 @@ class SpannerGraphStore(GraphOperations):
                 params["separator"] = PUSHED_SEPARATOR
                 types["separator"] = param_types.STRING
         if len(clauses) == 1:
-            rows = await self._read("GraphNodes", ["props"], self._prefix_keyset([[label]]))
+            rows = await self._read(
+                "GraphNodes", ["props", "embedding"], self._prefix_keyset([[label]])
+            )
         else:
             rows = await self._query(
-                f"SELECT props FROM GraphNodes{hint} WHERE " + " AND ".join(clauses),
+                f"SELECT props, embedding FROM GraphNodes{hint} WHERE " + " AND ".join(clauses),
                 params,
                 types,
             )
-        return [json_value(row[0]) for row in rows]
+        return [_node_props(row[0], row[1]) for row in rows]
 
     async def _upsert_nodes(self, items: list[tuple[NodeKey, dict[str, Any]]]) -> None:
         from google.cloud.spanner_v1 import KeySet
@@ -672,7 +707,8 @@ class SpannerGraphStore(GraphOperations):
                     )
                 )
                 current = {
-                    (label, node_id): json_value(props) for label, node_id, props, _ in stored
+                    (label, node_id): _node_props(props, embedding)
+                    for label, node_id, props, embedding in stored
                 }
                 previous = {key: dict(props) for key, props in current.items()}
                 previous_embeddings = {
@@ -743,7 +779,8 @@ class SpannerGraphStore(GraphOperations):
                     )
                 )
                 current = {
-                    (label, node_id): json_value(props) for label, node_id, props, _ in stored
+                    (label, node_id): _node_props(props, embedding)
+                    for label, node_id, props, embedding in stored
                 }
                 previous = {key: dict(props) for key, props in current.items()}
                 previous_embeddings = {
@@ -791,7 +828,8 @@ class SpannerGraphStore(GraphOperations):
                     )
                 )
                 current = {
-                    (label, node_id): json_value(props) for label, node_id, props, _ in stored
+                    (label, node_id): _node_props(props, embedding)
+                    for label, node_id, props, embedding in stored
                 }
                 previous = {key: dict(props) for key, props in current.items()}
                 previous_embeddings = {
@@ -991,7 +1029,7 @@ class SpannerGraphStore(GraphOperations):
             types["session_id"] = param_types.STRING
         rows = await self._query(
             "SELECT link.src_label, link.src_id, link.dst_label, link.dst_id, "
-            "link.props, source.props "
+            "link.props, source.props, source.embedding "
             "FROM GraphEdges@{FORCE_INDEX=GraphEdgesByTarget} AS link "
             # Look each link's source up by key. Left to choose, Spanner read
             # every Event row of the database to join against.
@@ -1007,9 +1045,9 @@ class SpannerGraphStore(GraphOperations):
             (
                 ((src_label, src_id), "REFERENCES", (dst_label, dst_id)),
                 json_value(link_props) or {},
-                json_value(source_props) or {},
+                _node_props(source_props, embedding) or {},
             )
-            for src_label, src_id, dst_label, dst_id, link_props, source_props in rows
+            for src_label, src_id, dst_label, dst_id, link_props, source_props, embedding in rows
         ]
 
     async def _neighbor_edges(
@@ -1131,7 +1169,7 @@ class SpannerGraphStore(GraphOperations):
         columns = "src_label, src_id, edge_type, dst_label, dst_id"
         statement = (
             f"SELECT s.i, ARRAY_LENGTH(s.links) AS linked, c.src_label, c.src_id, c.edge_type, "
-            "c.dst_label, c.dst_id, c.props, c.neighbor_props "
+            "c.dst_label, c.dst_id, c.props, c.neighbor_props, c.neighbor_embedding "
             "FROM (SELECT i, ARRAY("
             "SELECT AS STRUCT g.src_label, g.src_id, g.edge_type, g.dst_label, g.dst_id, g.props "
             f"FROM GraphEdges@{{FORCE_INDEX={index}}} AS g "
@@ -1142,7 +1180,8 @@ class SpannerGraphStore(GraphOperations):
             "LEFT JOIN UNNEST(ARRAY("
             f"SELECT AS STRUCT {', '.join('e.' + name for name in columns.split(', '))}, "
             "COALESCE(TO_JSON_STRING(e.props), '{}') AS props, "
-            "COALESCE(TO_JSON_STRING(n.props), '{}') AS neighbor_props "
+            "COALESCE(TO_JSON_STRING(n.props), '{}') AS neighbor_props, "
+            "n.embedding AS neighbor_embedding "
             "FROM UNNEST(s.links) AS e WITH OFFSET position "
             f"JOIN GraphNodes AS n ON n.label = e.{other}_label AND n.node_id = e.{other}_id "
             "WHERE position < @scan_limit "
@@ -1175,10 +1214,13 @@ class SpannerGraphStore(GraphOperations):
                 },
                 types,
             )
-            for node_index, linked, *edge, props, neighbor_props in rows:
+            for node_index, linked, *edge, props, neighbor_props, neighbor_embedding in rows:
                 complete = linked <= scan_limit
                 if edge[0] is not None:
-                    chosen = (_edge_row([*edge, props]), json_value(neighbor_props) or {})
+                    chosen = (
+                        _edge_row([*edge, props]),
+                        _node_props(neighbor_props, neighbor_embedding) or {},
+                    )
                     newest[batch[node_index]] = (chosen, complete)
                 elif not complete:
                     newest[batch[node_index]] = (None, False)
@@ -1278,7 +1320,7 @@ class SpannerGraphStore(GraphOperations):
 
         def work(transaction: Any) -> None:
             stored = rows_at(transaction, "GraphNodes", NODE_COLUMNS, sorted(set(nodes)))
-            current = {(row[0], row[1]): json_value(row[2]) or {} for row in stored}
+            current = {(row[0], row[1]): _node_props(row[2], row[3]) or {} for row in stored}
             embeddings = {(row[0], row[1]): row[3] for row in stored}
             present = {
                 (label, node_id)
@@ -1484,8 +1526,7 @@ class SpannerGraphStore(GraphOperations):
                     KeySet(keys=[list(key) for key in sorted(node_keys)]),
                 )
             )
-            current_nodes = {(r[0], r[1]): json_value(r[2]) for r in rows}
-            embeddings = {(r[0], r[1]): r[3] for r in rows}
+            current_nodes = {(r[0], r[1]): _node_props(r[2], r[3]) for r in rows}
             keys = [
                 [key[0][0], key[0][1], key[1], key[2][0], key[2][1]] for key in sorted(edge_keys)
             ]
@@ -1506,17 +1547,17 @@ class SpannerGraphStore(GraphOperations):
                     nodes, states, edges, current_nodes, current_edges, reinterpret=reinterpret
                 )
             self._budget.check(
-                [node_row_cost(k, v, embeddings.get(k)) for k, v in node_updates.items()]
+                [
+                    node_row_cost(k, v, self._embedding_column(k[0], v))
+                    for k, v in node_updates.items()
+                ]
                 + [edge_row_cost(k, v) for k, v in edge_updates.items()]
             )
             if node_updates:
                 transaction.insert_or_update(
                     "GraphNodes",
                     NODE_COLUMNS,
-                    [
-                        [*key, json_param(props), embeddings.get(key)]
-                        for key, props in node_updates.items()
-                    ],
+                    [self._node_row(key, props) for key, props in node_updates.items()],
                 )
             if edge_updates:
                 transaction.insert_or_update(
@@ -1593,11 +1634,11 @@ class SpannerGraphStore(GraphOperations):
         rows = list(
             transaction.read(
                 "GraphNodes",
-                ["label", "node_id", "props"],
+                NODE_COLUMNS,
                 KeySet(keys=[list(k) for k in sorted(keys)]),
             )
         )
-        stored_nodes = {(row[0], row[1]): json_value(row[2]) for row in rows}
+        stored_nodes = {(row[0], row[1]): _node_props(row[2], row[3]) for row in rows}
         node_updates, edge_updates, _report = decide(
             [],
             [],
@@ -1612,7 +1653,7 @@ class SpannerGraphStore(GraphOperations):
             transaction.insert_or_update(
                 "GraphNodes",
                 NODE_COLUMNS,
-                [[*k, json_param(props), None] for k, props in node_updates.items()],
+                [self._node_row(k, props) for k, props in node_updates.items()],
             )
         if edge_updates:
             transaction.insert_or_update(
